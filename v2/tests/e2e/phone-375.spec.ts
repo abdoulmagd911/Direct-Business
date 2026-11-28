@@ -98,10 +98,20 @@ test('phone 375: a done-circle, the chips, the layout switch, Save view and the 
   expect(ring.width, 'the circle itself is still small').toBeLessThan(30);
   const box = (await tick.boundingBox())!;
   expect(box.width, 'and its button is a finger wide').toBeGreaterThanOrEqual(43.5);
-  const cx = box.x + box.width / 2;
-  const cy = box.y + box.height / 2;
+  // the centre is measured in the same step as the tap: a part of the page that draws late can move the list a few px
+  // between a separate measure and the tap, and the far side of the circle then reads as a miss (main run 1670)
   const hits = (dx: number, dy: number) =>
-    page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('[data-done-tick]'), [cx + dx, cy + dy]);
+    tick.evaluate(
+      (el, [x, y]) => {
+        const r = el.getBoundingClientRect();
+        return (
+          document
+            .elementFromPoint(r.left + r.width / 2 + x!, r.top + r.height / 2 + y!)
+            ?.closest('[data-done-tick]') === el
+        );
+      },
+      [dx, dy],
+    );
   for (const [dx, dy] of [
     [21, 0],
     [-21, 0],
