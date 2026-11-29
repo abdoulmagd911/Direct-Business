@@ -779,6 +779,17 @@
         "title": "Steps done on the task",
         "what": "Each step done on the task this achievement came from, with its day and who did it.",
         "by": "{date} · {name}"
+      },
+      "viewingAs": "You are switched into {name}: this list is what {name} may see.",
+      "activeFilters": "Showing only: {list}",
+      "how": {
+        "title": "How an achievement gets here",
+        "log": "A person logs it with Log achievement, at the top of this page.",
+        "task": "Or opens a done task and picks Log achievement from its ⋯ menu.",
+        "past": "Work from before the app went live is added in",
+        "pastLink": "Tasks → Past work",
+        "notByItself": "Finishing a task does not log an achievement by itself.",
+        "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
       }
     },
     "reports": {

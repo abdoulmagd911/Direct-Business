@@ -254,3 +254,15 @@ export function hrefOf(f: ListFilter): string {
   const s = q.toString();
   return `/kpis/achievements${s ? `?${s}` : ''}`;
 }
+
+/**
+ * Landing 59: the name of the TEST person a device is switched into, for the achievements list's "You are switched
+ * into …" line; null when the device is signed in as itself.
+ */
+export function viewingAsName(
+  me: { test_switch?: unknown; person: { full_name_en: string; full_name_ar: string | null } },
+  locale: 'en' | 'ar',
+): string | null {
+  if (!me.test_switch) return null;
+  return locale === 'ar' && me.person.full_name_ar ? me.person.full_name_ar : me.person.full_name_en;
+}

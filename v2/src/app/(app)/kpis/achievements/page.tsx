@@ -3,7 +3,7 @@ import { requireMe } from '@/core/auth/require-me';
 import { serverRpc } from '@/core/db/server-rpc';
 import { nameOf, type OrgAnswer } from '@/modules/org/types';
 import { AchievementList } from '@/modules/perf/screens/AchievementList';
-import { apiFilter, filterOf, type AchievementPage, type Category } from '@/modules/perf/types';
+import { apiFilter, filterOf, viewingAsName, type AchievementPage, type Category } from '@/modules/perf/types';
 import { Page } from '@/ui/shell/Page';
 import { pageTitle } from '@/ui/shell/page-title';
 
@@ -37,6 +37,7 @@ export default async function AchievementsPage({
         categories={categories as Category[]}
         people={people}
         canLog={level === 'own' || level === 'full'}
+        viewingAs={viewingAsName(me, lang)}
       />
     </Page>
   );
