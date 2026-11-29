@@ -39,12 +39,15 @@ export function AchievementList({
   categories,
   people,
   canLog,
+  viewingAs = null,
 }: {
   page: AchievementPage | null;
   filter: ListFilter;
   categories: Category[];
   people: Record<string, string>;
   canLog: boolean;
+  /** Landing 59: the TEST person this device is switched into, by name — the list is what they may see. */
+  viewingAs?: string | null;
 }) {
   const t = useTranslations('pages.achievements');
   const tc = useTranslations();
@@ -56,6 +59,18 @@ export function AchievementList({
   // keeps it
   const filtered = Object.entries(filter).some(([k, v]) => k !== 'sort' && !!v);
   const clear = () => go({ sort: filter.sort });
+  // Landing 59: the filters that narrow the list, in words, so a short or empty list says why
+  const picked = categories.find((c) => c.code === filter.category);
+  const active = [
+    filter.category ? (picked ? (locale === 'ar' ? picked.name_ar : picked.name_en) : filter.category) : null,
+    filter.mine ? t('filters.mine') : null,
+    filter.month
+      ? formatDate(`${filter.month}-01T12:00:00+03:00`, locale, { day: undefined, month: 'long', year: 'numeric' })
+      : null,
+    filter.backfilled ? t('filters.backfilled') : null,
+    filter.past ? t('filters.past') : null,
+    filter.needsOwner ? t('filters.needsOwner') : null,
+  ].filter((x): x is string => !!x);
   const rows = sortAchievements(page?.rows ?? [], filter.sort, locale);
   const top = categories.filter((c) => !c.parent_id);
   const options = [
@@ -153,6 +168,16 @@ export function AchievementList({
           </div>
         ))}
       </div>
+      {viewingAs ? (
+        <p className="text-sm text-muted" data-achievements-viewing-as>
+          {t('viewingAs', { name: viewingAs })}
+        </p>
+      ) : null}
+      {active.length ? (
+        <p className="text-sm text-muted" data-achievements-active-filters>
+          {t('activeFilters', { list: active.join(' · ') })}
+        </p>
+      ) : null}
       {!page ? (
         <DataState
           kind="failed"
@@ -183,8 +208,35 @@ export function AchievementList({
           ))}
         </ul>
       )}
+      {page && page.rows.length === 0 && !filtered ? <HowTheyGetHere canLog={canLog} /> : null}
       {page ? <CappedNote shown={page.rows.length} total={page.total} /> : null}
     </>
+  );
+}
+
+/**
+ * Landing 59 (the review of 26 Nov: "I do not see any achievements"): an empty list says how an achievement gets
+ * here — each is logged by a person; finishing a task does not log one by itself — and, for a reader who cannot log,
+ * that logging needs more access.
+ */
+function HowTheyGetHere({ canLog }: { canLog: boolean }) {
+  const t = useTranslations('pages.achievements.how');
+  return (
+    <div className="flex flex-col gap-1 text-sm text-muted" data-achievements-how>
+      <p className="font-medium text-text">{t('title')}</p>
+      <ul className="flex list-disc flex-col gap-1 ps-5">
+        <li>{t('log')}</li>
+        <li>{t('task')}</li>
+        <li>
+          {t('past')}{' '}
+          <Link href="/tasks?view=past" className="text-accent-ink underline" data-achievements-how-past>
+            {t('pastLink')}
+          </Link>
+        </li>
+        <li>{t('notByItself')}</li>
+      </ul>
+      {canLog ? null : <p data-achievements-how-read-only>{t('readOnly')}</p>}
+    </div>
   );
 }
 
