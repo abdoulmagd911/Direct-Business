@@ -67,6 +67,15 @@ record was changed, and no sign-in setting was touched. No names or amounts appe
 - Every achievement has a category, its plan's year and its plan's department match, and no targets sit on inactive
   categories.
 
+**Finance (live, read-only), all passed:**
+- Every live DPIN equals the invoice total minus its counted cost. Counted cost is expenses "approved" or "issued", the
+  app's own rule. An earlier count that left out "issued" flagged 2 TEST invoices (9000000130, 9000000160); under the
+  app's rule both match.
+- No duplicate invoice references, no invoice without a status, no negative totals.
+- No paid date in the future or before the invoice was made; no receipt dated before its invoice.
+- No receipts above the invoice total, and no receipts or DPINs on deleted invoices.
+- No invoice whose cost is above its total.
+
 ## Proposed fixes (one landing at a time)
 
 - **60 — KPI plans work:** activate and close a plan, a Responsible screen, and pace counting only the active plan.
