@@ -55,6 +55,8 @@ record was changed, and no sign-in setting was touched. No names or amounts appe
 | S10 | Tasks | 3 escalated tasks still open | Answered, or shown to the manager |
 | S11 | Finance imports | Import batches and held rows keep no change history | History on imports too |
 | S12 | Notifications | 919 notifications for about 20 people | Check for noise before real staff |
+| S14 | Access (KPI settings) | Only the admin role has a level on the KPI and target settings page; head and manager have none | The department head can set their own department's KPIs. Settle this before Landing 60 |
+| S15 | Access | Members have no access to Overview or Activity. Consistent across roles and probably on purpose; listed so the owner can confirm | Owner confirms |
 | S13 | Sign-in page | The language button appears twice (one hidden); the empty-field message is the browser's own | Cosmetic |
 
 **Passed:**
