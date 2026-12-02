@@ -1,0 +1,10 @@
+docs/v2/landings/LANDING-29.md
+v2/src/core/db/attempt-log.ts
+v2/src/core/db/rpc.ts
+v2/src/modules/finance/use-reads.ts
+v2/supabase/migrations/20261122120000_finance_payments_as_of_no_jit.sql
+v2/supabase/tests/finance/JIT-04-the-finance-overview-reads-run-with-jit-off.sql
+v2/tests/sabotage/finance.mjs
+v2/tests/sabotage/landing-29.mjs
+v2/tests/unit/db/landing-29-every-browser-attempt-logs-one-line.test.ts
+v2/tests/unit/finance/landing-29-a-window-coming-back-sends-no-read-twice.test.tsx
