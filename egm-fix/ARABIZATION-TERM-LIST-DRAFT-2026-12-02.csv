@@ -1,0 +1,272 @@
+﻿#,Section,English,Arabic (proposed),Why
+1,1 · Sign-in page,Work email,بريد العمل,Short and what people say at work; the app already uses it on the People page. «البريد الإلكتروني للعمل» is a literal copy of the English. (6 places)
+2,1 · Sign-in page,"Set your password (title, link)",أنشئ كلمة المرور,First time = you create it; «عيّن» is formal and reads as an order. Link: «لديك كلمة مرور مؤقتة؟ أنشئ كلمة المرور».
+3,1 · Sign-in page,Set password and continue,أنشئ كلمة المرور وتابع,"Same verb as the title, so the page reads as one step."
+4,1 · Sign-in page,Choose a new password,كلمة مرور جديدة,"A heading needs the noun, not an instruction; «اختر» stays for the field hint."
+5,1 · Sign-in page,Temporary password,كلمة المرور المؤقتة,"✓ keep — «مؤقتة» is reserved for this only (see Provisional, §5)."
+6,1 · Sign-in page,Workspace (the pill next to «دايركت للشركات»),منصّة العمل,"RECOMMENDED. A platform you work from every day. «بوابة» means a portal for outsiders (customers, suppliers), and this tool is internal."
+7,1 · Sign-in page,Direct Corporate Workspace (app name),منصّة دايركت للشركات,"Drop «مساحة عمل» everywhere: «مساحة» alone is the English ""space"" and sounds like office floor space."
+8,1 · Sign-in page,Workspace (My day tab: notes everyone sees),الجميع,"This tab is not the platform, it is ""visible to everyone""; it matches «الجميع» in the visibility menu."
+9,1 · Sign-in page,Send code,إرسال الرمز,"Button = verbal noun (see style rules, §12)."
+10,1 · Sign-in page,Enter the 6-digit code,أدخل رمز التحقق المكوّن من 6 أرقام,«رمز التحقق» separates the sign-in code from «كود الخصم».
+11,1 · Sign-in page,Verify,التحقق,"Verbal noun, like the other buttons."
+12,1 · Sign-in page,Resend code,إعادة إرسال الرمز,Verbal noun.
+13,1 · Sign-in page,Sign in,تسجيل الدخول,✓ keep — the standard Saudi wording.
+14,1 · Sign-in page,Back to sign in,العودة إلى تسجيل الدخول,✓ keep.
+15,1 · Sign-in page,Forgot your password? Ask your admin.,نسيت كلمة المرور؟ تواصل مع مسؤول النظام.,"«تواصل مع» is friendlier than «اطلب من»; «مسؤول النظام» always in full, never just «المسؤول» (that is the Responsible on a task)."
+16,1 · Sign-in page,This email isn't on the team list,هذا البريد غير مُدرج في قائمة الفريق. تواصل مع مسؤول النظام لإضافتك.,"Two versions exist today; use one. «غير مُدرج» is the natural word for ""not on a list""."
+17,1 · Sign-in page,Your account is switched off,حسابك موقوف,✓ keep — everyday word for a stopped account.
+18,1 · Sign-in page,That code is not right,رمز التحقق غير صحيح — تأكد منه أو اطلب رمزًا جديدًا,"Say «رمز التحقق», and «تأكد» is warmer than «تحقّق» (which clashes with the Verify button)."
+19,1 · Sign-in page,Too many attempts,محاولات كثيرة. أعد المحاولة بعد 15 دقيقة أو تواصل مع مسؤول النظام.,Full sentence reads calmer than a bare warning.
+20,1 · Sign-in page,Can't reach the server,تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت وأعد المحاولة.,"«الوصول إلى الخادم» is a stiff copy of ""reach""."
+21,1 · Sign-in page,Caps Lock is on,زر الحروف الكبيرة (Caps Lock) مفعّل,✓ keep — explains the English key name for Arabic keyboards.
+22,1 · Sign-in page,Show / Hide (password),إظهار / إخفاء,✓ keep.
+23,1 · Sign-in page,© Direct Corporate,© دايركت للشركات,✓ keep.
+24,"2 · The app, navigation and top bar",Direct Corporate,دايركت للشركات,✓ keep.
+25,"2 · The app, navigation and top bar",Commercial (department),الإدارة التجارية,"✓ keep — «الإدارة» is how Saudi companies say ""department""."
+26,"2 · The app, navigation and top bar",The commercial arm of the all-in-one travel app,الذراع التجاري لتطبيق السفر المتكامل,"«المتكامل» says ""all-in-one"" more naturally than «الشامل». If the travel app has an official Arabic tagline, use that."
+27,"2 · The app, navigation and top bar",Main (nav),الرئيسية,✓ keep.
+28,"2 · The app, navigation and top bar",My day,يومي,"✓ keep — same word Microsoft To Do uses for ""My Day"", so people know it."
+29,"2 · The app, navigation and top bar",Overview,نظرة عامة,✓ keep.
+30,"2 · The app, navigation and top bar",Partners,الشركاء,✓ keep — now also the word for every company (see §4).
+31,"2 · The app, navigation and top bar",Pipeline,مسار الفرص,«الفرص» alone hides that it is a pipeline of stages (and it also holds tenders).
+32,"2 · The app, navigation and top bar",Projects,المشاريع,✓ keep.
+33,"2 · The app, navigation and top bar",Tasks,المهام,✓ keep.
+34,"2 · The app, navigation and top bar",Finance,المالية,✓ keep.
+35,"2 · The app, navigation and top bar",Achievements,الإنجازات,✓ keep.
+36,"2 · The app, navigation and top bar",Reports,التقارير,✓ keep.
+37,"2 · The app, navigation and top bar",Discount codes,أكواد الخصم,✓ keep — «كود» is what sales and customers actually say.
+38,"2 · The app, navigation and top bar",Appraisal,تقييم الأداء,✓ keep — the HR term used in Saudi companies.
+39,"2 · The app, navigation and top bar",Activity (nav),سجل النشاط,✓ keep.
+40,"2 · The app, navigation and top bar",Files,الملفات,✓ keep.
+41,"2 · The app, navigation and top bar",Suppliers,الموردون,✓ keep.
+42,"2 · The app, navigation and top bar",Settings,الإعدادات,✓ keep.
+43,"2 · The app, navigation and top bar",My profile,ملفي,«ملفي الشخصي» on the page title; short «ملفي» in menus is fine.
+44,"2 · The app, navigation and top bar",People & access,الأشخاص والصلاحيات,✓ keep.
+45,"2 · The app, navigation and top bar",Organisations (Settings tab),الشركاء,Partner = the company; there is no separate «الجهات».
+46,"2 · The app, navigation and top bar",Targets (Settings tab),الأهداف,The app says «المستهدفات» in one place and «الأهداف» in another; one word: «الأهداف».
+47,"2 · The app, navigation and top bar",Pin drawer / Open menu,تثبيت القائمة / فتح القائمة,✓ keep.
+48,"2 · The app, navigation and top bar","Search partners, tasks, invoices",ابحث في الشركاء والمهام والفواتير,✓ keep.
+49,"2 · The app, navigation and top bar",Create,إنشاء,✓ keep.
+50,"2 · The app, navigation and top bar",Notifications,الإشعارات,✓ keep (Alerts stay «تنبيهات»).
+51,"2 · The app, navigation and top bar",Theme / Density,المظهر / كثافة العرض,«الكثافة» alone means nothing to a lay user; «كثافة العرض» says what is dense.
+52,"2 · The app, navigation and top bar",Comfortable / Compact,مريح / مضغوط,✓ keep.
+53,"2 · The app, navigation and top bar",Sign out,تسجيل الخروج,✓ keep.
+54,"2 · The app, navigation and top bar",Recently deleted,المحذوفة مؤخرًا,✓ keep.
+55,"2 · The app, navigation and top bar",Go to a page or search…,انتقل إلى صفحة أو ابحث…,✓ keep.
+56,3 · Buttons and everyday words,Save / Save changes,حفظ / حفظ التغييرات,✓ keep.
+57,3 · Buttons and everyday words,Cancel,إلغاء,✓ keep.
+58,3 · Buttons and everyday words,Close,إغلاق,✓ keep.
+59,3 · Buttons and everyday words,Remove,إزالة,"✓ keep — takes it off, keeps the record. Delete = «حذف» (gone). Keep the two apart, as in English."
+60,3 · Buttons and everyday words,Delete,حذف,✓ keep.
+61,3 · Buttons and everyday words,Undo,تراجع,✓ keep.
+62,3 · Buttons and everyday words,Try again,إعادة المحاولة,"Verbal noun, matches the other buttons."
+63,3 · Buttons and everyday words,Export / Import,تصدير / استيراد,✓ keep.
+64,3 · Buttons and everyday words,Upload / Download,رفع / تنزيل,✓ keep.
+65,3 · Buttons and everyday words,Filter (action),تصفية,One word for the action.
+66,3 · Buttons and everyday words,"Filters (heading, plural)",عوامل التصفية,"Today there are several («المرشحات» 6 places, «عوامل التصفية» 2, «التصفية» and «تصفيات» 9). Pick one: this."
+67,3 · Buttons and everyday words,Clear all / Clear filters,مسح الكل / مسح عوامل التصفية,✓ keep.
+68,3 · Buttons and everyday words,Apply,تطبيق,✓ keep.
+69,3 · Buttons and everyday words,Edit,تعديل,✓ keep.
+70,3 · Buttons and everyday words,Add,إضافة,✓ keep.
+71,3 · Buttons and everyday words,Name,الاسم,✓ keep.
+72,3 · Buttons and everyday words,Actions,الإجراءات,✓ keep.
+73,3 · Buttons and everyday words,Required / optional,مطلوب / اختياري,✓ keep.
+74,3 · Buttons and everyday words,Reason,السبب,✓ keep.
+75,3 · Buttons and everyday words,Show all / Show less,عرض الكل / عرض أقل,✓ keep.
+76,3 · Buttons and everyday words,Loading,جارٍ التحميل,✓ keep.
+77,3 · Buttons and everyday words,Not measured,غير مقاس,✓ keep.
+78,3 · Buttons and everyday words,Today / Yesterday / Tomorrow,اليوم / أمس / غدًا,✓ keep.
+79,3 · Buttons and everyday words,Previous / Next,السابق / التالي,✓ keep.
+80,3 · Buttons and everyday words,Back,رجوع,✓ keep.
+81,3 · Buttons and everyday words,Search,بحث,✓ keep.
+82,3 · Buttons and everyday words,Sort,ترتيب,✓ keep.
+83,3 · Buttons and everyday words,Group by,التجميع حسب,✓ keep.
+84,3 · Buttons and everyday words,Details,التفاصيل,✓ keep.
+85,3 · Buttons and everyday words,Overview / Activity / Related / Discussion (record tabs),نظرة عامة / النشاط / ذات صلة / النقاش,«النقاش» is more natural than «مناقشة» for a conversation under a record.
+86,3 · Buttons and everyday words,History (record tab),سجل التعديلات,«السجل» alone also means Ledger and Record. «سجل التعديلات» is clear.
+87,3 · Buttons and everyday words,Record (a stored item),السجل,"✓ keep — but now only means ""the record"", not History or Ledger."
+88,3 · Buttons and everyday words,Select all / selected,تحديد الكل / {n} محدد,✓ keep.
+89,3 · Buttons and everyday words,Date placeholder (dd mmm yyyy),يوم شهر سنة,✓ keep.
+90,3 · Buttons and everyday words,"Currency, in tables",ر.س,Short and standard in tables.
+91,3 · Buttons and everyday words,"Currency, in sentences",ريال,In prose. Never leave «SAR» in the Arabic screens (two places do now).
+92,3 · Buttons and everyday words,Thousand / Million (short),ألف / مليون,✓ keep.
+93,3 · Buttons and everyday words,Digits,0–9 (Western),Keep Western digits everywhere; do not mix with ٠–٩.
+94,4 · Partners (the company) and Client ID (the account),Partner / Organisation / Company / Entity (the company),الشريك (الشركاء),"RULE: one word for the company. Today it is «الجهة» (about 60 places), «الشركة» (4), «المنظمة» (2) and «الشريك» (100)."
+95,4 · Partners (the company) and Client ID (the account),Client ID (each account),رقم العميل,"The field is digits only, so «رقم». Today «معرّف العميل» and «رقم العميل» both appear (6 places)."
+96,4 · Partners (the company) and Client ID (the account),Supplier ID,رقم المورّد,Same pattern.
+97,4 · Partners (the company) and Client ID (the account),Client IDs (plural),أرقام العملاء,✓ keep.
+98,4 · Partners (the company) and Client ID (the account),Identifier (generic),المعرّف,"✓ keep — only for the general list (VAT, CR, email, phone…)."
+99,4 · Partners (the company) and Client ID (the account),New partner,شريك جديد,✓ keep.
+100,4 · Partners (the company) and Client ID (the account),New supplier,مورّد جديد,"Today «مورد وشريك جديد» — confusing, drop «وشريك»."
+101,4 · Partners (the company) and Client ID (the account),Supplier,مورّد,✓ keep.
+102,4 · Partners (the company) and Client ID (the account),Side (Partner side / Supplier side),الصفة (صفة الشريك / صفة المورّد),"«الجانب» is a copy of ""side"". «صفة» = in what capacity: «إضافة بصفة مورّد»."
+103,4 · Partners (the company) and Client ID (the account),Add as {side},إضافة بصفة {side},Follows from the line above.
+104,4 · Partners (the company) and Client ID (the account),Key partner,شريك رئيسي,✓ keep.
+105,4 · Partners (the company) and Client ID (the account),Status: Prospect,محتمل,Masculine now that the noun is «الشريك» (was «محتملة»).
+106,4 · Partners (the company) and Client ID (the account),Status: Active,نشط,Same — all status words go masculine.
+107,4 · Partners (the company) and Client ID (the account),Status: At risk,في خطر,KPI already says «في خطر»; partner said «مهددة». One phrase.
+108,4 · Partners (the company) and Client ID (the account),Status: Lost,مفقود,Standard CRM word. Use «خسارة» only for the reason a deal was lost.
+109,4 · Partners (the company) and Client ID (the account),Stale (no activity),راكد,✓ keep the idea — masculine.
+110,4 · Partners (the company) and Client ID (the account),Quiet (no paid invoice for a long time),بلا مشتريات,"«هادئة» means calm. The alert says «توقف التواصل» (communication stopped), which is Stale, not Quiet."
+111,4 · Partners (the company) and Client ID (the account),Archived / Archive / Unarchive,مؤرشف / أرشفة / إلغاء الأرشفة,✓ keep (masculine).
+112,4 · Partners (the company) and Client ID (the account),Account manager,مدير الحساب,✓ keep.
+113,4 · Partners (the company) and Client ID (the account),Relationship owner,مسؤول العلاقة,«مالك العلاقة» sounds like owning a relationship; «مسؤول» fits a person looking after it.
+114,4 · Partners (the company) and Client ID (the account),Tier,المستوى,✓ keep.
+115,4 · Partners (the company) and Client ID (the account),Priority,الأولوية,✓ keep.
+116,4 · Partners (the company) and Client ID (the account),Trade name / Official name,الاسم التجاري / الاسم الرسمي,✓ keep.
+117,4 · Partners (the company) and Client ID (the account),Website,الموقع الإلكتروني,✓ keep.
+118,4 · Partners (the company) and Client ID (the account),Contact (person),جهة اتصال,✓ keep.
+119,4 · Partners (the company) and Client ID (the account),Primary contact,جهة الاتصال الأساسية,✓ keep.
+120,4 · Partners (the company) and Client ID (the account),Job title,المسمى الوظيفي,✓ keep.
+121,4 · Partners (the company) and Client ID (the account),Contract / Agreement,عقد / اتفاقية,✓ keep.
+122,4 · Partners (the company) and Client ID (the account),Open-ended,مفتوح المدة,✓ keep.
+123,4 · Partners (the company) and Client ID (the account),Commercial registration,السجل التجاري,✓ keep.
+124,4 · Partners (the company) and Client ID (the account),VAT certificate,شهادة ضريبة القيمة المضافة,✓ keep.
+125,4 · Partners (the company) and Client ID (the account),VAT / CR number,الرقم الضريبي / رقم السجل التجاري,Add «رقم» before السجل التجاري so both parts are numbers.
+126,4 · Partners (the company) and Client ID (the account),National address,العنوان الوطني,✓ keep.
+127,4 · Partners (the company) and Client ID (the account),Tender (and tender document),منافسة (وثيقة المنافسة),"Saudi government term is «المنافسات الحكومية». App now has «مناقصة», «منافسة» and «المنافسات»."
+128,4 · Partners (the company) and Client ID (the account),Evidence (proof file),إثبات (الإثباتات),"«الأدلة» can read as ""guides/manuals"". «إثبات» is what Saudi business says."
+129,4 · Partners (the company) and Client ID (the account),Meeting note,محضر اجتماع,✓ keep.
+130,4 · Partners (the company) and Client ID (the account),Need help (escalate),طلب مساعدة,"✓ keep — plain, no ""escalation""."
+131,4 · Partners (the company) and Client ID (the account),Wallet / Top-up,المحفظة / شحن المحفظة,✓ keep.
+132,4 · Partners (the company) and Client ID (the account),Prepaid / Postpaid,الدفع المسبق / الدفع الآجل,Each had three spellings. One pattern: «الدفع …».
+133,"5 · Finance — the three money words, then the rest",Revenue,الإيراد,Singular for the one figure. Today «الإيراد» and «الإيرادات» are mixed (20 places). Plural only when a sentence is plural.
+134,"5 · Finance — the three money words, then the rest",Cost,التكلفة,"✓ keep — one word, never «التكاليف» or «المصروفات» for this figure."
+135,"5 · Finance — the three money words, then the rest",Profit,الربح,✓ keep.
+136,"5 · Finance — the three money words, then the rest",Income (income by service / company),الإيراد,Avoid a fourth money word: «الدخل» → «الإيراد». «الإيراد حسب الخدمة / الشريك».
+137,"5 · Finance — the three money words, then the rest",Not income,ليس إيرادًا,Follows the line above.
+138,"5 · Finance — the three money words, then the rest",Provisional,مبدئي,Cost not known yet. Today mixed with «مؤقت». «مؤقت» stays for the temporary password.
+139,"5 · Finance — the three money words, then the rest",Not counted / Counted,غير محتسب / محتسب,One verb family; «محسوب / محسوبة» also appears — change to «محتسب».
+140,"5 · Finance — the three money words, then the rest",Not yet counted,لم يُحتسب بعد,✓ keep.
+141,"5 · Finance — the three money words, then the rest",Not fully paid,غير مدفوع بالكامل,✓ keep.
+142,"5 · Finance — the three money words, then the rest",Ledger,السجل المالي,«دفتر الحسابات» is the old paper word; «السجل المالي» is what staff will say. Keep «السجل الموحّد» for Unified ledger.
+143,"5 · Finance — the three money words, then the rest",Invoice / Invoices,فاتورة / الفواتير,✓ keep.
+144,"5 · Finance — the three money words, then the rest",Tax invoice,الفاتورة الضريبية,✓ keep.
+145,"5 · Finance — the three money words, then the rest",Credit note,إشعار دائن,✓ keep — the standard ZATCA term.
+146,"5 · Finance — the three money words, then the rest",Monthly invoice,فاتورة شهرية,✓ keep.
+147,"5 · Finance — the three money words, then the rest",Wallet top-up,شحن المحفظة,✓ keep.
+148,"5 · Finance — the three money words, then the rest",Transaction,معاملة,✓ keep.
+149,"5 · Finance — the three money words, then the rest",Commission,عمولة,✓ keep.
+150,"5 · Finance — the three money words, then the rest",Cashback,استرداد نقدي,✓ keep.
+151,"5 · Finance — the three money words, then the rest",Pending,قيد الانتظار,✓ keep.
+152,"5 · Finance — the three money words, then the rest",Cost pending,التكلفة قيد الانتظار,"Today «معلقة», which is also the word for Held. Two meanings, one word."
+153,"5 · Finance — the three money words, then the rest","Held (parked row, to tie)",معلّقة,✓ keep for parked rows only. Held money in the wallet stays «المحجوز».
+154,"5 · Finance — the three money words, then the rest",Ready / Waiting for issuing,جاهز / بانتظار الإصدار,✓ keep.
+155,"5 · Finance — the three money words, then the rest",Final,نهائي,✓ keep.
+156,"5 · Finance — the three money words, then the rest",Month to date / Quarter to date / Year to date,منذ بداية الشهر / الربع / السنة حتى اليوم,✓ keep (the short chips «هذا الشهر / الربع / السنة» are fine).
+157,"5 · Finance — the three money words, then the rest",Close month,إغلاق الشهر,✓ keep.
+158,"5 · Finance — the three money words, then the rest",Late changes,تغييرات متأخرة,✓ keep.
+159,"5 · Finance — the three money words, then the rest",By service,حسب الخدمة,✓ keep.
+160,"5 · Finance — the three money words, then the rest",Units (ledger),الحجوزات,The ledger says «الوحدات» and the codes page says «الحجوزات» for the same thing. A unit here is a booking.
+161,"5 · Finance — the three money words, then the rest",Received / Remaining,المستلم / المتبقي,✓ keep.
+162,"5 · Finance — the three money words, then the rest",Balance / Available,الرصيد / المتاح,✓ keep.
+163,"5 · Finance — the three money words, then the rest",Outstanding and how old (ageing),المستحقات وأعمارها,✓ keep (or «أعمار المستحقات» if shorter).
+164,"5 · Finance — the three money words, then the rest",Owed (tab),المستحقات,✓ keep.
+165,"5 · Finance — the three money words, then the rest",Checks (tab),التحقق,✓ keep.
+166,"5 · Finance — the three money words, then the rest",Does Finance agree with itself?,هل تتطابق أرقام المالية؟,✓ keep.
+167,"5 · Finance — the three money words, then the rest",Credit limit,حد الائتمان,✓ keep; drop the second spelling «الحد الائتماني».
+168,"5 · Finance — the three money words, then the rest",Credit (who is credited with revenue),نسبة الإيراد للموظف,"The English ""credit"" has two meanings here; Arabic cannot use «ائتمان» for both. «توزيع الإسناد» today is unclear."
+169,"5 · Finance — the three money words, then the rest",Sent to legal,الإحالة إلى الشؤون القانونية,✓ keep.
+170,"5 · Finance — the three money words, then the rest",Exclude / Include (a row),استبعاد / احتساب,✓ keep.
+171,"5 · Finance — the three money words, then the rest",Exclusion list / Merge list,قائمة الاستبعاد / قائمة الدمج,✓ keep.
+172,"5 · Finance — the three money words, then the rest",Discount code,كود الخصم,✓ keep — different from «رمز التحقق».
+173,"5 · Finance — the three money words, then the rest",Promo,ترويجي,✓ keep.
+174,"5 · Finance — the three money words, then the rest",Promo pool,مجموعة الأكواد الترويجية,«رصيد أكواد الخصم» sounds like money left on a card.
+175,"5 · Finance — the three money words, then the rest",Discount / Total discount,الخصم / إجمالي الخصم,✓ keep.
+176,"5 · Finance — the three money words, then the rest",Wallet rule,قاعدة المحفظة,✓ keep.
+177,"5 · Finance — the three money words, then the rest",Direct Payments / Payments,المدفوعات (دايركت للمدفوعات),✓ keep.
+178,6 · Tasks and My day,Task / Tasks,مهمة / المهام,✓ keep.
+179,6 · Tasks and My day,Responsible,المسؤول,✓ keep for the task. Never use «المسؤول» for Admin (see below).
+180,6 · Tasks and My day,Owner (record owner),المالك,✓ keep; replace «صاحب» (3 places).
+181,6 · Tasks and My day,Helper / Helping,مساعد / أساعد فيها,✓ keep.
+182,6 · Tasks and My day,Deputy,النائب,✓ keep.
+183,6 · Tasks and My day,Hand over / Hand-over history,تسليم / سجل التسليم,✓ keep.
+184,6 · Tasks and My day,Team / Team load,الفريق / عبء عمل الفريق,✓ keep.
+185,6 · Tasks and My day,Status: To do / In progress / Done,للتنفيذ / قيد التنفيذ / منجزة,✓ keep.
+186,6 · Tasks and My day,Blocked / Unblock,متوقفة / استئناف,✓ keep.
+187,6 · Tasks and My day,Cancelled,ملغاة,✓ keep.
+188,6 · Tasks and My day,Overdue,متأخرة,✓ keep.
+189,6 · Tasks and My day,Stale task (no update),راكدة,"The setting text says «تُعدّ المهمة متأخرة» for ""goes stale"": wrong word, it means Overdue. Use «راكدة»."
+190,6 · Tasks and My day,Action item,بند عمل,✓ keep.
+191,6 · Tasks and My day,Checklist,قائمة مراجعة,✓ keep; one note saves as «قائمة المهام» — change it.
+192,6 · Tasks and My day,Star / Starred,نجمة / المميزة بنجمة,✓ keep.
+193,6 · Tasks and My day,Board / List / Calendar,لوحة / قائمة / تقويم,✓ keep.
+194,6 · Tasks and My day,Weekly review,مراجعة الأسبوع,✓ keep.
+195,6 · Tasks and My day,Slipped,تأخّر,✓ keep.
+196,6 · Tasks and My day,Wrap up,ختام اليوم,✓ keep.
+197,6 · Tasks and My day,Done / Tomorrow / Drop (wrap-up chips),منجز / غدًا / إسقاط,Acceptable; «إسقاط» is the one word I would test with staff.
+198,6 · Tasks and My day,Carried over,مرحّلة,✓ keep.
+199,6 · Tasks and My day,Snooze / Deferred,تأجيل / مؤجلة,✓ keep.
+200,6 · Tasks and My day,Reminder / Follow-up,تذكير / متابعة,✓ keep.
+201,6 · Tasks and My day,Watch / Watching (follow a record),تتبّع / قيد التتبّع,"«مراقبة» sounds like surveillance, and «متابعة» is already Follow-up."
+202,6 · Tasks and My day,Streak,أيام متتالية,«سلسلة» is a copy; «{n} أيام متتالية» is what you say.
+203,6 · Tasks and My day,Today's Three,ثلاث مهام اليوم,✓ keep.
+204,6 · Tasks and My day,Do now / Plan it / Quick or hand off / Later,افعلها الآن / خطّط لها / سريعة أو فوّضها / لاحقًا,✓ keep.
+205,6 · Tasks and My day,Quick capture / Idea,تدوين سريع / فكرة,✓ keep.
+206,6 · Tasks and My day,Mention / Mentions,إشارة / الإشارات,✓ keep.
+207,6 · Tasks and My day,Assigned to me,المُسندة إليّ,✓ keep.
+208,6 · Tasks and My day,Visibility: Only me / Everyone,أنا فقط / الجميع,✓ keep.
+209,6 · Tasks and My day,Shared with me,مشارَكة معي,✓ keep.
+210,6 · Tasks and My day,Meeting / Call / Site visit,اجتماع / مكالمة / زيارة ميدانية,✓ keep.
+211,6 · Tasks and My day,Past work / Backfilled,أعمال سابقة / بأثر رجعي,✓ keep.
+212,6 · Tasks and My day,Hand-over reason,سبب التسليم,✓ keep.
+213,"7 · Achievements, KPIs, Reports, Codes",Achievement,إنجاز,✓ keep.
+214,"7 · Achievements, KPIs, Reports, Codes",Log achievement,تسجيل إنجاز,✓ keep.
+215,"7 · Achievements, KPIs, Reports, Codes",Category,الفئة,✓ keep.
+216,"7 · Achievements, KPIs, Reports, Codes",Draft,مسودة,✓ keep.
+217,"7 · Achievements, KPIs, Reports, Codes",Logged late,سُجّل متأخرًا,✓ keep.
+218,"7 · Achievements, KPIs, Reports, Codes",Backfilled,أُضيف لاحقًا,✓ keep.
+219,"7 · Achievements, KPIs, Reports, Codes",Needs owner,بلا مالك,✓ keep; the help text «لم يُسمَّ له صاحب بعد» → «لم يُحدَّد له مالك بعد».
+220,"7 · Achievements, KPIs, Reports, Codes",Target,الهدف,✓ keep — one word everywhere.
+221,"7 · Achievements, KPIs, Reports, Codes",Actual / Achieved,المحقق / المنجز,✓ keep.
+222,"7 · Achievements, KPIs, Reports, Codes",KPI,مؤشر الأداء (المؤشرات),✓ keep.
+223,"7 · Achievements, KPIs, Reports, Codes",Pace,الوتيرة,✓ keep.
+224,"7 · Achievements, KPIs, Reports, Codes",On track / At risk / Behind,على المسار / في خطر / متأخر,✓ keep.
+225,"7 · Achievements, KPIs, Reports, Codes",Initiatives,المبادرات,✓ keep.
+226,"7 · Achievements, KPIs, Reports, Codes",Monthly summary,ملخص شهري,✓ keep.
+227,"7 · Achievements, KPIs, Reports, Codes",Deal value,قيمة الصفقة,✓ keep.
+228,"7 · Achievements, KPIs, Reports, Codes",Code state: Active / Inactive / Expired,نشط / غير نشط / منتهٍ,✓ keep.
+229,"7 · Achievements, KPIs, Reports, Codes",Record a use (code),تسجيل استخدام,✓ keep.
+230,"8 · Settings, people and access",Admin,مسؤول النظام,Always in full. Many sign-in lines say only «المسؤولين»; it collides with «المسؤول» (Responsible).
+231,"8 · Settings, people and access",Manager,المدير,✓ keep.
+232,"8 · Settings, people and access",Department / Head,الإدارة / رئيس الإدارة,Four places say «قسم»; use «الإدارة» only.
+233,"8 · Settings, people and access",Team / Lead,الفريق / قائد الفريق,✓ keep.
+234,"8 · Settings, people and access",Role / Roles,الدور / الأدوار,✓ keep.
+235,"8 · Settings, people and access",Viewer,المشاهد,✓ keep.
+236,"8 · Settings, people and access",Staff / System account,موظف / حساب النظام,✓ keep.
+237,"8 · Settings, people and access",Access (tab) / Access level,الصلاحيات / مستوى الوصول,✓ keep.
+238,"8 · Settings, people and access",Capability,صلاحية إضافية,«الصلاحية» for both Access and Capability confuses; add «إضافية».
+239,"8 · Settings, people and access",Level: None / View / Own / Full,بلا صلاحية / عرض / سجلاته فقط / كامل,✓ keep.
+240,"8 · Settings, people and access",Switch off / Switch on (a person),إيقاف / تفعيل,✓ keep.
+241,"8 · Settings, people and access",Mark as left,تسجيل المغادرة,✓ keep.
+242,"8 · Settings, people and access",Lists (Settings tab),قوائم الخيارات,«القوائم» alone is also the menu.
+243,"8 · Settings, people and access",Archive an entry / Restore,أرشفة / استعادة,✓ keep.
+244,"8 · Settings, people and access",Setting / Settings log,إعداد / سجل الإعدادات,✓ keep.
+245,"8 · Settings, people and access",Revert,إرجاع,✓ keep.
+246,"8 · Settings, people and access",Default value / Not set,القيمة الافتراضية / غير محدد,✓ keep.
+247,"8 · Settings, people and access",Applies from,تسري من,✓ keep.
+248,"8 · Settings, people and access",Devices / Sign-in log,الأجهزة / سجل الدخول,✓ keep.
+249,"8 · Settings, people and access",Sign out of every device,تسجيل الخروج من كل الأجهزة,✓ keep.
+250,"8 · Settings, people and access",Temporary password (admin makes one),كلمة مرور مؤقتة,✓ keep.
+251,"9 · Notifications, activity log, toasts, empty states",Alert (system notice),تنبيه,"✓ keep, never mixed with «إشعار»."
+252,"9 · Notifications, activity log, toasts, empty states",Mark all read,تعليم الكل كمقروء,✓ keep.
+253,"9 · Notifications, activity log, toasts, empty states",Unread,غير مقروء,✓ keep.
+254,"9 · Notifications, activity log, toasts, empty states",{record} is overdue / due today / coming due,متأخرة عن موعدها / موعدها اليوم / يقترب موعدها,✓ keep.
+255,"9 · Notifications, activity log, toasts, empty states",{record} has gone quiet (no purchases),توقف عن الشراء,See Quiet in §4.
+256,"9 · Notifications, activity log, toasts, empty states",{record} has had no activity (stale),لا نشاط على {record},"✓ keep — this is the Stale alert; English names it ""gone quiet"" too, which is wrong (see §11)."
+257,"9 · Notifications, activity log, toasts, empty states","Undo ""from the toast""",من الرسالة التي تظهر أسفل الشاشة,"«التنبيه» is the alert word, not the pop-up."
+258,"9 · Notifications, activity log, toasts, empty states",Changes / Settings log / Sign-ins / Recently deleted (activity tabs),التغييرات / سجل الإعدادات / تسجيلات الدخول / المحذوفة مؤخرًا,✓ keep.
+259,"9 · Notifications, activity log, toasts, empty states",Nothing here yet,لا شيء هنا بعد,✓ keep — the standard empty state.
+260,"9 · Notifications, activity log, toasts, empty states",No {things} yet,لا {شيء} بعد,✓ keep the pattern; use «لا … بعد» everywhere (a few use «لم يُسجَّل شيء بعد»).
+261,"9 · Notifications, activity log, toasts, empty states",… could not be loaded,تعذّر تحميل …,✓ keep.
+262,"9 · Notifications, activity log, toasts, empty states",You do not have access to …,ليس لديك صلاحية الوصول إلى …,✓ keep.
+263,"9 · Notifications, activity log, toasts, empty states",Someone changed this since you opened it,غيّر أحدهم هذا السجل منذ فتحته,✓ keep.
+264,"9 · Notifications, activity log, toasts, empty states",Required / Not valid / Too long / Already used,مطلوب / غير صالح / طويل جدًا / مستخدم بالفعل,✓ keep.
+265,"9 · Notifications, activity log, toasts, empty states",A reason is required,السبب مطلوب,✓ keep (one version; two exist: «اذكر السبب»).
+266,"9 · Notifications, activity log, toasts, empty states",Enter a valid email address,أدخل بريدًا إلكترونيًا صحيحًا,✓ keep.
+267,"9 · Notifications, activity log, toasts, empty states",Choose a date,اختر تاريخًا,✓ keep.
+268,"9 · Notifications, activity log, toasts, empty states",Link copied / Copied,تم نسخ الرابط / تم النسخ,✓ keep.
+269,10 · Brand words kept as they are,Direct,دايركت,✓ keep.
+270,10 · Brand words kept as they are,Direct Payments,دايركت للمدفوعات,Use the name the company already uses in its own Arabic materials.
+271,10 · Brand words kept as they are,English | Arabic language switch labels,English / العربية,✓ keep each in its own language.
