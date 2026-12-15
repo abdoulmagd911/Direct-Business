@@ -69,9 +69,15 @@ DECISIONS.md:1172 "The appraisal cycle is not built yet"; docs/BACKLOG.md:26).
 match in `src/`. The migration itself says "P6-3 reads it" and "no category-to-KPI mapping exists yet" (:1-6). Live: 0 of 35
 categories carry one.
 
-**C7 — "Routine or Achievement?" was agreed, not built.** V625 (DECISIONS.md:566, TECH-SPEC.md:1564-1565) says the question
-is asked when a task closes. Not found in code. Live effect: 28 of 48 done tasks have no achievement, and nothing prompts
-the person except the weekly review list.
+**C7 — CORRECTED 15 Dec. "Routine or Achievement?" is built, as a strip, for part of the tasks.** The first version of this
+note said the question was "agreed, not built". That was wrong: it is built as the Done strip ("This task is done — log it
+as an achievement?" with **Log achievement** and **Not an achievement**), shown for a task that is done, closed after 7 Nov,
+linked to a partner or marked High priority, and with no achievement yet (`tasks/rules.ts:576-602`), and as the Thursday
+review list for done tasks that were not logged (routine tasks hidden by default). What is true: the strip is **not
+asked** for tasks that are neither partner-linked nor High (by design: no task→KPI link existed when it was drawn), and
+**it is mostly unanswered**. Live, 15 Dec: 49 done tasks, 12 with an achievement, 37 without — 18 closed before the 7 Nov
+cut-over (never asked), 6 not eligible, 1 dismissed, and **12 eligible tasks whose strip nobody has answered**. The gap is
+people answering, not a missing question.
 
 **C8 — The idea-to-task link is one-way.** Only `my.note_link` holds it, read by `my.turned_into` (the chips on the note).
 The task record shows nothing about its idea, so the chain cannot be followed from the task back.
@@ -85,7 +91,7 @@ categories with no target. That may be correct (not every achievement is a KPI) 
    (`achievement.no_plan` should mean no ACTIVE plan) and by the page. (Landing 60.)
 2. A KPI has a Responsible person, set on a screen, by whoever the owner says may set it (head of the department?).
    (Landing 60; open question on B3.)
-3. Closing a task asks "Routine or Achievement?"; the achievement shows its task, and the task shows its idea. (Landing 61.)
+3. The achievement shows its task (built), and the task shows its idea (missing). (Landing 61, reduced: see C7, corrected.)
 4. Each category maps to an appraisal section, and the appraisal groups a person's achievements by section for a period,
    with the department KPI beside it. (Landing 62; owner must lift V632 first.)
 
