@@ -1391,6 +1391,30 @@
       "daysPassed": "انقضى {passed} من {total} يوم عمل · المستحق {share}% من الهدف",
       "empty": "لا يوجد مؤشر له هدف لهذا الشهر بعد",
       "setTargets": "تحديد الأهداف"
+    },
+    "appraisal": {
+      "cycle": "الدورة",
+      "person": "الشخص",
+      "cycleOf": "{label} ({from} – {to})",
+      "title": "الإنجازات في هذه الدورة",
+      "counted": "محتسبة",
+      "notCounted": "غير محتسبة",
+      "noDate": "بلا تاريخ",
+      "noEvidence": "بلا دليل",
+      "dealValue": "قيمة الصفقات",
+      "rule": "المحتسب: المؤرَّخ وله دليل.",
+      "notCountedNoDate": "غير محتسب: بلا تاريخ",
+      "notCountedNoEvidence": "غير محتسب: بلا دليل",
+      "sectionDepartment": "عمل الإدارة",
+      "sectionOf": "القسم {code}",
+      "empty": "لا إنجازات مؤرَّخة في هذه الدورة",
+      "kpisTitle": "مؤشرات الإدارة في هذه الدورة",
+      "kpisEmpty": "لا مؤشر إدارة ساريًا لهذه الدورة",
+      "kpi": "المؤشر",
+      "kpiTarget": "المستهدف",
+      "kpiActual": "الإدارة",
+      "kpiMine": "المحتسب لهذا الشخص",
+      "count": "{count, plural, zero {لا إنجازات} one {إنجاز واحد} two {إنجازان} few {# إنجازات} many {# إنجازًا} other {# إنجاز}}"
     }
   },
   "entity": {
@@ -2295,7 +2319,9 @@
       "childrenBlock": "يجب نقل فئاتها الفرعية أولًا.",
       "categoryCodeHint": "الرمز يبدأ بحرف كبير، ثم حروف كبيرة أو أرقام أو _ أو -",
       "templateRequired": "سطر التقرير مطلوب",
-      "achieved": "تم تحقيق"
+      "achieved": "تم تحقيق",
+      "categoryPersonal": "يُحتسب في تقييم الشخص فقط",
+      "categorySection": "قسم التقييم"
     },
     "fields": {
       "width": "عدد الخانات",

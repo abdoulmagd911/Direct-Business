@@ -43,6 +43,7 @@ function api.activity_total(p_actor uuid, p_entity text, p_since timestamp with 
 function api.all_files(p_entity text, p_record uuid, p_kind text, p_uploader uuid, p_from date, p_to date, p_purpose text, p_side text, p_status text, p_search text, p_sort text, p_limit integer, p_offset integer, p_locale text) execute authenticated
 function api.app_settings() execute authenticated
 function api.app_settings() execute service_role
+function api.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function api.auth_ticket_issue(p_kind text, p_target text, p_person uuid) execute service_role
 function api.auth_user_of(p_email text) execute service_role
 function api.backfill_achievement_keys_held(p_keys text[]) execute authenticated
@@ -570,6 +571,8 @@ function perf.achievement_repeats(p_partner uuid, p_category text, p_title text,
 function perf.achievement_update(p_id uuid, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function perf.achievements_assign(p_ids uuid[], p_owner uuid, p_reason text) execute authenticated
 function perf.achievements_remove(p_ids uuid[], p_reason text) execute authenticated
+function perf.appraisal_cycle_start(p_day date) execute authenticated
+function perf.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function perf.backfill_achievements(p_request jsonb) execute authenticated
 function perf.backfill_keys_held(p_keys text[]) execute authenticated
 function perf.categories(p_plan uuid, p_year integer, p_department uuid) execute authenticated

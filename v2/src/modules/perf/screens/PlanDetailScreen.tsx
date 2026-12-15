@@ -50,6 +50,9 @@ type CategoryDraft = {
   dealValue: boolean;
   setsProspect: boolean;
   refSystem: string;
+  /** A personal category counts for the person's appraisal only and names its appraisal section (V625). */
+  personal: boolean;
+  section: string;
 };
 
 const blankDraft: CategoryDraft = {
@@ -63,6 +66,8 @@ const blankDraft: CategoryDraft = {
   dealValue: false,
   setsProspect: false,
   refSystem: '',
+  personal: false,
+  section: '',
 };
 
 /**
@@ -265,6 +270,8 @@ export function PlanDetailScreen({
       dealValue: c.has_deal_value,
       setsProspect: c.sets_prospect,
       refSystem: c.required_ref_system ?? '',
+      personal: c.scope === 'personal',
+      section: c.appraisal_section_code ?? '',
     });
     setCategoryOpen(true);
   };
@@ -276,7 +283,8 @@ export function PlanDetailScreen({
     draft.lineEn.trim() !== '' &&
     draft.lineAr.trim() !== '' &&
     !bannedIn(draft.name_en) &&
-    !bannedIn(draft.name_ar);
+    !bannedIn(draft.name_ar) &&
+    (!draft.personal || /^[A-Z][A-Z0-9_.-]{0,39}$/.test(draft.section));
   const saveCategory = async () => {
     if (!categoryOk) return;
     setBusy(true);
@@ -292,6 +300,10 @@ export function PlanDetailScreen({
       values.has_deal_value = draft.dealValue;
       values.sets_prospect = draft.setsProspect;
       values.required_ref_system = draft.refSystem === '' ? null : draft.refSystem;
+      if (draft.personal) {
+        values.scope = 'personal';
+        values.appraisal_section_code = draft.section;
+      }
     } else {
       const c = editingCategory;
       if (draft.name_en.trim() !== c.name_en) values.name_en = draft.name_en.trim();
@@ -304,6 +316,14 @@ export function PlanDetailScreen({
       if (draft.setsProspect !== c.sets_prospect) values.sets_prospect = draft.setsProspect;
       if (draft.refSystem !== (c.required_ref_system ?? ''))
         values.required_ref_system = draft.refSystem === '' ? null : draft.refSystem;
+      // the pair moves together: a personal category names its section, a department one names none (V625)
+      if (
+        draft.personal !== (c.scope === 'personal') ||
+        (draft.personal && draft.section !== (c.appraisal_section_code ?? ''))
+      ) {
+        values.scope = draft.personal ? 'personal' : 'department';
+        values.appraisal_section_code = draft.personal ? draft.section : null;
+      }
       if (!Object.keys(values).length) {
         setCategoryOpen(false);
         setBusy(false);
@@ -896,6 +916,24 @@ export function PlanDetailScreen({
             onCheckedChange={(v) => setDraft((d) => ({ ...d, setsProspect: v }))}
             label={t('settings.targets.categorySetsProspect')}
           />
+          <Switch
+            checked={draft.personal}
+            onCheckedChange={(v) => setDraft((d) => ({ ...d, personal: v, section: v ? d.section : '' }))}
+            label={t('settings.targets.categoryPersonal')}
+          />
+          {draft.personal ? (
+            <Field label={t('settings.targets.categorySection')} required={t('common.required')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={draft.section}
+                  maxLength={40}
+                  dir="ltr"
+                  onChange={(e) => setDraft((d) => ({ ...d, section: e.target.value.toUpperCase() }))}
+                />
+              )}
+            </Field>
+          ) : null}
           <Field label={t('settings.targets.categoryRefSystem')}>
             {(p) => (
               <Select
