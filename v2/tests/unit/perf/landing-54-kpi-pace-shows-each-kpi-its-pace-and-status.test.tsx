@@ -64,6 +64,7 @@ const answer = (rows: PaceRow[], over: Partial<PaceAnswer> = {}): PaceAnswer => 
   bands: { on_track: 90, at_risk: 70 },
   years: [2024, 2025, 2026],
   can_edit: false,
+  draft_hidden: 0,
   can_see_projects: true,
   days,
   counts: {

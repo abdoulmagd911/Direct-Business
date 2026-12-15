@@ -29,7 +29,11 @@ const shift = (month: string, by: number) => {
   return `${Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}`;
 };
 
-export async function seedPace(page: Page, browser: Browser): Promise<PaceSeed> {
+/**
+ * `activate: false` leaves the plans as drafts (Landing 60's lifecycle spec starts from a draft); by default each plan
+ * is put in force, because only an active plan's targets are KPIs in pace.
+ */
+export async function seedPace(page: Page, browser: Browser, options: { activate?: boolean } = {}): Promise<PaceSeed> {
   const t = tag();
   const [dept] = await sql<{ id: string }>(
     `insert into core.department (code, name_en, name_ar) values ($1, $2, $3) returning id`,
@@ -57,6 +61,12 @@ export async function seedPace(page: Page, browser: Browser): Promise<PaceSeed> 
   const plans: Record<string, string> = {};
   for (const y of new Set([last.slice(0, 4), now.slice(0, 4)]))
     plans[y] = (await asAdmin<{ id: string }>('plan_open', { p_department: dept!.id, p_year: Number(y) })).id;
+  // Landing 60: only an active plan's targets are KPIs in pace, so each plan is put in force
+  if (options.activate !== false)
+    for (const id of Object.values(plans)) {
+      const row = await asAdmin<{ version: number }>('plan', { p_id: id });
+      await asAdmin('plan_set_status', { p_id: id, p_status: 'active', p_version: row.version });
+    }
   const planId = plans[last.slice(0, 4)]!;
   const cats = await asAdmin<{ id: string; code: string }[]>('achievement_categories', { p_plan: planId });
   const categories = Object.fromEntries(cats.map((c) => [c.code, c.id]));

@@ -606,6 +606,8 @@ export type Database = {
       pipeline_remove: { Args: { p_entity: string; p_ids: string[]; p_reason?: string }; Returns: Json };
       plan: { Args: { p_id: string }; Returns: Json };
       plan_open: { Args: { p_department: string; p_name?: string; p_year: number }; Returns: Json };
+      plan_responsibles: { Args: { p_plan: string }; Returns: Json };
+      plan_set_status: { Args: { p_id: string; p_status: string; p_version?: number }; Returns: Json };
       plans: { Args: { p_department?: string }; Returns: Json };
       profile_update: { Args: { p_changes: Json; p_person_version?: number; p_version?: number }; Returns: Json };
       project: { Args: { p_id: string }; Returns: Json };

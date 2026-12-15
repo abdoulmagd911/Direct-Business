@@ -117,17 +117,22 @@ export function KpiPace({ answer, month }: { answer: PaceAnswer | null; month: s
       ) : rows.length === 0 ? (
         <DataState
           kind="empty"
-          message={t('empty')}
+          message={answer.draft_hidden > 0 ? t('emptyDraft', { count: answer.draft_hidden }) : t('empty')}
           action={
             answer.can_edit ? (
               <Link href="/settings/performance" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-                {t('setTargets')}
+                {answer.draft_hidden > 0 ? t('activatePlans') : t('setTargets')}
               </Link>
             ) : undefined
           }
         />
       ) : (
         <div className="flex flex-col gap-6">
+          {answer.draft_hidden > 0 ? (
+            <p className="text-sm text-muted" data-pace-draft-hidden>
+              {t('draftHidden', { count: answer.draft_hidden })}
+            </p>
+          ) : null}
           {chosen ? <PaceChart row={chosen} answer={answer} name={nameOfRow(chosen)} figure={figure} /> : null}
           <section className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

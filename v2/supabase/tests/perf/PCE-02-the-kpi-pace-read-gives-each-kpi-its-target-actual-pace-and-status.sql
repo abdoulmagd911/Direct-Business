@@ -18,6 +18,8 @@ update core.person set team_id = (select id from core.team where code = 'test_pa
 where id = current_setting('t.mgr')::uuid;
 select test.as_person(current_setting('t.admin')::uuid);
 select set_config('t.p26', api.plan_open(test.department('commercial'), 2026) ->> 'id', true);
+-- Landing 60: only an active plan's targets are KPIs, so the plan is put in force first (PCE-04 tests the rule itself)
+select api.plan_set_status(current_setting('t.p26')::uuid, 'active', (api.plan(current_setting('t.p26')::uuid) ->> 'version')::int);
 select set_config('t.problem', (select x ->> 'id' from jsonb_array_elements(
   api.achievement_categories(current_setting('t.p26')::uuid)) x where x ->> 'code' = 'PROBLEM'), true);
 select set_config('t.contract', (select x ->> 'id' from jsonb_array_elements(
