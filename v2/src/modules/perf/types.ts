@@ -116,6 +116,10 @@ export type Category = {
   line_template_ar: string;
   sort: number;
   active: boolean;
+  /** Department (counts for the department's KPIs) or personal (the person's appraisal only — V625). */
+  scope?: 'department' | 'personal';
+  /** For a personal category, the appraisal section it feeds; null for a department one. */
+  appraisal_section_code?: string | null;
   version: number;
 };
 

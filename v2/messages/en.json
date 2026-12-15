@@ -1395,6 +1395,30 @@
       "emptyDraft": "No KPI is counted for this month: its targets are in a draft plan ({count})",
       "draftHidden": "Not counted yet, in a draft plan: {count}",
       "activatePlans": "Activate the plan"
+    },
+    "appraisal": {
+      "cycle": "Cycle",
+      "person": "Person",
+      "cycleOf": "{label} ({from} – {to})",
+      "title": "Achievements in this cycle",
+      "counted": "Counted",
+      "notCounted": "Not counted",
+      "noDate": "No date",
+      "noEvidence": "No evidence",
+      "dealValue": "Deal value",
+      "rule": "Counted: dated and with evidence.",
+      "notCountedNoDate": "Not counted: no date",
+      "notCountedNoEvidence": "Not counted: no evidence",
+      "sectionDepartment": "Department work",
+      "sectionOf": "Section {code}",
+      "empty": "No achievements are dated in this cycle",
+      "kpisTitle": "Department KPIs in this cycle",
+      "kpisEmpty": "No department KPI is in force for this cycle",
+      "kpi": "KPI",
+      "kpiTarget": "Target",
+      "kpiActual": "Department",
+      "kpiMine": "Counted for this person",
+      "count": "{count, plural, one {# achievement} other {# achievements}}"
     }
   },
   "entity": {
@@ -2490,6 +2514,8 @@
       "targetsNone": "No targets yet.",
       "targetsTitle": "Targets",
       "templateRequired": "A report line is required",
+      "categoryPersonal": "Counts for the person's appraisal only",
+      "categorySection": "Appraisal section",
       "status": {
         "draft": "Draft",
         "active": "Active",
