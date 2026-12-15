@@ -125,7 +125,27 @@ export type Database = {
         Returns: Json;
       };
       app_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      appraisal_acknowledge: { Args: { p_comment?: string; p_id: string; p_version?: number }; Returns: Json };
+      appraisal_corporate_set: { Args: { p_actual: number; p_cycle_node: string }; Returns: Json };
+      appraisal_cycle_open: {
+        Args: { p_ends: string; p_name: string; p_starts: string; p_template: string };
+        Returns: Json;
+      };
       appraisal_evidence: { Args: { p_cycle?: string; p_person?: string }; Returns: Json };
+      appraisal_get: { Args: { p_id: string }; Returns: Json };
+      appraisal_grade_bands_save: { Args: { p_bands: Json }; Returns: Json };
+      appraisal_hr_export: { Args: { p_cycle: string; p_person?: string }; Returns: Json };
+      appraisal_list: { Args: { p_cycle?: string }; Returns: Json };
+      appraisal_lock: { Args: { p_comment?: string; p_id: string; p_version?: number }; Returns: Json };
+      appraisal_points_table_save: {
+        Args: { p_bands: Json; p_full_marks: number; p_key: string; p_name_ar: string; p_name_en: string };
+        Returns: Json;
+      };
+      appraisal_score_set: { Args: { p_id: string; p_node: string; p_values: Json }; Returns: Json };
+      appraisal_start: { Args: { p_cycle: string; p_person: string }; Returns: Json };
+      appraisal_step_to: { Args: { p_id: string; p_step: string; p_version?: number }; Returns: Json };
+      appraisal_template_node_save: { Args: { p_id: string; p_template: string; p_values: Json }; Returns: Json };
+      appraisal_template_save: { Args: { p_id: string; p_name: string; p_notes?: string }; Returns: Json };
       auth_ticket_issue: { Args: { p_kind: string; p_person: string; p_target: string }; Returns: string };
       auth_user_of: { Args: { p_email: string }; Returns: string };
       backfill_achievement_keys_held: { Args: { p_keys: string[] }; Returns: Json };
