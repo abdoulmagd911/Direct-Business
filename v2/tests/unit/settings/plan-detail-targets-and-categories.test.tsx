@@ -81,7 +81,16 @@ const targets = [
 const draw = (locale: 'en' | 'ar') =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={(locale === 'en' ? en : ar) as never} timeZone="Asia/Riyadh">
-      <PlanDetailScreen plan={plan} departments={[dept]} categories={categories} targets={targets} refSystems={[]} />
+      <PlanDetailScreen
+        plan={plan}
+        departments={[dept]}
+        categories={categories}
+        targets={targets}
+        refSystems={[]}
+        people={[]}
+        responsibles={[]}
+        title="Commercial 2026"
+      />
     </NextIntlClientProvider>,
   );
 
@@ -137,6 +146,9 @@ describe('Plan targets', () => {
           categories={[...categories, archived]}
           targets={targets}
           refSystems={[]}
+          people={[]}
+          responsibles={[]}
+          title="Commercial 2026"
         />
       </NextIntlClientProvider>,
     );

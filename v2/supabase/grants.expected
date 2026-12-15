@@ -243,6 +243,8 @@ function api.pipeline_move(p_entity text, p_id uuid, p_stage text, p_happened_on
 function api.pipeline_remove(p_entity text, p_ids uuid[], p_reason text) execute authenticated
 function api.plan(p_id uuid) execute authenticated
 function api.plan_open(p_department uuid, p_year integer, p_name text) execute authenticated
+function api.plan_responsibles(p_plan uuid) execute authenticated
+function api.plan_set_status(p_id uuid, p_status text, p_version integer) execute authenticated
 function api.plans(p_department uuid) execute authenticated
 function api.profile_update(p_changes jsonb, p_version integer, p_person_version integer) execute authenticated
 function api.project(p_id uuid) execute authenticated
@@ -587,6 +589,8 @@ function perf.pace_status(p_pct integer, p_target numeric, p_share numeric, p_ra
 function perf.partner_achievements(p_partner uuid) execute authenticated
 function perf.plan_get(p_id uuid) execute authenticated
 function perf.plan_open(p_department uuid, p_year integer, p_name text) execute authenticated
+function perf.plan_responsibles(p_plan uuid) execute authenticated
+function perf.plan_set_status(p_id uuid, p_status text, p_version integer) execute authenticated
 function perf.plans(p_department uuid) execute authenticated
 function perf.target_delete(p_id uuid, p_reason text) execute authenticated
 function perf.target_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated

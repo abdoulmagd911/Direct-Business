@@ -48,6 +48,8 @@ export type PaceAnswer = {
   bands: { on_track: number; at_risk: number };
   years: number[];
   can_edit: boolean;
+  /** The month's targets that sit in a draft plan: not KPIs yet (Landing 60). */
+  draft_hidden: number;
   can_see_projects: boolean;
   /** Every day of the month with the share of a month's target due by its end. */
   days: { day: string; working: boolean; share: number }[];

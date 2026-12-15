@@ -1391,7 +1391,10 @@
       "chartLabel": "Target and actual for {name}, day by day",
       "daysPassed": "{passed} of {total} working days passed · {share}% of the target due",
       "empty": "No KPI has a target for this month yet",
-      "setTargets": "Set targets"
+      "setTargets": "Set targets",
+      "emptyDraft": "No KPI is counted for this month: its targets are in a draft plan ({count})",
+      "draftHidden": "Not counted yet, in a draft plan: {count}",
+      "activatePlans": "Activate the plan"
     }
   },
   "entity": {
@@ -2486,7 +2489,43 @@
       "targetValue": "Deal value expected",
       "targetsNone": "No targets yet.",
       "targetsTitle": "Targets",
-      "templateRequired": "A report line is required"
+      "templateRequired": "A report line is required",
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "closed": "Closed"
+      },
+      "statusHelp": {
+        "draft": "A draft: its targets are not counted in KPI pace yet.",
+        "active": "In force: its targets are the KPIs counted in KPI pace.",
+        "closed": "The year is over: its numbers stay in KPI pace."
+      },
+      "statusButton": {
+        "activate": "Activate plan",
+        "close": "Close plan",
+        "reopen": "Reopen plan"
+      },
+      "statusConfirmTitle": {
+        "activate": "Activate the {name} plan?",
+        "close": "Close the {name} plan?",
+        "reopen": "Reopen the {name} plan?"
+      },
+      "statusConfirmBody": {
+        "activate": "Its targets become the KPIs counted in KPI pace from now on.",
+        "close": "Its numbers stay in KPI pace, and you can reopen it later.",
+        "reopen": "It is counted in KPI pace again."
+      },
+      "statusDone": {
+        "activate": "Plan activated",
+        "close": "Plan closed",
+        "reopen": "Plan reopened"
+      },
+      "responsibleTitle": "Responsible for each KPI",
+      "responsibleHelp": "One person for each KPI, and at most three KPIs for one person in a year.",
+      "responsibleNone": "No KPI yet: add a target first.",
+      "responsibleNotSet": "Not set",
+      "responsibleFor": "Responsible for {name}",
+      "responsibleSaved": "Responsible saved"
     },
     "fields": {
       "width": "Digits",
@@ -2568,7 +2607,8 @@
   "errors": {
     "plan": {
       "year_taken": "That department already has a plan for that year",
-      "year_invalid": "A plan can be opened for 2024 up to next year"
+      "year_invalid": "A plan can be opened for 2024 up to next year",
+      "status_invalid": "That status change is not allowed for this plan"
     },
     "comment": {
       "body_required": "Write something first",
@@ -2894,7 +2934,8 @@
     "target": {
       "category_invalid": "That is not a category of this plan",
       "invalid": "That target value is not allowed: {detail}",
-      "taken": "That category already has a target for that month"
+      "taken": "That category already has a target for that month",
+      "category_personal": "A personal category cannot carry a department target"
     },
     "kpi": {
       "responsible_limit": "A person is Responsible for at most {detail} KPIs in a year",
