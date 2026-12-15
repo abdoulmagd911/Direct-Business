@@ -379,7 +379,8 @@
         "linkReminder": "Reminder · {when}",
         "linkTask": "Task {number} · {title}",
         "linkAchievement": "Achievement {number} · {title}",
-        "linkActionItem": "Action item on {number} · {text}"
+        "linkActionItem": "Action item on {number} · {text}",
+        "fromIdea": "From idea"
       },
       "turn": {
         "label": "Turn into",

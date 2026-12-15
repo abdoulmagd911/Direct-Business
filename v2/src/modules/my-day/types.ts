@@ -184,7 +184,15 @@ export type MyDayAnswer = {
 };
 
 /** The note a record came from (api.notes `from_note`), for a reader who may see that note. */
-export type FromNote = { id: string; kind: NoteKind; title: string | null; author_id: string; made_at: string };
+export type FromNote = {
+  id: string;
+  kind: NoteKind;
+  /** Whether the note was an idea (Landing 61): the chip then says "From idea". */
+  idea?: boolean;
+  title: string | null;
+  author_id: string;
+  made_at: string;
+};
 
 /** Turn into (V433): each kind arrives with its own door. `activity` is a logged call or meeting. */
 export type TurnKind = 'activity' | 'reminder' | 'task' | 'action_item' | 'achievement';
