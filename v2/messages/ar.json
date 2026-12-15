@@ -601,7 +601,8 @@
         "linkReminder": "تذكير · {when}",
         "linkTask": "مهمة {number} · {title}",
         "linkAchievement": "إنجاز {number} · {title}",
-        "linkActionItem": "بند عمل في {number} · {text}"
+        "linkActionItem": "بند عمل في {number} · {text}",
+        "fromIdea": "من فكرة"
       },
       "turn": {
         "label": "تحويل إلى",
