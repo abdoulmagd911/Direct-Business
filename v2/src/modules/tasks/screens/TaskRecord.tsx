@@ -11,6 +11,8 @@ import { clip, formatDate } from '@/core/i18n/format';
 import { avatarOf } from '@/modules/org/types';
 import { Button } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
+import { FromNoteChip } from '@/modules/my-day/screens/NoteBits';
+import type { FromNote } from '@/modules/my-day/types';
 import { DataState } from '@/ui/DataState';
 import { DatePicker } from '@/ui/DatePicker';
 import { Dialog } from '@/ui/Dialog';
@@ -52,6 +54,8 @@ export type TaskRecordData = {
   comments: Comments | null;
   /** The task's files (null when they could not be read); the header's files count and the Discussion stream read them. */
   files: RecordFile[] | null;
+  /** The note (or idea) the task was made from, for a reader who may see that note (V454, Landing 61); else null. */
+  fromNote?: FromNote | null;
   lookups: TaskLookups;
 };
 
@@ -68,7 +72,7 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
   const t = useTranslations();
   const router = useRouter();
   const me = useMe();
-  const { task, history, comments, files, lookups } = data;
+  const { task, history, comments, files, lookups, fromNote } = data;
   const names = useNames(lookups.org, lookups.partners, lookups.projects);
   const tab = (TABS as readonly string[]).includes(TAB_ALIASES[data.tab] ?? data.tab)
     ? (TAB_ALIASES[data.tab] ?? data.tab)
@@ -141,6 +145,7 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
           {(names.locale === 'ar' ? task.priority_ar : task.priority_en) ?? task.priority}
         </StatusChip>
       ) : null}
+      {fromNote ? <FromNoteChip note={fromNote} /> : null}
       <FollowUpChips entity="task" id={task.id} onCount={setFollowUps} />
       <OpenAskChips
         items={(comments?.comments ?? []).filter((c) => c.question_open)}

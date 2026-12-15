@@ -13,6 +13,8 @@ select set_config('t.other', test.person('Test Other Manager', 'manager', 'test_
 select test.as_person(current_setting('t.admin')::uuid);
 select set_config('t.p26', api.plan_open(test.department('commercial'), 2026) ->> 'id', true);
 select set_config('t.p25', api.plan_open(test.department('commercial'), 2025) ->> 'id', true);
+-- Landing 60: the plan is in force, so the KPI pace read names its KPIs
+select api.plan_set_status(current_setting('t.p26')::uuid, 'active', (api.plan(current_setting('t.p26')::uuid) ->> 'version')::int);
 create temp table c on commit drop as
 select row_number() over (order by x ->> 'code') as n, (x ->> 'id')::uuid as id, x ->> 'code' as code
 from jsonb_array_elements(api.achievement_categories(current_setting('t.p26')::uuid)) x;

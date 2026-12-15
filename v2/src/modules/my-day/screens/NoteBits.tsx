@@ -104,7 +104,7 @@ export function LinkChip({ link }: { link: NoteLink }) {
 }
 
 /** The "from note" chip on a record made from a note; it opens the note (spec §3.3a — hidden when the reader may not see it). */
-export function FromNoteChip({ note }: { note: Pick<FromNote, 'id' | 'title'> }) {
+export function FromNoteChip({ note }: { note: Pick<FromNote, 'id' | 'title'> & { idea?: boolean } }) {
   const t = useTranslations();
   return (
     <Link
@@ -113,7 +113,7 @@ export function FromNoteChip({ note }: { note: Pick<FromNote, 'id' | 'title'> })
       data-from-note={note.id}
     >
       <StickyNote aria-hidden="true" />
-      {t('pages.myDay.note.fromNote')}
+      {t(note.idea ? 'pages.myDay.note.fromIdea' : 'pages.myDay.note.fromNote')}
       {/* a real space before the dot: the chip's gap is not a character, so its text read "From note· title" (item 15) */}
       {note.title ? ' ' : null}
       {note.title ? <span className="max-w-48 truncate font-normal text-muted">· {note.title}</span> : null}

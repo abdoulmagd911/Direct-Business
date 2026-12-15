@@ -601,7 +601,8 @@
         "linkReminder": "تذكير · {when}",
         "linkTask": "مهمة {number} · {title}",
         "linkAchievement": "إنجاز {number} · {title}",
-        "linkActionItem": "بند عمل في {number} · {text}"
+        "linkActionItem": "بند عمل في {number} · {text}",
+        "fromIdea": "من فكرة"
       },
       "turn": {
         "label": "تحويل إلى",
@@ -1390,7 +1391,10 @@
       "chartLabel": "الهدف والمحقق لمؤشر {name} يوماً بيوم",
       "daysPassed": "انقضى {passed} من {total} يوم عمل · المستحق {share}% من الهدف",
       "empty": "لا يوجد مؤشر له هدف لهذا الشهر بعد",
-      "setTargets": "تحديد الأهداف"
+      "setTargets": "تحديد الأهداف",
+      "emptyDraft": "لا مؤشر محتسب لهذا الشهر: أهدافه في خطة مسودة ({count})",
+      "draftHidden": "غير محتسبة بعد (خطة مسودة): {count}",
+      "activatePlans": "تفعيل الخطة"
     },
     "appraisal": {
       "cycle": "الدورة",
@@ -2321,7 +2325,43 @@
       "templateRequired": "سطر التقرير مطلوب",
       "achieved": "تم تحقيق",
       "categoryPersonal": "يُحتسب في تقييم الشخص فقط",
-      "categorySection": "قسم التقييم"
+      "categorySection": "قسم التقييم",
+      "status": {
+        "draft": "مسودة",
+        "active": "سارية",
+        "closed": "مغلقة"
+      },
+      "statusHelp": {
+        "draft": "مسودة: أهدافها لا تُحتسب بعد في وتيرة مؤشرات الأداء.",
+        "active": "سارية: أهدافها هي المؤشرات المحتسبة في وتيرة مؤشرات الأداء.",
+        "closed": "انتهت السنة: تبقى أرقامها في وتيرة مؤشرات الأداء."
+      },
+      "statusButton": {
+        "activate": "تفعيل الخطة",
+        "close": "إغلاق الخطة",
+        "reopen": "إعادة فتح الخطة"
+      },
+      "statusConfirmTitle": {
+        "activate": "تفعيل خطة {name}؟",
+        "close": "إغلاق خطة {name}؟",
+        "reopen": "إعادة فتح خطة {name}؟"
+      },
+      "statusConfirmBody": {
+        "activate": "تصبح أهدافها المؤشرات المحتسبة في وتيرة مؤشرات الأداء ابتداءً من الآن.",
+        "close": "تبقى أرقامها في وتيرة مؤشرات الأداء، ويمكنك إعادة فتحها لاحقًا.",
+        "reopen": "تُحتسب في وتيرة مؤشرات الأداء من جديد."
+      },
+      "statusDone": {
+        "activate": "فُعّلت الخطة",
+        "close": "أُغلقت الخطة",
+        "reopen": "أُعيد فتح الخطة"
+      },
+      "responsibleTitle": "المسؤول عن كل مؤشر",
+      "responsibleHelp": "شخص واحد لكل مؤشر، وثلاثة مؤشرات على الأكثر للشخص الواحد في السنة.",
+      "responsibleNone": "لا مؤشرات بعد: أضف هدفًا أولًا.",
+      "responsibleNotSet": "غير محدد",
+      "responsibleFor": "المسؤول عن {name}",
+      "responsibleSaved": "حُفظ المسؤول"
     },
     "fields": {
       "width": "عدد الخانات",
@@ -2468,7 +2508,8 @@
   "errors": {
     "plan": {
       "year_taken": "لهذه الإدارة خطة لهذه السنة بالفعل",
-      "year_invalid": "يمكن فتح خطة من سنة 2024 حتى السنة القادمة"
+      "year_invalid": "يمكن فتح خطة من سنة 2024 حتى السنة القادمة",
+      "status_invalid": "لا يمكن تغيير حالة الخطة بهذا الشكل"
     },
     "achievement_category": {
       "code_taken": "هذا الرمز مستخدم بالفعل في هذه الخطة",
@@ -2484,7 +2525,8 @@
     "target": {
       "taken": "لهذه الفئة هدف في هذا الشهر بالفعل",
       "invalid": "قيمة الهدف هذه غير مسموحة: {detail}",
-      "category_invalid": "هذه ليست فئة من فئات هذه الخطة"
+      "category_invalid": "هذه ليست فئة من فئات هذه الخطة",
+      "category_personal": "لا يمكن وضع هدف إدارة على فئة شخصية"
     },
     "comment": {
       "body_required": "اكتب شيئًا أولًا",

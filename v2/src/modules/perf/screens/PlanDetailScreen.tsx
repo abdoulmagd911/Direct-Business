@@ -8,9 +8,11 @@ import { rpc } from '@/core/db/rpc';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { bannedIn } from '@/core/words/banned';
 import { useWords } from '@/modules/partners/screens/record/words';
-import type { OrgDepartment } from '@/modules/org/types';
+import { assignablePeople } from '@/modules/org/pickers';
+import { nameOf, type OrgDepartment, type OrgPerson } from '@/modules/org/types';
 import type { ListEntry } from '@/modules/settings/screens/ListEditor';
 import { Button } from '@/ui/Button';
+import { Confirm } from '@/ui/Confirm';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Dialog } from '@/ui/Dialog';
@@ -82,12 +84,21 @@ export function PlanDetailScreen({
   categories,
   targets,
   refSystems,
+  people,
+  responsibles,
+  title,
 }: {
   plan: PlanRow;
   departments: OrgDepartment[];
   categories: Category[];
   targets: TargetRow[];
   refSystems: ListEntry[];
+  /** The team people a KPI's Responsible is chosen from (Landing 60). */
+  people: OrgPerson[];
+  /** Who is Responsible for each KPI of the plan now. */
+  responsibles: { category_id: string; person_id: string }[];
+  /** The plan's name as the page shows it — the status question names the plan. */
+  title: string;
 }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -226,6 +237,50 @@ export function PlanDetailScreen({
   const [reason, setReason] = useState('');
 
   const active = categories.filter((c) => c.active);
+
+  // -- the plan's status (Landing 60): draft → active → closed, and a closed year can be reopened ----------------
+  const [statusAsk, setStatusAsk] = useState<'activate' | 'close' | 'reopen' | null>(null);
+  const statusAction: 'activate' | 'close' | 'reopen' =
+    plan.status === 'draft' ? 'activate' : plan.status === 'active' ? 'close' : 'reopen';
+  const changeStatus = async (action: 'activate' | 'close' | 'reopen') => {
+    setBusy(true);
+    await command(
+      words(t(`settings.targets.statusDone.${action}`)),
+      () =>
+        rpc('plan_set_status', {
+          p_id: plan.id,
+          p_status: action === 'close' ? 'closed' : 'active',
+          p_version: plan.version as number,
+        }) as Promise<{ request_id?: string | null } | null>,
+      {
+        after: () => {
+          setStatusAsk(null);
+          router.refresh();
+        },
+      },
+    );
+    setBusy(false);
+  };
+
+  // -- who is Responsible for each KPI: the categories that have a target, and one person for each -------------
+  const responsibleOf = new Map(responsibles.map((r) => [r.category_id, r.person_id]));
+  const kpiCategories = active.filter((c) => targets.some((x) => x.category_id === c.id));
+  const team = assignablePeople(people);
+  const NOT_SET = '__none';
+  const setResponsible = async (categoryId: string, personId: string) => {
+    setBusy(true);
+    await command(
+      words(t('settings.targets.responsibleSaved')),
+      () =>
+        rpc('kpi_responsible_set', {
+          p_plan: plan.id,
+          p_category: categoryId,
+          p_person: (personId === NOT_SET ? null : personId) as unknown as string,
+        }) as Promise<{ request_id?: string | null } | null>,
+      { after: () => router.refresh() },
+    );
+    setBusy(false);
+  };
   const archived = categories.filter((c) => !c.active);
   const shown = categories.filter((c) => showArchived || c.active);
   const topLevel = categories.filter((c) => c.parent_id === null && c.active);
@@ -428,7 +483,36 @@ export function PlanDetailScreen({
             t('settings.targets.categories', { count: active.length }),
           ].join(' · ')}
         </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2" data-plan-status={plan.status}>
+          <StatusChip tone={plan.status === 'active' ? 'success' : plan.status === 'closed' ? 'neutral' : 'warning'}>
+            {t(`settings.targets.status.${plan.status as 'draft' | 'active' | 'closed'}`)}
+          </StatusChip>
+          <span className="text-sm text-muted">
+            {t(`settings.targets.statusHelp.${plan.status as 'draft' | 'active' | 'closed'}`)}
+          </span>
+          <Button
+            size="sm"
+            variant={statusAction === 'activate' ? 'primary' : 'secondary'}
+            onClick={() => setStatusAsk(statusAction)}
+            data-plan-status-button={statusAction}
+          >
+            {t(`settings.targets.statusButton.${statusAction}`)}
+          </Button>
+        </div>
       </div>
+      <Confirm
+        open={statusAsk !== null}
+        onOpenChange={(o) => {
+          if (!o) setStatusAsk(null);
+        }}
+        title={statusAsk ? t(`settings.targets.statusConfirmTitle.${statusAsk}`, { name: title }) : ''}
+        body={statusAsk ? t(`settings.targets.statusConfirmBody.${statusAsk}`) : undefined}
+        cancelLabel={t('common.cancel')}
+        confirmLabel={statusAsk ? t(`settings.targets.statusButton.${statusAsk}`) : ''}
+        destructive={false}
+        busy={busy}
+        onConfirm={() => (statusAsk ? changeStatus(statusAsk) : undefined)}
+      />
 
       <section aria-labelledby="targets-heading" className="flex flex-col gap-3" data-plan-targets>
         <div className="flex items-center justify-between gap-3">
@@ -564,6 +648,43 @@ export function PlanDetailScreen({
               </tbody>
             </table>
           </ScrollCue>
+        )}
+      </section>
+
+      <section aria-labelledby="responsible-heading" className="flex flex-col gap-3" data-plan-responsible>
+        <div className="flex flex-col gap-1">
+          <h2 id="responsible-heading" className="font-display text-lg font-semibold">
+            {t('settings.targets.responsibleTitle')}
+          </h2>
+          <p className="text-sm text-muted">{t('settings.targets.responsibleHelp')}</p>
+        </div>
+        {kpiCategories.length === 0 ? (
+          <DataState kind="empty" message={t('settings.targets.responsibleNone')} />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {kpiCategories.map((c) => (
+              <li
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-raised p-3"
+                data-responsible-row={c.id}
+              >
+                <span className="font-medium">{catName(c)}</span>
+                <Select
+                  className="w-full sm:w-64"
+                  aria-label={t('settings.targets.responsibleFor', { name: catName(c) })}
+                  value={responsibleOf.get(c.id) ?? NOT_SET}
+                  disabled={busy}
+                  options={[
+                    { value: NOT_SET, label: t('settings.targets.responsibleNotSet') },
+                    ...team.map((p) => ({ value: p.id, label: nameOf(p, locale) })),
+                  ]}
+                  onValueChange={(v) => {
+                    if (v !== (responsibleOf.get(c.id) ?? NOT_SET)) void setResponsible(c.id, v);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

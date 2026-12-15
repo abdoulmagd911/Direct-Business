@@ -5,6 +5,7 @@ import { serverRpc } from '@/core/db/server-rpc';
 import { readOrFail as maybe } from '@/modules/org/read-or-fail';
 import { loadLookups } from '@/modules/tasks/load';
 import { TaskRecord } from '@/modules/tasks/screens/TaskRecord';
+import type { FromNote } from '@/modules/my-day/types';
 import type { TaskComments, TaskDetail, TaskList } from '@/modules/tasks/types';
 import { historyRows, type RecordChange } from '@/ui/record/history';
 import type { RecordFile } from '@/ui/record/FilesSection';
@@ -56,7 +57,7 @@ export default async function TaskPage({
   const id = await idOf(decodeURIComponent(number));
   if (!id) notFound();
   const failed: string[] = [];
-  const [task, history, comments, files, lookups] = await Promise.all([
+  const [task, history, comments, files, fromNote, lookups] = await Promise.all([
     serverRpc('task', { p_id: id }).then(
       (r) => r as unknown as TaskDetail,
       (e: { kind?: string }) => {
@@ -70,6 +71,8 @@ export default async function TaskPage({
     maybe<TaskComments>('comments', failed, () => serverRpc('comments', { p_entity: 'task', p_id: id } as never)),
     // The header's files count and the Discussion stream's file entries read live, beside the comments.
     maybe<RecordFile[]>('files', failed, () => serverRpc('files', { p_entity: 'task', p_id: id })),
+    // The idea or note the task was made from — null for a reader who may not see it (a private idea is its author's, V454).
+    maybe<FromNote | null>('from_note', failed, () => serverRpc('from_note', { p_entity: 'task', p_id: id })),
     loadLookups(me, failed),
   ]);
   return (
@@ -82,6 +85,7 @@ export default async function TaskPage({
           history: history ? historyRows(history, 'task', id) : null,
           comments,
           files,
+          fromNote,
           lookups,
         }}
       />

@@ -149,6 +149,8 @@ export type PlanRow = {
   name: string;
   status: string;
   categories: number;
+  /** plan_get's row version — the status change names it, so a stale screen is refused. */
+  version?: number;
 };
 
 /**

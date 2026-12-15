@@ -236,7 +236,14 @@ async function api(/** @type {string} */ who, /** @type {string} */ fn, /** @typ
 // The achievement plan of this year (its categories come with it), so a member can log achievements in a local pass.
 // The year is today's, in Riyadh time, so nothing is stuck on one year.
 const planYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()).slice(0, 4));
-await api('admin', 'plan_open', { p_department: dep.id, p_year: planYear, p_name: `Fixture plan ${planYear}` });
+const fixturePlan = await api('admin', 'plan_open', {
+  p_department: dep.id,
+  p_year: planYear,
+  p_name: `Fixture plan ${planYear}`,
+});
+// Landing 60: the demo plan is in force, so the KPI pace page has something to show
+const fixtureRow = await api('admin', 'plan', { p_id: fixturePlan.id });
+await api('admin', 'plan_set_status', { p_id: fixturePlan.id, p_status: 'active', p_version: fixtureRow.version });
 
 /** @type {{ en: string, ar: string, sides: Record<string, unknown>[], by: string, contact: string, domain: string }[]} */
 const ORGS = [
