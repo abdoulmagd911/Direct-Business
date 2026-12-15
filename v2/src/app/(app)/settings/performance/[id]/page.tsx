@@ -41,12 +41,13 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     );
   // every read of the page goes out together, one round after me — the plan, its categories and targets, the
   // organisation, and the reference systems a category may require
-  const [plan, categories, targets, org, refSystems] = await Promise.all([
+  const [plan, categories, targets, org, refSystems, responsibles] = await Promise.all([
     serverRpc('plan', { p_id: id }) as Promise<unknown>,
     serverRpc('achievement_categories', { p_plan: id }) as Promise<unknown>,
     serverRpc('targets', { p_plan: id }) as Promise<unknown>,
     serverRpc('org', {} as never) as Promise<unknown>,
     serverRpc('list', { p_list: 'ref_system' }) as Promise<unknown>,
+    (serverRpc('plan_responsibles', { p_plan: id }) as Promise<unknown>).catch(() => []),
   ]);
   const planRow = plan as PlanRow | null;
   if (!planRow) notFound();
@@ -55,6 +56,9 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   return (
     <SettingsShell current="performance" title={planTitle(planRow, departments, locale)}>
       <PlanDetailScreen
+        title={planTitle(planRow, departments, locale)}
+        people={(org as OrgAnswer).people}
+        responsibles={responsibles as { category_id: string; person_id: string }[]}
         plan={planRow}
         departments={departments}
         categories={categories as Category[]}
