@@ -93,7 +93,7 @@ Migration `20261223010000_finance_entry_integrity.sql` — forward-only, no exis
 
 ## Tests
 
-- Database `FEI-01` (55 checks: A1 on add and edit, the setting on and off; A2 the card's sums against the counted
+- Database `FEI-01` (46 checks: A1 on add and edit, the setting on and off; A2 the card's sums against the counted
   figures; A3 matched / pinned / refused / Undo; A4 who may, edit with version, remove, Undo). Five sabotages, each red
   for its own reason: `a-negative-price-is-kept-as-a-real-invoice`, `the-negative-setting-is-not-asked`,
   `an-expense-waiting-is-added-to-the-cost`, `a-picked-partner-is-overruled-in-silence`, `the-card-lets-anyone-edit`.
@@ -101,6 +101,9 @@ Migration `20261223010000_finance_entry_integrity.sql` — forward-only, no exis
   `tests/sabotage/landing-63.mjs`, each red.
 - Browser `landing-63-finance-entry-integrity.spec.ts` (3 tests: the whole walk at 1440 px; the wrong pair refused; the
   edit screen at 390 px and a person who may not change it). Three sabotages in `tests/sabotage/landing-63-e2e.mjs`.
+- Older sabotages, because the form changed: `new-invoice-has-two-save-buttons` (Landing 31) is re-pointed at the
+  form's new header line and is red again; the Undo of a save is one helper now, so `new-invoice-undo-leaves-the-lines`
+  still finds its line exactly once. Every one of the 1,520 declared sabotages was checked to still find its code.
 
 ## Simplicity gate
 

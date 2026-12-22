@@ -358,24 +358,10 @@ function NewInvoiceForm({
       setBusy(false);
       return;
     }
-    toast.done(t('finance.new.saved', { ref: d.ref.trim() }), {
-      undo: {
-        label: t('common.undo'),
-        onUndo: async () => {
-          try {
-            for (const rid of [...made].reverse()) await undoRequest(rid);
-            toast.done(t('activity.undone'));
-            // the panel must not keep printing the figures of an invoice that is no longer there (QA-551)
-            setSaved((now) => (now?.ref === d.ref.trim() ? null : now));
-            setSavedTurn((n) => n + 1);
-            financeWrote();
-            refetchAll();
-          } catch (e) {
-            const { key, detail } = errorKey(e, (k) => t.has(k));
-            toast.failed(t(key, { detail }));
-          }
-        },
-      },
+    undoToast(t('finance.new.saved', { ref: d.ref.trim() }), made, () => {
+      // the panel must not keep printing the figures of an invoice that is no longer there (QA-551)
+      setSaved((now) => (now?.ref === d.ref.trim() ? null : now));
+      setSavedTurn((n) => n + 1);
     });
     financeWrote();
     refetchAll();
