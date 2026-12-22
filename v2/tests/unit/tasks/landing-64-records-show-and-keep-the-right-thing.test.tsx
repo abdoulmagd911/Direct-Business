@@ -238,7 +238,11 @@ describe('F-03 · Recently deleted reads its list again after a restore and afte
   it('> both steps ask the page to read again', async () => {
     vi.resetModules();
     vi.doMock('@/core/commands/command', () => ({
-      command: async (_w: unknown, write: () => Promise<unknown>, opts: { after?: () => void; afterUndo?: () => void }) => {
+      command: async (
+        _w: unknown,
+        write: () => Promise<unknown>,
+        opts: { after?: () => void; afterUndo?: () => void },
+      ) => {
         await write();
         commands.push(opts);
       },

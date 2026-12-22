@@ -101,12 +101,7 @@ export function AchievementFromNoteDialog({
   const withValue = !!cat?.has_deal_value;
   const valueBad = withValue && !!f.value.trim() && readDealValue(f.value) === null;
   const ok =
-    !!cat &&
-    !!f.title.trim() &&
-    (!needsRef || !!f.ref.trim()) &&
-    (!needsSide || !!f.side) &&
-    !valueBad &&
-    !orgUnpicked;
+    !!cat && !!f.title.trim() && (!needsRef || !!f.ref.trim()) && (!needsSide || !!f.side) && !valueBad && !orgUnpicked;
   const name = (c: Category) => (c.parent_id ? '— ' : '') + (locale === 'ar' ? c.name_ar : c.name_en);
   const valueLabel = cat
     ? `${t('fields.valueLabel')} (${locale === 'ar' ? cat.name_ar : cat.name_en}) · ${t('notRevenue')}`
