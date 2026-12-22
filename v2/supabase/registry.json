@@ -423,6 +423,14 @@
       "effective_dated": false
     },
     {
+      "key": "finance.entry_negative_amounts",
+      "group": "settings.finance",
+      "label": "setting.finance.entry_negative_amounts",
+      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "default": false,
+      "effective_dated": true
+    },
+    {
       "key": "finance.quiet_client_days",
       "group": "settings.finance",
       "label": "setting.finance.quiet_client_days",

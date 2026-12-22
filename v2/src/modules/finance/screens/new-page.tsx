@@ -6,10 +6,41 @@ import { PageHeader } from '@/ui/PageHeader';
 import { Page } from '@/ui/shell/Page';
 import { mayTypeInvoice } from '../own-clients';
 import { riyadhDay } from '../period';
-import type { ListEntry, Lists } from '../invoice-form';
+import {
+  entryRulesOf,
+  invoiceCardOf,
+  STRICT_RULES,
+  type InvoiceCard,
+  type ListEntry,
+  type Lists,
+} from '../invoice-form';
 import { NewInvoice } from './NewInvoice';
 
 const list = async (name: string) => ((await serverRpc('list', { p_list: name })) as ListEntry[] | null) ?? [];
+
+/** The word lists the form offers, read from the database, never typed into the screen (V621); null when unreadable. */
+async function readLists(): Promise<Lists | null> {
+  try {
+    const [status, expenseStatus, product, service] = await Promise.all([
+      list('status_map'),
+      list('expense_status_word'),
+      list('product'),
+      list('service'),
+    ]);
+    return { status, expenseStatus, product, service };
+  } catch {
+    return null;
+  }
+}
+
+/** The entry rules that are settings (Landing 63); the strict ones when they cannot be read — the door decides anyway. */
+const readRules = async () => {
+  try {
+    return entryRulesOf(await serverRpc('finance_entry_rules', {}));
+  } catch {
+    return STRICT_RULES;
+  }
+};
 
 /**
  * New invoice (P4-4, GC-5): for a person with Full on Finance — typing an invoice is a write (V622). The word lists the
@@ -20,20 +51,7 @@ export async function NewInvoicePage() {
   const [me, t] = await Promise.all([requireMe(), getTranslations()]);
   // Landing 56: Own types an invoice too — the database keeps it only when the client is their own
   const full = mayTypeInvoice(me.levels.finance);
-  let lists: Lists | null = null;
-  if (full) {
-    try {
-      const [status, expenseStatus, product, service] = await Promise.all([
-        list('status_map'),
-        list('expense_status_word'),
-        list('product'),
-        list('service'),
-      ]);
-      lists = { status, expenseStatus, product, service };
-    } catch {
-      lists = null;
-    }
-  }
+  const [lists, rules] = full ? await Promise.all([readLists(), readRules()]) : [null, STRICT_RULES];
   return (
     <Page page="finance" title={t('nav.finance')}>
       {!full ? (
@@ -47,8 +65,46 @@ export async function NewInvoicePage() {
           />
         </>
       ) : (
-        <NewInvoice today={riyadhDay()} lists={lists} />
+        <NewInvoice today={riyadhDay()} lists={lists} rules={rules} />
       )}
+    </Page>
+  );
+}
+
+/**
+ * Edit invoice (Landing 63, the fix plan's A4): the same form, opened on one saved invoice — to change its fields, its
+ * lines and its expenses, or to remove it. Who may is the database's own rule (`may_edit`: Full on Finance, or Own and
+ * the client is theirs; a monthly invoice is changed at its transactions). An invoice that is not there, or that the
+ * reader may not change, is said so in words — the form is never drawn for a save that would be refused.
+ */
+export async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  const [{ id }, me, t] = await Promise.all([params, requireMe(), getTranslations()]);
+  const may = mayTypeInvoice(me.levels.finance);
+  let card: InvoiceCard | null = null;
+  if (may && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    try {
+      card = invoiceCardOf(await serverRpc('finance_invoice_card', { p_invoice: id }));
+    } catch {
+      card = null;
+    }
+  }
+  const title = t('finance.edit.title', { ref: card?.ref ?? '' }).trim();
+  if (!may || !card || !card.mayEdit)
+    return (
+      <Page page="finance" title={t('nav.finance')}>
+        <PageHeader crumbs={[{ label: t('nav.finance'), href: '/finance' }, { label: title }]} title={title} />
+        <DataState
+          kind={may && !card ? 'empty' : 'no-access'}
+          what={title}
+          message={t(may && !card ? 'finance.edit.notFound' : 'finance.edit.notYours')}
+          goHome={t('errors.notFound.goMyDay')}
+        />
+      </Page>
+    );
+  const [lists, rules] = await Promise.all([readLists(), readRules()]);
+  return (
+    <Page page="finance" title={t('nav.finance')}>
+      <NewInvoice today={riyadhDay()} lists={lists} rules={rules} editing={card} />
     </Page>
   );
 }

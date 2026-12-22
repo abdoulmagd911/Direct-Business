@@ -1,8 +1,10 @@
 'use client';
-import { Plus, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { PartnerPicker } from '@/modules/my-day/screens/PartnerPicker';
 import { refetchAll } from '@/core/commands/refetch';
 import { undoRequest } from '@/core/commands/undo';
 import { rpc } from '@/core/db/rpc';
@@ -16,6 +18,7 @@ import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
 import { PageHeader } from '@/ui/PageHeader';
+import { ReasonDialog } from '@/ui/ReasonDialog';
 import { Select } from '@/ui/Select';
 import { toast } from '@/ui/Toast';
 import { cn } from '@/ui/cn';
@@ -23,9 +26,13 @@ import {
   blankExpense,
   blankInvoice,
   blankLine,
+  changesOf,
   commissionOf,
+  draftOfCard,
+  draftSums,
   expenseFields,
   hasRevenue,
+  invoiceCardOf,
   invoiceFields,
   KINDS,
   lineFields,
@@ -35,11 +42,15 @@ import {
   savedCounts,
   savedInvoiceOf,
   serviceOfProduct,
+  STRICT_RULES,
+  type EntryRules,
   type ExpenseDraft,
+  type InvoiceCard,
   type InvoiceDraft,
   type LineDraft,
   type ListEntry,
   type Lists,
+  type PickedPartner,
   type SavedInvoice,
 } from '../invoice-form';
 import { COMMISSION_TYPES } from '../deal-type';
@@ -66,14 +77,30 @@ const fmt = (n: number, locale: string) =>
  * F185 (Landing 37): the form opens with the invoice the reader saved last — its transaction number, status, created
  * and paid days and total, read back from the database — at the top, above the fields, and the same record is shown
  * the moment a save lands. Opening the form again is never a blank page with no trace of the last save.
+ * Landing 63 (the fix plan's A1–A4): an amount below zero is refused in its box (unless the setting allows it); what
+ * is typed is added up beside the form, the expenses as cost and never in the total; the partner is PICKED, and the
+ * invoice is saved under it or not at all; and the same form opens a saved invoice to change it or remove it
+ * (`editing`), each change its own logged request through the row door, with Undo.
  */
-export function NewInvoice({ today, lists }: { today: string; lists: Lists | null }) {
+export function NewInvoice({
+  today,
+  lists,
+  rules = STRICT_RULES,
+  editing,
+}: {
+  today: string;
+  lists: Lists | null;
+  /** The entry rules that are settings (api.finance_entry_rules); the strict ones until they are read. */
+  rules?: EntryRules;
+  /** The saved invoice this form changes (the edit screen); none is a new invoice. */
+  editing?: InvoiceCard;
+}) {
   const t0 = useTranslations();
   const router0 = useRouter();
   if (!lists)
     return (
       <>
-        <PageHeader title={t0('finance.new.title')} />
+        <PageHeader title={t0(editing ? 'finance.edit.title' : 'finance.new.title', { ref: editing?.ref ?? '' })} />
         <DataState
           kind="failed"
           message={t0('state.failed', { what: t0('finance.new.lists') })}
@@ -82,14 +109,66 @@ export function NewInvoice({ today, lists }: { today: string; lists: Lists | nul
         />
       </>
     );
-  return <NewInvoiceForm today={today} lists={lists} />;
+  return <NewInvoiceForm today={today} lists={lists} rules={rules} editing={editing} />;
 }
 
-function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
+type ClientIdOption = { value: string; subkind: string | null };
+
+function NewInvoiceForm({
+  today,
+  lists,
+  rules,
+  editing,
+}: {
+  today: string;
+  lists: Lists;
+  rules: EntryRules;
+  editing?: InvoiceCard;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
-  const [d, setD] = useState<InvoiceDraft>(() => blankInvoice(today));
+  // the invoice as it was opened: an edit sends only what differs from it
+  const [before] = useState<InvoiceDraft | null>(() => (editing ? draftOfCard(editing, lists) : null));
+  const [d, setD] = useState<InvoiceDraft>(() => before ?? blankInvoice(today));
+  // A3: the Client IDs of the partner picked, asked when the partner changes; none while no partner is picked
+  const [clientIds, setClientIds] = useState<{ partner: string; ids: ClientIdOption[] } | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const partnerId = d.partner?.id ?? '';
+  useEffect(() => {
+    if (!partnerId) return;
+    let live = true;
+    rpc('finance_partner_client_ids', { p_partner: partnerId })
+      .then((answer) => {
+        if (!live) return;
+        const ids = (Array.isArray(answer) ? (answer as { value?: unknown; subkind?: unknown }[]) : [])
+          .filter((x): x is { value: string; subkind?: unknown } => typeof x.value === 'string' && x.value !== '')
+          .map((x) => ({ value: x.value, subkind: typeof x.subkind === 'string' ? x.subkind : null }));
+        setClientIds({ partner: partnerId, ids });
+        // one Client ID is the partner's: it is filled in; several are the person's to choose between
+        setD((x) =>
+          x.partner?.id === partnerId && x.clientId.trim() === '' && ids.length === 1 && ids[0]
+            ? { ...x, clientId: ids[0].value }
+            : x,
+        );
+      })
+      .catch(() => {
+        if (live) setClientIds({ partner: partnerId, ids: [] });
+      });
+    return () => {
+      live = false;
+    };
+  }, [partnerId]);
+  const offered = clientIds && clientIds.partner === partnerId ? clientIds.ids : [];
+  const partnerName = (p: PickedPartner) => (locale === 'ar' && p.trade_name_ar ? p.trade_name_ar : p.trade_name_en);
+  const pickPartner = (p: PickedPartner | null) =>
+    setD((x) => ({
+      ...x,
+      partner: p,
+      // the Client ID belongs to the partner picked: a new pick starts without the old partner's
+      clientId: p && p.id === x.partner?.id ? x.clientId : '',
+      customerName: p && x.customerName.trim() === '' ? p.trade_name_en : x.customerName,
+    }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   // the invoice just saved, whose figures the panel then reads from the database (never worked out here)
@@ -108,9 +187,131 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
     setD((x) => ({ ...x, expenses: x.expenses.map((e) => (e.key === key ? { ...e, ...patch } : e)) }));
   const problem = (field: string) => (errors[field] ? t(`finance.new.problem.${errors[field]}`) : undefined);
 
+  const sums = draftSums(d, lists);
+
+  // every row door call of one save; a refusal takes back what was already written, last first
+  const door = (made: string[]) => ({
+    add: async (table: string, fields: Record<string, unknown>) => {
+      const r = (await rpc('finance_row_add', { p_table: table, p_fields: fields as never })) as {
+        id?: string;
+        request_id?: string;
+      } | null;
+      if (r?.request_id) made.push(r.request_id);
+      return r?.id ?? '';
+    },
+    edit: async (table: string, id: string, version: number, fields: Record<string, unknown>) => {
+      const r = (await rpc('finance_row_edit', {
+        p_table: table,
+        p_id: id,
+        p_fields: fields as never,
+        p_version: version,
+        p_reason: t('finance.edit.reason'),
+      })) as { request_id?: string } | null;
+      if (r?.request_id) made.push(r.request_id);
+    },
+    remove: async (table: string, ids: string[], reason: string) => {
+      if (!ids.length) return;
+      const r = (await rpc('finance_rows_remove', { p_table: table, p_ids: ids, p_reason: reason })) as {
+        request_id?: string;
+      } | null;
+      if (r?.request_id) made.push(r.request_id);
+    },
+    // A3: the invoice is under the partner picked — by its clues, or pinned — or the whole save is refused
+    pick: async (invoice: string, partner: string) => {
+      const r = (await rpc('finance_invoice_partner_pick', {
+        p_invoice: invoice,
+        p_partner: partner,
+        p_reason: t('finance.new.partnerReason'),
+      })) as { request_id?: string | null } | null;
+      if (r?.request_id) made.push(r.request_id);
+    },
+  });
+  const undoToast = (words: string, made: string[], after?: () => void) =>
+    toast.done(words, {
+      undo: {
+        label: t('common.undo'),
+        onUndo: async () => {
+          try {
+            for (const rid of [...made].reverse()) await undoRequest(rid);
+            toast.done(t('activity.undone'));
+            after?.();
+            financeWrote();
+            refetchAll();
+          } catch (e) {
+            const { key, detail } = errorKey(e, (k) => t.has(k));
+            toast.failed(t(key, { detail }));
+          }
+        },
+      },
+    });
+
+  /** A4: the saved invoice is changed — only what differs is sent, each change logged; all of it, or none. */
+  const saveEdit = async () => {
+    if (busy || !editing || !before) return;
+    const found = problemsOf(d, lists, rules);
+    if (found.length) {
+      setErrors(Object.fromEntries(found.map((p) => [p.field, p.key])));
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[data-new-invoice] [aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
+    const ch = changesOf(before, d, lists);
+    if (!ch.any) {
+      router.push('/finance?tab=ledger');
+      return;
+    }
+    setBusy(true);
+    const made: string[] = [];
+    const io = door(made);
+    try {
+      if (Object.keys(ch.invoice).length) await io.edit('invoice', editing.id, editing.version, ch.invoice);
+      for (const l of ch.lines.edit) await io.edit('invoice_line', l.id, l.version, l.fields);
+      for (const e of ch.expenses.edit) await io.edit('expense_line', e.id, e.version, e.fields);
+      await io.remove('invoice_line', ch.lines.remove, t('finance.edit.reason'));
+      await io.remove('expense_line', ch.expenses.remove, t('finance.edit.reason'));
+      for (const l of ch.lines.add) await io.add('invoice_line', lineFields(l, editing.id, lists));
+      for (const e of ch.expenses.add) await io.add('expense_line', expenseFields(e, editing.id, lists));
+      const commission = commissionOf(d);
+      if (ch.commission && commission) {
+        const r = (await rpc('finance_commission_set', {
+          p_invoice: editing.id,
+          p_type: commission,
+          p_proof: d.commissionProof.trim(),
+          p_reason: t('finance.new.commissionReason'),
+        })) as { request_id?: string } | null;
+        if (r?.request_id) made.push(r.request_id);
+      }
+      if (ch.partner && d.partner) await io.pick(editing.id, d.partner.id);
+    } catch (e) {
+      for (const rid of [...made].reverse()) await undoRequest(rid).catch(() => null);
+      const { key, detail } = errorKey(e, (k) => t.has(k));
+      toast.failed(t(key, { detail }));
+      setBusy(false);
+      return;
+    }
+    undoToast(t('finance.edit.saved', { ref: editing.ref }), made);
+    financeWrote();
+    refetchAll();
+    setBusy(false);
+    router.push('/finance?tab=ledger');
+  };
+
+  /** A4: the saved invoice is removed — archived with its reason (V97), never deleted; Undo brings it back. */
+  const removeInvoice = async (reason: string) => {
+    if (!editing) return;
+    const made: string[] = [];
+    await door(made).remove('invoice', [editing.id], reason);
+    undoToast(t('finance.edit.removed', { ref: editing.ref }), made);
+    financeWrote();
+    refetchAll();
+    router.push('/finance?tab=ledger');
+  };
+
   const save = async (again: boolean) => {
+    if (editing) return saveEdit();
     if (busy) return;
-    const found = problemsOf(d, lists);
+    const found = problemsOf(d, lists, rules);
     if (found.length) {
       setErrors(Object.fromEntries(found.map((p) => [p.field, p.key])));
       // the first field that needs something gets the focus once it is drawn as such (before, nothing was marked yet
@@ -133,14 +334,7 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
         setBusy(false);
         return;
       }
-      const add = async (table: string, fields: Record<string, unknown>) => {
-        const r = (await rpc('finance_row_add', { p_table: table, p_fields: fields as never })) as {
-          id?: string;
-          request_id?: string;
-        } | null;
-        if (r?.request_id) made.push(r.request_id);
-        return r?.id ?? '';
-      };
+      const { add, pick } = door(made);
       const id = await add('invoice', invoiceFields(d, lists));
       for (const l of d.lines) await add('invoice_line', lineFields(l, id, lists));
       for (const e of d.expenses) await add('expense_line', expenseFields(e, id, lists));
@@ -154,6 +348,8 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
           p_proof: d.commissionProof.trim(),
           p_reason: t('finance.new.commissionReason'),
         });
+      // A3: last, once every clue is on the row — the invoice is under the partner picked, or nothing of it is kept
+      if (d.partner) await pick(id, d.partner.id);
     } catch (e) {
       // all or nothing: what was already written is taken back, then the refusal is said in words
       for (const rid of [...made].reverse()) await undoRequest(rid).catch(() => null);
@@ -211,8 +407,11 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
         }}
       >
         <PageHeader
-          crumbs={[{ label: t('nav.finance'), href: '/finance' }, { label: t('finance.new.title') }]}
-          title={t('finance.new.title')}
+          crumbs={[
+            { label: t('nav.finance'), href: '/finance' },
+            { label: editing ? t('finance.edit.title', { ref: editing.ref }) : t('finance.new.title') },
+          ]}
+          title={editing ? t('finance.edit.title', { ref: editing.ref }) : t('finance.new.title')}
         />
         <div
           className={cn(
@@ -221,7 +420,7 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
           )}
         >
           <div className="flex min-w-0 flex-col gap-6">
-            <SavedRecord turn={savedTurn} />
+            {editing ? null : <SavedRecord turn={savedTurn} />}
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div
@@ -236,7 +435,9 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
                       role="radio"
                       aria-checked={d.kind === k}
                       data-kind={k}
-                      onClick={() => set('kind', k)}
+                      // the kind and the number are the document's own: they are not changed once it is saved
+                      disabled={!!editing && d.kind !== k}
+                      onClick={() => (editing ? undefined : set('kind', k))}
                       className={cn(
                         'min-h-9 rounded-pill px-4 text-base font-medium leading-5 transition-[background-color,color,box-shadow] duration-[var(--dur-base)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus max-sm:min-h-11',
                         d.kind === k
@@ -248,7 +449,9 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
                     </button>
                   ))}
                 </div>
-                <StatusChip tone="neutral">{t('finance.source.typed')}</StatusChip>
+                <StatusChip tone="neutral">
+                  {t(editing && editing.source === 'import' ? 'finance.ledger.sourceImport' : 'finance.source.typed')}
+                </StatusChip>
               </div>
               {/* two to a row: a date box needs the room for its day, its calendar and Clear — four to a row cut the
                 year off the day ("13 Nov 202") */}
@@ -263,7 +466,8 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
                       {...p}
                       mono
                       data-new-ref
-                      autoFocus
+                      autoFocus={!editing}
+                      readOnly={!!editing}
                       value={d.ref}
                       // the form refuses more than 60 (invoice-form.ts): the box no longer takes 20 it will refuse
                       maxLength={60}
@@ -321,10 +525,53 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
             </Card>
 
             <Card title={t('finance.new.customer')}>
-              <div className="grid gap-4 @min-[640px]:grid-cols-3">
-                <Field label={t('finance.new.clientId')}>
-                  {(p) => <Input {...p} mono value={d.clientId} onChange={(e) => set('clientId', e.target.value)} />}
+              {/* A3 (Landing 63): the partner is picked from the partners, never read out of the words typed as the
+                name. Its Client IDs are then offered; the line under the boxes says where the invoice will be kept. */}
+              <div className="grid items-start gap-4 @min-[640px]:grid-cols-2" data-new-invoice-customer>
+                <Field label={t('finance.new.partner')} className="min-w-0">
+                  {(p) => <PartnerPicker id={p.id} value={d.partner} onChange={pickPartner} />}
                 </Field>
+                <Field label={t('finance.new.clientId')}>
+                  {(p) =>
+                    d.partner && offered.length ? (
+                      <Select
+                        id={p.id}
+                        value={offered.some((o) => o.value === d.clientId) ? d.clientId : NONE}
+                        onValueChange={(v) => set('clientId', v === NONE ? '' : v)}
+                        options={[
+                          { value: NONE, label: t('finance.new.clientIdNone') },
+                          ...offered.map((o) => ({
+                            value: o.value,
+                            label:
+                              o.subkind && t.has(`finance.ledger.deal.type.${o.subkind}`)
+                                ? `${o.value} · ${t(`finance.ledger.deal.type.${o.subkind}`)}`
+                                : o.value,
+                          })),
+                        ]}
+                        data-new-invoice-client-id
+                      />
+                    ) : (
+                      <Input
+                        {...p}
+                        mono
+                        value={d.clientId}
+                        onChange={(e) => set('clientId', e.target.value)}
+                        data-new-invoice-client-id
+                      />
+                    )
+                  }
+                </Field>
+              </div>
+              <p
+                className={cn('text-sm leading-5', d.partner ? 'text-muted' : 'text-warning')}
+                role="status"
+                data-new-invoice-partner-note={d.partner ? 'picked' : 'none'}
+              >
+                {d.partner
+                  ? t('finance.new.partnerPicked', { name: partnerName(d.partner) })
+                  : t('finance.new.partnerNone')}
+              </p>
+              <div className="grid gap-4 @min-[640px]:grid-cols-2">
                 <Field label={t('finance.new.name')}>
                   {(p) => <Input {...p} value={d.customerName} onChange={(e) => set('customerName', e.target.value)} />}
                 </Field>
@@ -353,10 +600,11 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
                         onValueChange={(v) =>
                           set('commissionType', (v === NONE ? '' : v) as InvoiceDraft['commissionType'])
                         }
+                        // a commission already named keeps a name: its own door changes it, never clears it
                         options={[
                           { value: NONE, label: t('finance.new.commissionNone') },
                           ...COMMISSION_TYPES.map((c) => ({ value: c, label: t(`finance.commissionType.${c}`) })),
-                        ]}
+                        ].filter((o) => o.value !== NONE || !before || commissionOf(before) === null)}
                         data-new-invoice-commission-type
                       />
                     )}
@@ -552,6 +800,36 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
                 ))}
               </div>
             </Card>
+
+            {/* A2 (Landing 63): what is typed, added up — plain sums, the expenses apart and never in the total. What
+              counts (Revenue, Cost, Profit) is still the database's to say after the save, in the panel beside. */}
+            <Card title={t('finance.new.sums.title')}>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[640px]:grid-cols-3" data-new-invoice-sums>
+                {(
+                  [
+                    ['lines', sums.hasLines ? sums.lines : null],
+                    ['approved', d.expenses.length ? sums.approved : null],
+                    ['waiting', sums.waitingCount ? sums.waiting : null],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="flex min-w-0 flex-col gap-1" data-sum={k}>
+                    <dt className="text-xs text-muted">{t(`finance.new.sums.${k}`)}</dt>
+                    <dd className="font-data text-base font-medium text-strong tabular [overflow-wrap:anywhere]">
+                      {v === null ? '—' : fmt(v, locale)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-sm leading-5 text-muted">{t('finance.new.sums.note')}</p>
+              {sums.totalDiffers ? (
+                <p className="text-sm leading-5 text-warning" role="status" data-new-invoice-total-differs>
+                  {t('finance.new.sums.differs', {
+                    total: fmt(sums.total ?? 0, locale),
+                    lines: fmt(sums.lines, locale),
+                  })}
+                </p>
+              ) : null}
+            </Card>
           </div>
 
           {saved ? <LastSaved key={`${saved.ref}|${saved.created}`} saved={saved} /> : null}
@@ -562,17 +840,50 @@ function NewInvoiceForm({ today, lists }: { today: string; lists: Lists }) {
           className="flex flex-wrap items-center justify-end gap-2 @min-[640px]:col-start-2 @min-[640px]:row-start-1 @max-[639px]:sticky @max-[639px]:bottom-3 @max-[639px]:z-20 @max-[639px]:rounded-xl @max-[639px]:border @max-[639px]:border-border @max-[639px]:bg-raised @max-[639px]:p-3 @max-[639px]:shadow-2"
           data-new-invoice-actions
         >
-          <Button variant="ghost" type="button" onClick={() => router.push('/finance')}>
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={() => router.push(editing ? '/finance?tab=ledger' : '/finance')}
+          >
             {t('common.cancel')}
           </Button>
-          <Button variant="secondary" type="button" disabled={busy} onClick={() => void save(true)} data-save-new>
-            {t('finance.new.saveNew')}
-          </Button>
+          {editing ? (
+            <Button
+              variant="danger"
+              type="button"
+              disabled={busy}
+              onClick={() => setRemoving(true)}
+              data-remove-invoice
+            >
+              <Trash2 aria-hidden="true" />
+              {t('finance.edit.remove')}
+            </Button>
+          ) : (
+            <Button variant="secondary" type="button" disabled={busy} onClick={() => void save(true)} data-save-new>
+              {t('finance.new.saveNew')}
+            </Button>
+          )}
           <Button variant="primary" type="submit" disabled={busy} data-save>
             {t('common.save')}
           </Button>
         </div>
       </form>
+      {editing ? (
+        <ReasonDialog
+          open={removing}
+          onOpenChange={setRemoving}
+          title={t('finance.edit.removeTitle', { ref: editing.ref })}
+          body={t('finance.edit.removeBody')}
+          destructive
+          words={{
+            reason: t('finance.ledger.reasonRequired'),
+            save: t('finance.edit.remove'),
+            cancel: t('common.cancel'),
+            reasonRequired: t('errors.common.reason_required'),
+          }}
+          onSave={removeInvoice}
+        />
+      ) : null}
     </div>
   );
 }
@@ -616,7 +927,10 @@ type Unit = {
 };
 type Read = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; units: Unit[] };
 
-type SavedRead = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; record: SavedInvoice | null };
+type SavedRead =
+  | { status: 'loading' }
+  | { status: 'failed' }
+  | { status: 'ready'; record: SavedInvoice | null; card: InvoiceCard | null };
 
 /**
  * The last-saved indicator (F185): the invoice the reader saved last, as the database holds it — transaction number,
@@ -632,8 +946,16 @@ function SavedRecord({ turn }: { turn: number }) {
   useEffect(() => {
     let live = true;
     rpc('finance_last_saved', {})
-      .then((answer) => {
-        if (live) setRead({ status: 'ready', record: savedInvoiceOf(answer) });
+      .then(async (answer) => {
+        const record = savedInvoiceOf(answer);
+        // Landing 63 (A2, A3): the same record's partner, customer and expenses, read back — a card that cannot be
+        // read costs only those lines, never the record itself
+        const card = record?.invoiceId
+          ? await rpc('finance_invoice_card', { p_invoice: record.invoiceId })
+              .then(invoiceCardOf)
+              .catch(() => null)
+          : null;
+        if (live) setRead({ status: 'ready', record, card });
       })
       .catch(() => {
         if (live) setRead({ status: 'failed' });
@@ -662,6 +984,21 @@ function SavedRecord({ turn }: { turn: number }) {
     ['paid', t('finance.number.paid'), day(r.paid)],
     ['total', t('finance.number.total'), r.total === null ? '—' : fmt(r.total, locale)],
   ];
+  const c = read.card;
+  const partner = c?.partner
+    ? locale === 'ar' && c.partner.trade_name_ar
+      ? c.partner.trade_name_ar
+      : c.partner.trade_name_en
+    : null;
+  // A2: the expenses saved with it — the approved part is its cost, the rest still waits; never part of the total
+  const more: [string, string, ReactNode][] = c
+    ? [
+        ['partner', t('finance.new.partner'), partner ?? t('finance.ledger.noPartner')],
+        ['customer', t('finance.new.name'), c.customerName ?? '—'],
+        ['cost', t('finance.new.sums.cost'), c.sums.approved === null ? '—' : fmt(c.sums.approved, locale)],
+        ['waiting', t('finance.new.sums.waiting'), c.sums.waiting === null ? '—' : fmt(c.sums.waiting, locale)],
+      ]
+    : [];
   return (
     <section
       className="@container flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-raised p-4 shadow-1 sm:p-5"
@@ -674,9 +1011,20 @@ function SavedRecord({ turn }: { turn: number }) {
         <StatusChip tone={savedCounts(r) ? 'success' : 'warning'}>
           {savedCounts(r) ? t('finance.new.savedCounts') : t('finance.new.savedWaits')}
         </StatusChip>
+        {/* A4: the saved invoice opens to be changed or removed */}
+        {c?.mayEdit ? (
+          <Link
+            href={`/finance/invoice/${c.id}`}
+            className="ms-auto inline-flex min-h-6 items-center gap-1 text-sm font-medium text-link underline decoration-border-strong underline-offset-[3px] hover:decoration-current max-sm:min-h-11"
+            data-last-saved-edit
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            {t('finance.edit.open')}
+          </Link>
+        ) : null}
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[560px]:grid-cols-5">
-        {facts.map(([k, label, value]) => (
+        {[...facts, ...more].map(([k, label, value]) => (
           <div key={k} className="flex min-w-0 flex-col gap-1" data-saved-fact={k}>
             <dt className="text-xs text-muted">{label}</dt>
             <dd className="font-data text-base font-medium text-strong tabular [overflow-wrap:anywhere]">{value}</dd>

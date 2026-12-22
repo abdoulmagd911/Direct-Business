@@ -1606,6 +1606,7 @@
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
+      "entry_negative_amounts": "Allow an amount below zero on an invoice, a line or an expense typed by hand",
       "collection_due_days": "Days after issue an invoice with no due date of its own is due",
       "quiet_client_days": "Days without a fully paid invoice before a partner counts as quiet",
       "revenue_definition": "What Commercial revenue counts: its basis, services, partner types and whether commissions count",
@@ -2929,7 +2930,10 @@
       "commission_needs_type": "Say which commission it is",
       "commission_needs_proof": "A commission needs its proof",
       "edit_at_transaction_level": "A monthly invoice is not edited or removed by hand: change its transactions ({detail})",
-      "own_clients_only": "You add and change Finance entries for your own clients only ({detail})"
+      "own_clients_only": "You add and change Finance entries for your own clients only ({detail})",
+      "amount_negative": "An amount cannot be below zero.",
+      "partner_differs": "This invoice's Client ID or email belongs to another partner ({detail}). Change it, or pick that partner. Nothing was saved.",
+      "partner_unclear": "This invoice's Client ID or email matches more than one partner, or a person. Check them. Nothing was saved."
     },
     "wrap_up": {
       "choice_invalid": "Choose Tomorrow, Next week, Drop or Done",
@@ -3828,7 +3832,9 @@
       "saveNew": "Save + new",
       "saved": "{ref} saved",
       "customer": "Customer",
+      "partner": "Partner",
       "clientId": "Client ID",
+      "clientIdNone": "No Client ID",
       "name": "Name",
       "email": "Email",
       "lines": "Lines",
@@ -3850,7 +3856,8 @@
         "required": "Required",
         "invalid": "Not valid",
         "too_long": "Too long",
-        "used": "Already used"
+        "used": "Already used",
+        "negative": "Cannot be below zero"
       },
       "lists": "The word lists",
       "lastSaved": "Last saved",
@@ -3861,7 +3868,19 @@
       "commissionType": "Which commission",
       "commissionNone": "Not a commission",
       "commissionProof": "Proof",
-      "commissionReason": "Named when the commission was typed"
+      "commissionReason": "Named when the commission was typed",
+      "partnerPicked": "This invoice is saved under {name}, or not saved at all.",
+      "partnerNone": "No partner picked. Without one, this invoice is kept under “No partner” unless its Client ID or email is a partner's.",
+      "partnerReason": "Picked when the invoice was typed",
+      "sums": {
+        "title": "What is typed adds up to",
+        "lines": "Lines",
+        "cost": "Cost (approved expenses)",
+        "waiting": "Expenses not approved yet",
+        "note": "An expense is cost. It is never added to the invoice total, and it counts once it is approved. What counts is shown after the save.",
+        "differs": "The total typed ({total}) is not what the lines add up to ({lines}).",
+        "approved": "Approved expenses"
+      }
     },
     "notImported": "Not imported yet. The figures appear here after the first Payments import.",
     "periodEmpty": "Nothing in this period ({from} – {to}).",
@@ -3970,6 +3989,20 @@
       },
       "total": "{count, plural, one {# row} other {# rows}} · SAR {amount}",
       "truncated": "The list is cut at 500 rows; the totals count them all."
+    },
+    "edit": {
+      "pageTitle": "Edit invoice",
+      "title": "Edit invoice {ref}",
+      "open": "Edit",
+      "openRow": "Edit invoice {ref}",
+      "saved": "{ref} changed",
+      "removed": "{ref} removed",
+      "remove": "Remove invoice",
+      "removeTitle": "Remove invoice {ref}?",
+      "removeBody": "The invoice, its lines and its expenses leave every figure. Nothing is deleted: it is archived with your reason, and Undo brings it back.",
+      "reason": "Changed on the edit screen",
+      "notFound": "This invoice is not here. It may have been removed.",
+      "notYours": "You cannot change this invoice: it is another person's client's, or a monthly invoice, which is changed at its transactions."
     }
   },
   "import": {
