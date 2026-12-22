@@ -10,6 +10,7 @@ import { DataState } from '@/ui/DataState';
 import { PageHeader } from '@/ui/PageHeader';
 import { Select } from '@/ui/Select';
 import { sectionsOf, type AppraisalEvidence as Evidence, type AppraisalPerson } from '../types';
+import { AppraisalTabs } from './AppraisalTabs';
 
 const day = (d: string, locale: 'en' | 'ar') =>
   formatDate(`${d}T12:00:00+03:00`, locale, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -55,6 +56,7 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
           </span>
         }
       />
+      <AppraisalTabs value="evidence" />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div className="flex items-center gap-2" role="group" aria-label={t('cycle')} data-appraisal-cycles>
           <span className="text-sm text-muted">{t('cycle')}</span>

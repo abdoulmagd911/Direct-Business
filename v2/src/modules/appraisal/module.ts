@@ -11,6 +11,8 @@ export default defineModule({
       icon: 'clipboard-check',
       nav: { group: 'main', order: 100, tier: 'manage' },
       defaults: { admin: 'full', head: 'own', manager: 'own', member: 'own' },
+      // Landing 62c: the evidence view and the scoring screens are real, so the page shows in the menu (QA3-002)
+      built: true,
     },
   ],
   entities: [

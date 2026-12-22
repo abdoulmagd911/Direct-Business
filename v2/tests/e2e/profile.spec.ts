@@ -45,6 +45,7 @@ test('a team member edits their profile and sees it at once; Settings refuses th
     'Achievements',
     'Reports',
     'Discount codes',
+    'Appraisal',
   ]);
   await expect(
     page.getByRole('option', { name: 'Finance', exact: true }),

@@ -32,7 +32,7 @@ const keys = (m: Me) => navFor(m).map((e) => e.page);
 describe('the menu (V238)', () => {
   it('shows a member every page their access opens, in order — Finance and KPIs included', () => {
     const member = me('member', everywhere('own', { pipeline: 'none', overview: 'none', activity: 'none' }));
-    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'finance', 'kpis', 'reports']);
+    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'finance', 'kpis', 'reports', 'appraisal']);
   });
 
   it('shows no page the access closes, whatever the role', () => {
@@ -57,12 +57,14 @@ describe('the menu (V238)', () => {
       'finance',
       'kpis',
       'reports',
+      'appraisal',
       'activity',
     ]);
   });
 
   it('never shows a page whose screen is not built, to any role, in the menu, the bar, More or Ctrl K (QA3-002)', () => {
-    const unbuilt = ['overview', 'pipeline', 'projects', 'appraisal'];
+    // Appraisal left this list with Landing 62c: its evidence view and scoring screens are built
+    const unbuilt = ['overview', 'pipeline', 'projects'];
     for (const [role, admin] of [
       ['admin', true],
       ['head', false],
