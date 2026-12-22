@@ -847,7 +847,7 @@ test('e · Finance loads every block on the first try; one Provisional amount in
     await openFinanceTab(desk, 'Ledger');
     const byCompany = desk.locator('[data-finance-by-company]');
     await expect(byCompany, 'the section Income by company is on the page').toBeVisible();
-    await expect(byCompany, 'the section is headed Income by company').toContainText('Income by company');
+    await expect(byCompany, 'the section is headed Income by partner').toContainText('Income by partner');
     expect(
       await byCompany.evaluate((e) => e.id === 'finance-company' || !!e.closest('#finance-company')),
       'Income by company has its address (#finance-company)',

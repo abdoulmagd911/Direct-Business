@@ -898,8 +898,8 @@ function StripFigure({
       >
         <span className="text-sm leading-[18px] text-muted">{label}</span>
         <span className="font-display text-xl font-semibold leading-7 text-muted">
-          {t('finance.ledger.noCost')}
-          <small className="ms-1 font-ui text-sm font-medium text-muted" data-not-known>
+          {t('finance.ledger.noCost')}{' '}
+          <small className="font-ui text-sm font-medium text-muted" data-not-known>
             {t('finance.ledger.notKnown')}
           </small>
         </span>
@@ -914,8 +914,8 @@ function StripFigure({
           tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : 'text-strong',
         )}
       >
-        {formatMoney(value, locale)}
-        <small className="ms-1 font-ui text-sm font-medium text-muted">{t('finance.sar')}</small>
+        {formatMoney(value, locale)}{' '}
+        <small className="font-ui text-sm font-medium text-muted">{t('finance.sar')}</small>
       </span>
     </span>
   );

@@ -2933,7 +2933,8 @@
       "own_clients_only": "You add and change Finance entries for your own clients only ({detail})",
       "amount_negative": "An amount cannot be below zero.",
       "partner_differs": "This invoice's Client ID or email belongs to another partner ({detail}). Change it, or pick that partner. Nothing was saved.",
-      "partner_unclear": "This invoice's Client ID or email matches more than one partner, or a person. Check them. Nothing was saved."
+      "partner_unclear": "This invoice's Client ID or email matches more than one partner, or a person. Check them. Nothing was saved.",
+      "client_id_not_a_number": "A Client ID is a number: “{detail}” is not one"
     },
     "wrap_up": {
       "choice_invalid": "Choose Tomorrow, Next week, Drop or Done",
@@ -3707,6 +3708,7 @@
       "allCompanies": "All partners",
       "noPartner": "No partner",
       "clientId": "Client ID",
+      "clientIdNotNumber": "A Client ID is a number",
       "kind": "Invoice type",
       "allKinds": "All types",
       "code": "Discount code",
@@ -3795,7 +3797,7 @@
         "product": "Service",
         "partner": "Partner"
       },
-      "byCompany": "Income by company",
+      "byCompany": "Income by partner",
       "deal": {
         "filterLabel": "Deal type",
         "type": {
@@ -3904,6 +3906,7 @@
     },
     "counted": {
       "title": "Is it counted?",
+      "filtered": "Same filters as the ledger",
       "failed": "The counted table",
       "empty": "Nothing recorded in this period.",
       "month": "Month",

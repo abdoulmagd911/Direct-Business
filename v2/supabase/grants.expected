@@ -115,6 +115,7 @@ function api.finance_commission_set(p_invoice uuid, p_type text, p_proof text, p
 function api.finance_company_not_counted(p_partner uuid, p_from date, p_to date) execute authenticated
 function api.finance_contract_payments(p_contract uuid, p_grain text) execute authenticated
 function api.finance_counted_by_month(p_from date, p_to date) execute authenticated
+function api.finance_counted_by_month_filtered(p_from date, p_to date, p_partner uuid, p_client_id text, p_kind text, p_code text) execute authenticated
 function api.finance_credit_limit() execute authenticated
 function api.finance_credit_limit_set(p_amount numeric, p_reason text) execute authenticated
 function api.finance_days_to_pay(p_partner uuid, p_from date, p_to date) execute authenticated
@@ -489,6 +490,7 @@ function finance.commission_set(p_invoice uuid, p_type text, p_proof text, p_rea
 function finance.company_not_counted(p_partner uuid, p_from date, p_to date) execute authenticated
 function finance.contract_payments(p_contract uuid, p_grain text) execute authenticated
 function finance.counted_by_month(p_from date, p_to date) execute authenticated
+function finance.counted_by_month_filtered(p_from date, p_to date, p_partner uuid, p_client_id text, p_kind text, p_code text) execute authenticated
 function finance.credit_limit() execute authenticated
 function finance.credit_limit_set(p_amount numeric, p_reason text) execute authenticated
 function finance.days_to_pay(p_partner uuid, p_from date, p_to date) execute authenticated
