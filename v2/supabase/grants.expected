@@ -78,6 +78,7 @@ function api.codes_attribution_remove(p_id uuid, p_reason text) execute authenti
 function api.codes_by_company() execute authenticated
 function api.codes_detail(p_code uuid) execute authenticated
 function api.codes_list() execute authenticated
+function api.codes_reasons(p_code uuid) execute authenticated
 function api.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[]) execute authenticated
 function api.comment_answer(p_id uuid, p_answer text) execute authenticated
 function api.comment_decide(p_id uuid, p_on boolean) execute authenticated
@@ -481,6 +482,7 @@ function finance.code_use_remove(p_id uuid, p_reason text) execute authenticated
 function finance.codes_by_company() execute authenticated
 function finance.codes_detail(p_code uuid) execute authenticated
 function finance.codes_list() execute authenticated
+function finance.codes_reasons(p_code uuid) execute authenticated
 function finance.commission_set(p_invoice uuid, p_type text, p_proof text, p_reason text) execute authenticated
 function finance.company_not_counted(p_partner uuid, p_from date, p_to date) execute authenticated
 function finance.contract_payments(p_contract uuid, p_grain text) execute authenticated

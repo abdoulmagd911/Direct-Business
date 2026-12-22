@@ -200,6 +200,7 @@ export type Database = {
       codes_by_company: { Args: Record<PropertyKey, never>; Returns: Json };
       codes_detail: { Args: { p_code: string }; Returns: Json };
       codes_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      codes_reasons: { Args: { p_code: string }; Returns: Json };
       comment_add: {
         Args: {
           p_asked_to?: string;

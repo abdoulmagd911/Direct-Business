@@ -53,6 +53,8 @@ import {
   ARCHIVED_PICK,
   addressOf,
   emptyFilters as empty,
+  sortText,
+  sortingOf,
   statusPicks,
   withSearch,
   withStatusPicks,
@@ -151,9 +153,19 @@ export function PartnersList({
   const canBulk = canAssign || canAssignOwn;
   const people = Object.fromEntries(org.people.map((p) => [p.id, p]));
   const [selected, setSelected] = useState<RowSelectionState>({});
-  // FIX-01: the table's sort and which columns show live in this list's state, so the team can change them; the
-  // sort is not in the address (a gap: refresh drops it — see the landing report).
-  const [sorting, setSorting] = useState<SortingState>([]);
+  // FIX-01: the table's sort and which columns show live in this list's state, so the team can change them.
+  // Landing 66 (F-01): the sort rides the address too (`?sort=owner_id.desc`), so Back from a record, a refresh, a
+  // shared link and a saved view all keep it — it was in this state alone, and going into a record and back lost it.
+  // It is read from the address the browser holds (not the server's render: a list restored by Back is the page as it
+  // was first drawn), and written there without a new read or a new step in the history: sorting is done here, on
+  // the rows already read.
+  const sortInAddress = sortText(sortingOf(useSearchParams().get('sort') ?? filters.sort));
+  const [sorting, setSortingState] = useState<SortingState>(() => sortingOf(sortInAddress));
+  const [seenSort, setSeenSort] = useState(sortInAddress);
+  if (sortInAddress !== seenSort) {
+    setSeenSort(sortInAddress);
+    setSortingState(sortingOf(sortInAddress));
+  }
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   // Landing 31: the table draws the columns its own place has room for (the drawer beside it may be open or folded);
   // a column there is no room for is hidden whatever the chooser says, and under a table's width the rows are cards.
@@ -191,7 +203,14 @@ export function PartnersList({
     if (!navStartedTo(to)) return;
     startMove(() => router.push(to));
   };
-  const go = (f: ListFilters) => move(addressOf(base, f));
+  // The filters with the order the table is in now (F-01): what every address built from this list carries, so a
+  // chip, a card, a search or a saved view never resets the sort.
+  const filtersNow: ListFilters = { ...filters, sort: sortText(sorting) };
+  const go = (f: ListFilters, sort = filtersNow.sort) => move(addressOf(base, { ...f, sort }));
+  const setSorting = (next: SortingState) => {
+    setSortingState(next);
+    window.history.replaceState(window.history.state, '', addressOf(base, { ...filters, sort: sortText(next) }));
+  };
   const set = (patch: Partial<ListFilters>) => go({ ...filters, ...patch, view: '' });
   const open = (id: string) => move(`${base}/${id}`);
   const reread = () => startMove(() => router.refresh());
@@ -219,7 +238,9 @@ export function PartnersList({
     if (v.key === 'all') return go({ ...empty(), view: '' });
     if (v.key.startsWith('type:')) return go({ ...empty(), types: [v.key.slice(5)] });
     const f = (v.query ?? {}) as Partial<ListFilters>;
-    go({ ...empty(), ...f, view: v.key });
+    // a saved view opens in the order it was saved in; one saved before the sort was kept opens in the order on screen
+    const saved = sortText(sortingOf(typeof f.sort === 'string' ? f.sort : ''));
+    go({ ...empty(), ...f, view: v.key }, saved || filtersNow.sort);
   };
 
   const rows = answer?.rows ?? [];
@@ -417,8 +438,8 @@ export function PartnersList({
       {tabs}
       {showCards ? (
         <>
-          <KpiCards base={base} side={side} filters={filters} counts={counts} />
-          <PhoneChips base={base} filters={filters} counts={counts} />
+          <KpiCards base={base} side={side} filters={filtersNow} counts={counts} />
+          <PhoneChips base={base} filters={filtersNow} counts={counts} />
         </>
       ) : null}
       <SavedViewsBar
@@ -426,7 +447,7 @@ export function PartnersList({
         // on a phone the three chips above are the fixed views (the 13 Nov board); the type is under Filter
         fixed={phone ? [] : fixedViews}
         current={currentView}
-        query={{ ...filters, view: undefined } as unknown as Record<string, unknown>}
+        query={{ ...filtersNow, view: undefined } as unknown as Record<string, unknown>}
         onOpen={openView}
         canShare={full}
       />

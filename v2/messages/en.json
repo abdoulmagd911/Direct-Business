@@ -862,7 +862,8 @@
         "included": "Row included",
         "toggleReason": "Reason (required)",
         "countedAction": "Counted?",
-        "listRule": "Excluded by a list rule — change it in Settings → Finance"
+        "listRule": "Excluded by a list rule — change it in Settings → Finance",
+        "openInvoice": "Open invoice {number} in Finance"
       },
       "addUse": {
         "invoiceNumber": "Invoice number",
@@ -3156,7 +3157,6 @@
       "history": "History"
     },
     "companyFiles": {
-      "title": "Partner files",
       "allFiles": "All files",
       "none": "No files yet",
       "kind": "Kind",
@@ -3180,7 +3180,11 @@
       "pending": "Upload not finished",
       "notStored": "Not uploaded yet",
       "size": "Size",
-      "addedOn": "Added {date}"
+      "addedOn": "Added {date}",
+      "titleBySide": {
+        "client": "Partner files",
+        "supplier_partner": "Supplier files"
+      }
     },
     "companyCodes": {
       "title": "Discount codes",
@@ -3449,7 +3453,8 @@
       "phone": "Phone",
       "sides": "Belongs to",
       "primary": "Primary contact",
-      "removeTitle": "Remove {name}?"
+      "removeTitle": "Remove {name}?",
+      "removePrimaryBody": "{name} is the primary contact. Once removed, the contact added first among the others becomes the primary one. You can undo this from the toast."
     },
     "reference": {
       "title": "Direct references",

@@ -3,7 +3,8 @@ import { requireMe } from '@/core/auth/require-me';
 import { failureRef, readAgain } from '@/core/db/read-again';
 import { serverRpc } from '@/core/db/server-rpc';
 import { CodesScreen } from '@/modules/codes/screens/CodesScreen';
-import type { CodeDetail, CompanyCodeRow, CodeRow, PartnerOption } from '@/modules/codes/types';
+import type { CodeDetail, CodeReasons, CompanyCodeRow, CodeRow, PartnerOption } from '@/modules/codes/types';
+import { nameOf, type OrgAnswer } from '@/modules/org/types';
 import { tradeName, type PartnersAnswer } from '@/modules/partners/types';
 import type { RecordFile } from '@/ui/record/FilesSection';
 import { Page } from '@/ui/shell/Page';
@@ -30,7 +31,7 @@ export default async function CodesPage({
   const codeId = rawCode && UUID.test(rawCode) ? rawCode : null;
   // Landing 28: the detail's failure keeps its kind and code, so a failed detail says what failed.
   const detailFailure: { ref: string | null } = { ref: null };
-  const [rows, companies, detail, clients, files] = await Promise.all([
+  const [rows, companies, detail, clients, files, reasons, org] = await Promise.all([
     level === 'none' ? null : readAgain(() => serverRpc('codes_list', {}) as Promise<unknown>),
     level === 'none' ? null : readAgain(() => serverRpc('codes_by_company', {}) as Promise<unknown>),
     level === 'none' || !codeId
@@ -46,8 +47,15 @@ export default async function CodesPage({
     // 'identifier': the id is a partner.identifier row, and the codes-level carve-out in 20261109000000 lets a
     // codes reader see it (F157 — 'campaign_code' is the short-trial code table, which never holds it).
     level === 'none' || !codeId ? null : readAgain(() => serverRpc('files', { p_entity: 'identifier', p_id: codeId })),
+    // Landing 66 (F-12): the reasons behind the code's recorded uses and partners, and the people to name beside
+    // them. Each is a read of its own beside the detail: when one does not answer, the page draws without that line.
+    level === 'none' || !codeId ? null : readAgain(() => serverRpc('codes_reasons', { p_code: codeId })),
+    level === 'none' || !codeId
+      ? null
+      : readAgain(() => serverRpc('org', {} as never) as unknown as Promise<OrgAnswer>),
   ]);
   const lang = (await getLocale()) as 'en' | 'ar';
+  const people = Object.fromEntries(((org as OrgAnswer | null)?.people ?? []).map((p) => [p.id, nameOf(p, lang)]));
   const partners: PartnerOption[] = ((clients as PartnersAnswer | null)?.rows ?? []).map((p) => ({
     id: p.id,
     name: tradeName(p, lang),
@@ -67,6 +75,9 @@ export default async function CodesPage({
         companiesFailed={level !== 'none' && companies === null}
         files={(files as RecordFile[] | null) ?? null}
         filesFailed={level !== 'none' && codeId !== null && files === null}
+        reasons={(reasons as CodeReasons | null) ?? null}
+        people={people}
+        financeOpen={(me.levels.finance ?? 'none') !== 'none'}
       />
     </Page>
   );

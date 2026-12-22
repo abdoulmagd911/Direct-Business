@@ -208,7 +208,9 @@ describe('a code as its own page in the Finance look', () => {
     expect(q('[data-codes-detail] h1')!.textContent).toBe('MADEUP10');
     expect(q('[data-code-partner]')!.textContent).toBe('Made-up Travel');
     expect(q('[data-code-validity]')!.textContent).toBe('From 1 Nov 2026');
-    expect((q('[data-code-finance-link]') as HTMLAnchorElement).getAttribute('href')).toBe('/finance?code=MADEUP10');
+    // Landing 66 (F-10): the link is offered to a reader of Finance (this draw is not one) and opens the Ledger tab —
+    // tests/unit/codes/landing-66-a-code-links-to-its-invoices-and-says-why.test.tsx
+    expect(q('[data-code-finance-link]'), 'no link into Finance for a reader with no level there').toBeNull();
   });
 
   it('shows its totals as five cards, what was collected in the Revenue green, an empty total as a dash', async () => {

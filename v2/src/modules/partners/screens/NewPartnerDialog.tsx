@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import type { Me } from '@/core/auth/me';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
-import { bannedIn } from '@/core/words/banned';
 import type { PartnerRef } from '@/modules/my-day/types';
 import { nameOf as personName, type OrgAnswer } from '@/modules/org/types';
 import { Button } from '@/ui/Button';
@@ -15,6 +14,7 @@ import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { nameOf, type ListEntry, type Side } from '../types';
+import { NO_TIER } from '../tier-choice';
 
 /**
  * New partner / New supplier (V149: api.partner_create with one side — type required, tier, owner; the owner
@@ -77,8 +77,9 @@ export function NewPartnerDialog({
     };
   }, [term]);
   const dupes = term.length >= 2 && found.term === term ? found.hits : [];
-  const banned = bannedIn(f.trade_name_en) ?? bannedIn(f.trade_name_ar);
-  const ok = !banned && f.trade_name_en.trim().length > 0 && !!f.type;
+  // Landing 66 (F-05): an organisation's name is its own, never the app's wording — it is not asked for the names the
+  // app never says (see EditPartnerDialog).
+  const ok = f.trade_name_en.trim().length > 0 && !!f.type;
   const save = async () => {
     setBusy(true);
     await command(
@@ -131,12 +132,7 @@ export function NewPartnerDialog({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2" data-partner-form>
-        <Field
-          label={t('partners.fields.tradeNameEn')}
-          required={t('common.required')}
-          className="sm:col-span-2"
-          error={banned ? t('settings.list.banned', { word: banned }) : undefined}
-        >
+        <Field label={t('partners.fields.tradeNameEn')} required={t('common.required')} className="sm:col-span-2">
           {(p) => (
             <Input
               {...p}
@@ -190,10 +186,13 @@ export function NewPartnerDialog({
             {(p) => (
               <Select
                 {...p}
-                value={f.tier}
-                onValueChange={(v) => setF({ ...f, tier: v })}
-                placeholder={t('common.none')}
-                options={tiers.map((x) => ({ value: x.key, label: nameOf(x, locale) }))}
+                // Landing 66 (F-06): "None" is a choice of its own — a tier picked by mistake is taken off again
+                value={f.tier || NO_TIER}
+                onValueChange={(v) => setF({ ...f, tier: v === NO_TIER ? '' : v })}
+                options={[
+                  { value: NO_TIER, label: t('common.none') },
+                  ...tiers.map((x) => ({ value: x.key, label: nameOf(x, locale) })),
+                ]}
               />
             )}
           </Field>

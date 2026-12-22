@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { command, type ConflictField } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { formatStoredDate } from '@/core/i18n/format';
-import { bannedIn } from '@/core/words/banned';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
@@ -82,7 +81,10 @@ export function EditPartnerDialog({
     setF(read(card));
   }
   const [busy, setBusy] = useState(false);
-  const banned = bannedIn(String(f.trade_name_en)) ?? bannedIn(String(f.trade_name_ar));
+  // Landing 66 (F-05): an organisation's name is its own, never the app's wording. The names the app never says on
+  // its screens (V59) were asked of the trade name here, so a record already named "… Company" could not be saved at
+  // all: the name it came with failed the check and Save stayed off whatever was changed. The database never refused
+  // such a name, and Settings lists "company" among the ordinary words of a name (partner.name_stop_words).
   const labels: Record<Key, string> = {
     trade_name_en: t('partners.fields.tradeNameEn'),
     trade_name_ar: t('partners.fields.tradeNameAr'),
@@ -184,7 +186,7 @@ export function EditPartnerDialog({
           <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
-            disabled={!!banned || !String(f.trade_name_en).trim()}
+            disabled={!String(f.trade_name_en).trim()}
             loading={busy}
             onClick={() => void save()}
             data-partner-edit-save
@@ -195,7 +197,7 @@ export function EditPartnerDialog({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2" data-partner-edit-form>
-        <Field label={labels.trade_name_en} error={banned ? t('settings.list.banned', { word: banned }) : undefined}>
+        <Field label={labels.trade_name_en}>
           {(p) => (
             <Input
               {...p}

@@ -862,7 +862,8 @@
         "included": "عاد السطر إلى الاحتساب",
         "toggleReason": "السبب (مطلوب)",
         "countedAction": "محتسب؟",
-        "listRule": "مستبعد بقاعدة من القوائم — غيّرها من الإعدادات ← المالية"
+        "listRule": "مستبعد بقاعدة من القوائم — غيّرها من الإعدادات ← المالية",
+        "openInvoice": "فتح الفاتورة {number} في المالية"
       },
       "addUse": {
         "invoiceNumber": "رقم الفاتورة",
@@ -2997,7 +2998,6 @@
       "history": "السجل"
     },
     "companyFiles": {
-      "title": "ملفات الشريك",
       "allFiles": "كل الملفات",
       "none": "لا ملفات بعد",
       "kind": "النوع",
@@ -3021,7 +3021,11 @@
       "pending": "الرفع لم يكتمل",
       "notStored": "لم يُرفع بعد",
       "size": "الحجم",
-      "addedOn": "أُضيف {date}"
+      "addedOn": "أُضيف {date}",
+      "titleBySide": {
+        "client": "ملفات الشريك",
+        "supplier_partner": "ملفات المورد"
+      }
     },
     "companyCodes": {
       "title": "أكواد الخصم",
@@ -3290,7 +3294,8 @@
       "phone": "الهاتف",
       "sides": "يتبع",
       "primary": "جهة الاتصال الأساسية",
-      "removeTitle": "إزالة {name}؟"
+      "removeTitle": "إزالة {name}؟",
+      "removePrimaryBody": "{name} هو جهة الاتصال الأساسية. بعد إزالته تصبح أقدم جهة اتصال باقية هي الأساسية. يمكنك التراجع من التنبيه."
     },
     "reference": {
       "title": "مراجع دايركت",

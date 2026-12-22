@@ -40,6 +40,7 @@ const FILE_KINDS = [
  *  Settings applies; a kind missing from the live list simply asks for no review date. */
 export function FilesSection({
   partnerId,
+  side = 'client',
   files,
   mayWrite,
   onDone,
@@ -47,6 +48,8 @@ export function FilesSection({
   hiddenFiles,
 }: {
   partnerId: string;
+  /** The side the record is open on (Landing 66, F-07): the heading says whose files these are in that side's word. */
+  side?: Side;
   files: CompanyFile[] | null;
   mayWrite: boolean;
   onDone: () => void;
@@ -68,7 +71,7 @@ export function FilesSection({
       files={files}
       mayWrite={mayWrite}
       onDone={onDone}
-      title={t('partners.companyFiles.title')}
+      title={t(`partners.companyFiles.titleBySide.${side}`)}
       // the link opens this organisation's files in All files; no line under the title (it read "Every partner's
       // files, in one place" above this one organisation's files, which it is not — V11, no hint text)
       allFilesHref={`/files?company=${partnerId}`}

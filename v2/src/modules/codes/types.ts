@@ -88,3 +88,18 @@ export type CompanyCodeRow = {
 };
 
 export type PartnerOption = { id: string; name: string };
+
+/**
+ * What api.codes_reasons answers (Landing 66, F-12): the reason typed with each recorded use and with each partner
+ * the code is shown under, who recorded it and when. A use the promo import recorded carries no reason.
+ */
+export type CodeReasons = {
+  uses: {
+    use_id: string;
+    reason: string | null;
+    source: 'promo' | 'manual';
+    recorded_by: string | null;
+    recorded_at: string | null;
+  }[];
+  attributions: { id: string; reason: string | null; recorded_by: string | null; recorded_at: string | null }[];
+};
