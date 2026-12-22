@@ -72,7 +72,17 @@ Migration `20261223060000_partner_primary_contact_tier_cleared_code_reasons.sql`
 
 ## Verification (the builder's machine — a cloud container, plain Postgres 16, made-up data)
 
-See the pull request for the counts of this head.
+| Check | Result |
+| --- | --- |
+| Base equals `v2/main` (`04055fa`) before editing | yes |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
+| Unit tests (`pnpm test`) | 2,063 passed, 0 failed (270 files; 2,028 before + 35) |
+| SQL suite, a fresh database from zero, plain Postgres 16 | 406 passed, 0 failed (403 before + `CON-01`, `SIDE-03`, `CODE-04`) |
+| Sabotage — unit, check and lint: every one this change could have broken (`--changed-since v2/main`), the 18 new ones among them | 219 sabotages, 221 target runs, all red as they must be |
+| Sabotage — SQL: the 5 new ones | all red as they must be |
+| Browser test and its 5 sabotages | **written, not run here** — they need the Supabase stack, which was not this builder's to start on the shared machine. The automatic checks on GitHub run them. |
+| `database.types.ts` against the generator | **not run here** (the generator needs the stack): `codes_reasons` was added by hand in the generator's form. GitHub's "types match the migrations" check decides. |
+| The SQL suite on the Supabase stack, and Supabase's advisors | **not run here** — GitHub runs them. |
 
 ## Live checks, after it is live — for Rocky (one step at a time; cancel wherever a dialog opens)
 
