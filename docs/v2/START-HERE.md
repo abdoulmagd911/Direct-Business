@@ -22,29 +22,36 @@ cannot open web addresses, a Claude Code session can read them and answer for it
 
 ## Where things stand
 
-- **Day one is Sunday 18 Oct 2026 (V655, owner 23 Oct); staff access and the test-data reset are separate steps.** Earlier text: **Go-live is postponed (V609).** Day one is the date the owner sets after one combined test round (QA 1 on desktop,
-  QA 2 at phone width, 7–8 Oct) and his go. Until then the team sees a preview the owner shows from his own account
-  (`PREVIEW.md`, his checklist).
-  Day one opens Clients (Suppliers as its tab), My day, Tasks, the Past work grid and achievements to the pilot group —
-  a manager and three to five Commercial members, in English (V517, V605 (6)).
-- **On production now** (`v2/main`): those screens, with Tasks as List, Board and Calendar, Escalate and the team's
-  load (#181, #182), an owner picker for someone in no team (#179, #180), a My day note turned into an achievement
-  (#175), and the fixes from the 7 Oct test round — Task out of the + for someone in no team, every browser tab named,
-  the phone header (#188).
-- **Production's database is up to date** (7 Oct, 21:27 UTC): a change made in production outside the repository on
-  6 Oct (another project's storage folder, left untouched) had stopped the job that applies merged database changes;
-  #191 recorded it, and #183's change was applied. The held database PRs now merge one at a time, #157 first.
-- **Finance is being specified, not built into production yet**: the owner's money rules of 5 Oct are V610–V618 and
-  spec §3.6 (read its first table); builder A builds the tables, the "what counts" view and the Payments export import
-  on a branch; the owner answered Q46–Q48 on 7 Oct (V619–V621); Q49–Q51 stay open in `OPEN-QUESTIONS.md`.
-- **Deferred, not dropped**: Finance and Payments, KPIs beyond achievements, Pipeline, Projects, Overview, Reports,
-  Appraisal, Arabic (V517).
-- **Next after day one**: Stage L — linked records, one file library, one comments feature (V534) — and the
-  organisation as the home of its work (V606). The order and owners: `BUILD-PLAN.md`, "Pilot cut" and "Stage L".
+*Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each change is its landing note in
+`docs/v2/landings/`; the rules are in `DECISIONS.md`.*
+
+- **Production** is `v2/main` on https://www.directksab2b.com (also https://direct-commercial.vercel.app), with the
+  database of project `kimadjvaxgiqzjaukuqg` at 322 migrations. The last landing merged is **62b** (15 Dec).
+- **Built and on production:** My day (notes, ideas, reminders, the week), Tasks (list, board, calendar), Partners
+  and Suppliers, Discount codes, Finance (the invoice import, what counts, the checks), Achievements and KPI pace
+  (Reports), the Activity log, Files, and Settings (organization and access, targets, finance, work).
+- **The appraisal, so far:** a plan is draft, in force or closed and only a plan in force counts (Landing 60, V664);
+  a task shows the idea it came from (Landing 61, V665); the Appraisal page shows a person's dated, evidenced
+  achievements for the 1 April – 31 March cycle to the person, their direct manager and an admin (Landing 62,
+  V666); the appraisal's tables, its one scoring formula, its six steps and the HR export are in the database with no
+  screen yet (Landing 62b, V667).
+- **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
+  62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
+  cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
+  screen, the 2026 plan filled and in force with a Responsible on each KPI, a 2027 plan in draft · the stress-test fix
+  plan of 2 Dec (Landings 63–73; it is written in `egm-fix/FIX-PLAN-2026-12-02.md` on the notes branch
+  `claude/nice-einstein-v6ntng`, draft PR #417) · the Vision board, then the Career view · Pipeline with its funnel,
+  Projects, Overview, numbered monthly and quarterly reports · Arabic from the 271-term list · the test-cleanup list
+  and the hard-reset preparation (no wipe).
+- **Not built yet:** Pipeline, Projects, Overview, the appraisal's screens, numbered reports, and Arabic switched on
+  for everyone (V517).
 - **Data in production is test data** until the go-live wipe, which runs only on the owner's word (V533,
-  `GO-LIVE-RUNBOOK.md`).
-- **What is in flight**: the open pull requests into `v2/main` on GitHub; the latest comments on each say who is on it
-  and what it waits for.
+  `GO-LIVE-RUNBOOK.md`). Changes made to live data outside a landing — the test logins, plan activations, data
+  corrections — are recorded in `BUILD-STATE.md`.
+- **Each landing** is one branch, one push, a pull request into `v2/main`, the full checks green, then used on the
+  live site as the TEST users at desktop and phone width.
+- **Earlier, kept for the record:** day one was set for Sunday 18 Oct 2026 (V655, owner 23 Oct), with staff access and
+  the test-data reset as separate steps; go-live had been postponed before that (V609).
 
 ## The ten rules that matter most
 

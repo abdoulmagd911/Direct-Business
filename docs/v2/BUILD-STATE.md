@@ -3,6 +3,54 @@
 One entry per change, newest first: what was changed, on which records, why, and how to put it back.
 Landings (code and database structure) are in `docs/v2/landings/`; this file is for data corrections on live.
 
+## 2026-12-22 — Record: the TEST Claude logins, the live changes of Landing 60's check, and the Landing 61 check
+
+A record only — nothing here was deleted or put back. Asked for by the owner on 22 Dec ("record … delete nothing").
+
+**1. Three test logins made on live on 15 Dec 2026** (the owner's yes of 15 Dec: "create a dedicated test login on
+live and run the signed-in round as Admin, Member, Viewer"). Each is a `core.person` marked `is_test`, with one
+`core.person_email`, one `core.person_auth` and one `auth.users` row; made in the database directly (no screen makes a
+sign-in for a made-up address). Their passwords are in no file of this repository and no chat.
+
+| Name | Role | Address | Person id |
+|---|---|---|---|
+| TEST Claude Admin | admin | test.claude-admin@example.test | 9a22e200-0217-43fb-baa4-3c567b14ccc3 |
+| TEST Claude Member | member | test.claude-member@example.test | 894035a3-9679-43d0-94f3-b98270ebfa1d |
+| TEST Claude Viewer | viewer | test.claude-viewer@example.test | b532dff3-112d-440e-9970-b2455f3f0504 |
+
+All three are in the Commercial department, with no manager. **To retire them (not done):** Settings → Organization →
+the person → Mark as left, or set `can_sign_in` off on their `core.person_auth` row; the go-live wipe removes them
+with the rest of the test data (`GO-LIVE-RUNBOOK.md`).
+
+**2. Plan activations on 15 Dec 2026** (through the live screen Settings → Targets, as TEST Claude Admin — the step
+Landing 60 needs after it lands: only a plan in force counts in KPI pace, V664):
+
+| Plan | Before | Now | To put back |
+|---|---|---|---|
+| Commercial 2026 (`8ffde035-…`) | draft | **active** (in force) | no button moves a plan back to draft (V664: draft → active → closed → active); leave it |
+| TEST Department 8 Nov 2026 (`c74f8ec5-…`) | draft | **active** — moved draft → active → closed → active while checking the buttons | same |
+
+Commercial 2025 and 2024 and TEST Department 2024 are still draft and were not touched.
+
+**3. Responsible on one KPI, set and cleared on 15 Dec 2026** (Commercial 2026, first KPI row): set to TEST Claude
+Member, then back to "Not set" a second later. One `perf.kpi_responsible` row is left in the bin with reason
+"cleared" (`af08e283-…`); the KPI has no Responsible now, as before.
+
+**4. The Landing 61 check on 22 Dec 2026** (the owner's order of 22 Dec: test data only):
+
+- TEST Claude Member was put on the existing team "TEST Commercial team" (Settings → Organization, as TEST Claude
+  Admin). Before: no team. Why: the app offers "Turn into → Task" only to someone who has a team to work in.
+  To put back: the same screen, Team → "No team".
+- One idea captured on My day as TEST Claude Member: "TEST idea for Landing 61 live check 22 Dec"
+  (`my.note` 1c681817-…, private to its author), then turned into a task from the idea's own page:
+  **TSK-2026-0212**, Not started, no partner.
+- Result (desktop 1440 px and phone 390 px): the task's header shows the chip "From idea · TEST idea for Landing 61
+  live check 22 Dec"; pressing it opens the idea's page. 4 of 4 steps checked (capture, turn into task, chip on the
+  task, chip opens the idea), on both widths.
+
+**What is still open on live from these checks:** the two plans stay active (wanted); the three logins stay; the
+TEST Member stays on the TEST team; the TEST idea and its task TSK-2026-0212 stay.
+
 ## 2026-11-25 — Finance checks: the 30 TEST standalone invoices of 2025 (38 failing → 0)
 
 **Where:** live database (project `kimadjvaxgiqzjaukuqg`), table `finance.tax_invoice` only — the same correction
