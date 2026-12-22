@@ -55,7 +55,8 @@ test('a partner named "… Company" is edited, its tier comes off, and removing 
   await form.getByLabel('City').fill('Made Up City');
   await me.page.locator('[data-partner-edit-save]').click();
   await expect(form, 'the save went through and the dialog closed').toHaveCount(0);
-  await expect(me.page.getByText('Made Up City').first(), 'the record shows what was saved').toBeVisible();
+  const saved = await call<{ city?: string | null }>('partner', { p_id: id });
+  expect(saved.city, 'the change is saved on the record').toBe('Made Up City');
 
   // F-06: the tier comes off through "None"
   await expect(me.page.getByText('Made Up Tier 66').first(), 'the side starts with its tier').toBeVisible();
@@ -150,8 +151,8 @@ test('a code’s page links to its invoices in Finance and says why a use was re
   const ref = `9966${Math.floor(Math.random() * 900000 + 100000)}`;
   const day = today();
   await call('finance_row_add', {
-    p_kind: 'invoice',
-    p_values: {
+    p_table: 'invoice',
+    p_fields: {
       ref,
       kind: 'transaction',
       status: 'Fully Paid',

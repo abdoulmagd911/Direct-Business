@@ -64,7 +64,7 @@ Migration `20261223060000_partner_primary_contact_tier_cleared_code_reasons.sql`
 - **Unit** — three files, 35 tests, English and Arabic:
   `landing-66-a-seeded-partner-saves-a-tier-comes-off-and-the-list-keeps-its-sort`,
   `landing-66-the-list-reads-its-sort-from-the-address-and-writes-it-back`,
-  `landing-66-a-code-links-to-its-invoices-and-says-why`. Sabotages: `tests/sabotage/landing-66.mjs` (18).
+  `landing-66-a-code-links-to-its-invoices-and-says-why`. Sabotages: `tests/sabotage/landing-66.mjs` (19).
 - **Browser** — `tests/e2e/landing-66-partner-records-and-codes.spec.ts` (three tests, one at 375 px), sabotages
   `tests/sabotage/landing-66-e2e.mjs` (5).
 - **One older test follows the change**: `a-code-opens-as-its-own-page-in-the-finance-look` pinned the old
@@ -78,7 +78,7 @@ Migration `20261223060000_partner_primary_contact_tier_cleared_code_reasons.sql`
 | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
 | Unit tests (`pnpm test`) | 2,063 passed, 0 failed (270 files; 2,028 before + 35) |
 | SQL suite, a fresh database from zero, plain Postgres 16 | 406 passed, 0 failed (403 before + `CON-01`, `SIDE-03`, `CODE-04`) |
-| Sabotage — unit, check and lint: every one this change could have broken (`--changed-since v2/main`), the 18 new ones among them | 219 sabotages, 221 target runs, all red as they must be |
+| Sabotage — unit, check and lint: every one this change could have broken (`--changed-since v2/main`), the 19 new ones among them | 220 sabotages, 222 target runs, all red as they must be (219 in one run; the one added after it, on its own) |
 | Sabotage — SQL: the 5 new ones | all red as they must be |
 | Browser test and its 5 sabotages | **written, not run here** — they need the Supabase stack, which was not this builder's to start on the shared machine. The automatic checks on GitHub run them. |
 | `database.types.ts` against the generator | **not run here** (the generator needs the stack): `codes_reasons` was added by hand in the generator's form. GitHub's "types match the migrations" check decides. |

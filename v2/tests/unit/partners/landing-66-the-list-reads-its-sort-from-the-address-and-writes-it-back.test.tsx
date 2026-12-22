@@ -136,6 +136,8 @@ describe('a press on a column writes the order into the address', () => {
     const first = sorted()[0];
     expect(['Owner:ascending', 'Owner:descending']).toContain(first);
     expect(replace).toHaveBeenCalledTimes(1);
+    // the router takes the new address as the page's own only when no state of its own is handed back
+    expect(replace.mock.calls[0]![0], 'the state handed to the browser').toBeNull();
     expect(replace.mock.calls[0]![2]).toBe(address());
     act(() => headerButton('Owner').click());
     expect(sorted()[0], 'the second press turns the order round').not.toBe(first);

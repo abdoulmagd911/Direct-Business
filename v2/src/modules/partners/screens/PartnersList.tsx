@@ -209,7 +209,10 @@ export function PartnersList({
   const go = (f: ListFilters, sort = filtersNow.sort) => move(addressOf(base, { ...f, sort }));
   const setSorting = (next: SortingState) => {
     setSortingState(next);
-    window.history.replaceState(window.history.state, '', addressOf(base, { ...filters, sort: sortText(next) }));
+    // `null`, as the router's own guide asks: it then takes the new address as the page's own (a later refresh or
+    // move keeps the sort in it). Handing back the state the router keeps there makes it take the call for one of
+    // its own and leave its address as it was — the next refresh would write the old address over the sort.
+    window.history.replaceState(null, '', addressOf(base, { ...filters, sort: sortText(next) }));
   };
   const set = (patch: Partial<ListFilters>) => go({ ...filters, ...patch, view: '' });
   const open = (id: string) => move(`${base}/${id}`);

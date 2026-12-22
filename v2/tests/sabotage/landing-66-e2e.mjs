@@ -35,7 +35,7 @@ export const sabotages = [
     edits: [
       {
         file: LIST,
-        find: "    window.history.replaceState(window.history.state, '', addressOf(base, { ...filters, sort: sortText(next) }));\n",
+        find: "    window.history.replaceState(null, '', addressOf(base, { ...filters, sort: sortText(next) }));\n",
         replace: '',
       },
     ],

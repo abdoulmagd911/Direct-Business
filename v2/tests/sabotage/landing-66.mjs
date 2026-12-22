@@ -113,9 +113,21 @@ export const sabotages = [
     edits: [
       {
         file: LIST,
-        find: "    window.history.replaceState(window.history.state, '', addressOf(base, { ...filters, sort: sortText(next) }));",
+        find: "    window.history.replaceState(null, '', addressOf(base, { ...filters, sort: sortText(next) }));",
+        replace: "    window.history.pushState(null, '', addressOf(base, { ...filters, sort: sortText(next) }));",
+      },
+    ],
+  },
+  {
+    name: 'l66-the-router-is-not-told-of-the-sort',
+    breaks: [SORT],
+    expect: '> replaces the address — no new step in the history — and keeps what else it holds',
+    edits: [
+      {
+        file: LIST,
+        find: "    window.history.replaceState(null, '', addressOf(base, { ...filters, sort: sortText(next) }));",
         replace:
-          "    window.history.pushState(window.history.state, '', addressOf(base, { ...filters, sort: sortText(next) }));",
+          "    window.history.replaceState(window.history.state ?? {}, '', addressOf(base, { ...filters, sort: sortText(next) }));",
       },
     ],
   },
