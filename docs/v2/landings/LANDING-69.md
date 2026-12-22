@@ -78,7 +78,17 @@ Migration `20261223090000_activity_search_where_a_change_lives_and_names.sql`:
 
 ## Verification (the builder's machine — a cloud container, plain Postgres 16, made-up data)
 
-See the table at the end of this note.
+| Check | Result |
+| --- | --- |
+| Base is Landing 66's head, itself on `v2/main` (`04055fa`) | yes |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
+| Unit tests (`pnpm test`) | 2,096 passed, 0 failed (273 files; Landing 66's 2,063 + 33) |
+| SQL suite, a fresh database from zero, plain Postgres 16 | 407 passed, 0 failed (Landing 66's 406 + `HIST-04`) |
+| Sabotage — unit, check and lint: every one this change could have broken since Landing 66, the 16 new ones among them | 161 sabotages, 164 target runs, all red as they must be |
+| Sabotage — SQL: the 10 new ones | all red as they must be |
+| Browser test and its 4 sabotages | **written, not run here** — they need the Supabase stack, which was not this builder's to start on the shared machine. The automatic checks on GitHub run them. |
+| `database.types.ts` against the generator | **not run here** (the generator needs the stack): `p_q` was added by hand in the generator's form. GitHub's "types match the migrations" check decides. |
+| The SQL suite on the Supabase stack, and Supabase's advisors | **not run here** — GitHub runs them. |
 
 ## Live checks, after it is live — for Rocky (nothing here changes anything)
 
