@@ -1574,7 +1574,144 @@
       "startOne": "Start",
       "startAsk": "Start the appraisal of {person} for {cycle}?",
       "filterStep": "Filter by step",
-      "stepOf": "Step {n} of {total} · {name}"
+      "stepOf": "Step {n} of {total} · {name}",
+      "setup": {
+        "title": "Set-up",
+        "part": {
+          "cycles": "Cycles",
+          "templates": "Templates",
+          "bands": "Grade bands",
+          "points": "Points tables",
+          "starting": "Starting values"
+        },
+        "kind": {
+          "section": "Section",
+          "group": "Group",
+          "item": "Item"
+        },
+        "addKind": {
+          "section": "Add a section",
+          "group": "Add a group",
+          "item": "Add an item"
+        },
+        "editNode": "Edit {name}",
+        "hidden": "Hidden",
+        "hide": "Hide",
+        "show": "Show",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "titleEn": "Name in English",
+        "titleAr": "Name in Arabic",
+        "code": "Code",
+        "codeBad": "A short code of letters and digits, with no spaces",
+        "need": "This is needed",
+        "under": "Under",
+        "unit": "Unit",
+        "unitLong": "20 characters at most",
+        "direction": "Direction",
+        "cap": "Cap, %",
+        "capBad": "A number, 100 or more",
+        "scoring": "How it is scored",
+        "ratingMax": "Rating out of",
+        "pointsTable": "Points table",
+        "noPointsTable": "Add a points table first",
+        "source": "Where the value comes from",
+        "sourceManual": "The person and the manager",
+        "definition": "Definition",
+        "corporateSet": "Enter the corporate figure",
+        "corporateOf": "Corporate figure: {name}",
+        "addTemplate": "Add a template",
+        "noTemplate": "No template yet. Add one to start.",
+        "noSection": "This template has no section yet.",
+        "templateName": "Template name",
+        "withSections": "Start with the starting sections",
+        "rename": "Rename",
+        "copy": "Copy",
+        "copyOf": "Copy {name}",
+        "renameOf": "Rename {name}",
+        "sectionsTotal": "Sections add up to",
+        "usedByCycles": "{count, plural, =0 {No cycle uses it} one {Used by # cycle} other {Used by # cycles}}",
+        "openCycle": "Open a cycle",
+        "editCycle": "Edit {name}",
+        "templateFirst": "Add a template first.",
+        "template": "Template",
+        "cycleName": "Cycle name",
+        "nameBad": "A name of 40 characters at most",
+        "startsOn": "Starts on",
+        "endsOn": "Ends on",
+        "datesBad": "The end comes after the start",
+        "passBad": "A number from 0 to 100",
+        "statusWord": "New appraisals",
+        "status": {
+          "open": "Open",
+          "locked": "Closed to new appraisals"
+        },
+        "fromTemplate": "Template: {name}",
+        "startedLocked": "{started} started · {locked} locked",
+        "refresh": "Take the template again",
+        "items": "{count, plural, one {# item} other {# items}}",
+        "cycleFrozen": "An appraisal of this cycle is locked, so its items no longer change.",
+        "bandsStarting": "These are the starting bands. Saving makes them the bands in force.",
+        "band": "Band",
+        "fromPct": "From, %",
+        "toPct": "To, %",
+        "addBand": "Add a band",
+        "bandProblem": {
+          "empty": "Add at least one band",
+          "label": "Every band needs a name",
+          "number": "Every band needs two numbers",
+          "order": "A band ends at or above where it starts",
+          "overlap": "Two bands run into each other",
+          "start": "The lowest band starts at 0"
+        },
+        "addPoints": "Add a points table",
+        "editPoints": "Edit {name}",
+        "noPoints": "No points table yet.",
+        "fullMarks": "Full marks",
+        "fullBad": "A number above 0",
+        "key": "Key",
+        "keyBad": "Small letters, digits and _ only, starting with a letter",
+        "points": "Points",
+        "pointsBands": "Bands",
+        "pointsRowsBad": "Every band needs two numbers",
+        "usedByItems": "{count, plural, =0 {No item uses it} one {Used by # item} other {Used by # items}}",
+        "changeInSettings": "Change in Settings",
+        "startPass": "Pass mark of a new cycle",
+        "startCap": "Cap of a new item",
+        "startSections": "Sections of a new template",
+        "startBands": "Grade bands until an admin saves their own",
+        "ask": {
+          "removeNode": "Remove {name}?",
+          "removeTemplate": "Remove the template {name}?",
+          "refreshCycle": "Take the template again for {name}?",
+          "removeCycle": "Remove the cycle {name}?",
+          "removePoints": "Remove the points table {name}?"
+        },
+        "askBody": {
+          "removeNode": "Everything under it is removed with it.",
+          "removeTemplate": "Cycles already opened keep their own copy.",
+          "refreshCycle": "The cycle's sections and items are replaced by the template as it stands now."
+        },
+        "done": {
+          "saved": "Saved",
+          "added": "Added",
+          "removed": "Removed",
+          "moved": "Moved",
+          "hidden": "Hidden",
+          "shown": "Shown",
+          "templateAdded": "Template added",
+          "templateCopied": "Template copied",
+          "cycleOpened": "Cycle opened",
+          "refreshed": "Template taken again"
+        },
+        "rule": {
+          "ratio": "Ratio of target",
+          "points": "Points band",
+          "rating": "Rating",
+          "pass_fail": "Pass or fail"
+        }
+      },
+      "tabSetup": "Set-up"
     }
   },
   "entity": {
@@ -1815,6 +1952,12 @@
       "header_figures": {
         "partner": "Figures in an organisation's header"
       }
+    },
+    "appraisal": {
+      "pass_mark": "Appraisal: pass mark of a new cycle, %",
+      "item_cap_pct": "Appraisal: cap of a new item, %",
+      "section_weights": "Appraisal: sections a new template starts with",
+      "grade_bands_start": "Appraisal: grade bands until an admin saves their own"
     }
   },
   "levels": {
@@ -2372,7 +2515,10 @@
         "false": "Off"
       },
       "invalidValue": "That value is not valid for this setting.",
-      "invalidTime": "Enter a time like 11:00."
+      "invalidTime": "Enter a time like 11:00.",
+      "rowAdd": "Add a row",
+      "rowUp": "Move up row",
+      "rowDown": "Move down row"
     },
     "list": {
       "add": "Add entry",
@@ -2723,7 +2869,14 @@
       "commissions": "Commissions count",
       "prepaid": "Prepaid",
       "postpaid": "Postpaid",
-      "tender": "Tender"
+      "tender": "Tender",
+      "code": "Code",
+      "title_en": "Name in English",
+      "title_ar": "Name in Arabic",
+      "weight": "Weight",
+      "label": "Grade",
+      "from_pct": "From, %",
+      "to_pct": "To, %"
     },
     "fileTypes": {
       "text": "Text"
@@ -3130,7 +3283,18 @@
       "exists": "This person already has an appraisal in this cycle",
       "no_evaluator": "This person has no direct manager set, so nobody can evaluate them",
       "locked": "This appraisal is locked and cannot change",
-      "unscored": "Some items have no manager score yet. Every item needs one first"
+      "unscored": "Some items have no manager score yet. Every item needs one first",
+      "template_invalid": "A template needs a name of 200 characters at most",
+      "node_invalid": "One of the values is not accepted. Check the numbers and the code",
+      "node_place": "It cannot sit there: a section sits at the top, a group under a section, an item under a section or a group",
+      "node_code_taken": "This code is already used in this template",
+      "cycle_name_taken": "A cycle already has this name",
+      "cycle_invalid": "Check the cycle's name, dates and pass mark",
+      "bands_invalid": "Add at least one band",
+      "in_use": "An item is scored by this table, so it cannot be removed",
+      "cycle_started": "People have been started in this cycle, so this is no longer possible",
+      "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
+      "not_corporate": "This item does not take a corporate figure"
     }
   },
   "notifications": {

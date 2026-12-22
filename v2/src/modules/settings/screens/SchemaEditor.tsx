@@ -1,8 +1,11 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { Button } from '@/ui/Button';
 import { Checkbox } from '@/ui/Checkbox';
 import { DatePicker } from '@/ui/DatePicker';
 import { Field } from '@/ui/Field';
+import { IconButton } from '@/ui/IconButton';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
@@ -50,6 +53,7 @@ export function SchemaEditor({
   const word = useValueWords(settingKey);
   const locale = useLocale() as 'en' | 'ar';
   const keyWords = useKeyWords();
+  const t = useTranslations();
   if (schema.type === 'boolean')
     return <Switch id={id} checked={value === true} onCheckedChange={onChange} label={label} />;
   if (schema.enum)
@@ -110,6 +114,83 @@ export function SchemaEditor({
             </li>
           ))}
       </ul>
+    );
+  }
+  // a list of rows, each with the same boxes (the appraisal's starting sections and grade bands, Landing 62d): a row
+  // is added, removed and moved by clicks; each box is drawn by its own schema
+  if (schema.type === 'array' && schema.items?.type === 'object' && schema.items.properties) {
+    const rows = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+    const props = Object.entries(schema.items.properties);
+    const blank = () =>
+      Object.fromEntries(props.map(([k, s]) => [k, s.type === 'number' || s.type === 'integer' ? null : '']));
+    const swap = (i: number, j: number) => {
+      // row i and row j change places
+      onChange(rows.map((r, k) => (k === i ? rows[j] : k === j ? rows[i] : r)));
+    };
+    const full = schema.maxItems !== undefined && rows.length >= schema.maxItems;
+    return (
+      <div className="flex flex-col gap-3" role="group" aria-label={label} data-setting-rows={settingKey}>
+        <ul className="flex flex-col gap-3">
+          {rows.map((row, i) => (
+            <li
+              key={i}
+              className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3"
+              data-setting-row={i}
+            >
+              {props.map(([k, s]) => (
+                <Field key={k} label={keyWords(k)} className="min-w-28 flex-1">
+                  {(p) => (
+                    <SchemaEditor
+                      {...p}
+                      settingKey={`${settingKey}.${k}`}
+                      schema={s}
+                      value={row[k]}
+                      onChange={(v) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)))}
+                      label={keyWords(k)}
+                      names={names}
+                    />
+                  )}
+                </Field>
+              ))}
+              <span className="flex items-center gap-1">
+                <IconButton
+                  size="sm"
+                  label={`${t('settings.setting.rowUp')} ${i + 1}`}
+                  icon={<ArrowUp aria-hidden="true" />}
+                  disabled={i === 0}
+                  onClick={() => swap(i, i - 1)}
+                />
+                <IconButton
+                  size="sm"
+                  label={`${t('settings.setting.rowDown')} ${i + 1}`}
+                  icon={<ArrowDown aria-hidden="true" />}
+                  disabled={i === rows.length - 1}
+                  onClick={() => swap(i, i + 1)}
+                />
+                <IconButton
+                  size="sm"
+                  label={`${t('common.remove')} ${i + 1}`}
+                  icon={<Trash2 aria-hidden="true" />}
+                  onClick={() => onChange(rows.filter((_, j) => j !== i))}
+                  data-setting-row-remove={i}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div>
+          <Button
+            size="sm"
+            className="max-sm:h-11"
+            disabled={full}
+            onClick={() => onChange([...rows, blank()])}
+            data-setting-row-add
+          >
+            <Plus aria-hidden="true" />
+            {t('settings.setting.rowAdd')}
+          </Button>
+        </div>
+      </div>
     );
   }
   if (schema.type === 'array')
