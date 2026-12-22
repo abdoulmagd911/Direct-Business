@@ -69,6 +69,8 @@ export function AchievementFromNoteDialog({
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [systems, setSystems] = useState<System[]>([]);
   const [busy, setBusy] = useState(false);
+  /** Landing 64 (F-16): a partner's name is typed in the box and none is picked — the form is not saved meanwhile. */
+  const [orgUnpicked, setOrgUnpicked] = useState(false);
   /** FIX-06: the achievement just saved — the post-save dialog offers it (same) or another turn (new). */
   const [saved, setSaved] = useState<{ id: string; number: string } | null>(null);
   const year = Number((f.on || riyadhToday()).slice(0, 4));
@@ -98,7 +100,13 @@ export function AchievementFromNoteDialog({
   // only: the database refuses a value on any other (achievement.no_deal_value).
   const withValue = !!cat?.has_deal_value;
   const valueBad = withValue && !!f.value.trim() && readDealValue(f.value) === null;
-  const ok = !!cat && !!f.title.trim() && (!needsRef || !!f.ref.trim()) && (!needsSide || !!f.side) && !valueBad;
+  const ok =
+    !!cat &&
+    !!f.title.trim() &&
+    (!needsRef || !!f.ref.trim()) &&
+    (!needsSide || !!f.side) &&
+    !valueBad &&
+    !orgUnpicked;
   const name = (c: Category) => (c.parent_id ? '— ' : '') + (locale === 'ar' ? c.name_ar : c.name_en);
   const valueLabel = cat
     ? `${t('fields.valueLabel')} (${locale === 'ar' ? cat.name_ar : cat.name_en}) · ${t('notRevenue')}`
@@ -206,7 +214,14 @@ export function AchievementFromNoteDialog({
             )}
           </Field>
           <Field label={t('fields.organisation')} className="sm:col-span-2">
-            {(p) => <PartnerPicker id={p.id} value={f.partner} onChange={(partner) => setF({ ...f, partner })} />}
+            {(p) => (
+              <PartnerPicker
+                id={p.id}
+                value={f.partner}
+                onChange={(partner) => setF({ ...f, partner })}
+                onUnpicked={setOrgUnpicked}
+              />
+            )}
           </Field>
           {needsSide ? (
             <Field label={t('fields.side')} required={tc('required')}>

@@ -137,7 +137,9 @@ export function RecentlyDeleted({ rows, people }: { rows: DeletedRow[]; people: 
         failed: (k, detail) => t(k, { detail }),
       },
       () => restoreRecord(d.entity, d.id),
-      { after: () => router.refresh() },
+      // Landing 64 (F-03): the list is read again after the restore AND after its Undo — the row leaves when the
+      // record comes back, and is back in the list the moment the restore is undone
+      { after: () => router.refresh(), afterUndo: () => router.refresh() },
     );
   return (
     <div className="grid gap-4">

@@ -497,9 +497,12 @@ export function parseDueDay(typed: string): string | null {
 
 /**
  * The values quick add sends api.task_create: the title, a due day, a partner or a project, a priority and notes.
- * The owner is sent only when it is someone else — left out, the database names it (V464: the project's owner, else
- * the client's account manager, else me). A project wins over a partner: the task takes the project's organisation
- * (V194). With `ownerRequired` (no Default, V277) an owner must be picked.
+ * The Responsible is sent whenever a person is PICKED — the person adding the task included (Landing 64, B7). Before,
+ * picking myself was treated as "Default" and left out, so on a partner's or a project's task the database named
+ * someone else (V464: the project's owner, else the partner's account manager) and the task was saved with a
+ * Responsible nobody chose. Only "Default" — nobody picked — leaves the choice to the database. A project wins over
+ * a partner: the task takes the project's organisation (V194). With `ownerRequired` (no Default, V277) an owner
+ * must be picked.
  */
 export function quickAddValues(
   input: QuickAddInput,
@@ -511,7 +514,9 @@ export function quickAddValues(
   if (title.length > TITLE_MAX) return { error: 'title_too_long' };
   if (opts.ownerRequired && !input.ownerId) return { error: 'owner_required' };
   const values: Record<string, unknown> = { title };
-  if (input.ownerId && input.ownerId !== me) values.owner_id = input.ownerId;
+  // `me` stays in the signature (every caller passes it): since Landing 64 the pick is sent whoever it is
+  void me;
+  if (input.ownerId) values.owner_id = input.ownerId;
   if (input.due) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.due)) return { error: 'due_invalid' };
     values.due_on = input.due;

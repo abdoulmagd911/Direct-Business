@@ -355,7 +355,7 @@
         "itemDone": "Item done",
         "moreItems": "{count, plural, one {# more item} other {# more items}}",
         "removeItem": "Remove row {n}",
-        "organisation": "Organisation",
+        "organisation": "Partner",
         "meetingOn": "Meeting day",
         "happenedOn": "Happened on",
         "pickDay": "Pick a day, like 13 Nov 2026",
@@ -380,7 +380,8 @@
         "linkTask": "Task {number} · {title}",
         "linkAchievement": "Achievement {number} · {title}",
         "linkActionItem": "Action item on {number} · {text}",
-        "fromIdea": "From idea"
+        "fromIdea": "From idea",
+        "inRecentlyDeleted": "Open Recently deleted"
       },
       "turn": {
         "label": "Turn into",
@@ -403,15 +404,15 @@
           "text": "Write what to be reminded of."
         },
         "activityMissing": {
-          "partner": "Choose the organisation.",
+          "partner": "Choose the partner.",
           "outcome": "Choose the outcome.",
           "day": "Pick the day it happened."
         },
         "chooseOutcome": "Choose the outcome",
         "reminderTitle": "Set a reminder",
-        "organisation": "Organisation",
-        "searchOrg": "Search organisations by name or number",
-        "noOrg": "No organisation found",
+        "organisation": "Partner",
+        "searchOrg": "Search partners by name or number",
+        "noOrg": "No partner found",
         "type": "Type",
         "outcome": "Outcome",
         "line": "What happened",
@@ -421,19 +422,20 @@
         "reminded": "Reminder set for {when}",
         "taskTitle": "Make a task from this note",
         "refused": {
-          "activity": "You can only view this organisation, so you cannot log a call or meeting on it.",
-          "finish": "You can only view this organisation, so you cannot log this meeting on it.",
+          "activity": "You can only view this partner, so you cannot log a call or meeting on it.",
+          "finish": "You can only view this partner, so you cannot log this meeting on it.",
           "reminder": "Your access does not allow you to set a reminder.",
           "task": "Your access does not allow you to add a task here.",
           "action_item": "You can only view this task, so you cannot add to its checklist.",
           "achievement": "Your access does not allow you to log an achievement."
         },
-        "removeOrg": "Remove {name}"
+        "removeOrg": "Remove {name}",
+        "pickFromList": "Not chosen yet. Pick the partner from the list, or clear the box."
       },
       "finish": {
         "label": "Finish meeting",
         "title": "Finish meeting",
-        "logOn": "Log the meeting on the organisation",
+        "logOn": "Log the meeting on the partner",
         "save": "Log meeting",
         "done": "Meeting logged on {name}"
       },
