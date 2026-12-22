@@ -81,6 +81,7 @@ export type Database = {
           p_entities?: string[];
           p_entity?: string;
           p_limit?: number;
+          p_q?: string;
           p_since?: string;
         };
         Returns: Json;
@@ -102,7 +103,7 @@ export type Database = {
         Returns: Json;
       };
       activity_total: {
-        Args: { p_actor?: string; p_entities?: string[]; p_entity?: string; p_since?: string };
+        Args: { p_actor?: string; p_entities?: string[]; p_entity?: string; p_q?: string; p_since?: string };
         Returns: number;
       };
       all_files: {

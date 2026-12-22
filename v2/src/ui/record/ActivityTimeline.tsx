@@ -76,7 +76,18 @@ export function ActivityTimeline({
   // The shared diff renderer (D36(a)): a column name is never shown, and a value reads in words — a list of
   // people by name, a start page by its word, a setting or capability key by its wording.
   const fieldLabelOf = (f: string) => fieldLabel(t, f);
-  const valueWords = makeValueWords({ t, locale, describe, people });
+  // Landing 69 (F-22): a field that points at another record reads by that record's name, where the log carries it
+  // (the rows' own `names`, by id) — a side's tier, a contact's role. It showed "— → —": the two ids were no person's.
+  const named = new Map<string, { en: string | null; ar: string | null }>();
+  for (const r of rows) for (const [id, word] of Object.entries(r.names ?? {})) if (word) named.set(id, word);
+  const describeAll = (field: string, value: unknown): string | null => {
+    const said = describe?.(field, value);
+    if (said) return said;
+    const word = typeof value === 'string' ? named.get(value) : undefined;
+    if (!word) return null;
+    return (locale === 'ar' ? (word.ar ?? word.en) : (word.en ?? word.ar)) ?? null;
+  };
+  const valueWords = makeValueWords({ t, locale, describe: describeAll, people });
   const record = (v: unknown): Record<string, unknown> | null =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
   /** What an added record is, in words: its name, then who and where ("Kareem Medhat · Sales · reports to Othman"). */
@@ -168,8 +179,12 @@ export function ActivityTimeline({
               const c = r.changes[0];
               const owner =
                 c?.entity === 'contract' ? (record(c.after)?.partner_id ?? record(c.before)?.partner_id) : null;
+              // Landing 69 (F-21): a contact, a side, a note, a comment or a file has no page of its own either: its
+              // row opens the record it lives on, which the log names (`home`) when the reader may see it.
               const href =
-                entityRoute(c?.entity, c?.id) ?? (typeof owner === 'string' && owner ? `/partners/${owner}` : null);
+                entityRoute(c?.entity, c?.id) ??
+                (typeof owner === 'string' && owner ? `/partners/${owner}` : null) ??
+                entityRoute(r.home?.entity, r.home?.id);
               return href ? (
                 <Link href={href} className="font-medium text-link hover:underline">
                   {label(r)}

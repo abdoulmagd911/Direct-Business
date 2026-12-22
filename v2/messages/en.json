@@ -1803,7 +1803,10 @@
       "what": "What",
       "since": "Since",
       "anyone": "Anyone",
-      "anything": "Anything"
+      "anything": "Anything",
+      "search": "Search",
+      "searchPlaceholder": "Search the log…",
+      "clear": "Clear filters"
     },
     "none": "No changes yet",
     "undone": "Undone",
@@ -2093,7 +2096,8 @@
       "whatsapp": "A WhatsApp message with the partner.",
       "email": "An email to the partner.",
       "ticket": "Work on a support ticket."
-    }
+    },
+    "noMatch": "Nothing in the log matches"
   },
   "profile": {
     "title": "My profile",
