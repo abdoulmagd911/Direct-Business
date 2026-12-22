@@ -476,7 +476,9 @@ export type Database = {
       import_expense_preview: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_ledger: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
       individual_add: { Args: { p_name: string; p_reason?: string }; Returns: Json };
+      kpi_hide: { Args: { p_category: string; p_hidden: boolean; p_plan: string }; Returns: Json };
       kpi_pace: { Args: { p_month?: string }; Returns: Json };
+      kpi_remove: { Args: { p_category: string; p_plan: string; p_reason: string }; Returns: Json };
       kpi_responsible_set: { Args: { p_category: string; p_person: string; p_plan: string }; Returns: Json };
       list: { Args: { p_include_retired?: boolean; p_list: string }; Returns: Json };
       list_remove: { Args: { p_id: string; p_list: string; p_reason?: string }; Returns: Json };
@@ -638,6 +640,11 @@ export type Database = {
       };
       pipeline_remove: { Args: { p_entity: string; p_ids: string[]; p_reason?: string }; Returns: Json };
       plan: { Args: { p_id: string }; Returns: Json };
+      plan_add: {
+        Args: { p_department: string; p_from: string; p_name: string; p_with?: Json; p_year: number };
+        Returns: Json;
+      };
+      plan_kpis: { Args: { p_plan: string }; Returns: Json };
       plan_open: { Args: { p_department: string; p_name?: string; p_year: number }; Returns: Json };
       plan_responsibles: { Args: { p_plan: string }; Returns: Json };
       plan_set_status: { Args: { p_id: string; p_status: string; p_version?: number }; Returns: Json };
@@ -706,6 +713,10 @@ export type Database = {
       sign_in_password_check: { Args: { p_email: string; p_user_agent?: string }; Returns: string };
       sign_in_password_refused: { Args: { p_detail: string; p_email: string; p_user_agent?: string }; Returns: string };
       target_delete: { Args: { p_id: string; p_reason: string }; Returns: Json };
+      target_period_set: {
+        Args: { p_category: string; p_period: string; p_plan: string; p_values: Json };
+        Returns: Json;
+      };
       target_save: { Args: { p_id: string; p_plan: string; p_values: Json; p_version?: number }; Returns: Json };
       targets: { Args: { p_plan: string }; Returns: Json };
       task: { Args: { p_id: string }; Returns: Json };

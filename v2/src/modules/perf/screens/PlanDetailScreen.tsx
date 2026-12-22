@@ -23,7 +23,9 @@ import { ScrollCue } from '@/ui/ScrollCue';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { useMediaQuery } from '@/ui/useMediaQuery';
+import type { PlanKpis as PlanKpisRead } from '../kpis';
 import type { Category, PlanRow, TargetRow } from '../types';
+import { PlanKpis } from './PlanKpis';
 
 /** api.achievement_category_usage(): what a category is used by — achievements, and the sub-categories under it. */
 type CategoryUsage = { total: number; uses: { table: string; column: string; count: number }[] };
@@ -87,6 +89,7 @@ export function PlanDetailScreen({
   people,
   responsibles,
   title,
+  kpis,
 }: {
   plan: PlanRow;
   departments: OrgDepartment[];
@@ -99,6 +102,8 @@ export function PlanDetailScreen({
   responsibles: { category_id: string; person_id: string }[];
   /** The plan's name as the page shows it — the status question names the plan. */
   title: string;
+  /** The plan's KPIs by quarter (Landing 62e); absent where the read is not there, and the section is not drawn. */
+  kpis?: PlanKpisRead | null;
 }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -513,6 +518,8 @@ export function PlanDetailScreen({
         busy={busy}
         onConfirm={() => (statusAsk ? changeStatus(statusAsk) : undefined)}
       />
+
+      {kpis ? <PlanKpis read={kpis} people={people} /> : null}
 
       <section aria-labelledby="targets-heading" className="flex flex-col gap-3" data-plan-targets>
         <div className="flex items-center justify-between gap-3">

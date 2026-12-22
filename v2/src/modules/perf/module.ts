@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
 
 // KPIs, with achievements and challenges; and the Plan & performance settings. Levels: TECH-SPEC §8.
@@ -61,6 +62,24 @@ export default defineModule({
       label: 'entity.achievement',
       owners: 'perf.achievement_participant_owners',
       level: 'perf.row_level',
+    },
+  ],
+  // Landing 62e (V670): the two figures KPI pace and the Responsible rule used to carry in the code. An admin changes
+  // them in Settings → Targets.
+  settings: [
+    {
+      key: 'perf.pace_bands',
+      group: 'settings.performance',
+      label: 'setting.perf.pace_bands',
+      schema: z.object({ on_track: z.number().int().min(1).max(200), at_risk: z.number().int().min(0).max(200) }),
+      default: { on_track: 90, at_risk: 70 },
+    },
+    {
+      key: 'perf.kpi_responsible_max',
+      group: 'settings.performance',
+      label: 'setting.perf.kpi_responsible_max',
+      schema: z.number().int().min(1).max(50),
+      default: 3,
     },
   ],
 });
