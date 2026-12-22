@@ -101,6 +101,24 @@ export const sabotages = [
     ],
   },
   {
+    name: 'l63-opening-an-invoice-fills-a-client-id-in',
+    breaks: [UNIT],
+    expect: '> opening a saved invoice changes nothing by itself: no Client ID is filled in, and Save sends nothing',
+    edits: [{ file: SCREEN, find: '          pickedHere.current === partnerId &&\n', replace: '' }],
+  },
+  {
+    name: 'l63-the-client-id-box-hides-the-value-it-has',
+    breaks: [UNIT],
+    expect: '> the Client ID the invoice carries is shown even when the partner’s list does not hold it',
+    edits: [
+      {
+        file: SCREEN,
+        find: "known.length && d.clientId.trim() !== '' && !known.some((o) => o.value === d.clientId)",
+        replace: "known.length && d.clientId.trim() === '?' && !known.some((o) => o.value === d.clientId)",
+      },
+    ],
+  },
+  {
     name: 'l63-the-saved-record-hides-its-expenses',
     breaks: [UNIT],
     expect: '> the saved record names its partner, its customer and its expenses, and opens to be edited',

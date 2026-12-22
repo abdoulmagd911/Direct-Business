@@ -13,7 +13,8 @@
 --           supabase/tests/sabotage/the-negative-setting-is-not-asked.sql,
 --           supabase/tests/sabotage/an-expense-waiting-is-added-to-the-cost.sql,
 --           supabase/tests/sabotage/a-picked-partner-is-overruled-in-silence.sql,
---           supabase/tests/sabotage/the-card-lets-anyone-edit.sql.
+--           supabase/tests/sabotage/the-card-lets-anyone-edit.sql,
+--           supabase/tests/sabotage/own-reads-any-partners-client-ids.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.head', test.person('Test Finance Head', 'head')::text, true);
 select set_config('t.a', test.person('Test Member A', 'member')::text, true);
@@ -145,7 +146,10 @@ select test.eq((pg_temp.card(current_setting('t.i2')) ->> 'may_edit')::boolean, 
   'and not one under no partner');
 select test.raises(format($$select api.finance_invoice_partner_pick(%L, %L, 'made up')$$, current_setting('t.i2'), current_setting('t.pa')),
   '42501', 'Own does not pin an invoice to a partner');
-select test.runs(format($$select api.finance_partner_client_ids(%L)$$, current_setting('t.pa')), 'Own reads a partner''s Client IDs for the form');
+select test.eq(jsonb_array_length(api.finance_partner_client_ids(current_setting('t.pa')::uuid)), 2,
+  'Own reads the Client IDs of a client that is theirs, for the form');
+select test.eq(api.finance_partner_client_ids(current_setting('t.pb')::uuid), '[]'::jsonb,
+  'and none of a colleague''s client');
 -- View reads the card and changes nothing
 select test.as_person(current_setting('t.v')::uuid);
 select test.eq((pg_temp.card(current_setting('t.i1')) ->> 'may_edit')::boolean, false, 'View reads the card and may not change it');

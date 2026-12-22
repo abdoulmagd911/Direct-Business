@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PartnerPicker } from '@/modules/my-day/screens/PartnerPicker';
 import { refetchAll } from '@/core/commands/refetch';
 import { undoRequest } from '@/core/commands/undo';
@@ -134,6 +134,9 @@ function NewInvoiceForm({
   // A3: the Client IDs of the partner picked, asked when the partner changes; none while no partner is picked
   const [clientIds, setClientIds] = useState<{ partner: string; ids: ClientIdOption[] } | null>(null);
   const [removing, setRemoving] = useState(false);
+  // the partner the person picked on this screen: only that pick fills a Client ID in — a saved invoice opened to be
+  // edited keeps the Client ID it has (or has none) until the person changes it
+  const pickedHere = useRef('');
   const partnerId = d.partner?.id ?? '';
   useEffect(() => {
     if (!partnerId) return;
@@ -147,7 +150,11 @@ function NewInvoiceForm({
         setClientIds({ partner: partnerId, ids });
         // one Client ID is the partner's: it is filled in; several are the person's to choose between
         setD((x) =>
-          x.partner?.id === partnerId && x.clientId.trim() === '' && ids.length === 1 && ids[0]
+          pickedHere.current === partnerId &&
+          x.partner?.id === partnerId &&
+          x.clientId.trim() === '' &&
+          ids.length === 1 &&
+          ids[0]
             ? { ...x, clientId: ids[0].value }
             : x,
         );
@@ -159,9 +166,16 @@ function NewInvoiceForm({
       live = false;
     };
   }, [partnerId]);
-  const offered = clientIds && clientIds.partner === partnerId ? clientIds.ids : [];
+  const known = clientIds && clientIds.partner === partnerId ? clientIds.ids : [];
+  // a Client ID the invoice already carries is always one of the choices, so the box never reads "No Client ID" over
+  // a value that is there (an invoice matched by its email, or pinned, can carry one the partner's list does not)
+  const offered =
+    known.length && d.clientId.trim() !== '' && !known.some((o) => o.value === d.clientId)
+      ? [{ value: d.clientId, subkind: null }, ...known]
+      : known;
   const partnerName = (p: PickedPartner) => (locale === 'ar' && p.trade_name_ar ? p.trade_name_ar : p.trade_name_en);
-  const pickPartner = (p: PickedPartner | null) =>
+  const pickPartner = (p: PickedPartner | null) => {
+    pickedHere.current = p?.id ?? '';
     setD((x) => ({
       ...x,
       partner: p,
@@ -169,6 +183,7 @@ function NewInvoiceForm({
       clientId: p && p.id === x.partner?.id ? x.clientId : '',
       customerName: p && x.customerName.trim() === '' ? p.trade_name_en : x.customerName,
     }));
+  };
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   // the invoice just saved, whose figures the panel then reads from the database (never worked out here)

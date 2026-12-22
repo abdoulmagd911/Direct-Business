@@ -432,6 +432,39 @@ describe('the same form, opened on a saved invoice (A4)', () => {
     });
   });
 
+  it('opening a saved invoice changes nothing by itself: no Client ID is filled in, and Save sends nothing', async () => {
+    // an invoice pinned to its partner carries no Client ID; the partner has exactly one — it is NOT filled in here
+    const pinned = invoiceCardOf({ ...CARD, client_id: null, match: { state: 'matched', level: 'pin' } })!;
+    rpcMock.mockImplementation(async (fn: string) =>
+      fn === 'finance_partner_client_ids' ? [{ value: '990631', subkind: 'prepaid' }] : null,
+    );
+    await open({ editing: pinned });
+    await settle();
+    rpcMock.mockClear();
+    await click(q('[data-save]'));
+    expect(
+      rpcMock.mock.calls.filter(
+        ([fn]) => String(fn).startsWith('finance_row') || fn === 'finance_invoice_partner_pick',
+      ),
+      'nothing is written for an invoice nobody changed',
+    ).toEqual([]);
+    expect(pushMock).toHaveBeenCalledWith('/finance?tab=ledger');
+  });
+
+  it('the Client ID the invoice carries is shown even when the partner’s list does not hold it', async () => {
+    rpcMock.mockImplementation(async (fn: string) =>
+      fn === 'finance_partner_client_ids' ? [{ value: '990633', subkind: 'postpaid' }] : null,
+    );
+    await open({ editing });
+    await settle();
+    // the closed box itself (its list of choices is in the page too, so the whole card is not what is read)
+    const box = [...document.querySelectorAll('[data-new-invoice-customer] [role="combobox"]')].find(
+      (b) => !b.hasAttribute('data-partner-search'),
+    )!;
+    expect(box.textContent, 'the box shows the Client ID the invoice has').toContain('990631');
+    expect(box.textContent, 'never "No Client ID" over a value that is there').not.toContain('No Client ID');
+  });
+
   it('in Arabic the edit screen is worded in Arabic', async () => {
     rpcMock.mockImplementation(async (fn: string) => (fn === 'finance_partner_client_ids' ? [] : null));
     await open({ editing }, 'ar');

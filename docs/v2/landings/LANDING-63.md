@@ -37,7 +37,7 @@ entries only) and the owner's main rule: nothing is hard-coded.
 3. **The partner is picked, never guessed from words (A3).**
    - The Customer card starts with a **Partner** box: search by name or number and pick, the same picker as elsewhere.
    - Once picked, the partner's **Client IDs** are offered (one is filled in; several are a choice; "No Client ID" is a
-     choice too).
+     choice too). A person at Own is offered the Client IDs of their own clients only.
    - One line under the boxes always says where the invoice will be kept: under the picked partner, "or not saved at
      all" — or, with none picked, under "No partner" unless its Client ID or email is a partner's.
    - The database makes the pick a rule: the saved invoice is under the picked partner by its own clues; or, when its
@@ -52,6 +52,8 @@ entries only) and the owner's main rule: nothing is hard-coded.
    - Save sends only what changed — a field, a line, an expense — each as its own logged request with the version it
      was read at; a refusal takes the whole edit back. One toast with Undo.
    - **Remove invoice** asks for the reason, archives the invoice (nothing is deleted) and offers Undo.
+   - Opening an invoice changes nothing by itself: no Client ID is filled in for it, and the box shows the Client ID it
+     already carries. Save with nothing changed sends nothing.
    - The number and the kind are not changed on an edit. A monthly invoice is not offered (it is changed at its
      transactions, as before), nor is a row that came from the import list.
    - Who may: Full on Finance, or Own when the invoice is under a client that is theirs — the doors' own rule. Anyone
@@ -93,11 +95,12 @@ Migration `20261223010000_finance_entry_integrity.sql` — forward-only, no exis
 
 ## Tests
 
-- Database `FEI-01` (46 checks: A1 on add and edit, the setting on and off; A2 the card's sums against the counted
-  figures; A3 matched / pinned / refused / Undo; A4 who may, edit with version, remove, Undo). Five sabotages, each red
+- Database `FEI-01` (47 checks: A1 on add and edit, the setting on and off; A2 the card's sums against the counted
+  figures; A3 matched / pinned / refused / Undo; A4 who may, edit with version, remove, Undo). Six sabotages, each red
   for its own reason: `a-negative-price-is-kept-as-a-real-invoice`, `the-negative-setting-is-not-asked`,
-  `an-expense-waiting-is-added-to-the-cost`, `a-picked-partner-is-overruled-in-silence`, `the-card-lets-anyone-edit`.
-- Unit `landing-63-finance-entry-integrity.test.tsx` (25 tests, English and Arabic). Nine sabotages in
+  `an-expense-waiting-is-added-to-the-cost`, `a-picked-partner-is-overruled-in-silence`, `the-card-lets-anyone-edit`,
+  `own-reads-any-partners-client-ids`.
+- Unit `landing-63-finance-entry-integrity.test.tsx` (27 tests, English and Arabic). Eleven sabotages in
   `tests/sabotage/landing-63.mjs`, each red.
 - Browser `landing-63-finance-entry-integrity.spec.ts` (3 tests: the whole walk at 1440 px; the wrong pair refused; the
   edit screen at 390 px and a person who may not change it). Three sabotages in `tests/sabotage/landing-63-e2e.mjs`.
