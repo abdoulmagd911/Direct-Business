@@ -43,6 +43,11 @@ export function entityRoute(entity: string | null | undefined, id: string | null
       return `/tasks/${id}`;
     case 'achievement':
       return `/kpis/achievements/${id}`;
+    case 'deal':
+    case 'tender':
+    case 'opportunity':
+      // A card has no page of its own: the Pipeline opens it on its board (V700).
+      return `/pipeline?card=${id}`;
     case 'plan':
       // FIX-23: a plan row opens its targets screen.
       return `/settings/performance/${id}`;

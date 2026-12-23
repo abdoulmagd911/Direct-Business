@@ -1713,6 +1713,142 @@
         }
       },
       "tabSetup": "Set-up"
+    },
+    "pipeline": {
+      "board": "Board",
+      "total": "{count, plural, one {# card} other {# cards}} · {amount} SAR",
+      "sar": "{amount} SAR",
+      "editStages": "Edit stages",
+      "addCard": "Add card",
+      "moveTo": "Move to",
+      "cardMenu": "Actions for {title}",
+      "removeCard": "Remove card",
+      "removeTitle": "Remove {title}?",
+      "removed": "{number} removed",
+      "any": "Any",
+      "clear": "Clear filters",
+      "names": "People and file kinds",
+      "hidden": "Hidden stages: {count, plural, one {# card} other {# cards}}",
+      "hideHidden": "Hide the hidden stages",
+      "views": {
+        "all": "All cards",
+        "due_month": "Due this month",
+        "large": "Large deals"
+      },
+      "value": {
+        "large": "{amount} SAR or more",
+        "some": "With a value",
+        "none": "No value yet"
+      },
+      "due": {
+        "overdue": "Overdue",
+        "month": "This month",
+        "none": "No date"
+      },
+      "funnel": {
+        "title": "Funnel",
+        "open": "Open value {amount} SAR",
+        "rate": "{from} to {to} {rate}",
+        "wentOn": "Went on to the next stage:"
+      },
+      "move": {
+        "done": "{title} moved to {stage}",
+        "title": "Move {title} to {stage}",
+        "save": "Move",
+        "reason": "Reason",
+        "note": "Note",
+        "lostReason": "Why it was lost",
+        "awarded": "Awarded value (SAR)",
+        "ticket": "Direct ticket",
+        "choose": "Choose",
+        "needed": "This is needed"
+      },
+      "card": {
+        "newTitle": "New card",
+        "title": "Title",
+        "stage": "Stage",
+        "none": "None",
+        "choose": "Choose",
+        "inSar": "{name} (SAR)",
+        "needed": "This is needed",
+        "notNumber": "Write a number",
+        "saved": "{number} saved",
+        "added": "Card added",
+        "openPartner": "Open {name}",
+        "segmentReason": "Why this tender is outside Government",
+        "side": "Side",
+        "sides": {
+          "client": "Partner",
+          "supplier_partner": "Supplier"
+        },
+        "type": "Type",
+        "rest": "Tasks, files and activity",
+        "tasks": "Tasks",
+        "addTask": "Add task",
+        "taskTitle": "What needs doing",
+        "taskDue": "Due date",
+        "taskAdded": "Task added",
+        "activity": "Activity"
+      },
+      "edit": {
+        "title": "Edit board",
+        "namesIn": "Names in",
+        "languages": {
+          "en": "English",
+          "ar": "العربية"
+        },
+        "boardName": "Board name",
+        "prefix": "Card numbers start with",
+        "stages": "Stages",
+        "addStage": "Add stage",
+        "funnel": "Funnel",
+        "funnel_count": "Count per stage",
+        "funnel_value": "Value per stage",
+        "funnel_conversion": "Conversion between stages",
+        "valueFrom": "Value from",
+        "wonStage": "Counts as won",
+        "fields": "Card fields",
+        "addField": "Add field",
+        "cards": "{count, plural, one {# card} other {# cards}}",
+        "new": "New",
+        "unnamed": "New row",
+        "nameOf": "Name of {what}",
+        "show": "Show {name}",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "grip": "Drag {name}",
+        "remove": "Remove {name}",
+        "option": "Choice {n}",
+        "addOption": "Add choice",
+        "kinds": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "person": "Person",
+          "list": "List",
+          "link": "Link"
+        },
+        "held": {
+          "cards": "Move its cards first",
+          "meaning": "The app needs this stage. Hide it or rename it.",
+          "field": "The app needs this field. Hide it or rename it.",
+          "board": "Remove its cards first"
+        },
+        "problems": {
+          "name": "Write a name",
+          "prefix": "Two to five English letters",
+          "options": "A list needs at least one choice",
+          "no_stage": "A board needs at least one open stage"
+        },
+        "saved": "{name} saved",
+        "added": "{name} added",
+        "removed": "{name} removed",
+        "newBoard": "New board",
+        "name_en": "Name in English",
+        "name_ar": "Name in Arabic",
+        "removeBoard": "Remove board",
+        "removeTitle": "Remove the board {name}?"
+      }
     }
   },
   "entity": {
@@ -1826,7 +1962,11 @@
     "item_class": "Item class",
     "my_carry": "Wrap-up move",
     "achievement_ref": "Evidence reference",
-    "merge_rule": "Merge rule"
+    "merge_rule": "Merge rule",
+    "deal": "Deal",
+    "pipeline_board": "Pipeline board",
+    "pipeline_field": "Card field",
+    "pipeline_card_task": "Card task"
   },
   "status": {
     "done": "Done",
@@ -1963,6 +2103,10 @@
     "perf": {
       "pace_bands": "KPI pace: the bands, in percent",
       "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
+    },
+    "pipeline": {
+      "member_sees": "What someone with their own level sees in the Pipeline",
+      "large_deal_sar": "A large deal starts at (SAR)"
     }
   },
   "levels": {
@@ -2198,6 +2342,19 @@
       "finance": {
         "deal_type_set": "Deal type set on {number}",
         "commission_set": "Commission named on {number}"
+      },
+      "pipeline": {
+        "moved": "Moved to another stage",
+        "card_added": "Card added",
+        "card_changed": "Card changed",
+        "board_added": "Board {name} added",
+        "board_changed": "Board {name} changed",
+        "board_removed": "Board removed"
+      },
+      "deal": {
+        "created": "Deal added",
+        "changed": "Deal changed",
+        "removed": "Deal removed"
       }
     },
     "signIn": {
@@ -2379,7 +2536,22 @@
       "use_as_example": "Use as an example",
       "work_type": "Work type",
       "answer": "Answer",
-      "target_count": "Target"
+      "target_count": "Target",
+      "stage_id": "Stage",
+      "value_sar": "Value",
+      "field_values": "Card fields",
+      "won_on": "Won on",
+      "lost_reason_id": "Lost reason",
+      "source_id": "Source",
+      "submission_due_on": "Submission due",
+      "awarded_value_sar": "Awarded value",
+      "expected_value_sar": "Expected value",
+      "submitted_on": "Submitted on",
+      "awarded_on": "Awarded on",
+      "signed_on": "Signed on",
+      "ticket_ref": "Direct ticket",
+      "prefix": "Card numbers start with",
+      "shown": "Shown"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -2781,6 +2953,12 @@
             "profit": "Profit"
           }
         }
+      },
+      "pipeline": {
+        "member_sees": {
+          "own": "The cards they are on",
+          "department": "Their department's cards"
+        }
       }
     },
     "emptyGroup": "Nothing to set up here yet.",
@@ -3066,7 +3244,20 @@
       "same_stage": "It is already at that stage",
       "unknown_stage": "That is not a stage of this board: {detail}",
       "unknown_board": "That is not a board: {detail}",
-      "source_required": "Choose where it came from"
+      "source_required": "Choose where it came from",
+      "partner_required": "Choose the partner",
+      "field_value_invalid": "That value does not fit the field: {detail}",
+      "stage_locked": "The app needs the stage {detail}. Hide it or rename it.",
+      "stage_has_cards": "Move the cards out of {detail} first",
+      "stage_last": "A board needs at least one open stage",
+      "field_locked": "The app needs the field {detail}. Hide it or rename it.",
+      "value_field_invalid": "The value must come from a number field",
+      "won_stage_invalid": "Choose a stage of this board to count as won",
+      "options_required": "A list needs at least one choice",
+      "name_required": "Write a name in each row",
+      "prefix_invalid": "Card numbers start with two to five English letters",
+      "board_locked": "The app needs this board",
+      "board_has_cards": "Remove the board's cards first"
     },
     "kind": {
       "PermissionDenied": "You do not have access to do this",
