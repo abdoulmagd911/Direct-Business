@@ -2972,6 +2972,7 @@
       }
     },
     "loadMore": "عرض الأقدم",
+    "showRead": "عرض {count} من {total}",
     "startPage": {
       "my_day": "يومي",
       "overview": "نظرة عامة",
