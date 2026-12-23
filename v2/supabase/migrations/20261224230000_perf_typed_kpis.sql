@@ -70,6 +70,26 @@ end
 $$;
 create trigger guard before insert or update on perf.kpi_reading for each row execute function perf.kpi_reading_guard();
 
+-- A month's target stays while a result sits under it, by any door and by an Undo: without its target the result would
+-- show nowhere (V573). Removing the whole KPI takes its results first.
+create function perf.target_result_guard() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if old.deleted_at is null
+     and (new.deleted_at is not null or new.category_id <> old.category_id or new.month <> old.month
+          or new.plan_id <> old.plan_id or new.target_value is null)
+     and exists (select 1 from perf.kpi_reading r
+                 where r.category_id = old.category_id and r.month = old.month and r.deleted_at is null) then
+    raise exception using errcode = 'P0001', message = 'kpi.result_under_target';
+  end if;
+  return new;
+end
+$$;
+revoke all on function perf.target_result_guard() from public;
+create trigger result_guard before update on perf.target
+  for each row execute function perf.target_result_guard();
+
 -- Who may type a result (V93, V405): Full on KPIs in a department the person sees, or the KPI's own Responsible with at
 -- least Own on KPIs. A reader types nothing.
 create function perf.may_type_result(p_person uuid, p_plan uuid, p_category uuid) returns boolean
@@ -711,11 +731,11 @@ begin
     raise exception using errcode = 'P0001', message = 'target.category_invalid';
   end if;
   req := audit.begin('ui', 'kpi.removed', pg_catalog.jsonb_build_object('plan', p_plan, 'category', cat.code), why);
+  update perf.kpi_reading r set deleted_at = pg_catalog.now(), deleted_by = me, delete_reason = why
+  where r.category_id = cat.id and r.deleted_at is null;
   update perf.target t set deleted_at = pg_catalog.now(), deleted_by = me, delete_reason = why, version = version + 1
   where t.plan_id = p_plan and t.category_id = cat.id and t.deleted_at is null;
   get diagnostics n = row_count;
-  update perf.kpi_reading r set deleted_at = pg_catalog.now(), deleted_by = me, delete_reason = why
-  where r.category_id = cat.id and r.deleted_at is null;
   update perf.kpi_responsible r set deleted_at = pg_catalog.now(), deleted_by = me, delete_reason = 'KPI removed'
   where r.plan_id = p_plan and r.category_id = cat.id and r.deleted_at is null;
   update perf.achievement_category c set kpi_hidden = false where c.id = cat.id and c.kpi_hidden;

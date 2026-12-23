@@ -4362,6 +4362,7 @@
       "result_not_yours": "Only the person Responsible or a manager types this result",
       "plan_draft": "Activate the plan first",
       "no_target": "This month has no target for this KPI",
+      "result_under_target": "A result is typed for this month. Remove the result first, then its target",
       "month_not_started": "This month has not started yet",
       "result_taken": "Someone has just typed this month. Reload the page to see it",
       "value_invalid": "Type a number",
