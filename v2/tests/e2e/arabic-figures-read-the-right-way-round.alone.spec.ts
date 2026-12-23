@@ -15,7 +15,7 @@ import { PHONE, sideways } from './support/landing-34';
 import { seedCareer } from './support/landing-75';
 import { seedTeam, shot } from './support/landing-78';
 import { boardFor, cardsOn, partner } from './support/pipeline';
-import { sql } from './support/stack';
+import { makePerson, sql } from './support/stack';
 
 async function fits(page: Page, name: string) {
   expect(await sideways(page), `${name}: nothing scrolls sideways`).toBeLessThanOrEqual(0);
@@ -27,32 +27,62 @@ const again = async (page: Page) => {
   await hydrated(page);
 };
 
+/**
+ * One grade band with a sign in its name, for the length of the case. The bands are one list for everyone, and other
+ * specs leave made-up ones behind them (Landings 62c and 62d), so the case never counts on the ones it finds.
+ */
+async function withGrade(label: string, run: () => Promise<void>) {
+  const admin = await makePerson({ admin: true });
+  const before = (
+    await sql<{ id: string }>(
+      `update appraisal.grade_band set deleted_at = now(), delete_reason = 'made up' where deleted_at is null returning id`,
+    )
+  ).map((r) => r.id);
+  await sql(`insert into appraisal.grade_band (from_pct, to_pct, label, sort, created_by) values (0, 100, $1, 1, $2)`, [
+    label,
+    admin.id,
+  ]);
+  try {
+    await run();
+  } finally {
+    await sql(
+      `update appraisal.grade_band set deleted_at = now(), delete_reason = 'made up' where deleted_at is null and not (id = any ($1::uuid[]))`,
+      [before],
+    );
+    await sql(`update appraisal.grade_band set deleted_at = null, delete_reason = null where id = any ($1::uuid[])`, [
+      before,
+    ]);
+  }
+}
+
 test('Arabic on a phone: grades, percentages and years are drawn as they are written', async ({ page, browser }) => {
   test.setTimeout(300_000);
-  const seed = await seedCareer(page, browser);
-  try {
-    await withArabicOn(seed.admin.id, 'made up: figures in Arabic', async () => {
-      await readsArabic(seed.member.id);
-      const { context, page: mp } = await signedInAs(browser, seed.member, '/kpis/career');
-      await mp.setViewportSize(PHONE);
-      await hydrated(mp);
-      const row = mp.locator('[data-career-cycle]').filter({ has: mp.locator('[data-career-pct]') });
-      expect(await drawn(row.locator('[data-career-pct]'), '77.5%')).toBe('77.5%');
-      const grade = row.locator('[data-career-grade]');
-      expect(await drawn(grade, 'C+')).toBe('C+');
-      await fits(mp, 'ar-career-375');
+  await withGrade('C+', async () => {
+    const seed = await seedCareer(page, browser);
+    try {
+      await withArabicOn(seed.admin.id, 'made up: figures in Arabic', async () => {
+        await readsArabic(seed.member.id);
+        const { context, page: mp } = await signedInAs(browser, seed.member, '/kpis/career');
+        await mp.setViewportSize(PHONE);
+        await hydrated(mp);
+        const row = mp.locator('[data-career-cycle]').filter({ has: mp.locator('[data-career-pct]') });
+        expect(await drawn(row.locator('[data-career-pct]'), '77.5%')).toBe('77.5%');
+        const grade = row.locator('[data-career-grade]');
+        expect(await drawn(grade, 'C+')).toBe('C+');
+        await fits(mp, 'ar-career-375');
 
-      // the set-up's tabs all stand on the screen, and a cycle's name keeps its order in a title
-      await readsArabic(seed.admin.id);
-      await page.setViewportSize(PHONE);
-      await page.goto('/appraisal/setup');
-      await hydrated(page);
-      await fits(page, 'ar-setup-375');
-      await context.close();
-    });
-  } finally {
-    await seed.close();
-  }
+        // the set-up's tabs all stand on the screen, and a cycle's name keeps its order in a title
+        await readsArabic(seed.admin.id);
+        await page.setViewportSize(PHONE);
+        await page.goto('/appraisal/setup');
+        await hydrated(page);
+        await fits(page, 'ar-setup-375');
+        await context.close();
+      });
+    } finally {
+      await seed.close();
+    }
+  });
 });
 
 test('Arabic on a phone: a card, a project, a report line and an arrangement are there after a reload', async ({
