@@ -1,5 +1,5 @@
 // Landing 81 · a number is what the person finds when they open it. Each sabotage takes one rule back, and the test
-// named must go red for it. (The database's four are supabase/tests/sabotage/*.sql, by CNT-81 and TSK-08.)
+// named must go red for it. (The database's four are supabase/tests/sabotage/*.sql, by CNT-81 and TSK-09.)
 const BELL = 'unit:tests/unit/shell/landing-81-the-bell-counts-what-it-lists.test.tsx';
 const TASKS = 'unit:tests/unit/tasks/landing-81-the-task-numbers-say-what-they-count.test.tsx';
 const SIDE = 'unit:tests/unit/partners/the-cards-figures-come-from-the-list-read.test.ts';

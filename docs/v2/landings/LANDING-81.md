@@ -66,7 +66,7 @@ bell-words), `src/core/notify/`. Tasks, Partners and Finance screens: words and 
 ## Verification
 
 Local, 23 Dec 2026: types, lint, format and the checks — clean. Unit tests: 276 files, 2,147 tests, all passing.
-Database tests: 415 of 415 (CNT-81 and TSK-08 new). Browser: 11 new tests (Tasks, the partner lists with Achievements,
+Database tests: 415 of 415 (CNT-81 and TSK-09 new). Browser: 11 new tests (Tasks, the partner lists with Achievements,
 and the bell, each as an admin, a manager and a member; Finance as all three; quick add on a phone), and the related
 Tasks, Partners, Finance, bell, Pipeline, Projects, role, menu and Arabic ones, all passing. Deliberate breaks proved
 red: 11 new unit, 4 new in the database, 1 new in the browser, and the 7 older ones whose words or function changed.

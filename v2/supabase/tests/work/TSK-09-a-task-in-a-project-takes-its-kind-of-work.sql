@@ -1,4 +1,4 @@
--- TSK-08 — a task added to a project takes the project's own kind of work when none is sent (V724): quick add sends the
+-- TSK-09 — a task added to a project takes the project's own kind of work when none is sent (V724): quick add sends the
 -- project and no kind, and a task on an internal project was refused. A kind that is sent is still judged, and a task in
 -- no project is as before. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/a-task-in-an-internal-project-is-client-work.sql.

@@ -1,5 +1,5 @@
 -- Sabotage: a-task-in-an-internal-project-is-client-work
--- Breaks: sql:TSK-08
+-- Breaks: sql:TSK-09
 -- Expect: task.work_type_not_projects
 -- A task added to a project is client work again, whatever the project is (V724).
 do $$
