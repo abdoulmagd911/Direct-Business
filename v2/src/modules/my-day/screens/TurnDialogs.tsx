@@ -25,8 +25,12 @@ import { tomorrow } from '../when';
 import { PartnerPicker } from './PartnerPicker';
 import { TaskPicker, type TaskRef } from './TaskPicker';
 
-/** A logged meeting or call is a call or a meeting (V433); the other activity types are logged on the record itself. */
-const CALL_OR_MEETING = ['call', 'meeting'];
+/** A logged meeting or call is a type that counts as one (V433; Settings › Partners, Landing 84); the other activity types are logged on the record itself. */
+const countsAs = (x: ListEntry | undefined) => x?.counts_as as 'call' | 'meeting' | null | undefined;
+/** The first type on offer that counts as this, in the order Settings gives — as the database takes it (V748). */
+const typeFor = (types: ListEntry[], as: 'call' | 'meeting') => types.find((x) => countsAs(x) === as)?.key ?? '';
+/** The outcome a finished meeting takes when none is chosen. */
+const HELD = 'meeting_held';
 
 /**
  * Turn into (V433): a logged meeting or call and a reminder now. A task, an action item and an achievement join when their
@@ -80,7 +84,7 @@ export function LogFromNoteDialog({
   const words = useWords();
   const fresh = () => ({
     partner: note.meeting_partner,
-    type: finish || note.kind === 'meeting' ? 'meeting' : 'call',
+    type: typeFor(types, finish || note.kind === 'meeting' ? 'meeting' : 'call'),
     outcome: '',
     on: note.meeting_on ?? note.happened_on,
     body: noteText(note),
@@ -94,14 +98,22 @@ export function LogFromNoteDialog({
     if (open) setF(fresh());
   }
   const [busy, setBusy] = useState(false);
-  const choices = types.filter((x) => CALL_OR_MEETING.includes(x.key));
+  const choices = types.filter((x) => countsAs(x));
   const type = types.find((x) => x.key === f.type);
   const own = outcomes.filter((o) => o.activity_type_id === type?.id);
-  // Finish meeting holds the meeting unless another outcome is chosen (api.note_finish_meeting)
+  // Finish meeting holds the meeting unless another outcome is chosen (api.note_finish_meeting); where Held is hidden in
+  // Settings the outcome is asked for
+  const heldByItself = finish && own.some((o) => o.key === HELD);
   const dayOk = /^\d{4}-\d{2}-\d{2}$/.test(f.on);
   // V654 (6): a greyed Save says in one line what is missing — the organisation, the outcome, or the day (a half-typed
   // day used to pass as one and was refused by the database in its own terms)
-  const missing = !f.partner ? 'partner' : !finish && own.length > 0 && !f.outcome ? 'outcome' : !dayOk ? 'day' : null;
+  const missing = !f.partner
+    ? 'partner'
+    : !heldByItself && own.length > 0 && !f.outcome
+      ? 'outcome'
+      : !dayOk
+        ? 'day'
+        : null;
   const ok = !!f.type && missing === null;
   const save = async () => {
     if (!f.partner) return;

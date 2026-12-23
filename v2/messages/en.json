@@ -3307,8 +3307,22 @@
         "status": {
           "at_risk": "At risk",
           "lost": "Lost"
+        },
+        "counts_as": {
+          "none": "Neither a call nor a meeting",
+          "call": "A call",
+          "meeting": "A meeting"
+        },
+        "meaning": {
+          "none": "Nothing more",
+          "meeting_set": "A meeting was set",
+          "demo_set": "A demo was set, and its day is asked",
+          "demo_held": "A demo was held"
         }
-      }
+      },
+      "counts_as": "Counts as",
+      "activity_type_id": "Activity type",
+      "meaning": "What it means"
     },
     "people": {
       "add": "Add person",
@@ -4036,7 +4050,9 @@
       "unknown_field": "Unknown field: {detail}",
       "retire_blocked_by_duplicate": "Another record already holds the replacement there, so nothing was replaced",
       "retire_blocked_by_rule": "The replacement breaks a rule on a record that uses it, so nothing was replaced",
-      "in_use": "That one is still in use: {detail}"
+      "in_use": "That one is still in use: {detail}",
+      "counts_as_fixed": "Activities already use this type, so what it counts as stays. Add a new type instead.",
+      "last_counts_as": "This is the last type of its kind. Add another call or meeting type before you archive it."
     },
     "profile": {
       "invalid": "That value is not allowed: {detail}",
