@@ -72,7 +72,7 @@ real; until they are green this landing is built, not proven.
 
 ## Database — forward-only
 
-Migration `20261223170000_core_sign_in_counts_tries_and_one_answer.sql`:
+Migration `20261224015500_core_sign_in_counts_tries_and_one_answer.sql`:
 
 - `core.sign_in_password_check`, `core.sign_in_password_refused`, `core.sign_in_complete` and `core.sign_in_limited`
   again: the statements of `20260929094000`, with the marked lines changed. `core.app_settings()` again: Landing 71's
@@ -83,17 +83,14 @@ Migration `20261223170000_core_sign_in_counts_tries_and_one_answer.sql`:
   "wrong_password", detail "waiting"), settled or taken away when the answer comes.
 - No signature or grant change: `supabase/grants.expected` and `src/core/db/database.types.ts` are **not** touched.
 
-Migration `20261223170100_core_registry_sync.sql` (written by `pnpm registry:sync`): the new setting
+Migration `20261224015600_core_registry_sync.sql` (written by `pnpm registry:sync`): the new setting
 `auth.sign_in_one_answer` (Settings › People & access), registered in `src/modules/org/module.ts`;
 `supabase/registry.json` gains it.
 
-> **For whoever merges this after another lane:** a registry sync migration lists every setting the tree knew when
-> it was written and switches off any other. Finance's lane adds `finance.entry_negative_amounts` (its sync
-> `20261223010100`) and the Tasks lane adds `my_day.rest_view` (its sync `20261223120100`); this branch's sync,
-> stamped later, knows neither. When this branch is brought level with a `v2/main` that holds theirs, **delete this
-> branch's `20261223170100_core_registry_sync.sql`, take `v2/main`'s `registry.json`, and run `pnpm registry:sync`
-> again** — it writes a sync that knows all three. The branch is not merged yet, so replacing its own unmerged sync
-> file is not editing a migration that has run anywhere. `REG-01` fails loudly if this step is missed.
+> **At the merge, 23 Dec 2026:** this lane's own sync knew only its own tree. It was deleted and written again by
+> `pnpm registry:sync` on the merged tree (`20261224015600`), so it holds `finance.entry_negative_amounts`
+> (`20261224011100`, Landing 63), `my_day.rest_view` (`20261224015300`, Landing 68) and the pages and settings of
+> Landings 62d, 62e and 74 too. `REG-01` fails loudly if a later sync forgets one.
 
 ## Tests
 
@@ -126,8 +123,8 @@ only. The sign-in page: no new word, no new control.
 
 ## Files
 
-`v2/supabase/migrations/20261223170000_core_sign_in_counts_tries_and_one_answer.sql`,
-`20261223170100_core_registry_sync.sql`, `v2/supabase/registry.json`; `v2/src/modules/org/module.ts`;
+`v2/supabase/migrations/20261224015500_core_sign_in_counts_tries_and_one_answer.sql`,
+`20261224015600_core_registry_sync.sql`, `v2/supabase/registry.json`; `v2/src/modules/org/module.ts`;
 `v2/src/core/settings/app.ts`; `v2/src/core/auth/password-actions.ts`, `actions.ts`;
 `v2/src/core/http/cookie-flags.ts` (new); `v2/src/core/db/proxy-session.ts`, `server.ts`, `client.ts`;
 `v2/src/core/prefs/index.ts`; `v2/messages/en.json`, `ar.json` (one key each); the tests above;
