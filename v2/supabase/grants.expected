@@ -285,9 +285,12 @@ function api.plans(p_department uuid) execute authenticated
 function api.profile_update(p_changes jsonb, p_version integer, p_person_version integer) execute authenticated
 function api.project(p_id uuid) execute authenticated
 function api.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
+function api.project_layout_save(p_values jsonb) execute authenticated
+function api.project_member_set(p_project uuid, p_person uuid, p_on boolean) execute authenticated
 function api.project_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.projects(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
 function api.projects_remove(p_ids uuid[], p_reason text) execute authenticated
+function api.projects_screen() execute authenticated
 function api.recently_deleted(p_limit integer) execute authenticated
 function api.record_history(p_entity text, p_id uuid) execute authenticated
 function api.reference_save(p_partner uuid, p_id uuid, p_values jsonb, p_version integer, p_reason text) execute authenticated
@@ -711,9 +714,12 @@ function work.my_streak() execute authenticated
 function work.open_asks() execute authenticated
 function work.project_get(p_id uuid) execute authenticated
 function work.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
+function work.project_layout_save(p_values jsonb) execute authenticated
 function work.project_list(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
+function work.project_member_set(p_project uuid, p_person uuid, p_on boolean) execute authenticated
 function work.project_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function work.projects_remove(p_ids uuid[], p_reason text) execute authenticated
+function work.projects_screen() execute authenticated
 function work.task_add_meeting(p_task uuid, p_happened_on date, p_body text, p_items jsonb, p_mentions uuid[]) execute authenticated
 function work.task_comment_add(p_task uuid, p_body text) execute authenticated
 function work.task_comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated

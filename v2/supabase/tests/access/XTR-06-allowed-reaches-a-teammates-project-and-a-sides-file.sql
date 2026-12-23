@@ -6,6 +6,8 @@
 --            supabase/tests/sabotage/allowed-does-not-reach-a-projects-health.sql,
 --            supabase/tests/sabotage/allowed-does-not-remove-a-project.sql,
 --            supabase/tests/sabotage/allowed-does-not-reach-a-sides-file.sql.
+insert into core.setting (key, department_id, value, valid_from, reason)
+values ('projects.member_sees', null, '"department"', core.riyadh_today() - 60, 'made up: the whole team sees the projects');
 insert into core.team (department_id, code, name_en, name_ar)
 values (test.department('commercial'), 'test_desk', 'Test Desk', 'فريق الاختبار'),
        (test.department('test_other_dept'), 'test_far', 'Test Far', 'فريق بعيد');
