@@ -1,6 +1,6 @@
 -- Sabotage: a-report-counts-only-its-readers-cards
 -- Breaks: sql:OVW-03
--- Expect: their report still counts the department''s, on every board
+-- Expect: on every board
 -- A department's report counts the cards its reader may open (V720).
 create or replace function overview.funnel_rows(p_board text, p_department uuid default null) returns jsonb
 language plpgsql stable security definer set search_path = ''
