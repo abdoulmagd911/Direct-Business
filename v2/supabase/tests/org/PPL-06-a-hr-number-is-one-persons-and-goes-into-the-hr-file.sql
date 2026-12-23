@@ -43,3 +43,25 @@ select test.raises($$select api.people()$$, '42501', 'a manager does not read th
 select test.raises($$select api.person_update(current_setting('t.b')::uuid, '{"hr_number":"9"}', 1)$$, '42501', 'nor change a number');
 select test.as_person(current_setting('t.b')::uuid);
 select test.raises($$select api.person_update(current_setting('t.b')::uuid, '{"hr_number":"9"}', 1)$$, '42501', 'nor does the person themselves');
+
+-- the log, the history, the search and an Undo are no way round it
+select test.as_person(current_setting('t.admin')::uuid);
+select set_config('t.r3', pg_temp.set_hr('t.a', 'ZZ-9001'), true);
+select set_config('t.r4', pg_temp.set_hr('t.boss', 'ZZ-9002'), true);
+select test.ok(api.activity(p_limit => 500)::text like '%ZZ-9001%', 'an admin reads the change in Activity');
+create function pg_temp.reads(fn text) returns text language plpgsql as $$
+declare r text;
+begin
+  execute fn into r;
+  return case when r ~ 'ZZ-9001|E-0042' then 'leaks' else 'no' end;
+exception when others then return 'refused';
+end $$;
+grant execute on function pg_temp.reads(text) to public;
+select test.eq(pg_temp.reads(format('select api.record_history(''person'', %L)::text', current_setting('t.a'))), 'leaks', 'an admin reads it in the history');
+select test.as_person(current_setting('t.boss')::uuid);
+select test.ok(pg_temp.reads('select api.activity(p_limit => 500)::text') <> 'leaks', 'Activity does not show a manager somebody else''s number');
+select test.ok(pg_temp.reads($$select api.activity(p_q => 'ZZ-9001')::text$$) <> 'leaks', 'nor when it is searched for');
+select test.ok(pg_temp.reads(format('select api.record_history(''person'', %L)::text', current_setting('t.a'))) <> 'leaks', 'nor does the person''s history');
+select test.ok(pg_temp.reads($$select api.org()::text$$) <> 'leaks', 'nor the directory');
+select test.raises($$select api.undo(current_setting('t.r3')::uuid)$$, '42501', 'a manager does not undo it');
+select test.raises($$select api.undo(current_setting('t.r4')::uuid)$$, '42501', 'nor a change to their own');
