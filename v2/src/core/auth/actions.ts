@@ -79,12 +79,11 @@ export async function sendCode(rawEmail: string): Promise<SendCodeResult> {
   if (check.error) return { ok: false, error: 'unavailable' };
   if (check.data === 'code_off') return { ok: false, error: 'code_off' };
   if (check.data === 'locked' || check.data === 'rate_limited') return { ok: false, error: 'rate_limited' };
-  if (check.data === 'not_listed' || check.data === 'switched_off') {
-    // Landing 72 (R6): with one answer switched on, the door says "sent" to every e-mail and sends nothing to one it
-    // refused; the refusal and its reason are in the sign-in log. Off, it says why, as it was drawn.
-    if ((await getAppSettings()).sign_in_one_answer) return { ok: true, email };
-    return { ok: false, error: check.data };
-  }
+  // Landing 72 (R6): with one answer switched on, the door says "sent" to every e-mail and sends nothing to one it
+  // refused; the refusal and its reason are in the sign-in log. Off, it says why, as it was drawn.
+  const refused = check.data === 'not_listed' || check.data === 'switched_off';
+  if (refused && (await getAppSettings()).sign_in_one_answer) return { ok: true, email };
+  if (check.data === 'not_listed' || check.data === 'switched_off') return { ok: false, error: check.data };
   if (check.data !== 'allowed') return { ok: false, error: 'unavailable' };
 
   const db = await serverDb();

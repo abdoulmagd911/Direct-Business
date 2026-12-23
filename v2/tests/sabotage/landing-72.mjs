@@ -23,8 +23,8 @@ export const sabotages = [
     edits: [
       {
         file: PASSWORD,
-        find: 'if (!(await getAppSettings()).sign_in_one_answer) return why;',
-        replace: 'if (why) return why;',
+        find: 'if (!(await getAppSettings()).sign_in_one_answer) return null;',
+        replace: 'if (state) return null;',
       },
     ],
   },
@@ -33,7 +33,9 @@ export const sabotages = [
     name: 'l72-one-answer-whatever-the-switch',
     breaks: [DOOR],
     expect: '> as drawn, the door says why: not on the team list, switched off',
-    edits: [{ file: PASSWORD, find: '  if (!(await getAppSettings()).sign_in_one_answer) return why;\n', replace: '' }],
+    edits: [
+      { file: PASSWORD, find: '  if (!(await getAppSettings()).sign_in_one_answer) return null;\n', replace: '' },
+    ],
   },
   {
     // an e-mail that is not listed never hears "too many attempts": the fifth try tells it from a listed one
@@ -55,7 +57,7 @@ export const sabotages = [
     edits: [
       {
         file: CODE,
-        find: 'if ((await getAppSettings()).sign_in_one_answer) return { ok: true, email };',
+        find: 'if (refused && (await getAppSettings()).sign_in_one_answer) return { ok: true, email };',
         replace: '',
       },
     ],

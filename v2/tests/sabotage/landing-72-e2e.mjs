@@ -13,8 +13,8 @@ export const sabotages = [
     edits: [
       {
         file: PASSWORD,
-        find: 'if (!(await getAppSettings()).sign_in_one_answer) return why;',
-        replace: 'if (why) return why;',
+        find: 'if (!(await getAppSettings()).sign_in_one_answer) return null;',
+        replace: 'if (state) return null;',
       },
     ],
   },

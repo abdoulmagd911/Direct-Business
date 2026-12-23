@@ -66,8 +66,10 @@ export async function signInWithPassword(
 
   const check = await serviceDb().rpc('sign_in_password_check', { p_email: email, p_user_agent: ua ?? undefined });
   if (check.error) return { ok: false, error: 'unavailable' };
-  if (check.data === 'not_listed' || check.data === 'switched_off')
-    return { ok: false, error: await refusalAtTheDoor(email, check.data) };
+  // Landing 72 (R6): with one answer switched on, a refused e-mail hears what a wrong password hears
+  const oneAnswer = await oneAnswerFor(email, check.data);
+  if (oneAnswer) return { ok: false, error: oneAnswer };
+  if (check.data === 'not_listed' || check.data === 'switched_off') return { ok: false, error: check.data };
   if (check.data === 'locked' || check.data === 'rate_limited') return { ok: false, error: 'rate_limited' };
   if (check.data !== 'allowed') return { ok: false, error: 'unavailable' };
 
@@ -105,12 +107,14 @@ export async function signInWithPassword(
 }
 
 /**
- * What the door says to an e-mail it refused before any password was checked (Landing 72, R6). As it was drawn
- * (V213) it says why. With one answer switched on it says what a wrong password hears — and "too many attempts"
- * once the e-mail is locked, on the same try a listed e-mail would hear it.
+ * The one answer, for an e-mail the door refused before any password was checked (Landing 72, R6) — or null when
+ * the door says why, as it was drawn (V213): the e-mail was not refused, or one answer is switched off. Switched on,
+ * the e-mail hears what a wrong password hears — and "too many attempts" once it is locked, on the same try a listed
+ * e-mail would hear it.
  */
-async function refusalAtTheDoor(email: string, why: 'not_listed' | 'switched_off'): Promise<PasswordError> {
-  if (!(await getAppSettings()).sign_in_one_answer) return why;
+async function oneAnswerFor(email: string, state: unknown): Promise<PasswordError | null> {
+  if (state !== 'not_listed' && state !== 'switched_off') return null;
+  if (!(await getAppSettings()).sign_in_one_answer) return null;
   const limited = await serviceDb().rpc('sign_in_limited', { p_email: email });
   return limited.data === 'locked' ? 'rate_limited' : 'wrong_password';
 }
