@@ -4877,6 +4877,19 @@
       "action": "Set status",
       "history": "Status history"
     },
+    "credit": {
+      "prepaidOnly": "Prepaid only",
+      "from": "From {day}",
+      "approvedBy": "approved by {name}",
+      "shared": "The limit for every postpaid client",
+      "next": "From {day}:",
+      "change": "Change limit",
+      "set": "Set its own limit",
+      "title": "This client's credit limit",
+      "amount": "Limit in SAR (0 is Prepaid only)",
+      "approver": "Approved by",
+      "invalid": "Enter a whole amount in riyals, or 0."
+    },
     "ownerDialog": {
       "titleClient": "Set the account manager",
       "titleSupplier": "Set the relationship owner",
