@@ -69,7 +69,7 @@ one line the plan gives it, then looked for on today's code.
 
 ## Database — forward-only
 
-Migration `20261223160000_core_app_settings_carry_the_week_start.sql`: `core.app_settings()` again — the statement of
+Migration `20261224015400_core_app_settings_carry_the_week_start.sql`: `core.app_settings()` again — the statement of
 `20260930170038`, with one line added: the key `work.week_starts_on`, as it stands today. The same callers, the same
 four keys with the same values, no signature or grant change: `supabase/grants.expected` and
 `src/core/db/database.types.ts` are **not** touched. No table, no row, no setting added: **no registry sync**.
@@ -94,7 +94,7 @@ phone, so the week start changes nothing there; the date box's popup keeps its s
 
 ## Files
 
-`v2/supabase/migrations/20261223160000_core_app_settings_carry_the_week_start.sql`;
+`v2/supabase/migrations/20261224015400_core_app_settings_carry_the_week_start.sql`;
 `v2/src/core/settings/week.ts` (new), `app.ts`, `app-flags.tsx`; `v2/src/app/(app)/layout.tsx`;
 `v2/src/modules/tasks/rules.ts`, `screens/TaskCalendar.tsx`; `v2/src/ui/DatePicker.tsx`;
 `v2/src/modules/weekly-review/logic.ts`, `screens/WeekDoor.tsx`; `v2/src/core/prefs/week-door.ts` (a comment);
