@@ -53,7 +53,7 @@ import {
   type PickedPartner,
   type SavedInvoice,
 } from '../invoice-form';
-import { COMMISSION_TYPES } from '../deal-type';
+import { commissionKindsFor } from '../deal-type';
 import { financeWrote } from '../use-reads';
 
 const NONE = '__none';
@@ -604,7 +604,12 @@ function NewInvoiceForm({
                         // a commission already named keeps a name: its own door changes it, never clears it
                         options={[
                           { value: NONE, label: t('finance.new.commissionNone') },
-                          ...COMMISSION_TYPES.map((c) => ({ value: c, label: t(`finance.commissionType.${c}`) })),
+                          ...commissionKindsFor(lists.commission ?? [], before ? commissionOf(before) : null).map(
+                            (c) => ({
+                              value: c.key,
+                              label: (locale === 'ar' && c.name_ar) || c.name_en,
+                            }),
+                          ),
                         ].filter((o) => o.value !== NONE || !before || commissionOf(before) === null)}
                         data-new-invoice-commission-type
                       />

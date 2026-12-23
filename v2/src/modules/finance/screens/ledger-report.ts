@@ -44,6 +44,8 @@ export function ledgerReportOf(answer: unknown): LedgerReport {
     receivable: r.receivable === true,
     tax_invoice_issued: r.tax_invoice_issued === true,
     commission_type: commissionTypeOf(r.commission_type),
+    commission_name_en: text(r.commission_name_en),
+    commission_name_ar: text(r.commission_name_ar),
     // a row that does not count carries no cost and no profit, whatever arrived
     ...(r.counted === false ? { cost: null, profit: null } : {}),
   }));

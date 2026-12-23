@@ -32,7 +32,13 @@ const rows = () => [
   row(3, { deal_type: 'tender', deal_type_by: 'person', tax_invoice_issued: true, dpin: 'DPIN-T-311' }),
   row(4, { deal_type: 'promo', deal_type_by: 'code' }),
   row(5, { deal_type: null, deal_type_by: null }),
-  row(6, { deal_type: 'prepaid', deal_type_by: 'organisation', source: 'manual', commission_type: 'airlines' }),
+  row(6, {
+    deal_type: 'prepaid',
+    deal_type_by: 'organisation',
+    source: 'manual',
+    commission_type: 'airlines',
+    commission_name_en: 'Airlines',
+  }),
 ];
 const LINES = [
   { deal_type: 'prepaid' as const, units: 2, revenue: 2007, cost: 1200, profit: 807, without_cost: 0 },
@@ -192,9 +198,11 @@ describe('A5 — “By deal type”: the database’s lines, the filter and the 
           deal_type_by: 'organisation',
           receivable: true,
           tax_invoice_issued: true,
-          commission_type: 'cashback',
+          commission_type: 'made_up_kind',
+          commission_name_en: 'Made up kind',
+          commission_name_ar: 'نوع متخيل',
         },
-        { invoice_id: 'y', revenue: 10, deal_type: 'wallet', receivable: 'yes', commission_type: 'bonus' },
+        { invoice_id: 'y', revenue: 10, deal_type: 'wallet', receivable: 'yes', commission_type: 7 },
       ],
       not_yet_counted: [{ invoice_id: 'z', amount: 5, deal_type: 'tender' }],
     });
@@ -203,7 +211,10 @@ describe('A5 — “By deal type”: the database’s lines, the filter and the 
       deal_type_by: 'organisation',
       receivable: true,
       tax_invoice_issued: true,
-      commission_type: 'cashback',
+      // a kind the admin added is read like the five it started with, by the name the list gives it (V747)
+      commission_type: 'made_up_kind',
+      commission_name_en: 'Made up kind',
+      commission_name_ar: 'نوع متخيل',
     });
     expect(read.rows[1]).toMatchObject({
       deal_type: null,

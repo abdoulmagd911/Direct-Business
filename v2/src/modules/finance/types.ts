@@ -136,6 +136,9 @@ export type LedgerRow = {
   tax_invoice_issued?: boolean;
   /** Landing 47 (A7): which provider commission a hand-typed commission is. */
   commission_type?: CommissionType | null;
+  /** The name the list gives that kind (Settings › Finance), hidden or not. */
+  commission_name_en?: string | null;
+  commission_name_ar?: string | null;
 };
 
 /** What a code text matched in the codes list; null when the row carries no code text. */

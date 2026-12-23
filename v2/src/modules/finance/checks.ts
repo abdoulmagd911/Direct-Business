@@ -113,7 +113,12 @@ export type AgeingCompany = {
   days_61_90: number;
   days_over_90: number;
 };
+/** Where each band ends, in days since the invoice was issued (Settings › Finance, V746): 30, 60 and 90 to start with. */
+export type AgeSteps = { first: number; second: number; third: number };
+export const START_AGE_STEPS: AgeSteps = { first: 30, second: 60, third: 90 };
+
 export type Ageing = {
+  steps: AgeSteps;
   as_of: string | null;
   all: boolean;
   outstanding: number;
@@ -126,6 +131,16 @@ export type Ageing = {
 
 const bucketOf = (v: unknown): AgeBucket =>
   (AGE_BUCKETS as readonly unknown[]).includes(v) ? (v as AgeBucket) : 'no_date';
+
+/** The days a band runs from and to, as the words under it say them; the last one has no end. */
+export const ageBand = (b: (typeof AGE_BUCKETS)[number], s: AgeSteps): { from: number; to: number } =>
+  b === 'days_0_30'
+    ? { from: 0, to: s.first }
+    : b === 'days_31_60'
+      ? { from: s.first + 1, to: s.second }
+      : b === 'days_61_90'
+        ? { from: s.second + 1, to: s.third }
+        : { from: s.third, to: s.third };
 
 /** api.finance_ageing as the card draws it. A row with no amount owed is no row. */
 export function ageingOf(answer: unknown): Ageing | null {
@@ -172,7 +187,13 @@ export function ageingOf(answer: unknown): Ageing | null {
       },
     ];
   });
+  const s = obj(a.steps) ?? {};
   return {
+    steps: {
+      first: num(s.first) ?? START_AGE_STEPS.first,
+      second: num(s.second) ?? START_AGE_STEPS.second,
+      third: num(s.third) ?? START_AGE_STEPS.third,
+    },
     as_of: text(a.as_of),
     all: a.all === true,
     outstanding,

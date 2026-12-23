@@ -10,7 +10,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { contractPaymentsOf, periodLabel } from '../../../src/modules/finance/checks';
-import { COMMISSION_TYPES } from '../../../src/modules/finance/deal-type';
+import { commissionKindsFor } from '../../../src/modules/finance/deal-type';
 import { blankInvoice, commissionOf, problemsOf, type Lists } from '../../../src/modules/finance/invoice-form';
 import { ContractPaymentsView } from '../../../src/modules/finance/screens/ContractPayments';
 import { isPostpaidOnly } from '../../../src/modules/partners/postpaid';
@@ -25,8 +25,15 @@ const typed = (over: Partial<ReturnType<typeof blankInvoice>> = {}) => ({
 });
 
 describe('A7 — a hand-typed commission names itself and carries its proof', () => {
-  it('offers exactly the five commissions', () => {
-    expect([...COMMISSION_TYPES]).toEqual(['airlines', 'provider', 'cashback', 'study_abroad', 'other']);
+  // Landing 84 (V747): the kinds are a list an admin keeps; which five it starts with is held by MORE-06
+  it('offers the kinds the list shows, and a hidden one only on the invoice that already names it', () => {
+    const kinds = [
+      { key: 'airlines', name_en: 'Airlines', name_ar: null, active: true },
+      { key: 'cashback', name_en: 'Cashback', name_ar: null, active: false },
+      { key: 'made_up_kind', name_en: 'Made up kind', name_ar: null, active: true },
+    ];
+    expect(commissionKindsFor(kinds, null).map((k) => k.key)).toEqual(['airlines', 'made_up_kind']);
+    expect(commissionKindsFor(kinds, 'cashback').map((k) => k.key)).toEqual(['airlines', 'cashback', 'made_up_kind']);
   });
 
   it('an invoice that is not a commission asks for nothing more', () => {
