@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
-import { blankOf } from '../../../src/modules/settings/screens/SchemaEditor';
+import { blankOf, boxesOf } from '../../../src/modules/settings/screens/SchemaEditor';
 import { valueText, type Say } from '../../../src/modules/settings/words';
 import { columnLink, type VisionBoard as Board } from '../../../src/modules/vision/types';
 import { inWords, parts } from '../finance/landing-32-fixtures';
@@ -139,6 +139,12 @@ describe('the Vision board in Settings', () => {
   it('reads as the names of its rows, a hidden one marked', () => {
     expect(valueText(say('en'), 'vision.board', rows)).toBe('Made-up one · Made-up two (hidden)');
     expect(valueText(say('ar'), 'vision.board', rows, undefined, 'ar')).toContain('واحد · ');
+  });
+
+  it('the boxes of a row read what it is, its names, then the rest, whatever order the database gave', () => {
+    const text = { type: 'string' } as const;
+    const given = { rows: { type: 'integer' }, type: text, shown: { type: 'boolean' }, title_ar: text, title_en: text };
+    expect(boxesOf(given as never).map(([k]) => k)).toEqual(['type', 'title_en', 'title_ar', 'rows', 'shown']);
   });
 
   it('a new row starts shown, with its first choice made and its number empty', () => {

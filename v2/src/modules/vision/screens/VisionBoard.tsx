@@ -148,7 +148,7 @@ function Column({
       )}
       data-vision-column={column.type}
     >
-      <header className="flex items-center gap-3 p-5">
+      <header className="flex min-h-[5.75rem] items-center gap-3 p-5">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-soft text-accent-ink">
           <Icon aria-hidden="true" className="size-5" />
         </span>
@@ -267,11 +267,7 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
                 <bdi>{r.title}</bdi>
               </Link>
               <span className="shrink-0 text-sm text-muted">
-                {formatDate(`${r.happened_on}T12:00:00+03:00`, locale, {
-                  day: 'numeric',
-                  month: 'short',
-                  year: undefined,
-                })}
+                {formatDate(`${r.happened_on}T12:00:00+03:00`, locale)}
               </span>
             </li>
           ))}

@@ -46,4 +46,16 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'l74-the-boxes-of-a-row-come-in-any-order',
+    breaks: [UNIT],
+    expect: '> the boxes of a row read what it is, its names, then the rest',
+    edits: [
+      {
+        file: 'src/modules/settings/screens/SchemaEditor.tsx',
+        find: 'Object.entries(properties).sort(([a], [b]) => at(a) - at(b));',
+        replace: 'Object.entries(properties).sort(() => at("")*0);',
+      },
+    ],
+  },
 ];
