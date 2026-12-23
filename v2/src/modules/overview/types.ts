@@ -9,7 +9,7 @@ export type Scope = 'person' | 'role' | 'everyone';
 export type Block = {
   /** The block's key (overview.start_blocks): `today`, `waits` … A key this build does not know is left out. */
   kind: string;
-  /** The name of what it shows, where that is a record with a name of its own: a Pipeline board (`board:…`, V720). */
+  /** The name of what it shows, where that is a record with a name of its own: a Pipeline board (`board:…`, V725). */
   title_en?: string | null;
   title_ar?: string | null;
   /** A name an arrangement gives it; null = the block's own word. */
@@ -119,7 +119,7 @@ export type MyKpisAnswer = {
   rows: (Named & { id: string; actual: number; target: number; pct: number | null })[];
 };
 
-/** One Pipeline board's funnel, as its own page draws it (V701, V720). */
+/** One Pipeline board's funnel, as its own page draws it (V701, V725). */
 export type FunnelAnswer = Named & {
   board: string;
   show_count: boolean;

@@ -1,7 +1,7 @@
 -- Sabotage: the-overview-forgets-an-added-board
 -- Breaks: sql:OVW-03
 -- Expect: a board an admin adds has its block
--- Only the boards the app came with have a block (V720).
+-- Only the boards the app came with have a block (V725).
 create or replace function overview.start_blocks()
 returns table (view text, kind text, page text, width text, rows int, shown boolean, sort int, title_en text, title_ar text)
 language sql stable security definer set search_path = ''

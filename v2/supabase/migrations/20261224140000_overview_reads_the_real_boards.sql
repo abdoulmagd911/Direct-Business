@@ -1,4 +1,4 @@
--- Landings 76 to 79 put together: the Overview and the reports read the Pipeline as it is now (V720).
+-- Landings 76 to 79 put together: the Overview and the reports read the Pipeline as it is now (V725).
 --
 --   * the Overview has a block for each of the Pipeline's boards (V700), under the board's own name: Corporate deals and
 --     any board an admin adds, not only Tenders and Partnerships. A board that is removed takes its block with it;
@@ -46,7 +46,7 @@ as $$
   ) b
 $$;
 comment on function overview.start_blocks() is
-  'Every block of the Overview and the arrangement a page starts with; a block for each of the Pipeline''s boards, by its name (V720).';
+  'Every block of the Overview and the arrangement a page starts with; a block for each of the Pipeline''s boards, by its name (V725).';
 
 create or replace function overview.layout(p_view text, p_scope text default null, p_role uuid default null) returns jsonb
 language plpgsql stable security definer set search_path = ''
@@ -168,7 +168,7 @@ begin
 end
 $$;
 comment on function overview.funnel_rows(text, uuid) is
-  'One board''s funnel as its page draws it (V701, V720): the reader''s cards, or a department''s for its report.';
+  'One board''s funnel as its page draws it (V701, V725): the reader''s cards, or a department''s for its report.';
 
 create or replace function report.sections_now(p_id uuid) returns jsonb
 language plpgsql stable security definer set search_path = ''

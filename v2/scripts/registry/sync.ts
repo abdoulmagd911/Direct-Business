@@ -169,7 +169,7 @@ const before = fs.existsSync(SNAPSHOT) ? (JSON.parse(fs.readFileSync(SNAPSHOT, '
 
 /**
  * The newest sync is the one the database is left with: it switches off what it does not list. Two branches that each
- * synced merge into one registry.json that agrees with the code, while the later branch's sync undoes the other's (V721).
+ * synced merge into one registry.json that agrees with the code, while the later branch's sync undoes the other's (V726).
  */
 const newestSync = fs
   .readdirSync(MIGRATIONS)

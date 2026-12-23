@@ -1,4 +1,4 @@
--- OVW-03 — The Overview and a report read the Pipeline as an admin set it (V720). Every board has a block under its own
+-- OVW-03 — The Overview and a report read the Pipeline as an admin set it (V725). Every board has a block under its own
 -- name, a board an admin adds too; the block follows the board's hidden stages, its value field and its won stage, on the
 -- cards the reader sees there; My pipeline holds a deal until it is won; a report holds every board, for its department,
 -- whoever reads it. Every value is made up.
