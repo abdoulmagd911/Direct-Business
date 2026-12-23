@@ -11,16 +11,21 @@
 | An invoice first seen as cancelled left nothing behind, so an older file brought it in as paid              | Its status is remembered, and the older file is held (V546)                                             |
 | Imported invoices kept only their figures; an expense was one sum                                           | Customer, client number, branch, salesman, each line and each expense with its supplier are kept (V547) |
 | All imported revenue was "Not split by line" in Income by service                                           | It sits under the service of its product (V547)                                                         |
+| Revenue could only be brought in one organisation at a time                                                 | One file of the whole company, each row to its organisation, with every row that has none listed (V548) |
 
-Menus: none added. Buttons: none added.
+Menus: none added. Buttons: none added; one switch on the import, off at first.
 
 ## Good to know
 
 - An invoice typed with no organisation, or for another one in an open month, while the import counts too, is not dropped
   by itself: the self-check names it for a person to settle.
+- For a whole-company load: the invoice file first, then the transaction list, then the expenses. Each organisation needs
+  its client number first.
+- The new table `work.import_line` must be listed in the go-live reset (`scripts/ops/reset-scope.json`, Landing 88).
 - A file with no Last Status At leaves no time to compare, so an older file can still follow it. The preview warns.
 
 ## How it is proven
 
-Each new test fails on Landing 87 as it stands. Database: FCL-09, IMP-18, TWC-01, TWC-02 and OWN-03, with 11 deliberate
-breaks. Without a browser: three more cases, with 3. Nothing here was opened in a browser, and no real export file was used.
+Each new test of what was wrong fails on Landing 87 as it stands. Database: FCL-09, IMP-18, IMP-19, IMP-20, TWC-01, TWC-02,
+OWN-03 and D24-02, with 24 deliberate breaks. Without a browser: the import's reading, its lines and the whole-company
+split, with 10 more. Nothing here was opened in a browser, and no real export file was used.

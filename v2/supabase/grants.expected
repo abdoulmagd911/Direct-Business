@@ -195,6 +195,7 @@ function api.import_code_check(p_text text) execute authenticated
 function api.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
+function api.import_route(p_rows jsonb) execute authenticated
 function api.individual_add(p_name text, p_reason text) execute authenticated
 function api.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
 function api.kpi_pace(p_month date) execute authenticated
@@ -780,6 +781,7 @@ function work.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticat
 function work.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function work.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
 function work.import_require() execute authenticated
+function work.import_route(p_rows jsonb) execute authenticated
 function work.my_streak() execute authenticated
 function work.open_asks() execute authenticated
 function work.project_cards(p_partner uuid) execute authenticated

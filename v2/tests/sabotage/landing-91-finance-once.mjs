@@ -8,6 +8,8 @@ const ONE = 'unit:tests/unit/imports/landing-87-one-invoice-sits-under-one-organ
 const AGREES = 'unit:tests/unit/finance/landing-47-finance-agrees-with-itself-what-is-owed-and-what-is-held.test.tsx';
 const NORMALISE = 'src/modules/imports/normalise.ts';
 const KEPT = 'unit:tests/unit/imports/landing-91-the-import-keeps-what-the-file-says.test.ts';
+const WHOLE = 'src/modules/imports/whole.ts';
+const COMPANY = 'unit:tests/unit/imports/landing-91-a-file-of-the-whole-company.test.ts';
 
 export const sabotages = [
   {
@@ -47,5 +49,31 @@ export const sabotages = [
     breaks: [KEPT],
     expect: 'sends each approved line with its supplier, reference and people',
     edits: [{ file: NORMALISE, find: "supplier: read.get(row, 'Merchant'),", replace: '' }],
+  },
+  {
+    name: 'a-row-with-no-organisation-is-left-out-quietly',
+    breaks: [COMPANY],
+    expect: 'never leaves a row out quietly: an answer that misses one is a failed read',
+    edits: [{ file: WHOLE, find: 'if (!p) return null;', replace: 'if (!p) continue;' }],
+  },
+  {
+    name: 'a-row-with-no-organisation-does-not-say-why',
+    breaks: [COMPANY],
+    expect: 'gives each organisation its rows, and holds the rest with why',
+    edits: [{ file: WHOLE, find: "client_unknown: 'org_client_unknown',", replace: '' }],
+  },
+  {
+    name: 'a-whole-company-file-skips-the-look-elsewhere',
+    breaks: [COMPANY],
+    expect: 'holds a row another organisation has, as its own import does',
+    edits: [{ file: WHOLE, find: 'if (toCheck.length > 0) {', replace: 'if (toCheck.length < 0) {' }],
+  },
+  {
+    name: 'one-refused-organisation-is-not-said',
+    breaks: [COMPANY],
+    expect: 'goes on past one that is refused, and says which',
+    edits: [
+      { file: WHOLE, find: 'out.failed.push({ organisation: plan.organisation, error });', replace: 'void error;' },
+    ],
   },
 ];

@@ -46,6 +46,11 @@ export const WHY = {
   stored_no_organisation: 'Already recorded with no organisation yet: held, so it is not counted twice',
   // an older file bringing in as paid an invoice a newer one said does not count (V546; the database writes it too)
   newer_status: 'A newer file already said {status}: not counted',
+  // a file of the whole company: a row nobody can be named for (work.import_route, V548)
+  org_client_unknown: 'Client number {client} is on no organisation: add it there, then read the file again',
+  org_nobody: 'No organisation has this number yet: import the invoice file, then the transaction list, first',
+  org_several: 'More than one organisation has this number: held for a person',
+  org_archived: 'Its organisation is archived: held for a person',
   // the preview
   duplicate_skipped: 'Duplicate in this file, skipped',
   duplicate_kept: 'Duplicate in this file, kept by choice',

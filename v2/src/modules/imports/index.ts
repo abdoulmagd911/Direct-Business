@@ -31,3 +31,5 @@ export { deriveFigures, ledgerBuckets } from './ledger';
 export type { LedgerFigures, LedgerRecord, LedgerTotals } from './ledger';
 export { countRuleExcluded, foldNumber, ruleCheckOf } from './rule-check';
 export type { RuleCheck, RuleCount } from './rule-check';
+export { confirmAll, planAll, planOrganisation, routeRows, splitByOrganisation, totalsOf } from './whole';
+export type { Ask, OrganisationPlan, Split, WholeResult } from './whole';
