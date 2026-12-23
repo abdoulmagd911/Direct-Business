@@ -117,6 +117,7 @@ const setup = (over: Partial<Setup> = {}): Setup => ({
     },
     { id: 'p2', key: 'spare', name_en: 'Made-up spare', name_ar: 'احتياط', full_marks: 5, bands: [], used: 0 },
   ],
+  categories: [{ code: 'MADE_UP', name_en: 'Made-up wins', name_ar: 'إنجازات تجريبية' }],
   templates: [{ id: 't1', name: 'Made-up template', notes: null, cycles: 1, nodes: NODES }],
   cycles: [cycle()],
   next_cycle: { name: '2027-28', starts_on: '2027-04-01', ends_on: '2028-03-31' },

@@ -261,6 +261,7 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
     const csv = hrCsv(
       [
         {
+          hr_number: '0042',
           name_en: 'Test Person, One',
           name_ar: null,
           cycle: 'Made-up 2026-27',
@@ -275,6 +276,7 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
           evidence: '2026-05-01 · Made-up win · ACH-2026-0001',
         },
         {
+          hr_number: null,
           name_en: '=Test Person Two',
           name_ar: null,
           cycle: 'Made-up 2026-27',
@@ -286,6 +288,7 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
         },
       ],
       {
+        number: 'HR number',
         name: 'Name',
         nameAr: 'Name (Arabic)',
         cycle: 'Cycle',
@@ -295,11 +298,13 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
         evidence: 'Evidence',
       },
     ).split('\r\n');
-    expect(csv[0]).toBe('Name,Name (Arabic),Cycle,Made-up section %,Made-up other %,Final %,Grade,Locked on,Evidence');
-    expect(csv[1]).toBe(
-      '"Test Person, One",,Made-up 2026-27,60,100,68,Made-up Low,2027-04-02,2026-05-01 · Made-up win · ACH-2026-0001',
+    expect(csv[0]).toBe(
+      'HR number,Name,Name (Arabic),Cycle,Made-up section %,Made-up other %,Final %,Grade,Locked on,Evidence',
     );
-    expect(csv[2]).toBe("'=Test Person Two,,Made-up 2026-27,70,,70,Made-up Good,,");
+    expect(csv[1]).toBe(
+      '0042,"Test Person, One",,Made-up 2026-27,60,100,68,Made-up Low,2027-04-02,2026-05-01 · Made-up win · ACH-2026-0001',
+    );
+    expect(csv[2]).toBe(",'=Test Person Two,,Made-up 2026-27,70,,70,Made-up Good,,");
     expect(csvCell('a "quoted" word')).toBe('"a ""quoted"" word"');
   });
 });

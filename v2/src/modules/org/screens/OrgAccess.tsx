@@ -523,6 +523,7 @@ function AddPersonDialog({
   const [f, setF] = useState({
     full_name_en: '',
     job_title_en: '',
+    hr_number: '',
     // the first department the picker offers (a retired one is not offered, so it is never the silent default)
     department_id: org.departments.find((d) => d.active)?.id ?? '',
     team_id: '',
@@ -552,6 +553,7 @@ function AddPersonDialog({
             person: {
               full_name_en: f.full_name_en.trim(),
               job_title_en: f.job_title_en.trim() || null,
+              hr_number: f.hr_number.trim() || null,
               department_id: f.department_id,
               team_id: f.team_id || null,
               manager_id: f.manager_id || null,
@@ -605,13 +607,26 @@ function AddPersonDialog({
             />
           )}
         </Field>
-        <Field label={t('settings.people.jobTitleEn')} className="sm:col-span-2">
+        <Field label={t('settings.people.jobTitleEn')}>
           {(p) => (
             <Input
               {...p}
               autoComplete="off"
               value={f.job_title_en}
               onChange={(e) => field('job_title_en')(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t('settings.people.hrNumber')}>
+          {(p) => (
+            <Input
+              {...p}
+              mono
+              autoComplete="off"
+              dir="ltr"
+              maxLength={30}
+              value={f.hr_number}
+              onChange={(e) => field('hr_number')(e.target.value)}
             />
           )}
         </Field>

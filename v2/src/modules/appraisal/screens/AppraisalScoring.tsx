@@ -64,6 +64,8 @@ export function AppraisalScoring({
   const [ask, setAsk] = useState<Startable | null>(null);
   const [only, setOnly] = useState<Step | 'all'>('all');
   const [busy, setBusy] = useState(false);
+  /** How many people in the file just downloaded have no HR number (V750): HR cannot match their row by it. */
+  const [noNumber, setNoNumber] = useState(0);
 
   const name = (en: string, ar: string | null) => (locale === 'ar' && ar) || en;
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
@@ -109,7 +111,9 @@ export function AppraisalScoring({
     setBusy(true);
     await command(words(t('exported')), async () => {
       const out = (await rpc('appraisal_hr_export', { p_cycle: here.id })) as unknown as HrRow[];
+      setNoNumber((out ?? []).filter((r) => !r.hr_number).length);
       const csv = hrCsv(out ?? [], {
+        number: t('hr.number'),
         name: t('hr.name'),
         nameAr: t('hr.nameAr'),
         cycle: t('cycle'),
@@ -327,6 +331,11 @@ export function AppraisalScoring({
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {locked.length === 0 ? <span className="text-sm text-muted">{t('noneLocked')}</span> : null}
+                  {noNumber > 0 ? (
+                    <span className="text-sm text-danger" role="status" data-hr-missing={noNumber}>
+                      {t('hrMissing', { count: noNumber })}
+                    </span>
+                  ) : null}
                   <Button
                     variant="primary"
                     onClick={() => void download()}

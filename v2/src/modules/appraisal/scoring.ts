@@ -125,6 +125,8 @@ export type Appraisal = {
   manager: Column | null;
   comments: Record<string, { self: string | null; manager: string | null }>;
   meta: Record<string, ItemMeta>;
+  /** By item: the achievement category it is tied to and how many count in it, fixed once locked (V751). */
+  evidence?: Record<string, { code: string; name_en: string; name_ar: string; count: number }>;
   bands: Band[];
   can: Can;
 };
@@ -253,6 +255,8 @@ export function gradeCounts(rows: readonly ListRow[]): { grade: string; count: n
 }
 
 export type HrRow = {
+  /** The person's number in Direct HR (V750): what HR matches the row by. */
+  hr_number: string | null;
   name_en: string;
   name_ar: string | null;
   cycle: string;
@@ -272,12 +276,12 @@ export function csvCell(v: string | number | null): string {
 }
 
 /**
- * The HR file (V515): one row for each locked appraisal — the name, the cycle, each section's score (one column for
+ * The HR file (V515): one row for each locked appraisal — the HR number (V750), the name, the cycle, each section's score (one column for
  * each section any row has, in first-seen order), the final %, the grade, the day it was locked in Riyadh, and the evidence.
  */
 export function hrCsv(
   rows: readonly HrRow[],
-  head: { name: string; nameAr: string; cycle: string; final: string; grade: string; locked: string; evidence: string },
+  head: { number: string; name: string; nameAr: string; cycle: string; final: string; grade: string; locked: string; evidence: string },
 ): string {
   const sections: { code: string; title: string }[] = [];
   for (const r of rows)
@@ -285,6 +289,7 @@ export function hrCsv(
       if (!sections.some((x) => x.code === s.code)) sections.push({ code: s.code, title: s.title_en });
   const lines: (string | number | null)[][] = [
     [
+      head.number,
       head.name,
       head.nameAr,
       head.cycle,
@@ -297,6 +302,7 @@ export function hrCsv(
   ];
   for (const r of rows)
     lines.push([
+      r.hr_number,
       r.name_en,
       r.name_ar,
       r.cycle,
