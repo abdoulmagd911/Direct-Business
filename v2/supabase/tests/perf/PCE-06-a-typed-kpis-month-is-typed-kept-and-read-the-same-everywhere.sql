@@ -7,7 +7,8 @@
 -- lower-is-better-reads-as-higher.sql, a-percentage-is-added-up.sql, a-final-result-changes-without-a-reason.sql,
 -- an-issued-months-result-changes-without-a-reason.sql, a-typed-result-is-due-in-full-at-once.sql,
 -- a-copied-plan-counts-a-typed-kpi.sql, an-achievement-is-logged-under-a-typed-kpi.sql,
--- a-kpi-with-achievements-becomes-typed.sql, a-latest-quarter-target-is-spread.sql.
+-- a-kpi-with-achievements-becomes-typed.sql, a-latest-quarter-target-is-spread.sql,
+-- a-target-goes-from-under-its-result.sql, a-report-hides-that-a-result-is-provisional.sql.
 select set_config('v2.test_now', '2026-11-18 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.mgr', test.person('Test Manager', 'manager')::text, true);
@@ -123,6 +124,7 @@ select test.eq((pg_temp.quarter('REV') ->> 'actual')::numeric, 1200::numeric, 'r
 select test.eq((pg_temp.quarter('REV') ->> 'target')::numeric, 3000::numeric, 'against the whole quarter''s target');
 select test.eq((pg_temp.quarter('REV') ->> 'pace')::int, 88, 'judged by what its typed months were due: 1,200 of 1,363.64');
 select test.eq(((pg_temp.quarter('REV') ->> 'measured') || ' of ' || (pg_temp.quarter('REV') ->> 'months')), '2 of 3', 'two of three months are typed');
+select test.eq(pg_temp.quarter('REV') -> 'provisional', 'true'::jsonb, 'and the quarter may still change');
 select test.eq((pg_temp.quarter('SAT') ->> 'actual')::numeric, 85::numeric, 'a percentage is averaged, never added');
 select test.eq((pg_temp.quarter('SAT') ->> 'target')::numeric, 90::numeric, 'and so is its target');
 select test.eq((pg_temp.quarter('OPEN') ->> 'actual')::numeric, 4::numeric, 'the latest is the last month typed');
@@ -152,6 +154,9 @@ select test.eq(jsonb_build_array(pg_temp.row('kpi_pace', 'REV') -> 'actual', pg_
   jsonb_build_array(pg_temp.pace('REV', '2026-10-01') -> 'actual', pg_temp.pace('REV', '2026-10-01') -> 'pace', 'sar'), 'a report and KPI pace give one figure');
 select test.eq(jsonb_build_array(pg_temp.row('plan_indicators', 'SAT') -> 'pace', pg_temp.row('plan_indicators', 'SAT') -> 'percent'),
   '[89, true]'::jsonb, 'an indicator reads a typed KPI, as a percentage');
+select test.eq((select jsonb_agg(jsonb_build_array(r -> 'measured', r -> 'months', r -> 'provisional'))
+  from unnest(array[pg_temp.row('kpi_pace', 'REV'), pg_temp.row('plan_indicators', 'SAT')]) r),
+  '[[1, 1, true], [1, 1, true]]'::jsonb, 'a report says how many months are typed and that they may still change');
 select api.report_issue(current_setting('t.oct')::uuid, (api.report(current_setting('t.oct')::uuid) ->> 'version')::int);
 
 select test.as_person(current_setting('t.lead')::uuid);
@@ -198,6 +203,22 @@ select test.raises(format('select api.kpi_measure_set(%L, %L, %L)', current_sett
   'P0001', 'a KPI with achievements under it stays counted', 'kpi.achievements_held');
 select test.raises(format('select api.kpi_measure_set(%L, %L, %L)', current_setting('t.p26'), pg_temp.cat('CMP'), '{"source": "counted"}'),
   'P0001', 'one with results stays typed', 'kpi.results_held');
+
+-- a month's target stays while a result sits under it, whichever way it would go
+create function pg_temp.target(k text, m text) returns jsonb language sql as $$
+  select t from jsonb_array_elements(api.targets(current_setting('t.p26')::uuid)) t where t ->> 'category_code' = k and t ->> 'month' = m $$;
+grant execute on function pg_temp.target(text, text) to authenticated;
+select test.raises(format('select api.target_delete(%L, %L)', pg_temp.target('SAT', '2026-10-01') ->> 'id', 'Made-up reason'),
+  'P0001', 'a target with a result under it is not removed', 'kpi.result_under_target');
+select test.raises(format('select api.target_period_set(%L, %L, %L, %L)', current_setting('t.p26'), pg_temp.cat('SAT'), 'q4', '{"value": null}'),
+  'P0001', 'nor by emptying its quarter', 'kpi.result_under_target');
+select test.raises(format('select api.target_save(%L, null, %L, %s)', pg_temp.target('SAT', '2026-10-01') ->> 'id', '{"month": "2026-09-01"}',
+  pg_temp.target('SAT', '2026-10-01') ->> 'version'), 'P0001', 'nor moved to another month', 'kpi.result_under_target');
+select test.runs(format('select api.target_save(%L, null, %L, %s)', pg_temp.target('SAT', '2026-10-01') ->> 'id', '{"target_value": "90"}',
+  pg_temp.target('SAT', '2026-10-01') ->> 'version'), 'its figure can still be changed');
+select set_config('t.req', api.target_delete((pg_temp.target('SAT', '2026-12-01') ->> 'id')::uuid, 'Made-up reason') ->> 'request_id', true);
+select test.eq(pg_temp.target('SAT', '2026-12-01'), null::jsonb, 'a month with no result lets its target go');
+select api.undo(current_setting('t.req')::uuid);
 
 -- a copied plan measures them the same way and carries no result
 select set_config('t.p27', api.plan_add(test.department('commercial'), 2027, null, current_setting('t.p26')::uuid, '{"targets": true}') ->> 'id', true);

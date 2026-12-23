@@ -1776,6 +1776,7 @@
       "backToMine": "العودة إلى تقييمي"
     },
     "overview": {
+      "provisional": "مبدئي",
       "view": "العرض",
       "views": {
         "team": "الفريق",
@@ -1995,6 +1996,7 @@
       "open": "مفتوح",
       "solved": "محلول",
       "provisional": "مبدئي",
+      "typedMonths": "أُدخلت نتائج {measured} من {months, plural, one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}",
       "ofRevenue": "{pct} من الإيرادات",
       "onLastYear": "{change} مقارنة بـ {period}",
       "xOfY": "{x} من {y}",
@@ -4241,6 +4243,7 @@
       "result_not_yours": "لا يُدخل هذه النتيجة إلا المسؤول عنها أو المدير",
       "plan_draft": "فعّل الخطة أولاً",
       "no_target": "لا هدف لهذا المؤشر في هذا الشهر",
+      "result_under_target": "توجد نتيجة مُدخلة لهذا الشهر. أزل النتيجة أولاً ثم الهدف",
       "month_not_started": "لم يبدأ هذا الشهر بعد",
       "result_taken": "أُدخلت نتيجة هذا الشهر للتو. أعد تحميل الصفحة لرؤيتها",
       "value_invalid": "اكتب رقماً",

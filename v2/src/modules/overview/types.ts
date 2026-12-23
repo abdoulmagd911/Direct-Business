@@ -113,6 +113,8 @@ export type KpiQuarterAnswer = {
     /** For a typed KPI: how many of the quarter's months have a result. */
     measured?: number | null;
     months?: number | null;
+    /** One of its typed months may still change. */
+    provisional?: boolean | null;
     target: number;
     actual: number | null;
     pace: number | null;
@@ -190,7 +192,15 @@ export type LoadAnswer = {
   overdue: number;
 }[];
 
-export type FinanceAnswer = { from: string; to: string; revenue: number; cost: number; profit: number };
+export type FinanceAnswer = {
+  from: string;
+  to: string;
+  revenue: number;
+  cost: number;
+  profit: number;
+  /** The rows whose cost is not known yet: they are in the revenue, not in the cost or the profit. */
+  provisional: { units: number };
+};
 
 type Tile = { value: number | null; measured: boolean; last_year: number | null; last_year_measured: boolean };
 export type FiguresAnswer = {

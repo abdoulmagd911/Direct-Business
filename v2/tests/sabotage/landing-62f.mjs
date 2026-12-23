@@ -5,6 +5,10 @@ const PACE = 'src/modules/perf/pace.ts';
 const SCREEN = 'src/modules/perf/screens/KpiPace.tsx';
 const UNIT = 'unit:tests/unit/perf/landing-62f-a-typed-kpi.test.tsx';
 
+const SAYS = 'unit:tests/unit/reports/landing-62f-a-typed-figure-says-what-it-misses.test.tsx';
+const OUTLINE = 'src/modules/reports/export/outline.ts';
+const OVERVIEW = 'src/modules/overview/screens/Overview.tsx';
+
 export const sabotages = [
   {
     name: 'l62f-an-average-is-added-up',
@@ -49,5 +53,23 @@ export const sabotages = [
     breaks: [UNIT],
     expect: '> a typed month shows its day and state, and a reader has no way to change it',
     edits: [{ file: SCREEN, find: '{row.can_type ? (', replace: '{row ? (' }],
+  },
+  {
+    name: 'l62f-a-report-hides-a-missing-month',
+    breaks: [SAYS],
+    expect: '> on its sheet, beside the KPI and the indicator',
+    edits: [{ file: OUTLINE, find: 'measured < months ?', replace: 'false ?' }],
+  },
+  {
+    name: 'l62f-the-files-leave-without-the-note',
+    breaks: [SAYS],
+    expect: '> and in its files, in both languages',
+    edits: [{ file: OUTLINE, find: 'return w(note ?', replace: 'return w(false ?' }],
+  },
+  {
+    name: 'l62f-the-overviews-finance-is-unmarked',
+    breaks: [SAYS],
+    expect: '> Finance is Provisional while a cost is not known, and not when every cost is',
+    edits: [{ file: OVERVIEW, find: 'Number(a.provisional.units) > 0 ?', replace: 'false ?' }],
   },
 ];

@@ -14,6 +14,8 @@ satisfaction, now has its result typed each month.
 | A month with nothing logged read as 0      | Still so for a counted KPI; a typed month with no result is "Not measured"             |
 
 It reads the same on KPI pace, the Overview, the Vision board, reports with their files, and the appraisal's evidence.
+The Overview and a report say which months are missing and what is Provisional; the Overview's Finance block is marked
+Provisional while a cost is not known. A month's target stays while a result sits under it.
 
 Menus: none added. Buttons: one on a typed KPI's card (Type the result, or Correct the result), only for the people who may;
 none on any other card. One choice more in the KPI form, and three that show only for a typed KPI.
@@ -32,6 +34,6 @@ none on any other card. One choice more in the KPI form, and three that show onl
 
 ## How it is proven
 
-Database: PCE-06, with 11 deliberate breaks. Without a browser: the targets, the result form, the figures and the card (10
-cases, 7 deliberate breaks). In a browser: set up, typed, corrected, undone, final and removed in English, and read in
+Database: PCE-06, with 13 deliberate breaks. Without a browser: the targets, the result form, the figures, the card, a report
+and its files, and the Overview's marks (15 cases, 10 deliberate breaks). In a browser: set up, typed, corrected, undone, final and removed in English, and read in
 Arabic, at 1440 px and at 375 px (2 deliberate breaks).

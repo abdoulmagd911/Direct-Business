@@ -66,6 +66,10 @@ export type KpiRow = Named & {
   measure: Measure;
   /** A typed KPI's unit (Landing 62f); a report issued before it has none. */
   unit?: TypedUnit | null;
+  /** For a typed KPI: how many of the period's months have a result, and whether any of them may still change. */
+  measured?: number | null;
+  months?: number | null;
+  provisional?: boolean | null;
   person_id: string | null;
   target: number;
   actual: number | null;
@@ -77,7 +81,11 @@ export type IndicatorRow = Named & {
   id: string;
   source: IndicatorSource;
   percent: boolean;
+  /** As a KPI's row, when it reads a typed KPI. */
   unit?: TypedUnit | null;
+  measured?: number | null;
+  months?: number | null;
+  provisional?: boolean | null;
   finance: boolean;
   /** Its figures come from a page closed to this reader. */
   hidden: boolean;
