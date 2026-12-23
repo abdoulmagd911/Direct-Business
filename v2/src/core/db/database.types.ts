@@ -626,7 +626,13 @@ export type Database = {
       person_switch: { Args: { p_id: string; p_on: boolean; p_reason: string; p_reassign_to?: string }; Returns: Json };
       person_update: { Args: { p_changes: Json; p_id: string; p_reason?: string; p_version: number }; Returns: Json };
       pipeline_board: { Args: { p_entity: string; p_filter?: Json }; Returns: Json };
+      pipeline_board_remove: { Args: { p_board: string }; Returns: Json };
+      pipeline_board_save: { Args: { p_board: string; p_values: Json; p_version?: number }; Returns: Json };
       pipeline_card: { Args: { p_entity: string; p_id: string }; Returns: Json };
+      pipeline_card_save: {
+        Args: { p_board: string; p_id: string; p_values: Json; p_version?: number };
+        Returns: Json;
+      };
       pipeline_move: {
         Args: {
           p_entity: string;
@@ -639,6 +645,8 @@ export type Database = {
         Returns: Json;
       };
       pipeline_remove: { Args: { p_entity: string; p_ids: string[]; p_reason?: string }; Returns: Json };
+      pipeline_screen: { Args: { p_board?: string }; Returns: Json };
+      pipeline_task_add: { Args: { p_entity: string; p_id: string; p_values: Json }; Returns: Json };
       plan: { Args: { p_id: string }; Returns: Json };
       plan_add: {
         Args: { p_department: string; p_from: string; p_name: string; p_with?: Json; p_year: number };

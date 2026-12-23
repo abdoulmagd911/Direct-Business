@@ -821,6 +821,31 @@
       "effective_dated": false
     },
     {
+      "key": "pipeline.large_deal_sar",
+      "group": "settings.work",
+      "label": "setting.pipeline.large_deal_sar",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "default": 400000,
+      "effective_dated": false
+    },
+    {
+      "key": "pipeline.member_sees",
+      "group": "settings.work",
+      "label": "setting.pipeline.member_sees",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["own", "department"]
+      },
+      "default": "own",
+      "effective_dated": false
+    },
+    {
       "key": "record.header_figures.partner",
       "group": "settings.partners",
       "label": "setting.record.header_figures.partner",
@@ -1374,6 +1399,18 @@
       "rule_only": false
     },
     {
+      "key": "deal",
+      "table": "pipeline.deal",
+      "page": "pipeline",
+      "owners": "pipeline.deal_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "pipeline.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "department",
       "table": "core.department",
       "page": "settings.org",
@@ -1870,6 +1907,42 @@
       "table": "core.person_team_assist",
       "page": "settings.org",
       "owners": "person_id",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "pipeline_board",
+      "table": "pipeline.board",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "pipeline_card_task",
+      "table": "pipeline.card_task",
+      "page": "pipeline",
+      "owners": "pipeline.card_task_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "pipeline.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "pipeline_field",
+      "table": "pipeline.field",
+      "page": "settings.work",
+      "owners": null,
       "list": false,
       "private": false,
       "visible": null,

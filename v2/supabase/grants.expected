@@ -267,9 +267,14 @@ function api.person_sign_out(p_person uuid, p_device uuid) execute authenticated
 function api.person_switch(p_id uuid, p_on boolean, p_reason text, p_reassign_to uuid) execute authenticated
 function api.person_update(p_id uuid, p_changes jsonb, p_version integer, p_reason text) execute authenticated
 function api.pipeline_board(p_entity text, p_filter jsonb) execute authenticated
+function api.pipeline_board_remove(p_board text) execute authenticated
+function api.pipeline_board_save(p_board text, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_card(p_entity text, p_id uuid) execute authenticated
+function api.pipeline_card_save(p_board text, p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_move(p_entity text, p_id uuid, p_stage text, p_happened_on date, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_remove(p_entity text, p_ids uuid[], p_reason text) execute authenticated
+function api.pipeline_screen(p_board text) execute authenticated
+function api.pipeline_task_add(p_entity text, p_id uuid, p_values jsonb) execute authenticated
 function api.plan(p_id uuid) execute authenticated
 function api.plan_add(p_department uuid, p_year integer, p_name text, p_from uuid, p_with jsonb) execute authenticated
 function api.plan_kpis(p_plan uuid) execute authenticated
@@ -662,13 +667,18 @@ function perf.target_save(p_id uuid, p_plan uuid, p_values jsonb, p_version inte
 function perf.targets(p_plan uuid) execute authenticated
 function perf.working_days(p_from date, p_to date) execute authenticated
 function pipeline.board(p_entity text, p_filter jsonb) execute authenticated
+function pipeline.board_remove(p_board text) execute authenticated
+function pipeline.board_save(p_board text, p_values jsonb, p_version integer) execute authenticated
 function pipeline.bulk_assign(p_entity text, p_ids uuid[], p_owner uuid, p_reason text) execute authenticated
 function pipeline.card(p_entity text, p_id uuid) execute authenticated
+function pipeline.card_save(p_board text, p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function pipeline.move(p_entity text, p_id uuid, p_stage text, p_happened_on date, p_values jsonb, p_version integer) execute authenticated
 function pipeline.opportunity_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function pipeline.overview(p_period text, p_from date, p_to date, p_segment text) execute authenticated
 function pipeline.partner_cards(p_partner uuid) execute authenticated
 function pipeline.remove(p_entity text, p_ids uuid[], p_reason text) execute authenticated
+function pipeline.screen(p_board text) execute authenticated
+function pipeline.task_add(p_entity text, p_id uuid, p_values jsonb) execute authenticated
 function pipeline.tender_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function work.action_item_add(p_task uuid, p_values jsonb) execute authenticated
 function work.action_item_done(p_id uuid, p_done boolean, p_on date) execute authenticated
