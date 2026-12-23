@@ -17,7 +17,7 @@ const block = (page: Page, kind: string) => page.locator(`[data-overview-block="
 const kinds = (page: Page) =>
   page.locator('[data-overview-block]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.overviewBlock));
 const row = (page: Page, kind: string) => page.locator(`[data-arrange-block="${kind}"]`);
-const TEAM = ['today', 'waits', 'kpi_pace', 'tenders', 'team_load', 'reports'];
+const TEAM = ['today', 'waits', 'kpi_pace', 'board:tender', 'team_load', 'reports'];
 const ME = ['today', 'my_kpis', 'waits', 'my_pipeline', 'projects'];
 
 test('a manager opens on the Team view, whose figures are the team’s, and can turn to their own', async ({
@@ -109,14 +109,14 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   await signIn(page, manager.email, '/overview');
   await hydrated(page);
   // hidden from its own menu
-  await block(page, 'tenders').getByRole('button', { name: 'Tenders: more' }).click();
+  await block(page, 'board:tender').getByRole('button', { name: 'Tenders: more' }).click();
   await page.getByRole('menuitem', { name: 'Hide' }).click();
-  await expect(block(page, 'tenders')).toHaveCount(0);
+  await expect(block(page, 'board:tender')).toHaveCount(0);
 
   await page.locator('[data-overview-arrange]').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Arrange blocks' })).toBeVisible();
   await expect(page.getByLabel('Applies to'), 'only an admin arranges for others').toHaveCount(0);
-  await expect(page.locator('[data-arrange-list="hidden"] [data-arrange-block="tenders"]')).toBeVisible();
+  await expect(page.locator('[data-arrange-list="hidden"] [data-arrange-block="board:tender"]')).toBeVisible();
   await shot(page, 'arrange-1440');
   await page.getByRole('button', { name: 'Move Team load up' }).click();
   await page.getByRole('switch', { name: 'Show Partnerships' }).click();
@@ -130,7 +130,7 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   await page.getByRole('button', { name: 'Stay' }).click();
   await page.locator('section').getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/overview\?view=team$/);
-  const mine = ['today', 'waits', 'team_load', 'kpi_pace', 'reports', 'partnerships'];
+  const mine = ['today', 'waits', 'team_load', 'kpi_pace', 'reports', 'board:partnership'];
   await expect.poll(() => kinds(page)).toEqual(mine);
   await expect(block(page, 'today').getByRole('heading', { name: 'Made-up day' })).toBeVisible();
   await expect(block(page, 'today').locator('[data-overview-tasks] li')).toHaveCount(1);
@@ -140,7 +140,7 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   // dragged by its handle: the last block to the first place
   await page.locator('[data-overview-arrange]').click();
   await hydrated(page);
-  const from = (await row(page, 'partnerships').locator('[data-arrange-handle]').boundingBox())!;
+  const from = (await row(page, 'board:partnership').locator('[data-arrange-handle]').boundingBox())!;
   const to = (await row(page, 'today').boundingBox())!;
   await page.mouse.move(from.x + 10, from.y + 10);
   await page.mouse.down();
@@ -148,7 +148,7 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   await page.mouse.up();
   await expect(page.locator('[data-arrange-list="shown"] [data-arrange-block]').first()).toHaveAttribute(
     'data-arrange-block',
-    'partnerships',
+    'board:partnership',
   );
   await page.locator('section').getByRole('button', { name: 'Reset' }).click();
   await expect(page.getByRole('button', { name: 'Reset' })).toBeDisabled();
@@ -213,5 +213,5 @@ test('on a phone: one column, nothing sideways, every target 44 px, and Save sta
   await expect(save).toBeInViewport();
   await save.click();
   await expect(page).toHaveURL(/\/overview\?view=team$/);
-  await expect(block(page, 'tenders')).toHaveCount(0);
+  await expect(block(page, 'board:tender')).toHaveCount(0);
 });

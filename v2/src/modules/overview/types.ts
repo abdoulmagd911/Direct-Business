@@ -9,6 +9,9 @@ export type Scope = 'person' | 'role' | 'everyone';
 export type Block = {
   /** The block's key (overview.start_blocks): `today`, `waits` … A key this build does not know is left out. */
   kind: string;
+  /** The name of what it shows, where that is a record with a name of its own: a Pipeline board (`board:…`, V720). */
+  title_en?: string | null;
+  title_ar?: string | null;
   /** A name an arrangement gives it; null = the block's own word. */
   name_en: string | null;
   name_ar: string | null;
@@ -116,7 +119,13 @@ export type MyKpisAnswer = {
   rows: (Named & { id: string; actual: number; target: number; pct: number | null })[];
 };
 
-export type FunnelAnswer = {
+/** One Pipeline board's funnel, as its own page draws it (V701, V720). */
+export type FunnelAnswer = Named & {
+  board: string;
+  show_count: boolean;
+  show_value: boolean;
+  show_conversion: boolean;
+  /** The cards not lost and not yet won, and their value. */
   count: number;
   value_sar: number;
   stages: (Named & {
@@ -126,6 +135,8 @@ export type FunnelAnswer = {
     reached: number;
     /** The share of the cards that stood in the stage before and reached this one; null when none did. */
     conversion: number | null;
+    /** The share of the cards that reached this stage and went on to the next; null on the last. */
+    next: number | null;
   })[];
 };
 
@@ -134,7 +145,7 @@ export type MyPipelineAnswer = {
   value_sar: number;
   rows: {
     id: string;
-    entity: 'tender' | 'opportunity';
+    entity: 'tender' | 'opportunity' | 'deal';
     number: string;
     title: string;
     value_sar: number | null;
@@ -193,7 +204,7 @@ export type BlockData =
   | { kind: 'waits'; data: WaitsAnswer }
   | { kind: 'kpi_pace'; data: KpiQuarterAnswer }
   | { kind: 'my_kpis'; data: MyKpisAnswer }
-  | { kind: 'tenders' | 'partnerships'; data: FunnelAnswer }
+  | { kind: 'board'; data: FunnelAnswer }
   | { kind: 'my_pipeline'; data: MyPipelineAnswer }
   | { kind: 'projects'; data: ProjectsAnswer }
   | { kind: 'team_load'; data: LoadAnswer }
@@ -201,6 +212,10 @@ export type BlockData =
   | { kind: 'finance'; data: FinanceAnswer }
   | { kind: 'figures'; data: FiguresAnswer }
   | { kind: 'reports'; data: ReportsBlockAnswer };
+
+const BOARD = 'board:';
+/** The Pipeline board a block shows, or null for any other block. */
+export const boardOf = (kind: string) => (kind.startsWith(BOARD) ? kind.slice(BOARD.length) : null);
 
 /** The blocks that are a list, so "how many rows" means something for them. */
 const LISTS = [

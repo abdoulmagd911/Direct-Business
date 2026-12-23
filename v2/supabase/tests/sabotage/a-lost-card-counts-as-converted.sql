@@ -1,54 +1,65 @@
 -- Sabotage: a-lost-card-counts-as-converted
 -- Breaks: sql:OVW-02
 -- Expect: four stood in the first stage and two went on
--- Losing a card counts as reaching the stages before Lost (V714).
-create or replace function overview.funnel(p_board text) returns jsonb
+-- Losing a card counts as reaching every stage before Lost (V701, V714).
+create or replace function overview.funnel_rows(p_board text, p_department uuid default null) returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
-  me uuid := overview.check_view('team');
-  tbl text := case p_board when 'tenders' then 'pipeline.tender' when 'partnerships' then 'pipeline.opportunity' end;
-  v_kind text := case p_board when 'tenders' then 'tender' else 'partnership' end;
-  cards uuid[];
+  me uuid := authz.require('pipeline', 'view');
+  b pipeline.board;
+  shape jsonb;
+  tbl text;
+  cards jsonb;
 begin
-  perform authz.require('pipeline', 'view');
-  if tbl is null then
-    raise exception using errcode = 'P0001', message = 'pipeline.unknown_board', detail = coalesce(p_board, '');
+  select * into b from pipeline.board x where x.key = p_board and x.deleted_at is null;
+  if b.id is null then
+    raise exception using errcode = 'P0002', message = 'pipeline.unknown_board', detail = coalesce(p_board, '');
   end if;
-  execute pg_catalog.format($q$
-    select coalesce(pg_catalog.array_agg(c.id), '{}') from %s c
-    where c.deleted_at is null and work.sees_department($1, c.department_id)$q$, tbl::regclass)
-    into cards using me;
+  if p_department is null then
+    select s.v -> 'board', s.v -> 'cards' into shape, cards from (select pipeline.screen(b.key) as v) s;
+  else
+    shape := pipeline.board_shape(b.id);
+    tbl := pipeline.table_of(pipeline.entity_of(b.base));
+    execute pg_catalog.format($q$
+      select coalesce(pg_catalog.jsonb_agg(pipeline.card_row(%1$L, c.id, $1)), '[]'::jsonb)
+      from %2$s c where c.deleted_at is null and c.department_id = $2 %3$s$q$, tbl, tbl::regclass,
+        case when b.base = 'deal' then 'and c.board_id = $3' else '' end) into cards using me, p_department, b.id;
+  end if;
   return (
-    with st as (
-      select s.id, s.key, s.name_en, s.name_ar, s.meaning,
-             pg_catalog.row_number() over (order by s.sort, s.key) as o
-      from pipeline.stage s
-      where s.kind = v_kind and s.active and s.deleted_at is null and s.meaning not in ('lost', 'cancelled')
-    ), now_at as (
-      select b.v ->> 'stage' as key, (b.v ->> 'count')::int as n, (b.v ->> 'value_sar')::numeric as value
-      from pg_catalog.jsonb_array_elements(pipeline.board(
-        case p_board when 'tenders' then 'tender' else 'opportunity' end)) b (v)
-    ), far as (
-      select h.entity_id, st.o
-      from pipeline.stage_change h join pipeline.stage z on z.id = h.to_stage_id join st on st.id = z.id or (z.meaning = 'lost' and st.meaning = 'submitted')
-      where h.entity_table = tbl and h.entity_id = any (cards) and h.deleted_at is null
-    ), top as (
-      select far.entity_id, pg_catalog.max(far.o) as o from far group by far.entity_id
-    ), r as (
-      select st.*, coalesce(n.n, 0) as n, coalesce(n.value, 0) as value,
-             (select pg_catalog.count(*)::int from top where top.o >= st.o) as reached
-      from st left join now_at n on n.key = st.key
+    with flow as materialized (
+      select s.v ->> 'id' as id, s.v ->> 'key' as key, s.v ->> 'name_en' as name_en, s.v ->> 'name_ar' as name_ar,
+             (s.v ->> 'shown')::boolean as shown, pg_catalog.row_number() over (order by s.o) as o
+      from pg_catalog.jsonb_array_elements(shape -> 'stages') with ordinality s (v, o)
+      where s.v ->> 'meaning' not in ('lost', 'cancelled')
+    ), won as (
+      select flow.o from flow where flow.id = shape ->> 'won_stage_id'
+    ), card as materialized (
+      select c.v ->> 'stage_id' as stage_id, c.v ->> 'meaning' in ('lost', 'cancelled') as lost,
+             coalesce(overview.card_value(c.v, b.value_field), 0) as value, case when c.v ->> 'meaning' = 'lost' then (select pg_catalog.max(flow.o) from flow) else coalesce(f.o, 1) end as far
+      from pg_catalog.jsonb_array_elements(cards) c (v) left join flow f on f.id = c.v ->> 'reached'
+    ), step as (
+      select flow.*, pg_catalog.row_number() over (order by flow.o) as n,
+             (select pg_catalog.count(*)::int from card where card.stage_id = flow.id) as here,
+             (select coalesce(pg_catalog.sum(card.value), 0) from card where card.stage_id = flow.id) as value,
+             (select pg_catalog.count(*)::int from card where card.far >= flow.o) as reached
+      from flow where flow.shown
+    ), open as (
+      select card.value from card where not card.lost and card.far < coalesce((select won.o from won), 2147483647)
     )
     select pg_catalog.jsonb_build_object(
-      'count', coalesce((select pg_catalog.sum(r.n)::int from r where r.meaning not in ('signed', 'handed_over', 'onboarded')), 0),
-      'value_sar', coalesce((select pg_catalog.sum(r.value) from r where r.meaning not in ('signed', 'handed_over', 'onboarded')), 0),
+      'board', b.key, 'name_en', b.name_en, 'name_ar', b.name_ar, 'show_count', b.funnel_count, 'show_value', b.funnel_value,
+      'show_conversion', b.funnel_conversion,
+      'count', (select pg_catalog.count(*)::int from open),
+      'value_sar', (select coalesce(pg_catalog.sum(open.value), 0) from open),
       'stages', coalesce((
         select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-            'stage', r.key, 'name_en', r.name_en, 'name_ar', r.name_ar, 'count', r.n, 'value_sar', r.value,
-            'reached', r.reached,
-            'conversion', case when p.reached > 0 then pg_catalog.round(100.0 * r.reached / p.reached)::int end)
-          order by r.o)
-        from r left join r p on p.o = r.o - 1), '[]'::jsonb)));
+            'stage', s.key, 'name_en', s.name_en, 'name_ar', s.name_ar, 'count', s.here, 'value_sar', s.value,
+            'reached', s.reached,
+            -- of the cards that came to the stage before, those that came here; and of these, those that went on
+            'conversion', case when p.reached > 0 then pg_catalog.round(100.0 * s.reached / p.reached)::int end,
+            'next', case when s.reached > 0 and x.n is not null then pg_catalog.round(100.0 * x.reached / s.reached)::int end)
+          order by s.n)
+        from step s left join step p on p.n = s.n - 1 left join step x on x.n = s.n + 1), '[]'::jsonb)));
 end
 $$;

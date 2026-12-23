@@ -187,18 +187,18 @@ function Body({ s, report, names }: { s: Section; report: Report; names: Record<
     case 'pipeline':
       return (
         <div className="flex flex-col gap-5">
-          {(['tenders', 'partnerships'] as const).map((board) => (
+          {s.data.boards.map((board) => (
             <Table
-              key={board}
-              name={t(board)}
+              key={board.board}
+              name={pickName(locale, board)}
               head={[t('cols.stage'), t('cols.cards'), t('cols.value'), t('cols.toNext')]}
-              rows={s.data![board].stages.map((x) => ({
+              rows={board.stages.map((x) => ({
                 key: x.stage,
                 cells: [
                   pickName(locale, x),
                   formatNumber(x.count, locale),
                   formatNumber(Number(x.value_sar), locale),
-                  x.conversion === null ? '—' : `${x.conversion}%`,
+                  x.next === null ? '—' : `${x.next}%`,
                 ],
               }))}
             />

@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Json } from '@/core/db/database.types';
 import { serverRpc } from '@/core/db/server-rpc';
+import { boardOf } from './types';
 import type { Asked, Block, BlockData, Layout, Scope, View } from './types';
 
 export async function readLayout(view: View, scope?: Scope, role?: string): Promise<Layout> {
@@ -13,6 +14,8 @@ export async function readLayout(view: View, scope?: Scope, role?: string): Prom
 
 /** The read behind one block, or null for a kind this build does not know. */
 function askFor(b: Block, a: Asked, today: string): Promise<Json> | null {
+  const board = boardOf(b.kind);
+  if (board) return serverRpc('overview_funnel', { p_board: board });
   switch (b.kind) {
     case 'today':
       return serverRpc('overview_today', { p_view: a.view, p_rows: b.rows });
@@ -22,9 +25,6 @@ function askFor(b: Block, a: Asked, today: string): Promise<Json> | null {
       return serverRpc('overview_kpi_quarter', { p_year: a.year, p_quarter: a.quarter });
     case 'my_kpis':
       return serverRpc('overview_my_kpis', { p_year: a.appraisal });
-    case 'tenders':
-    case 'partnerships':
-      return serverRpc('overview_funnel', { p_board: b.kind });
     case 'my_pipeline':
       return serverRpc('overview_my_pipeline', { p_rows: b.rows });
     case 'projects':
@@ -65,7 +65,10 @@ export async function readBlocks(
     const r = reads[i]!;
     return {
       block,
-      read: r.status === 'fulfilled' ? ({ kind: block.kind, data: r.value } as unknown as BlockData) : null,
+      read:
+        r.status === 'fulfilled'
+          ? ({ kind: boardOf(block.kind) ? 'board' : block.kind, data: r.value } as unknown as BlockData)
+          : null,
     };
   });
 }

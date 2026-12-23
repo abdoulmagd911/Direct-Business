@@ -1759,9 +1759,7 @@
           "today": "Today",
           "waits": "Waits on me",
           "kpi_pace": "KPI pace",
-          "tenders": "Tenders",
           "team_load": "Team load",
-          "partnerships": "Partnerships",
           "projects": "Projects",
           "achievements": "Achievements",
           "finance": "Finance",
@@ -1933,8 +1931,6 @@
         "date": "Date",
         "month": "Month"
       },
-      "tenders": "Tenders",
-      "partnerships": "Partnerships",
       "none": "Nothing in this period",
       "closed": "Not open to you",
       "open": "Open",

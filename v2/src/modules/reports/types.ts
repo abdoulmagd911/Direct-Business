@@ -90,7 +90,7 @@ type Of<T extends string, D> = { type: T; data: D | null };
 export type SectionData =
   | Of<'results', { now: Money; before: Money }>
   | Of<'kpi_pace', { rows: KpiRow[] }>
-  | Of<'pipeline', { tenders: FunnelAnswer; partnerships: FunnelAnswer }>
+  | Of<'pipeline', { boards: FunnelAnswer[] }>
   | Of<'achievements', AchievementsData>
   | Of<'challenges' | 'next_targets' | 'notes', { lines: Line[] }>
   | Of<'plan_indicators', { rows: IndicatorRow[] }>

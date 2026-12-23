@@ -37,6 +37,7 @@ import { NAV_ENTRIES } from '@/ui/shell/nav';
 import {
   appraisalLabel,
   appraisalYearOf,
+  boardOf,
   hrefOf,
   quarterOf,
   type Asked,
@@ -69,8 +70,7 @@ const ICON: Record<BlockData['kind'], LucideIcon> = {
   waits: Inbox,
   kpi_pace: LineChart,
   my_kpis: Target,
-  tenders: GitBranch,
-  partnerships: Handshake,
+  board: GitBranch,
   my_pipeline: GitBranch,
   projects: FolderKanban,
   team_load: Users,
@@ -85,8 +85,7 @@ const OPENS: Partial<Record<BlockData['kind'], { page: string; href: string; wor
   today: { page: 'tasks', href: '/tasks', word: 'openTasks' },
   kpi_pace: { page: 'reports', href: '/reports/kpi-pace', word: 'openKpiPace' },
   my_kpis: { page: 'appraisal', href: '/appraisal', word: 'openAppraisal' },
-  tenders: { page: 'pipeline', href: '/pipeline', word: 'openPipeline' },
-  partnerships: { page: 'pipeline', href: '/pipeline', word: 'openPipeline' },
+  board: { page: 'pipeline', href: '/pipeline', word: 'openPipeline' },
   my_pipeline: { page: 'pipeline', href: '/pipeline', word: 'openPipeline' },
   projects: { page: 'projects', href: '/projects', word: 'openProjects' },
   team_load: { page: 'tasks', href: '/tasks', word: 'openTasks' },
@@ -168,16 +167,17 @@ export function Overview({
       ) : (
         <div className="grid gap-4 lg:grid-cols-2" data-overview-blocks={asked.view}>
           {blocks.map(({ block, read }) => {
-            const kind = block.kind as BlockData['kind'];
+            const board = boardOf(block.kind);
+            const kind = (board ? 'board' : block.kind) as BlockData['kind'];
             const name = nameOfBlock(block);
             const Icon = ICON[kind];
             const opens = OPENS[kind];
             const { sub, count } = headOf(read, today, locale, t);
             return (
               <section
-                key={kind}
+                key={block.kind}
                 aria-label={name}
-                data-overview-block={kind}
+                data-overview-block={block.kind}
                 className={cn(
                   'flex min-w-0 flex-col rounded-xl border border-border bg-raised shadow-1',
                   block.width === 'full' && 'lg:col-span-2',
@@ -203,7 +203,7 @@ export function Overview({
                       </span>
                     </StatusChip>
                   ) : null}
-                  <BlockMenu name={name} kind={kind} view={asked.view} blocks={layout.blocks} />
+                  <BlockMenu name={name} kind={block.kind} view={asked.view} blocks={layout.blocks} />
                 </header>
                 <div className="flex flex-1 flex-col">
                   {read ? (
@@ -228,7 +228,7 @@ export function Overview({
                 {opens && built(opens.page) && (levels[opens.page] ?? 'none') !== 'none' ? (
                   <footer className="border-t border-border px-4 sm:px-5">
                     <Link
-                      href={opens.href}
+                      href={board ? `${opens.href}?board=${encodeURIComponent(board)}` : opens.href}
                       className="inline-flex min-h-12 items-center gap-1.5 font-medium text-link underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       {t(opens.word as 'openTasks')}
@@ -262,8 +262,7 @@ function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T
       return {
         sub: t('appraisalYear', { from: day(`${read.data.year}-04-01`), to: day(`${read.data.year + 1}-03-31`) }),
       };
-    case 'tenders':
-    case 'partnerships':
+    case 'board':
       return { sub: t('openCards', { count: read.data.count }) };
     case 'my_pipeline':
       return { sub: t('myCards', { count: read.data.total, value: formatMoney(Number(read.data.value_sar), locale) }) };
@@ -292,8 +291,7 @@ function Body({ read, block, asked, today }: { read: BlockData; block: Block; as
       return <KpiQuarter a={read.data} asked={asked} rows={block.rows} />;
     case 'my_kpis':
       return <MyKpis a={read.data} asked={asked} rows={block.rows} />;
-    case 'tenders':
-    case 'partnerships':
+    case 'board':
       return <Funnel a={read.data} />;
     case 'my_pipeline':
       return <MyPipeline a={read.data} />;
@@ -688,7 +686,7 @@ function Funnel({ a }: { a: FunnelAnswer }) {
           const money = `${formatMoney(Number(s.value_sar), locale)} ${tc('sar')}`;
           return (
             <li key={s.stage} className="flex flex-col gap-1" data-overview-stage={s.stage}>
-              {s.conversion !== null ? (
+              {a.show_conversion && s.conversion !== null ? (
                 <span
                   className="flex items-center gap-2 text-xs font-medium text-muted"
                   title={t('conversion', { stage: name })}
@@ -702,28 +700,34 @@ function Funnel({ a }: { a: FunnelAnswer }) {
               ) : null}
               <span className="flex items-baseline justify-between gap-3">
                 <bdi className="min-w-0 break-words text-sm font-medium text-strong">{name}</bdi>
-                <span className="font-data text-lg font-semibold text-strong tabular">
-                  {formatNumber(s.count, locale)}
-                </span>
+                {a.show_count ? (
+                  <span className="font-data text-lg font-semibold text-strong tabular">
+                    {formatNumber(s.count, locale)}
+                  </span>
+                ) : null}
               </span>
               <span className="flex items-center gap-3">
                 <Bar
                   label={name}
                   fill={Math.round((100 * s.count) / most)}
-                  text={`${formatNumber(s.count, locale)} · ${money}`}
+                  text={[a.show_count ? formatNumber(s.count, locale) : '', a.show_value ? money : '']
+                    .filter(Boolean)
+                    .join(' · ')}
                 />
-                <span className="shrink-0 font-data text-sm tabular">{money}</span>
+                {a.show_value ? <span className="shrink-0 font-data text-sm tabular">{money}</span> : null}
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="flex gap-1.5 self-start rounded-pill border border-border px-2.5 py-1 text-xs font-medium text-strong">
-        {t('openValue')}
-        <span className="font-data" data-overview-open-value>
-          {formatMoney(Number(a.value_sar), locale)} {tc('sar')}
-        </span>
-      </p>
+      {a.show_value ? (
+        <p className="flex gap-1.5 self-start rounded-pill border border-border px-2.5 py-1 text-xs font-medium text-strong">
+          {t('openValue')}
+          <span className="font-data" data-overview-open-value>
+            {formatMoney(Number(a.value_sar), locale)} {tc('sar')}
+          </span>
+        </p>
+      ) : null}
     </Pad>
   );
 }
@@ -738,7 +742,7 @@ function MyPipeline({ a }: { a: MyPipelineAnswer }) {
       {a.rows.map((r) => (
         <Row
           key={r.id}
-          icon={r.entity === 'tender' ? GitBranch : Handshake}
+          icon={r.entity === 'opportunity' ? Handshake : GitBranch}
           title={<bdi>{r.title}</bdi>}
           sub={
             <bdi>

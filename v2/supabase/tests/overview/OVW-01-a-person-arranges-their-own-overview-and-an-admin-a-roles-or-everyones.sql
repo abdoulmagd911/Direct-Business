@@ -32,10 +32,10 @@ select test.eq(pg_temp.shown(api.overview_layout('me')), 'today my_kpis waits my
 select test.eq((api.overview_layout('me') ->> 'can_team')::boolean, false, 'a member has no Team view');
 select test.raises($$select api.overview_layout('team')$$, '42501', 'and is refused it', 'access.needs_level');
 select test.raises($$select api.overview_today('team')$$, '42501', 'nor its figures', 'access.needs_level');
-select test.raises($$select api.overview_funnel('tenders')$$, '42501', 'nor the department''s boards', 'access.needs_level');
+select test.raises($$select api.overview_funnel('tender')$$, '42501', 'nor the department''s boards', 'access.needs_level');
 select test.raises($$select api.overview_layout('everything')$$, 'P0001', 'a view that is not one is refused', 'overview.unknown_view');
 select test.as_person(current_setting('t.mgr')::uuid);
-select test.eq(pg_temp.shown(api.overview_layout('team')), 'today waits kpi_pace tenders team_load reports', 'a manager''s Team view starts with six blocks');
+select test.eq(pg_temp.shown(api.overview_layout('team')), 'today waits kpi_pace board:tender team_load reports', 'a manager''s Team view starts with six blocks');
 
 -- ---------------------------------------------------------------- one's own
 select test.as_person(current_setting('t.a')::uuid);

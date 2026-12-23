@@ -85,10 +85,10 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
     n(now[key]),
     n(before[key]),
   ];
-  const funnel = (name: string, f: FunnelAnswer) => ({
-    name,
+  const funnel = (f: FunnelAnswer) => ({
+    name: pickName(locale, f),
     head: [t('cols.stage'), t('cols.cards'), t('cols.value'), t('cols.toNext')],
-    rows: f.stages.map((s) => [w(pickName(locale, s)), n(s.count), n(s.value_sar), pct(s.conversion)]),
+    rows: f.stages.map((s) => [w(pickName(locale, s)), n(s.count), n(s.value_sar), pct(s.next)]),
   });
   const partOf = (s: Section): Omit<Part, 'title'> => {
     if (s.closed || !s.data) return { tables: [], lines: [t('closed')] };
@@ -124,7 +124,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
       case 'pipeline':
         return {
           lines: [],
-          tables: [funnel(t('tenders'), s.data.tenders), funnel(t('partnerships'), s.data.partnerships)],
+          tables: s.data.boards.map(funnel),
         };
       case 'achievements':
         return {

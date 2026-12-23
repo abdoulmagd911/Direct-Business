@@ -259,7 +259,7 @@ export function Arrange({ layout }: { layout: Layout }) {
         <EditBlock
           key={edited.kind}
           block={edited}
-          word={nameOfBlock({ kind: edited.kind, name_en: null, name_ar: null })}
+          word={nameOfBlock({ ...edited, name_en: null, name_ar: null })}
           onClose={() => setEditing(null)}
           onSave={(change) => {
             setBlocks((all) => changeBlock(all, edited.kind, change));
