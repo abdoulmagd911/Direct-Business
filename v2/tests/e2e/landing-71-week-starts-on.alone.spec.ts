@@ -8,7 +8,28 @@
  */
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
-import { makePerson, signIn, sql } from './support/stack';
+import { makePerson, signIn, sql, type TestPerson } from './support/stack';
+
+/** A team member in a team: New task draws its form only for someone with a team to work in. */
+async function memberWithTeam(): Promise<TestPerson> {
+  const person = await makePerson();
+  await sql(
+    `insert into core.department (code, name_en, name_ar) values ('commercial', 'Test department', 'قسم تجريبي')
+     on conflict (code) do nothing`,
+  );
+  await sql(
+    `insert into core.team (department_id, code, name_en, name_ar, created_by)
+     values ((select id from core.department where code = 'commercial'), 'test_tasks', 'Test tasks team', 'فريق مهام تجريبي', $1)
+     on conflict (department_id, code) do nothing`,
+    [person.id],
+  );
+  await sql(
+    `update core.person set team_id = (select t.id from core.team t join core.department d on d.id = t.department_id
+                                       where d.code = 'commercial' and t.code = 'test_tasks') where id = $1`,
+    [person.id],
+  );
+  return person;
+}
 
 const hydrated = (page: Page) => page.waitForFunction(() => !!document.querySelector('[data-hydrated]'));
 const firstDay = (page: Page) => page.locator('[data-task-calendar] [data-calendar-day]').first();
@@ -28,7 +49,7 @@ test('the calendars start their weeks on the day the workspace set, and on Sunda
 }) => {
   test.setTimeout(180_000);
   const admin = await makePerson({ admin: true });
-  const member = await makePerson();
+  const member = await memberWithTeam();
   await signIn(page, member.email, '/tasks?layout=calendar&month=2026-10');
   await hydrated(page);
   // 1 Oct 2026 is a Thursday: its week starts on Sunday 27 Sep, or on Monday 28 Sep
