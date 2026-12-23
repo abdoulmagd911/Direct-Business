@@ -51,7 +51,8 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
 - **What the stress test found** (Landing 85, V361 to V365): a year before follows the calendar; Provisional leaves with a
   report's files; a leaver's Pipeline cards are handed over; what is in use stays, an Undo included; one number, one card.
 - **A closed month locks the imported invoices too** (Landing 87, V540): what the close kept is what every screen shows;
-  later news is listed under the month. See `landings/LANDING-87.md`.
+  later news is listed under the month. An invoice cancelled after it was paid stops counting (V541), and one invoice sits
+  under one organisation (V542). See `landings/LANDING-87.md`.
 - **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
   somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·

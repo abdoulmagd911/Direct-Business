@@ -1,6 +1,7 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import type { RuleCheck, RuleCount } from '@/modules/imports';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatMoney } from '@/core/i18n/format';
+import type { Preview, RuleCheck, RuleCount } from '@/modules/imports';
 import { StatusChip } from '@/ui/Chip';
 
 /** What the code text of this import matched; 'unchecked' when the check itself did not answer. */
@@ -76,5 +77,24 @@ export function ImportRuleNotes({
         </p>
       ) : null}
     </>
+  );
+}
+
+/** The stored, counted invoices this file says are no longer fully paid: said with their riyals before Confirm (V541). */
+export function ImportLeavingNote({ leaving }: { leaving: Preview['leaving'] }) {
+  const t = useTranslations();
+  const locale = useLocale() as 'en' | 'ar';
+  if (leaving.count === 0) return null;
+  return (
+    <p
+      role="alert"
+      className="rounded-lg bg-warning-soft px-3 py-2.5 text-base text-warning"
+      data-import-leaving={leaving.count}
+    >
+      {t('import.leaving', {
+        count: leaving.count,
+        amount: formatMoney(leaving.amount, locale, Number.isInteger(leaving.amount) ? 0 : 2),
+      })}
+    </p>
   );
 }

@@ -19,10 +19,14 @@ export function toApplyPayload(
   decisions: PreviewDecisions,
 ): { rows: ApplyRow[]; held: HeldRow[]; decisions: PreviewDecisions } {
   const byRowNo = new Map(records.map((r) => [r.rowNos[0] ?? 2, r]));
+  // An invoice that does not count is sent only to be written over the one already stored (V541); if that one is gone
+  // by the time it arrives, the database holds it with the reason it carries.
+  const onlyStored = new Map(preview.onlyStored.map((h) => [h.row_no, h]));
   const rows: ApplyRow[] = [];
   for (const p of preview.rows) {
     if (p.outcome === 'excluded') continue;
-    const record = byRowNo.get(p.row_no);
+    const only = onlyStored.get(p.row_no);
+    const record = only?.row ?? byRowNo.get(p.row_no);
     if (!record) continue;
     rows.push({
       row_no: record.rowNos[0] ?? 2,
@@ -35,6 +39,7 @@ export function toApplyPayload(
       wallet_topup: record.wallet_topup,
       cost: record.cost,
       status_text: record.status_text,
+      status_at: record.status_at,
       fully_paid: record.fully_paid,
       audit_required: record.audit_required,
       provisional: record.provisional,
@@ -47,11 +52,16 @@ export function toApplyPayload(
       direct_url: record.direct_url,
       direct_ref: record.direct_ref,
       duplicate: p.duplicate,
+      ...(only ? { only_stored: true, reason: only.reason } : {}),
       // Landing 47 (A4): an expense row carries its Approved lines; the database keys each one and counts it once
       ...(record.kind === 'expense' ? { lines: record.lines } : {}),
     });
   }
-  return { rows, held: preview.problems, decisions };
+  return {
+    rows,
+    held: preview.problems.map(({ row_no, reason, why }) => ({ row_no, reason, ...(why ? { why } : {}) })),
+    decisions,
+  };
 }
 
 /** One stored import row, as api.import_ledger answers it. */
@@ -64,6 +74,7 @@ export type ImportLedgerRecord = {
   wallet_topup_sar?: unknown;
   cost_sar?: unknown;
   status_text?: unknown;
+  status_at?: unknown;
   fully_paid?: unknown;
   provisional?: unknown;
   source_promo?: unknown;
@@ -90,6 +101,7 @@ export function existingFromImportLedger(answer: unknown): ExistingRecord[] {
     wallet_topup: typeof r.wallet_topup_sar === 'number' ? r.wallet_topup_sar : 0,
     cost: numOrNull(r.cost_sar),
     status_text: textOrNull(r.status_text),
+    status_at: textOrNull(r.status_at),
     fully_paid: r.fully_paid === true,
     provisional: r.provisional === true,
     source_promo: textOrNull(r.source_promo),

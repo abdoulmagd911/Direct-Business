@@ -11,7 +11,8 @@
 // - "Waiting for Issuing" is not a payment verdict: it marks a provisional invoice (inside
 //   Direct, not a tax invoice yet). Such a row is written and flagged provisional, never
 //   counted as fully-paid revenue. Every other not-fully-paid payment status is excluded
-//   by rule and not written.
+//   by rule and not written, unless the invoice is already stored: then its newer status is
+//   written over it, and it stops counting (Landing 87, V541).
 // - A wallet top-up only invoice is excluded by rule ("wallet top-up only, not a sale").
 //   A wallet line inside a real sale (product "Direct Wallet", or a line named Wallet
 //   Balance / رصيد المحفظة) is split off: revenue is the invoice amount less that part.
@@ -25,7 +26,7 @@
 //   column, so the code id must be given at import time; without it the whole file stops.
 
 import { headerKey, type SignatureKey } from './signatures';
-import { parseDate, parseIssuedInvoice, parseMoney, tenDigitRef } from './money';
+import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, tenDigitRef } from './money';
 import { fullyPaidVerdict, isApprovedExpense } from './paid';
 import { whyText, type Why } from './reasons';
 
@@ -54,6 +55,8 @@ export type NormalisedRow = {
   /** How many of the lines the database found to be repeats of an expense already counted (set by the preview). */
   expense_repeats: number;
   status_text: string | null;
+  /** When the source last changed that status (an ISO time in Riyadh), or null when the file does not say. */
+  status_at: string | null;
   fully_paid: boolean;
   audit_required: boolean;
   /** Waiting for Issuing: inside Direct, not a tax invoice yet. */
@@ -80,7 +83,14 @@ export const isTaxInvoiceRef = (ref: string): boolean => /^(DPIN|TTIN)/i.test(re
 
 /** A row that is not written: its row number, its reason in English (what the database stores) and as a code (`why`,
  * worded on the review screen in the person's language). A held row read back from storage has no `why`. */
-export type HeldRow = { row_no: number; reason: string; why?: Why };
+export type HeldRow = {
+  row_no: number;
+  reason: string;
+  why?: Why;
+  /** An invoice that does not count (cancelled, part paid…): held when it is new, but when it is already stored its
+   * newer status is written, so an invoice cancelled after it was paid stops counting (V541). */
+  row?: NormalisedRow;
+};
 
 export type NormaliseResult = {
   records: NormalisedRow[];
@@ -149,6 +159,7 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     lines: [],
     expense_repeats: 0,
     status_text: null,
+    status_at: null,
     fully_paid: false,
     audit_required: false,
     provisional: false,
@@ -221,7 +232,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     }
     if (type === 'invoice' || type === 'credit_note') {
       const group = groupFor(ref, rowNo);
-      const statusAt = parseDate(read.get(row, 'Last Status At'));
+      const statusAt = parseStamp(read.get(row, 'Last Status At'));
       // A repeated copy of one invoice keeps the newer status, whichever comes last.
       if (group.type === null || (statusAt !== null && (group.statusAt === null || statusAt > group.statusAt))) {
         group.type = type;
@@ -258,10 +269,6 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     }
     const itemTotal = group.items.reduce((sum, item) => sum + item.total, 0);
     const total = group.total ?? (group.items.length > 0 ? Math.round(itemTotal * 100) / 100 : null);
-    if (total === null) {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'no_amount' }));
-      continue;
-    }
     let wallet = 0;
     let serviceItems = 0;
     for (const item of group.items) {
@@ -269,19 +276,14 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       else serviceItems += 1;
     }
     wallet = Math.round(wallet * 100) / 100;
-    const topup = wallet > 0 && (serviceItems === 0 || wallet >= total - 0.01);
-    if (topup) {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'wallet_only' }));
-      continue;
-    }
     const statusText = group.status;
-    const statusLower = (statusText ?? '').trim().toLowerCase();
     const record = baseRow('invoice', group.rowNos);
     record.invoice_ref = ref;
     record.tax_no = group.taxNo;
     record.amount = total;
     record.wallet_topup = wallet;
     record.status_text = statusText;
+    record.status_at = group.statusAt;
     record.direct_ref = ref;
     record.direct_url = directUrl(options.directUrlTemplate, ref);
     if (group.created) {
@@ -292,27 +294,43 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     } else if (group.generated) {
       record.record_date = group.generated;
       record.date_note = { code: 'date_from_generate' };
-    } else {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'no_date' }));
+    }
+    const waiting = (statusText ?? '').trim().toLowerCase() === 'waiting for issuing';
+    const verdict = fullyPaidVerdict(statusText, null);
+    // An invoice whose status does not count travels with its hold, whatever else the row lacks: if it is already
+    // stored, the preview writes the status over it (V541).
+    const holdRow = (why: Why) =>
+      held.push({
+        ...hold(group.rowNos[0] ?? 2, why),
+        ...(verdict.outcome === 'ignored' && !waiting ? { row: record } : {}),
+      });
+    if (total === null) {
+      holdRow({ code: 'no_amount' });
       continue;
     }
-    if (statusLower === 'waiting for issuing') {
+    if (wallet > 0 && (serviceItems === 0 || wallet >= total - 0.01)) {
+      holdRow({ code: 'wallet_only' });
+      continue;
+    }
+    if (record.record_date === null) {
+      holdRow({ code: 'no_date' });
+      continue;
+    }
+    if (waiting) {
       // Provisional: inside Direct, not a tax invoice yet. Written and flagged, never
       // counted as fully-paid revenue.
       record.provisional = true;
-      record.fully_paid = false;
       records.push(record);
       continue;
     }
-    const verdict = fullyPaidVerdict(statusText, null);
     if (verdict.outcome === 'counts' || (verdict.outcome === 'unknown' && group.receiptFullyApplied)) {
       record.fully_paid = true;
       record.audit_required = verdict.auditRequired;
       records.push(record);
     } else if (verdict.outcome === 'ignored') {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'not_paid', values: { status: statusText ?? '' } }));
+      holdRow({ code: 'not_paid', values: { status: statusText ?? '' } });
     } else {
-      held.push(hold(group.rowNos[0] ?? 2, verdict.why));
+      holdRow(verdict.why);
     }
   }
   return { records, held, fileProblem: null, fileWhy: null };

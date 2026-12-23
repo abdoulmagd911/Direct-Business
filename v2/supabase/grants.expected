@@ -192,6 +192,7 @@ function api.import_batch_rows(p_batch uuid) execute authenticated
 function api.import_batch_start(p_partner uuid, p_signature text, p_file_name text, p_source_promo text) execute authenticated
 function api.import_batches(p_partner uuid) execute authenticated
 function api.import_code_check(p_text text) execute authenticated
+function api.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
 function api.individual_add(p_name text, p_reason text) execute authenticated
@@ -775,6 +776,7 @@ function work.import_batch_rows(p_batch uuid) execute authenticated
 function work.import_batch_start(p_partner uuid, p_signature text, p_file_name text, p_source_promo text) execute authenticated
 function work.import_batches(p_partner uuid) execute authenticated
 function work.import_code_check(p_text text) execute authenticated
+function work.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticated
 function work.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function work.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
 function work.import_require() execute authenticated

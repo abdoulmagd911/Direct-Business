@@ -99,6 +99,7 @@ describe('A4 — every Approved line travels; the database counts each expense o
           wallet_topup: 0,
           cost: 280,
           status_text: 'Fully Paid',
+          status_at: null,
           fully_paid: true,
           provisional: false,
           source_promo: null,

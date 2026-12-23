@@ -10,9 +10,12 @@ import { formatDate, formatMoney, formatStoredDate } from '@/core/i18n/format';
 import { recordFileDownloadUrl } from '@/core/files/download-url';
 import { sha256HexFile } from '@/ui/record/FilesSection';
 import {
+  applyElsewhere,
   buildPreview,
   countRuleExcluded,
   detectSignature,
+  elsewhereOf,
+  elsewhereRows,
   existingFromImportLedger,
   normaliseFile,
   parseCsv,
@@ -46,7 +49,7 @@ import { Field } from '@/ui/Field';
 import { FileLinkButton } from '@/ui/record/FileLinkButton';
 import { Input } from '@/ui/Input';
 import { toast } from '@/ui/Toast';
-import { ImportRuleNotes, importCodeStateOf, type ImportCodeState } from './ImportRuleNotes';
+import { ImportLeavingNote, ImportRuleNotes, importCodeStateOf, type ImportCodeState } from './ImportRuleNotes';
 import { FinanceCard, TD, TH } from './parts';
 
 type Stage = 'pick' | 'unknown' | 'preview' | 'confirmed';
@@ -305,6 +308,15 @@ export function FinanceImportSection() {
         if (settled === null) throw new Error('import_expense_preview');
         settledRows = applySettled(norm.records, norm.held, settled);
       }
+      // One invoice sits under one organisation (V542): the rows whose number another one already has are held here,
+      // as Confirm will hold them. A read that fails stops the preview, so a sale is never shown as new by guess.
+      const toCheck = elsewhereRows(settledRows.records);
+      if (toCheck.length > 0) {
+        const found = elsewhereOf(await rpc('import_elsewhere', { p_partner: partner.id, p_rows: toCheck as never }));
+        if (gen !== previewGen.current) return;
+        if (found === null) throw new Error('import_elsewhere');
+        settledRows = applyElsewhere(settledRows.records, settledRows.held, found);
+      }
       setFileProblem(null);
       setExisting(stored);
       setRecords(settledRows.records);
@@ -498,8 +510,10 @@ export function FinanceImportSection() {
     if (!w || !t.has(`import.why.${w.code}`)) return text;
     const values: Record<string, string> = {};
     for (const [name, v] of Object.entries(w.values ?? {})) {
-      if (name === 'status') values.status = v === '' ? t('import.statusNone') : String(v);
-      else if ((name === 'total' || name === 'stored') && Number.isFinite(Number(v)))
+      if (name === 'organisation' && locale === 'ar' && w.values?.organisation_ar)
+        values.organisation = String(w.values.organisation_ar);
+      else if (name === 'status') values.status = v === '' ? t('import.statusNone') : String(v);
+      else if ((name === 'total' || name === 'stored' || name === 'amount') && Number.isFinite(Number(v)))
         values[name] = riyals(Number(v), locale);
       else values[name] = String(v);
     }
@@ -745,6 +759,7 @@ export function FinanceImportSection() {
             {preview && ruleCount ? (
               <>
                 <ImportRuleNotes check={ruleCheck} checkFailed={ruleFailed} count={ruleCount} codeState={codeState} />
+                <ImportLeavingNote leaving={preview.leaving} />
                 {counts(ruleCount.counts)}
                 {/* a narrow card (a phone, or a small window beside the open drawer) reads each row as a card, the reason
                   in full under its number; a card wide enough keeps the table — by the card's width, so neither ever

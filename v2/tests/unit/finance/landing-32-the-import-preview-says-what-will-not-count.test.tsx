@@ -3,11 +3,13 @@
  * import out of the figures (its kind, its value, its reason), the rows the list names one by one, the state of the
  * code text — and, when a check did not answer, that it did not. Every value is made up.
  * Sabotage: tests/sabotage/landing-32-finance-ledger.mjs "the-rule-is-not-named",
- * "a-code-not-found-is-silent-in-the-preview", "a-failed-rule-check-is-silent".
+ * "a-code-not-found-is-silent-in-the-preview", "a-failed-rule-check-is-silent"; tests/sabotage/landing-87-finance-import.mjs
+ * "the-riyals-that-stop-counting-are-not-said".
  */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
+  ImportLeavingNote,
   ImportRuleNotes,
   importCodeStateOf,
   type ImportCodeState,
@@ -114,5 +116,21 @@ describe('the code text above the preview', () => {
 
   it('an import with no code text shows no code line', () => {
     expect(html({ code: null })).not.toContain('data-import-code-state');
+  });
+});
+
+describe('the riyals that stop counting, above the preview (V541)', () => {
+  const note = (count: number, amount: number, locale: 'en' | 'ar' = 'en') =>
+    renderToStaticMarkup(inWords(<ImportLeavingNote leaving={{ count, amount }} />, locale));
+
+  it('says how many stored invoices are no longer fully paid, and their sum', () => {
+    expect(note(1, 1000)).toContain('1 stored invoice is no longer fully paid: 1,000 SAR stops counting.');
+    expect(note(2, 1000.5)).toContain('2 stored invoices are no longer fully paid: 1,000.50 SAR stops counting.');
+    expect(note(1, 1000)).toContain('role="alert"');
+    expect(note(2, 1000, 'ar')).toContain('1,000 ريال تخرج من الاحتساب');
+  });
+
+  it('says nothing when none is', () => {
+    expect(note(0, 0)).toBe('');
   });
 });
