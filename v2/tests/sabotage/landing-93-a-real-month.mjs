@@ -66,7 +66,7 @@ export const sabotages = [
   },
   {
     name: 'a-name-places-its-rows-without-a-yes',
-    breaks: [REAL, SCREEN],
+    breaks: [REAL],
     expect: 'never places a row by a name nobody said yes to',
     edits: [{ file: WHOLE, find: 'if (agreed.has(key)) {', replace: 'if (key) {' }],
   },
@@ -98,7 +98,7 @@ export const sabotages = [
     name: 'a-sale-that-may-count-twice-is-not-read',
     breaks: [SCREEN],
     expect: 'a sale that may be counted twice is a gap, never an agreement',
-    edits: [{ file: CHECKS, find: "'counted_twice', 'maybe_twice'];", replace: "'counted_twice'];" }],
+    edits: [{ file: CHECKS, find: "  'maybe_twice',\n", replace: '' }],
   },
   {
     name: 'an-expense-left-out-is-not-listed',

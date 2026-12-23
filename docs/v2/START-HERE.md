@@ -56,6 +56,9 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
 - **One document counts once, whichever door it came through** (Landing 91, V544 to V546): typed, imported, included again
   or undone; the self-check names a number that counts twice. The import keeps each row's people, product and lines (V547),
   and reads one file of the whole company (V548). See `landings/LANDING-91.md`.
+- **A sale, its own invoice row and its billing invoice count once** (Landing 93, V549): anything that needs to know what counts
+  reads `finance.counted_unit`. Unpaid invoices are owed (V597); a name only suggests an organisation (V598). See
+  `landings/LANDING-93.md`.
 - **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
   somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
 - **KPIs with typed monthly results** (Landing 62f, V570 to V574): a KPI such as revenue or satisfaction has its result typed

@@ -2,7 +2,7 @@
 -- the sales it bills beside it; nothing once it is paid; a sale not billed yet by its own row; never a draft or a cancelled
 -- one, nor one that is put out. Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-billed-sale-is-owed-beside-its-invoice.sql,
--- a-collected-invoice-leaves-its-sales-owed.sql, an-unpaid-invoice-hides-behind-its-paid-sale.sql.
+-- a-collected-invoice-leaves-its-sales-owed.sql, an-unpaid-invoice-cancelled-later-is-still-owed.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.imp(p text, sig text, rows jsonb) returns jsonb language sql as $$
   select api.import_apply((api.import_batch_start(p::uuid, sig, 'made-up.csv') ->> 'id')::uuid, rows) $$;
@@ -66,3 +66,13 @@ select set_config('t.p', pg_temp.org('TEST Listed Co'), true);
 select pg_temp.imp(current_setting('t.p'), 'invoice_export', jsonb_build_array(pg_temp.inv(2, '9900000201', 30, 'Published - Pending Payment', '2026-07-05T10:00:00+03:00')));
 select pg_temp.imp(current_setting('t.p'), 'corporate_transaction_list', jsonb_build_array(pg_temp.txn(2, '9900000201', null, 30)));
 select test.eq(pg_temp.owed(current_setting('t.p')), '9900000201 30', 'a sale not billed yet is owed by its own row, once');
+
+-- listed as still to be issued; then its billing invoice, unpaid; then the list says which invoice bills it
+select set_config('t.p', pg_temp.org('TEST Issued later Co'), true);
+select pg_temp.imp(current_setting('t.p'), 'corporate_transaction_list', jsonb_build_array(pg_temp.txn(2, '9900000301', null, 70)));
+select pg_temp.imp(current_setting('t.p'), 'invoice_export', jsonb_build_array(pg_temp.inv(2, '9900000302', 70, 'Published - Pending Payment', '2026-07-31T10:00:00+03:00')));
+select pg_temp.imp(current_setting('t.p'), 'corporate_transaction_list', jsonb_build_array(pg_temp.txn(2, '9900000301', '9900000302', 70)));
+select test.eq((api.finance_ageing(current_setting('t.p')::uuid, true) ->> 'outstanding')::numeric, 70.00, 'a sale is owed once with the invoice that bills it');
+select pg_temp.imp(current_setting('t.p'), 'invoice_export', jsonb_build_array(
+  pg_temp.inv(2, '9900000302', 70, 'Cancelled', '2026-08-10T10:00:00+03:00') || '{"only_stored": true, "reason": "made up"}'));
+select test.eq(pg_temp.owed(current_setting('t.p')), 'nothing', 'and a cancelled one is owed no more');

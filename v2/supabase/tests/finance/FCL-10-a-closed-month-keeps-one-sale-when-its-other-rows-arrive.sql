@@ -35,7 +35,7 @@ select test.eq((select sum((x ->> 2)::int)::int from jsonb_array_elements(pg_tem
 select pg_temp.imp('transaction_expense_export', '[{"row_no": 2, "kind": "expense", "transaction_ref": "9900000001", "record_date": "2026-08-02", "cost": 60}]');
 select pg_temp.imp('invoice_export', current_setting('t.file')::jsonb);
 select test.eq(pg_temp.sees(), 'July 2100 2100 | August 0 0', 'nor when its cost arrives and the invoice file is read again');
-select test.eq((select x from jsonb_array_elements(pg_temp.late()) x where x ->> 0 = '9900000001'), '["9900000001", "cost_changed", 0, 60]'::jsonb,
+select test.eq((select jsonb_agg(x) from jsonb_array_elements(pg_temp.late()) x where x ->> 0 = '9900000001'), '[["9900000001", "cost_changed", 0, 60]]'::jsonb,
   'July lists the cost that came late');
 select api.finance_month_close('2026-08-01', 'made up');
 select test.eq(pg_temp.sees(), 'July 2100 2100 | August 0 0', 'and August closes without them');
