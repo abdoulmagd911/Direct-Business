@@ -49,6 +49,7 @@ function api.appraisal_cycle_open(p_template uuid, p_name text, p_starts date, p
 function api.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function api.appraisal_get(p_id uuid) execute authenticated
 function api.appraisal_grade_bands_save(p_bands jsonb) execute authenticated
+function api.appraisal_home() execute authenticated
 function api.appraisal_hr_export(p_cycle uuid, p_person uuid) execute authenticated
 function api.appraisal_list(p_cycle uuid) execute authenticated
 function api.appraisal_lock(p_id uuid, p_comment text, p_version integer) execute authenticated
@@ -345,6 +346,7 @@ function appraisal.corporate_set(p_cycle_node uuid, p_actual numeric) execute au
 function appraisal.cycle_open(p_template uuid, p_name text, p_starts date, p_ends date) execute authenticated
 function appraisal.get(p_id uuid) execute authenticated
 function appraisal.grade_bands_save(p_bands jsonb) execute authenticated
+function appraisal.home() execute authenticated
 function appraisal.hr_export(p_cycle uuid, p_person uuid) execute authenticated
 function appraisal.list(p_cycle uuid) execute authenticated
 function appraisal.lock(p_id uuid, p_comment text, p_version integer) execute authenticated

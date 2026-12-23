@@ -134,6 +134,7 @@ export type Database = {
       appraisal_evidence: { Args: { p_cycle?: string; p_person?: string }; Returns: Json };
       appraisal_get: { Args: { p_id: string }; Returns: Json };
       appraisal_grade_bands_save: { Args: { p_bands: Json }; Returns: Json };
+      appraisal_home: { Args: Record<PropertyKey, never>; Returns: Json };
       appraisal_hr_export: { Args: { p_cycle: string; p_person?: string }; Returns: Json };
       appraisal_list: { Args: { p_cycle?: string }; Returns: Json };
       appraisal_lock: { Args: { p_comment?: string; p_id: string; p_version?: number }; Returns: Json };

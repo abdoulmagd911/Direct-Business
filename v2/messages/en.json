@@ -1418,7 +1418,163 @@
       "kpiTarget": "Target",
       "kpiActual": "Department",
       "kpiMine": "Counted for this person",
-      "count": "{count, plural, one {# achievement} other {# achievements}}"
+      "count": "{count, plural, one {# achievement} other {# achievements}}",
+      "views": "Appraisal views",
+      "tabEvidence": "Evidence",
+      "tabScoring": "Scoring",
+      "noCycle": "No appraisal cycle has been opened yet",
+      "mine": "My appraisal",
+      "mineNone": "Your appraisal for this cycle has not been started yet",
+      "team": "My team",
+      "everyone": "Everyone",
+      "started": "Appraisal started",
+      "exported": "HR export downloaded",
+      "hr": {
+        "name": "Name",
+        "nameAr": "Name (Arabic)",
+        "final": "Final %",
+        "locked": "Locked on",
+        "evidence": "Evidence"
+      },
+      "grade": "Grade",
+      "evaluator": "Evaluator",
+      "selfScore": "Self score",
+      "managerScore": "Manager score",
+      "gap": "Gap",
+      "stepWord": "Step",
+      "open": "Open",
+      "passMark": "Pass mark",
+      "selfColumn": "Self",
+      "managerColumn": "Manager",
+      "target": "Target",
+      "lowerBetter": "Lower is better",
+      "comment": "Comment",
+      "choose": "Choose",
+      "noScore": "No score",
+      "ratingOf": "{n} of {max}",
+      "outOf": "Out of {max}",
+      "met": "Met",
+      "notMet": "Not met",
+      "corporate": "Corporate figure",
+      "numberOnly": "Enter numbers only",
+      "seeEvidence": "See the evidence",
+      "saved": "Scores saved",
+      "saveFirst": "Save your changes first",
+      "sendBack": "Send back",
+      "acknowledge": "Acknowledge",
+      "lock": "Lock",
+      "closingNote": "Comment (optional)",
+      "acknowledgedBy": "Acknowledged by {person} on {day}",
+      "lockedBy": "Locked by {evaluator} on {day}",
+      "missing": "{count, plural, one {# item has no score yet.} other {# items have no score yet.}} You can still continue.",
+      "step": {
+        "draft": "Draft",
+        "self": "Self",
+        "manager_review": "Manager review",
+        "calibration": "Calibration",
+        "acknowledged": "Acknowledged",
+        "locked": "Locked"
+      },
+      "now": {
+        "draft": {
+          "person": "Your appraisal has been started. {evaluator} opens it for your own scores next.",
+          "lead": "Check the targets for {person}, then open the self step so they can enter their own scores."
+        },
+        "self": {
+          "person": "Enter your own score for each item, save, then send it to {evaluator}.",
+          "lead": "{person} is entering their own scores. You score once they send them."
+        },
+        "manager_review": {
+          "person": "{evaluator} is reviewing your scores. You will see their scores at calibration.",
+          "lead": "Enter your score for each item, save, then move it to calibration."
+        },
+        "calibration": {
+          "person": "Read the scores and comments from {evaluator}, then acknowledge.",
+          "lead": "Scores can still be adjusted. {person} acknowledges next, or send it back to keep reviewing."
+        },
+        "acknowledged": {
+          "person": "You acknowledged this appraisal. {evaluator} locks it next.",
+          "lead": "{person} has acknowledged. Lock it to fix the final score and grade."
+        },
+        "locked": {
+          "person": "This appraisal is locked. Nothing in it changes again.",
+          "lead": "This appraisal is locked. Nothing in it changes again."
+        }
+      },
+      "next": {
+        "self": "Open the self step",
+        "manager_review": "Send to {evaluator}",
+        "calibration": "Move to calibration"
+      },
+      "ask": {
+        "self": "Open the self step for {person}?",
+        "manager_review": "Send these scores to {evaluator}?",
+        "calibration": "Move the appraisal of {person} to calibration?",
+        "send_back": "Send the appraisal of {person} back to manager review?",
+        "acknowledge": "Acknowledge this appraisal",
+        "lock": "Lock the appraisal of {person}"
+      },
+      "askBody": {
+        "self": "{person} will be able to enter their own scores.",
+        "manager_review": "The self scores cannot be changed after this.",
+        "calibration": "{person} will see the manager scores and comments.",
+        "send_back": "{person} will not see the manager scores until it returns to calibration.",
+        "acknowledge": "You confirm you have read the scores from {evaluator}. You can add a comment.",
+        "lock": "The final score and grade are fixed. Nothing can change after this.",
+        "start": "Their direct manager is the evaluator. They enter their own scores once the self step is opened."
+      },
+      "done": {
+        "self": "Self step opened",
+        "manager_review": "Sent",
+        "calibration": "Moved to calibration",
+        "send_back": "Sent back to manager review",
+        "acknowledged": "Acknowledged",
+        "locked": "Locked"
+      },
+      "notScored": "{count, plural, one {# item not scored yet} other {# items not scored yet}}",
+      "item": "Item",
+      "weight": "Weight",
+      "score": "Score",
+      "managerComment": "Manager comment",
+      "subtotal": "Subtotal",
+      "ofPoints": "{n} of {max}",
+      "cappedAt": "Capped at {n}%",
+      "higherBetter": "Higher is better",
+      "ruleOf": {
+        "ratio": "Ratio of target",
+        "points": "Points band",
+        "rating": "Rating out of {max}",
+        "pass_fail": "Pass or fail"
+      },
+      "corporateNote": "The same for everyone. An admin enters it once.",
+      "selfTotal": "Self total",
+      "managerTotal": "Manager total",
+      "scoredOf": "{done} of {total} scored",
+      "lockedOn": "Locked on {day}",
+      "lockedNote": "Nothing can be scored after locking.",
+      "finalResult": "Final result",
+      "section": "Section",
+      "total": "Total",
+      "sections": "Sections",
+      "personSign": "Person · {person}",
+      "managerSign": "Manager · {evaluator}",
+      "unscoredBlocks": "{count, plural, one {# item has no manager score yet.} other {# items have no manager score yet.}} Every item needs one before this can be acknowledged or locked.",
+      "dates": "{from} – {to}",
+      "evaluatorIs": "Evaluator: {evaluator}",
+      "notStarted": "Not started",
+      "noManager": "{person} has no manager. Set their manager first, then start the appraisal.",
+      "setManager": "Set manager",
+      "meNoManager": "You have no manager set, so your appraisal cannot be started. Ask an admin to set your manager.",
+      "sectionWeights": "Section weights",
+      "all": "All",
+      "exportLocked": "Export locked appraisals to HR",
+      "noneLocked": "No appraisal is locked yet.",
+      "noneYet": "No appraisal for {cycle} yet.",
+      "noneAtStep": "No appraisal is at this step.",
+      "startOne": "Start",
+      "startAsk": "Start the appraisal of {person} for {cycle}?",
+      "filterStep": "Filter by step",
+      "stepOf": "Step {n} of {total} · {name}"
     }
   },
   "entity": {
@@ -2966,6 +3122,15 @@
     "kpi": {
       "responsible_limit": "A person is Responsible for at most {detail} KPIs in a year",
       "responsible_invalid": "Choose a person from the team"
+    },
+    "appraisal": {
+      "step_invalid": "This step does not allow that change",
+      "not_scorable": "This item is not scored by hand",
+      "value_invalid": "Enter a number",
+      "exists": "This person already has an appraisal in this cycle",
+      "no_evaluator": "This person has no direct manager set, so nobody can evaluate them",
+      "locked": "This appraisal is locked and cannot change",
+      "unscored": "Some items have no manager score yet. Every item needs one first"
     }
   },
   "notifications": {
