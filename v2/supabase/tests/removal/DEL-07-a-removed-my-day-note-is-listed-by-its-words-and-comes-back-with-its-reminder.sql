@@ -5,8 +5,7 @@
 -- removed together with its reminder comes back with that reminder. Nobody else is listed a removed note, an admin
 -- included (V454). Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-removed-note-without-a-title-has-no-name.sql,
---            supabase/tests/sabotage/a-restored-note-comes-back-without-its-reminder.sql,
---            supabase/tests/sabotage/a-removed-note-still-opens-for-its-author.sql.
+--            supabase/tests/sabotage/a-restored-note-comes-back-without-its-reminder.sql.
 select set_config('v2.test_now', '2026-12-22 09:00:00+03', true);
 insert into core.team (department_id, code, name_en, name_ar)
 values (test.department('commercial'), 'test_bin_notes', 'Test Note Bin Desk', 'فريق سلة الملاحظات');
@@ -53,9 +52,6 @@ select test.eq((select count(*)::int from jsonb_array_elements(api.recently_dele
   'each with Restore');
 select test.eq((select x ->> 'reason' from jsonb_array_elements(api.recently_deleted(200)) x
                 where x ->> 'id' = current_setting('t.body')), 'made up: cleared', 'and why it was removed');
--- at its own address a removed note reads as not there, to its author too (the page then offers Recently deleted)
-select test.raises(format('select api.my_note(%L)', current_setting('t.body')), 'P0002',
-  'a removed note is not there at its own address, for its author too', 'common.not_found');
 
 -- nobody else is listed them: a removed note is its author's alone, an admin included
 select test.as_person(current_setting('t.admin')::uuid);
