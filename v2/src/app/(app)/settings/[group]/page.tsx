@@ -175,15 +175,18 @@ export default async function SettingsGroupPage({
       </SettingsShell>
     );
   }
-  // Targets: the plans that are open, and the door to open another (the group has no settings or lists of its own yet)
-  if (group === 'performance' && !answer.settings.length && !lists.length) {
-    const plans = (await orNull(serverRpc('plans', {} as never) as Promise<unknown>)) as PlanRow[] | null;
+  // Targets: the plans that are open, and the door to open another — always first on the page; the group's own
+  // settings (the appraisal's starting values, Landing 62d) are drawn under them, never instead of them.
+  let plans: PlanRow[] | null = null;
+  if (group === 'performance') {
+    plans = (await orNull(serverRpc('plans', {} as never) as Promise<unknown>)) as PlanRow[] | null;
     if (!Array.isArray(plans)) return failedGroup;
-    return (
-      <SettingsShell current={group} title={t(def.label)}>
-        <TargetsScreen plans={plans} departments={departments} year={Number(today.slice(0, 4))} />
-      </SettingsShell>
-    );
+    if (!answer.settings.length && !lists.length)
+      return (
+        <SettingsShell current={group} title={t(def.label)}>
+          <TargetsScreen plans={plans} departments={departments} year={Number(today.slice(0, 4))} />
+        </SettingsShell>
+      );
   }
   // Values that are the keys of a list's entries are shown by the entries' names (V4, V501): read here, one round more
   // only where this group has such a setting.
@@ -200,6 +203,7 @@ export default async function SettingsGroupPage({
   }
   return (
     <SettingsShell current={group} title={t(def.label)}>
+      {plans ? <TargetsScreen plans={plans} departments={departments} year={Number(today.slice(0, 4))} /> : null}
       {isFinance ? creditLimit(credit) : null}
       {/* a read that failed arrives as null: the card says so with Try again, never as an empty list */}
       {hasLists ? <ExclusionListCard rules={exclusions as ExclusionRule[] | null} /> : null}

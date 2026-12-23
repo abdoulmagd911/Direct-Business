@@ -287,6 +287,91 @@
       "effective_dated": false
     },
     {
+      "key": "appraisal.grade_bands_start",
+      "group": "settings.performance",
+      "label": "setting.appraisal.grade_bands_start",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "from_pct": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "to_pct": { "type": "number", "minimum": 0, "maximum": 1000 }
+          },
+          "required": ["label", "from_pct", "to_pct"],
+          "additionalProperties": false
+        }
+      },
+      "default": [
+        { "label": "Fail", "from_pct": 0, "to_pct": 64.99 },
+        { "label": "D", "from_pct": 65, "to_pct": 69.99 },
+        { "label": "C", "from_pct": 70, "to_pct": 74.99 },
+        { "label": "C+", "from_pct": 75, "to_pct": 79.99 },
+        { "label": "B", "from_pct": 80, "to_pct": 84.99 },
+        { "label": "B+", "from_pct": 85, "to_pct": 89.99 },
+        { "label": "A", "from_pct": 90, "to_pct": 94.99 },
+        { "label": "A+", "from_pct": 95, "to_pct": 100 }
+      ],
+      "effective_dated": false
+    },
+    {
+      "key": "appraisal.item_cap_pct",
+      "group": "settings.performance",
+      "label": "setting.appraisal.item_cap_pct",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 100,
+        "maximum": 1000
+      },
+      "default": 120,
+      "effective_dated": false
+    },
+    {
+      "key": "appraisal.pass_mark",
+      "group": "settings.performance",
+      "label": "setting.appraisal.pass_mark",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "default": 70,
+      "effective_dated": false
+    },
+    {
+      "key": "appraisal.section_weights",
+      "group": "settings.performance",
+      "label": "setting.appraisal.section_weights",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": { "type": "string", "maxLength": 40, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+            "title_en": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "title_ar": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "weight": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "required": ["code", "title_en", "title_ar", "weight"],
+          "additionalProperties": false
+        }
+      },
+      "default": [
+        { "code": "KPI", "title_en": "KPIs", "title_ar": "مؤشرات الأداء", "weight": 70 },
+        { "code": "COMP", "title_en": "Competencies", "title_ar": "الكفاءات", "weight": 25 },
+        { "code": "VAL", "title_en": "Values", "title_ar": "القيم", "weight": 5 }
+      ],
+      "effective_dated": false
+    },
+    {
       "key": "audit.recently_deleted_days",
       "group": "settings.app",
       "label": "setting.audit.recently_deleted_days",

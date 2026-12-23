@@ -52,7 +52,7 @@ select test.eq((current_setting('t.g')::jsonb -> 'can' ->> 'self')::boolean, fal
 select test.eq(current_setting('t.g')::jsonb -> 'meta' -> current_setting('t.nB') ->> 'scoring', 'rating', 'the read says how an item is scored');
 select test.eq((current_setting('t.g')::jsonb -> 'meta' -> current_setting('t.nB') ->> 'rating_max')::numeric, 5::numeric, 'and out of how many');
 select test.eq(current_setting('t.g')::jsonb -> 'meta' -> current_setting('t.nA') ->> 'unit', 'deals', 'and its unit');
-select test.eq((current_setting('t.g')::jsonb -> 'meta' -> current_setting('t.nA') ->> 'cap_pct')::numeric, 110::numeric, 'and its cap');
+select test.eq((current_setting('t.g')::jsonb -> 'meta' -> current_setting('t.nA') ->> 'cap_pct')::numeric, 120::numeric, 'and its cap');
 select test.eq(current_setting('t.g')::jsonb -> 'bands' -> 1 ->> 'label', 'Good', 'and the grade bands in force, lowest first');
 select test.eq(current_setting('t.g')::jsonb -> 'person' ->> 'full_name_en', 'Test Owner', 'and names the person');
 select test.eq(current_setting('t.g')::jsonb -> 'evaluator' ->> 'full_name_en', 'Test Boss', 'and the evaluator');

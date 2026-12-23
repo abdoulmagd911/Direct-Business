@@ -227,7 +227,21 @@ export function AppraisalScoring({ home, cycle }: { home: Home; cycle: string })
       <AppraisalTabs value="scoring" />
 
       {!here ? (
-        <DataState kind="empty" message={t('noCycle')} />
+        <DataState
+          kind="empty"
+          message={t('noCycle')}
+          action={
+            home.admin ? (
+              <Link
+                href="/appraisal/setup"
+                className={cn(buttonVariants({ variant: 'primary' }), 'max-sm:h-11')}
+                data-appraisal-open-setup
+              >
+                {t('setup.openCycle')}
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           {here.sections.length > 0 ? (
@@ -250,6 +264,15 @@ export function AppraisalScoring({ home, cycle }: { home: Home; cycle: string })
               <span className="text-sm text-muted">
                 {t('passMark')} <span className="font-data text-strong">{pct(here.pass_mark)}</span>
               </span>
+              {home.admin ? (
+                <Link
+                  href="/appraisal/setup"
+                  className={cn(buttonVariants({ size: 'sm' }), 'ms-auto max-sm:h-11')}
+                  data-appraisal-edit-setup
+                >
+                  {tc('common.edit')}
+                </Link>
+              ) : null}
             </div>
           ) : null}
 
