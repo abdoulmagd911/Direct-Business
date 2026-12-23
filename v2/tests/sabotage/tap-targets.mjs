@@ -52,8 +52,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/ThemePicker.tsx',
-        find: 'className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5"',
-        replace: 'className="grid grid-cols-2 gap-3 lg:grid-cols-3"',
+        find: "cn('grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5', className)",
+        replace: "cn('grid grid-cols-2 gap-3 lg:grid-cols-3', className)",
       },
     ],
   },
@@ -64,8 +64,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/ThemePicker.tsx',
-        find: 'className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5"',
-        replace: 'className="grid w-[160vw] grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5"',
+        find: "cn('grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5', className)",
+        replace: "cn('grid w-[160vw] grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5', className)",
       },
     ],
   },

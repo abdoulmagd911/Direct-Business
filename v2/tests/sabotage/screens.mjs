@@ -119,8 +119,9 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/tokens.css',
-        find: '  --accent-text: #b23d0a;\n  --primary: #c8460c;',
-        replace: '  --accent-text: #b23d0a;\n  --primary: #f06820;',
+        // Light's own block: since Landing 80 Direct has the same accent words, and only the line above differs
+        find: '  --accent-ink: #ad3b09;\n  --accent-text: #b23d0a;\n  --primary: #c8460c;',
+        replace: '  --accent-ink: #ad3b09;\n  --accent-text: #b23d0a;\n  --primary: #f06820;',
       },
     ],
   },
