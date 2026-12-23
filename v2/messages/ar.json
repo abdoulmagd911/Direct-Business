@@ -1929,6 +1929,7 @@
       "kindReport": "تقرير {name}",
       "period": {
         "year": "{year}",
+        "yearPart": "{year}، الجزء {nth}",
         "quarter": "الربع {nth} من {year}",
         "half": "النصف {nth} من {year}"
       },
@@ -4114,6 +4115,7 @@
       "not_open": "هذا العنصر مغلق بالفعل"
     },
     "list": {
+      "meaning_locked": "لا يتغير معنى القيمة أبدًا. أضف قيمة جديدة وأرشف هذه.",
       "key_taken": "هذا المعرّف مستخدم من قبل",
       "key_fixed": "المعرّف لا يتغيّر",
       "nothing_to_change": "لا شيء لتغييره",
@@ -4172,6 +4174,7 @@
       "look_not_offered": "لم يعد هذا الخيار متاحاً"
     },
     "setting": {
+      "first_year_future": "اختر {detail} أو سنة أسبق",
       "invalid": "هذه القيمة غير مسموحة: {detail}",
       "unknown": "إعداد غير معروف",
       "reason_required": "اذكر السبب",
@@ -4290,6 +4293,7 @@
       "default_mode_not_offered": "يجب أن يكون وضع الجدد من الأوضاع الظاهرة"
     },
     "report": {
+      "period_overlaps": "تقرير آخر من هذا النوع يغطي بعض هذه الأشهر",
       "issued": "لا يمكن تغيير تقرير صدر",
       "period_invalid": "لا يمكن إعداد تقرير لهذه الفترة",
       "period_open": "هذه الفترة ما زالت جارية",

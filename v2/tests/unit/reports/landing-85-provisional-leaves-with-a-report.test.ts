@@ -102,6 +102,7 @@ describe('open work (V463, V363, V366)', () => {
       openWorkCount({ ...none, tasks: 1, projects: 1, action_items: 1, sides: 1, templates: 2, cards: 3, reports: 4 }),
     ).toBe(13);
     expect(openWorkCount({ ...none, templates: 2 })).toBe(2);
+    expect(openWorkCount({ ...none, kpis: 3 }), 'the KPIs they are Responsible for').toBe(3);
     expect(openWorkCount(null)).toBe(0);
   });
 });

@@ -1929,6 +1929,7 @@
       "kindReport": "{name} report",
       "period": {
         "year": "{year}",
+        "yearPart": "{year}, part {nth}",
         "quarter": "Q{nth} {year}",
         "half": "H{nth} {year}"
       },
@@ -4131,6 +4132,7 @@
       "own_last_email": "This is your last email you can sign in with — add another before removing it"
     },
     "list": {
+      "meaning_locked": "What an entry means never changes. Add a new one and archive this one.",
       "key_taken": "That key is already used",
       "key_fixed": "A key never changes",
       "nothing_to_change": "Nothing to change",
@@ -4151,6 +4153,7 @@
       "look_not_offered": "That choice is no longer offered"
     },
     "setting": {
+      "first_year_future": "Choose {detail} or an earlier year",
       "invalid": "That value is not allowed: {detail}",
       "unknown": "Unknown setting",
       "reason_required": "A reason is required",
@@ -4415,6 +4418,7 @@
       "default_mode_not_offered": "The mode new people start with must be one that shows"
     },
     "report": {
+      "period_overlaps": "Another report of this kind covers part of these months",
       "issued": "An issued report cannot be changed",
       "period_invalid": "That period cannot be reported",
       "period_open": "This period is still running",

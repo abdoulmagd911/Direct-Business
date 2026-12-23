@@ -11,6 +11,7 @@ import { Field } from '@/ui/Field';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
+import { sameValues } from '@/ui/use-changed';
 import {
   SIDES,
   nameOf,
@@ -261,7 +262,7 @@ export function ContactDialog({
       onOpenChange={onOpenChange}
       title={current ? t('partners.contact.edit', { name: current.name_en }) : t('partners.contact.add')}
       closeLabel={t('common.close')}
-      dirty={!!f.name_en}
+      dirty={!sameValues(f, read(current))}
       footer={
         <>
           <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
@@ -445,7 +446,7 @@ export function ReferenceDialog({
       title={current ? t('partners.reference.edit') : t('partners.reference.add')}
       size="sm"
       closeLabel={t('common.close')}
-      dirty={!!f.value}
+      dirty={!sameValues(f, read(current))}
       footer={
         <>
           <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
@@ -603,7 +604,7 @@ export function ContractDialog({
       onOpenChange={onOpenChange}
       title={current ? t('partners.contract.edit', { title: current.title }) : t('partners.contract.add')}
       closeLabel={t('common.close')}
-      dirty={!!f.title}
+      dirty={!sameValues(f, read(current))}
       footer={
         <>
           <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>

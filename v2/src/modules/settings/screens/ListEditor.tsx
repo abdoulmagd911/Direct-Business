@@ -12,6 +12,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import { useMediaQuery } from '@/ui/useMediaQuery';
 import { Switch } from '@/ui/Switch';
 import { ScrollCue } from '@/ui/ScrollCue';
@@ -150,6 +151,8 @@ export function ListEditor({
         a.name_en.localeCompare(b.name_en),
     );
   const name = (r: ListEntry) => (locale === 'ar' && r.name_ar ? r.name_ar : r.name_en);
+
+  const changed = useChanged(editing, [draft, reason]);
 
   const startEdit = (r: ListEntry | 'new') => {
     setDraft(
@@ -462,7 +465,7 @@ export function ListEditor({
             ? t('settings.list.new')
             : t('settings.list.edit', { name: name(editing) })
         }
-        dirty={draft.name_en !== '' || draft.name_ar !== ''}
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setEditing(null)}>{t('common.cancel')}</Button>
