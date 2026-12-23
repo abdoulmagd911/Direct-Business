@@ -2981,6 +2981,7 @@
       }
     },
     "loadMore": "Show earlier",
+    "showRead": "Show {count} of {total}",
     "startPage": {
       "my_day": "My day",
       "overview": "Overview",

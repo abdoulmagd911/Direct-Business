@@ -367,7 +367,9 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
               <span className="text-sm text-muted">{t('grade')}</span>
               <span data-result-grade>
                 {finalGrade ? (
-                  <StatusChip tone="success">{finalGrade}</StatusChip>
+                  <StatusChip tone="success">
+                    <bdi>{finalGrade}</bdi>
+                  </StatusChip>
                 ) : (
                   <span className="font-data">—</span>
                 )}
@@ -389,7 +391,7 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
                     b.label === finalGrade ? 'border-sel bg-sel text-on-sel' : 'border-border text-muted',
                   )}
                 >
-                  <span className="font-semibold">{b.label}</span>
+                  <bdi className="font-semibold">{b.label}</bdi>
                   <span className="font-data">
                     {num(b.from_pct)}–{num(b.to_pct)}
                   </span>
