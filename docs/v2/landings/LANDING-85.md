@@ -35,5 +35,5 @@ over" and then be refused. It now counts every kind the database counts.
 
 ## How it is proven
 
-Database: RPT-04, LEAVE-04, PIPE-12, TESTUSERS-08 (11 deliberate breaks, and five older ones pointed at the new lines). Without a browser:
+Database: RPT-04, LEAVE-04, PIPE-12, TESTUSERS-08 (10 deliberate breaks, and five older ones pointed at the new lines). Without a browser:
 `landing-85-provisional-leaves-with-a-report` (4). Nothing here was opened in a browser before the pull request.
