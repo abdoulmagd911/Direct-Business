@@ -336,6 +336,7 @@ export type Database = {
           version: number;
         }[];
       };
+      finance_entry_rules: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_exclusion_rule_remove: { Args: { p_id: string; p_reason: string }; Returns: Json };
       finance_exclusion_rule_save: {
         Args: { p_fields: Json; p_id: string; p_reason?: string; p_version?: number };
@@ -359,6 +360,8 @@ export type Database = {
       finance_import_recognise: { Args: { p_headers: string[]; p_source: string }; Returns: Json };
       finance_import_rule_check: { Args: { p_partner: string; p_source_promo?: string }; Returns: Json };
       finance_income_by_service: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_invoice_card: { Args: { p_invoice: string }; Returns: Json };
+      finance_invoice_partner_pick: { Args: { p_invoice: string; p_partner: string; p_reason: string }; Returns: Json };
       finance_last_saved: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_ledger: {
         Args: {
@@ -385,6 +388,7 @@ export type Database = {
         Returns: Json;
       };
       finance_not_invoiced: { Args: { p_from?: string; p_to?: string }; Returns: Json };
+      finance_partner_client_ids: { Args: { p_partner: string }; Returns: Json };
       finance_partner_credit: { Args: { p_partner: string }; Returns: Json };
       finance_partner_months: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
       finance_payments_as_of: { Args: Record<PropertyKey, never>; Returns: Json };

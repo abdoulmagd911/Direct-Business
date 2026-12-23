@@ -1,6 +1,7 @@
 'use client';
-import { Download } from 'lucide-react';
+import { Download, Pencil } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatMoney, formatStoredDate } from '@/core/i18n/format';
 import { Button } from '@/ui/Button';
@@ -199,6 +200,32 @@ export function FinanceReport({
     !!onSetDealType &&
     !!r.number &&
     (r.source === 'manual' || !!r.source_partner_id);
+  /**
+   * A4 (Landing 63): a row recorded here opens to be changed or removed, for a person who may change it — Full on
+   * Finance, or Own and the client is theirs (the doors' own rule, Landing 56). A monthly invoice is changed at its
+   * transactions and an imported row in the import, so neither offers it.
+   */
+  const editLink = (r: {
+    source?: string | null;
+    invoice_id: string;
+    unit_kind: string;
+    number?: string | null;
+    source_partner_id?: string | null;
+  }) =>
+    r.source === 'manual' &&
+    r.unit_kind !== 'monthly_fee' &&
+    !r.invoice_id.startsWith('import:') &&
+    (report.canSetDealType === true || (!!mine && mayChangeEntryOf(mine, r.source_partner_id))) ? (
+      <Link
+        href={`/finance/invoice/${r.invoice_id}`}
+        aria-label={t('finance.edit.openRow', { ref: r.number ?? '' })}
+        className="inline-flex min-h-6 items-center gap-1 font-medium text-link underline decoration-border-strong underline-offset-[3px] hover:decoration-current max-sm:min-h-11"
+        data-ledger-edit={r.number ?? ''}
+      >
+        <Pencil className="size-3.5" aria-hidden="true" />
+        {t('finance.edit.open')}
+      </Link>
+    ) : null;
   const askDeal = (row: LedgerRow) => {
     setDealRow(row);
     setDealChoice(row.deal_type_by === 'person' && row.deal_type ? row.deal_type : 'none');
@@ -454,6 +481,7 @@ export function FinanceReport({
                         <Pair label={t('finance.ledger.invoiceNumber')} value={r.invoice_number ?? '—'} block />
                         {codePill(r)}
                         <DealPills row={r} onSet={maySetDeal(r) ? () => askDeal(r) : undefined} />
+                        {editLink(r)}
                         <Under until="600">
                           {partnerCell(r.partner_id)}
                           <span className="whitespace-nowrap">{day(r.created_on)}</span>
@@ -594,6 +622,7 @@ export function FinanceReport({
                       {t('finance.ledger.openInDirect')}
                     </a>
                   ) : null}
+                  {editLink(r)}
                 </span>
               </li>
             ))}
@@ -641,6 +670,7 @@ export function FinanceReport({
                     <span className="text-muted">{t('finance.ledger.reason')}: </span>
                     {r.not_counted_reason ?? t('finance.ledger.noReason')}
                   </span>
+                  {editLink(r)}
                   {r.excluded_row_level ? (
                     mayToggle(r) ? (
                       <Button

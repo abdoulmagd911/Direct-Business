@@ -150,6 +150,16 @@ export default defineModule({
       effectiveDated: true,
     },
     {
+      // Landing 63 (A1): an amount typed by hand on an invoice, a line or an expense may be below zero only while this
+      // is on. Off to start with — a negative price was once kept as a real invoice. The row door reads it.
+      key: 'finance.entry_negative_amounts',
+      group: 'settings.finance',
+      label: 'setting.finance.entry_negative_amounts',
+      schema: z.boolean(),
+      default: false,
+      effectiveDated: true,
+    },
+    {
       // §3.3: an invoice still owed this many days after it was issued tells the client's account manager, once.
       key: 'finance.unpaid_alert_days',
       group: 'settings.finance',
