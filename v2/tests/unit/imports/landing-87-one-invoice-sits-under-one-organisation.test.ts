@@ -30,8 +30,8 @@ const file = normaliseFile('invoice_export', HEADER, [line('9900000001'), line('
 describe('one invoice under one organisation', () => {
   it('asks about every row by its two numbers', () => {
     expect(elsewhereRows(file.records)).toEqual([
-      { row_no: 2, kind: 'invoice', transaction_ref: null, invoice_ref: '9900000001' },
-      { row_no: 3, kind: 'invoice', transaction_ref: null, invoice_ref: '9900000002' },
+      { row_no: 2, kind: 'invoice', transaction_ref: null, invoice_ref: '9900000001', status_at: null },
+      { row_no: 3, kind: 'invoice', transaction_ref: null, invoice_ref: '9900000002', status_at: null },
     ]);
   });
 
@@ -54,6 +54,20 @@ describe('one invoice under one organisation', () => {
   it('says when the invoice was recorded with no organisation yet', () => {
     const { held } = applyElsewhere(file.records, [], elsewhereOf([{ row_no: 3, name_en: null, name_ar: null }])!);
     expect(held[0]!.why).toEqual({ code: 'stored_no_organisation' });
+  });
+
+  it('holds an invoice a newer file already said is cancelled, with that status (V546)', () => {
+    const found = elsewhereOf([{ row_no: 2, number: '9900000001', newer_status: 'Cancelled' }])!;
+    const { records, held } = applyElsewhere(file.records, file.held, found);
+    expect(held).toEqual([
+      {
+        row_no: 2,
+        reason: 'A newer file already said Cancelled: not counted',
+        why: { code: 'newer_status', values: { status: 'Cancelled' } },
+      },
+    ]);
+    expect(records.map((r) => r.invoice_ref)).toEqual(['9900000002']);
+    expect(whyOf(held[0]!.reason)).toEqual(held[0]!.why);
   });
 
   it('reads the sentence the database writes back into the same reason', () => {

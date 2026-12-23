@@ -2867,7 +2867,8 @@
       "import": {
         "started": "Import started",
         "confirmed": "Import confirmed",
-        "expense_keys": "Expense lines recorded ({count})"
+        "expense_keys": "Expense lines recorded ({count})",
+        "statuses_kept": "Statuses noted for invoices not stored"
       },
       "alert": {
         "weekly_unlogged": "{count, plural, one {# done task is not yet logged as an achievement} other {# done tasks are not yet logged as achievements}}",
@@ -4235,7 +4236,7 @@
       "merge_rule_exists": "This is already on the merge list.",
       "row_already_excluded": "Row {detail} is already excluded",
       "row_excluded_by_list": "Row {detail} is excluded by a list rule — change it in Settings → Finance",
-      "row_counts_elsewhere": "This row already counts under {detail}. Exclude it there first, so it is not counted twice.",
+      "row_counts_elsewhere": "{detail}: this would count the same document twice. Exclude the other copy first.",
       "commission_is_typed_by_hand": "Only an invoice typed by hand takes a commission type ({detail})",
       "commission_needs_type": "Say which commission it is",
       "commission_needs_proof": "A commission needs its proof",
@@ -5325,6 +5326,7 @@
         "sides": "{figure}: the Finance page and the ledger differ",
         "organisations": "{figure}: the partners' lines do not add up to the ledger's total",
         "row_profit": "{number}: profit is not revenue less cost",
+        "counted_twice": "{number}: counts more than once",
         "cost_lines": "{number}: cost is not the sum of its expense lines"
       },
       "difference": "Difference",
@@ -5477,6 +5479,7 @@
       "status_unknown": "Status \"{status}\" is not named yet: held for a person",
       "stored_elsewhere": "Already stored under {organisation}: held, so it is not counted twice",
       "stored_no_organisation": "Already recorded with no organisation yet: held, so it is not counted twice",
+      "newer_status": "A newer file already said {status}: not counted",
       "duplicate_skipped": "Duplicate in this file, skipped",
       "duplicate_kept": "Duplicate in this file, kept by choice",
       "group_fill": "Also fills the tax number and status on {count} transaction rows sharing this invoice",

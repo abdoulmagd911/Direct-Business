@@ -62,6 +62,15 @@ describe('A10 — does Finance agree with itself?', () => {
     expect(read.failing).toBe(1);
   });
 
+  it('names a number that counts more than once, with the riyals too much (V544)', () => {
+    const out = draw({
+      ...SIDES,
+      gaps: [{ kind: 'counted_twice', number: '9900000001', left: 2000, right: 1000, difference: 1000, failing: true }],
+    });
+    expect(out).toContain('data-reconcile-verdict="gaps"');
+    expect(out).toContain('9900000001: counts more than once');
+  });
+
   it('lists every gap with what it is, both figures and the difference; 1 SAR or more is a failure', () => {
     const out = draw({
       overview: { ...SIDES.overview, profit: 850 },

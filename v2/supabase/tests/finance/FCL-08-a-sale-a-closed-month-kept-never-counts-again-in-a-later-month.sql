@@ -73,7 +73,8 @@ select pg_temp.typed('9900000005', '2026-11-02', 20);
 select test.eq(pg_temp.sees(), current_setting('t.kept'), 'nor does one typed here, removed and typed again');
 -- the first two of the list are the ones above
 select test.eq(pg_temp.late() - 0 - 0, '[["9900000003", "revenue_changed", 10], ["9900000004", "dropped", -7],
-  ["9900000004", "late_paid", 7], ["9900000005", "dropped", -20]]'::jsonb,
+  ["9900000004", "late_paid", 7], ["9900000005", "dropped", -20],
+  ["9900000005", "late_paid", 20]]'::jsonb,
   'October lists each: a new amount, and an invoice that is another organisation''s now under both');
 
 -- a new sale of November counts there, and its close keeps that one alone

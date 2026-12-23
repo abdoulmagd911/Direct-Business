@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$if other is not null then$r$;
-  repl text := $r$if false then$r$;
+  cut text := $r$perform finance.refuse_twice(twice);$r$;
+  repl text := $r$$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.row_include(uuid, text, text)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

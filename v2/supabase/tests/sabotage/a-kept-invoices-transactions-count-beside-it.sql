@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$r_1.partner_id = k_1.partner_id$r$;
-  repl text := $r$r_1.partner_id = k_1.partner_id AND false$r$;
+  cut text := $r$r.partner_id = k.partner_id$r$;
+  repl text := $r$r.partner_id = k.partner_id AND false$r$;
 begin
   select pg_catalog.pg_get_viewdef('finance.import_again'::regclass, true) into src;
   if pg_catalog.strpos(src, cut) = 0 then

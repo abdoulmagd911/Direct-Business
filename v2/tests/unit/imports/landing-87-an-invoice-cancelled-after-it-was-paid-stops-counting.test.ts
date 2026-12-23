@@ -84,8 +84,28 @@ describe('an invoice cancelled after it was paid', () => {
     expect(buildPreview(group, file.records, file.held).leaving).toEqual({ count: 1, amount: 950 });
   });
 
-  it('is held as before when the invoice was never stored, and nothing of it is sent', () => {
+  it('is held when the invoice was never stored, and its status travels so an older file is told (V546)', () => {
     const file = read(row('9900000009', 'Cancelled', '2026-11-02'));
+    const preview = buildPreview(stored(paid), file.records, file.held);
+    expect(preview.counts.excluded).toBe(1);
+    const sent = toApplyPayload(preview, file.records, {});
+    expect(sent.held).toEqual([]);
+    expect(sent.rows).toEqual([
+      {
+        row_no: 2,
+        kind: 'invoice',
+        invoice_ref: '9900000009',
+        status_text: 'Cancelled',
+        status_at: '2026-11-02T00:00:00+03:00',
+        fully_paid: false,
+        only_stored: true,
+        reason: 'Not fully paid (Cancelled): not counted',
+      },
+    ]);
+  });
+
+  it('is held as before when the invoice was never stored and the file gives no time, and nothing of it is sent', () => {
+    const file = read(row('9900000009', 'Cancelled', ''));
     const preview = buildPreview(stored(paid), file.records, file.held);
     expect(preview.counts.excluded).toBe(1);
     expect(preview.leaving.count).toBe(0);

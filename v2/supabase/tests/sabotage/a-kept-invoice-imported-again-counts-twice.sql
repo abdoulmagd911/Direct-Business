@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$r_1.invoice_ref = g.invoice_ref$r$;
-  repl text := $r$r_1.invoice_ref = g.invoice_ref AND false$r$;
+  cut text := $r$r.invoice_ref = g.invoice_ref$r$;
+  repl text := $r$r.invoice_ref = g.invoice_ref AND false$r$;
 begin
   select pg_catalog.pg_get_viewdef('finance.import_again'::regclass, true) into src;
   if pg_catalog.strpos(src, cut) = 0 then

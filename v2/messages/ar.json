@@ -2879,7 +2879,8 @@
       "import": {
         "started": "بدأ الاستيراد",
         "confirmed": "تم تأكيد الاستيراد",
-        "expense_keys": "تسجيل بنود المصروفات ({count})"
+        "expense_keys": "تسجيل بنود المصروفات ({count})",
+        "statuses_kept": "تدوين حالات فواتير غير مخزّنة"
       },
       "escalation": {
         "raised": "طلب مساعدة",
@@ -4139,7 +4140,7 @@
       "merge_rule_exists": "هذا موجود في قائمة الدمج من قبل.",
       "row_already_excluded": "الصف {detail} مستبعد من قبل",
       "row_excluded_by_list": "الصف {detail} مستبعد بقاعدة في القائمة — غيّرها من الإعدادات ← المالية",
-      "row_counts_elsewhere": "هذا الصف محتسب تحت {detail}. استبعده هناك أولًا حتى لا يُحتسب مرتين.",
+      "row_counts_elsewhere": "{detail}: سيُحتسب المستند نفسه مرتين. استبعد النسخة الأخرى أولًا.",
       "commission_is_typed_by_hand": "نوع العمولة يُحدَّد للفاتورة المُدخلة يدويًا فقط ({detail})",
       "commission_needs_type": "حدّد أي عمولة هي",
       "commission_needs_proof": "العمولة تحتاج إلى إثباتها",
@@ -5290,6 +5291,7 @@
         "sides": "{figure}: صفحة المالية والسجل مختلفان",
         "organisations": "{figure}: سطور الشركاء لا تساوي إجمالي السجل",
         "row_profit": "{number}: الربح لا يساوي الإيراد ناقص التكلفة",
+        "counted_twice": "{number}: محتسب أكثر من مرة",
         "cost_lines": "{number}: التكلفة لا تساوي مجموع بنود مصروفاتها"
       },
       "difference": "الفرق",
@@ -5442,6 +5444,7 @@
       "status_unknown": "الحالة \"{status}\" غير معروفة بعد: بانتظار مراجعة شخص",
       "stored_elsewhere": "مخزّنة مسبقًا لدى {organisation}: محجوزة كي لا تُحتسب مرتين",
       "stored_no_organisation": "مسجّلة مسبقًا بلا جهة بعد: محجوزة كي لا تُحتسب مرتين",
+      "newer_status": "ذكر ملف أحدث أن حالتها {status}: لا تُحتسب",
       "duplicate_skipped": "مكرر في هذا الملف، تم تجاوزه",
       "duplicate_kept": "مكرر في هذا الملف، أُبقي باختيارك",
       "group_fill": "يملأ أيضاً الرقم الضريبي والحالة في صفوف المعاملات التي تشترك في هذه الفاتورة ({count})",

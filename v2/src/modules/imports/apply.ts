@@ -57,9 +57,27 @@ export function toApplyPayload(
       ...(record.kind === 'expense' ? { lines: record.lines } : {}),
     });
   }
+  // One that was never stored goes too when the file says when its status was set: the database stores nothing, holds it with
+  // the same reason, and remembers the status, so an older file read later does not bring it in as paid (V546).
+  const remembered = preview.problems.filter((h) => h.row?.kind === 'invoice' && h.row.status_at !== null);
+  for (const h of remembered) {
+    const r = h.row!;
+    rows.push({
+      row_no: h.row_no,
+      kind: 'invoice',
+      invoice_ref: r.invoice_ref,
+      status_text: r.status_text,
+      status_at: r.status_at,
+      fully_paid: false,
+      only_stored: true,
+      reason: h.reason,
+    });
+  }
   return {
     rows,
-    held: preview.problems.map(({ row_no, reason, why }) => ({ row_no, reason, ...(why ? { why } : {}) })),
+    held: preview.problems
+      .filter((h) => !remembered.includes(h))
+      .map(({ row_no, reason, why }) => ({ row_no, reason, ...(why ? { why } : {}) })),
     decisions,
   };
 }

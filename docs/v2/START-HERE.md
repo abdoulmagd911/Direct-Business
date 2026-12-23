@@ -53,6 +53,8 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
 - **A closed month locks the imported invoices too** (Landing 87, V540): what the close kept is what every screen shows;
   later news is listed under the month. An invoice cancelled after it was paid stops counting (V541), and one invoice sits
   under one organisation (V542). See `landings/LANDING-87.md`.
+- **One document counts once, whichever door it came through** (Landing 91, V544 to V546): typed, imported, included again
+  or undone; the self-check names a number that counts twice. See `landings/LANDING-91.md`.
 - **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
   somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·

@@ -44,6 +44,8 @@ export const WHY = {
   // one invoice under one organisation (work.import_elsewhere; the database writes the same two sentences)
   stored_elsewhere: 'Already stored under {organisation}: held, so it is not counted twice',
   stored_no_organisation: 'Already recorded with no organisation yet: held, so it is not counted twice',
+  // an older file bringing in as paid an invoice a newer one said does not count (V546; the database writes it too)
+  newer_status: 'A newer file already said {status}: not counted',
   // the preview
   duplicate_skipped: 'Duplicate in this file, skipped',
   duplicate_kept: 'Duplicate in this file, kept by choice',
