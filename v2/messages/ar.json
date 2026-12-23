@@ -2021,7 +2021,8 @@
       "up": "نقل {name} لأعلى",
       "down": "نقل {name} لأسفل",
       "removeRow": "إزالة {name}",
-      "setUpSaved": "ضُبطت التقارير"
+      "setUpSaved": "ضُبطت التقارير",
+      "department": "الإدارة"
     },
     "pipeline": {
       "board": "اللوحة",
@@ -2297,7 +2298,8 @@
         "open": "مفتوحة",
         "dueToday": "مستحقة اليوم",
         "doneMonth": "منجزة هذا الشهر",
-        "openTasks": "مهام مفتوحة"
+        "openTasks": "مهام مفتوحة",
+        "achievements": "إنجازات هذا العام"
       },
       "open": {
         "column_appraisal": "فتح التقييم",
@@ -5460,5 +5462,13 @@
       "title3": "ثلاث مهام اليوم",
       "three": "تحديث خطة زيارة الموقع"
     }
+  },
+  "whose": {
+    "mine": "إنجازاتي",
+    "team": "فريقي",
+    "no_team": "إنجازاتي ومن لا فريق لهم",
+    "department": "إدارتي",
+    "departments": "إداراتي",
+    "all": "كل الإدارات"
   }
 }

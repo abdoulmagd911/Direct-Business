@@ -2021,7 +2021,8 @@
       "up": "Move {name} up",
       "down": "Move {name} down",
       "removeRow": "Remove {name}",
-      "setUpSaved": "Reports set up"
+      "setUpSaved": "Reports set up",
+      "department": "Department"
     },
     "pipeline": {
       "board": "Board",
@@ -2297,7 +2298,8 @@
         "open": "Open",
         "dueToday": "Due today",
         "doneMonth": "Done this month",
-        "openTasks": "Open tasks"
+        "openTasks": "Open tasks",
+        "achievements": "Achievements this year"
       },
       "open": {
         "column_appraisal": "Open appraisal",
@@ -5460,5 +5462,13 @@
       "title3": "Today's three",
       "three": "Update the site visit plan"
     }
+  },
+  "whose": {
+    "mine": "Mine",
+    "team": "My team",
+    "no_team": "Mine, and people in no team",
+    "department": "My department",
+    "departments": "My departments",
+    "all": "All departments"
   }
 }

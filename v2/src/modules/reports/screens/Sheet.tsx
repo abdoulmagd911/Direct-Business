@@ -135,10 +135,11 @@ export function Sheet({
   );
 }
 
-function Count({ n }: { n: number }) {
+function Count({ n, of }: { n: number; of?: string }) {
   const { locale } = useReportWords();
   return (
     <StatusChip tone="neutral">
+      {of ? <span data-whose="department">{of} · </span> : null}
       <span className="font-data">{formatNumber(n, locale)}</span>
     </StatusChip>
   );
@@ -165,7 +166,8 @@ function HeadEnd({ s }: { s: Section }) {
       </span>
     );
   }
-  if (s.type === 'achievements') return <Count n={s.data.total} />;
+  // the whole department's, whoever reads the report (V730)
+  if (s.type === 'achievements') return <Count n={s.data.total} of={t('department')} />;
   if ('lines' in s.data) return <Count n={s.data.lines.length} />;
   if (s.type === 'results' || s.type === 'finance_summary') {
     const m = s.type === 'results' ? s.data.now : s.data;

@@ -1,5 +1,6 @@
 // What the Overview reads (Landing 78) and the plain rules of its address and its arrangement. Every figure is the
 // database's; nothing here counts anything again.
+import type { Whose } from '@/modules/perf/types';
 import type { PaceStatus } from '@/modules/perf/pace';
 
 export type View = 'team' | 'me';
@@ -195,6 +196,8 @@ export type FiguresAnswer = {
 
 export type AchievementsAnswer = {
   total: number;
+  /** Whose achievements the total counts (V730). */
+  whose?: Whose | null;
   rows: { id: string; title: string; happened_on: string | null; category_en: string; category_ar: string }[];
 };
 
