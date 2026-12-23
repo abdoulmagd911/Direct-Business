@@ -14,6 +14,16 @@ export type HistoryRow = {
   undo_of: string | null;
   /** The record's changes in this request (record_history: one; activity: several). */
   changes: { entity?: string; id?: string; action: string; fields: string[]; before?: unknown; after?: unknown }[];
+  /**
+   * Landing 69 (F-21), the whole log only: the record whose page shows the request's first change — the organisation
+   * a contact belongs to, the task a comment is on. Null when the change opens itself, or has no such record.
+   */
+  home?: { entity: string; id: string } | null;
+  /**
+   * Landing 69 (F-22), the whole log only: the names of the records its changed fields point at, by id — a side's
+   * tier, a contact's role, a task's organisation. An id with no name here is one the reader may not see.
+   */
+  names?: Record<string, { en: string | null; ar: string | null }> | null;
 };
 
 /** One change as api.record_history lists it (flat, one per field group); the timeline groups them by request. */

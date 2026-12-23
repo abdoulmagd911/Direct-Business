@@ -1,4 +1,5 @@
 'use client';
+import { Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ import { ScrollCue } from '@/ui/ScrollCue';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Field } from '@/ui/Field';
+import { Input } from '@/ui/Input';
 import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ActivityTimeline } from '@/ui/record/ActivityTimeline';
@@ -23,6 +25,7 @@ import type { HistoryRow } from '@/ui/record/history';
 import { Select } from '@/ui/Select';
 import { PageFrame } from '@/ui/shell/AppShell';
 import { Tabs } from '@/ui/Tabs';
+import { saysAll, searchAsked, searchWords } from '../activity-filters';
 import type { SettingsAnswer } from '../schema';
 import { RecentlyDeleted, type DeletedRow } from './RecentlyDeleted';
 
@@ -104,7 +107,8 @@ export function ActivityScreen({
   rows: HistoryRow[];
   signIns: SignInRow[];
   deleted: DeletedRow[];
-  filters: { actor: string; entity: string; since: string; person: string };
+  /** `q` is the search (Landing 69, F-18): absent in a caller from before it means no search. */
+  filters: { actor: string; entity: string; since: string; person: string; q?: string };
   /** The priority list, for the History diff (F119, D36(a)): a priority id reads as its name, never as an id. */
   priorities: { id: string; name_en: string; name_ar: string | null }[];
   /** How many requests the Changes feed holds in all (the true total, F-B4-04): "Show all" names it. */
@@ -137,8 +141,11 @@ export function ActivityScreen({
   const summarize = summarizeWith(org, locale, (name) => t('activity.reportsTo', { name }));
   const valueWords = makeValueWords({ t, locale, describe, people });
   const entities: { key: string; label: string }[] = [];
+  // Landing 69 (F-23): a kind of record with no word of its own reads in plain words ("Match pin"), never by the
+  // name the code calls it ("match_pin") — the What picker and the titles below it use this.
   for (const m of modules)
-    for (const e of m.entities ?? []) entities.push({ key: e.key, label: t.has(e.label) ? t(e.label) : e.key });
+    for (const e of m.entities ?? [])
+      entities.push({ key: e.key, label: t.has(e.label) ? t(e.label) : plainWords(e.key) });
   // The Settings log names the setting, not its columns (F-B5-13(c), O1): a setting change carries the setting
   // row itself, so its key reads by its wording and its value before → after in words. The value that stood
   // before is the replaced row's, soft-removed in the same request (V131) — the insert itself carries none.
@@ -167,7 +174,8 @@ export function ActivityScreen({
   // earlier" walks back from the oldest row read, by (at, id) so no request on the boundary is skipped. A
   // filter change drops the extra pages — they belong to the old slice. A refresh keeps them: the merge drops
   // any request the fresh first page already holds.
-  const filterKey = [current, filters.actor, filters.entity, filters.since].join('|');
+  const search = searchWords(filters.q);
+  const filterKey = [current, filters.actor, filters.entity, filters.since, search].join('|');
   const [extraRows, setExtraRows] = useState<HistoryRow[]>([]);
   const [extraKey, setExtraKey] = useState(filterKey);
   if (extraKey !== filterKey) {
@@ -190,6 +198,8 @@ export function ActivityScreen({
             .filter(Boolean)
         : undefined,
       p_since: sinceIso ?? undefined,
+      // the older pages are of the same search (Landing 69, F-18)
+      p_q: searchAsked(search),
       p_before: last.at,
       p_before_id: last.request_id,
       p_limit: 500,
@@ -202,6 +212,16 @@ export function ActivityScreen({
     for (const [k, v] of Object.entries(next)) if (v) q.set(k, v);
     router.push(`${pathname}?${q}`);
   };
+  // Landing 69 (F-18): the search box holds what is being typed; Enter (or the phone's Search key) asks for it — each
+  // keystroke would be a new address and a new read of the log. It follows the address, so Back and a cleared
+  // filter show in the box too.
+  const [typed, setTyped] = useState(search);
+  const [seenSearch, setSeenSearch] = useState(search);
+  if (search !== seenSearch) {
+    setSeenSearch(search);
+    setTyped(search);
+  }
+  const filtering = Boolean(filters.actor || filters.entity || filters.since || search);
   const [reverting, setReverting] = useState<HistoryRow | null>(null);
   const revert = async (reason: string) => {
     if (!reverting) return;
@@ -252,15 +272,6 @@ export function ActivityScreen({
       },
     );
   };
-  // The Settings log is every request that touched a Settings page (api.settings_log — V210): a person, a team, a list
-  // entry, access — not only a setting's value. Only those survived here, so the log said "No changes yet" over a
-  // month of people and list changes. Its Who and Since apply here too: the log's read takes neither.
-  const riyadhDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-  const settingRows = rows.filter(
-    (r) =>
-      (!filters.actor || r.actor_id === filters.actor) &&
-      (!/^\d{4}-\d{2}-\d{2}$/.test(filters.since) || riyadhDay(r.at) >= filters.since),
-  );
   // a change that is not a setting's value is named by what changed: "Person changed: Left on", "Allowed email added"
   const entityLabels = Object.fromEntries(entities.map((e) => [e.key, e.label]));
   const changeTitle = (r: HistoryRow) => {
@@ -269,6 +280,25 @@ export function ActivityScreen({
     const what = entityLabels[c.entity ?? ''] ?? plainWords(c.entity ?? '');
     return t(`activity.actions.${c.action}`, { what, fields: c.fields.map((f) => fieldLabel(t, f)).join(', ') });
   };
+  // The Settings log is every request that touched a Settings page (api.settings_log — V210): a person, a team, a list
+  // entry, access — not only a setting's value. Only those survived here, so the log said "No changes yet" over a
+  // month of people and list changes. Its Who and Since apply here too: the log's read takes neither.
+  const riyadhDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  const settingRows = rows.filter(
+    (r) =>
+      (!filters.actor || r.actor_id === filters.actor) &&
+      (!/^\d{4}-\d{2}-\d{2}$/.test(filters.since) || riyadhDay(r.at) >= filters.since) &&
+      // Landing 69 (F-18): the search, over the words the row shows — its name and values, who, and the reason
+      saysAll(
+        [
+          settingEntry(r)?.name ?? changeTitle(r),
+          settingEntry(r)?.valueText,
+          r.actor_id ? people[r.actor_id]?.displayName : null,
+          r.reason,
+        ],
+        search,
+      ),
+  );
   // Revert writes the setting again (api.setting_set needs Full on the setting's page — admins only, V97): offered to
   // whoever can, never to a head or manager who reads the log and would be refused; and not on a change already undone
   // (its value no longer stands — Revert would write the value that stands now).
@@ -288,7 +318,41 @@ export function ActivityScreen({
         tabs={tabs.map((k) => ({ value: k, label: t(`activity.tabs.${k}`), href: `/activity?tab=${k}` }))}
       />
       {current === 'deleted' ? null : current !== 'signIns' ? (
-        <div className="grid gap-3 sm:grid-cols-3" data-activity-filters>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-activity-filters>
+          {/* Landing 69 (F-18): the search — the whole log on Changes (the database searches it), the rows of the
+              Settings log on its tab. Enter asks; an emptied box asks for everything again. */}
+          <Field label={t('activity.filters.search')}>
+            {(p) => (
+              <form
+                role="search"
+                className="relative"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setFilter({ q: searchWords(typed) });
+                }}
+                data-activity-search-form
+              >
+                <Search
+                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+                <Input
+                  {...p}
+                  type="search"
+                  enterKeyHint="search"
+                  value={typed}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                    // the box's own ✕ (or deleting every letter) is a search for nothing: show everything again
+                    if (e.target.value === '' && search) setFilter({ q: '' });
+                  }}
+                  placeholder={t('activity.filters.searchPlaceholder')}
+                  className="ps-9"
+                  data-activity-search
+                />
+              </form>
+            )}
+          </Field>
           <Field label={t('activity.filters.who')}>
             {(p) => (
               <Select
@@ -363,7 +427,23 @@ export function ActivityScreen({
           }
         />
       ) : null}
-      {!readFailed && current === 'changes' ? (
+      {!readFailed && current === 'changes' && filtering && allRows.length === 0 ? (
+        // Landing 69: filters that leave nothing say so, with the way out — never "No changes yet" over a full log
+        <DataState
+          kind="empty"
+          message={t('activity.noMatch')}
+          action={
+            <Button
+              size="sm"
+              onClick={() => setFilter({ actor: '', entity: '', since: '', q: '' })}
+              data-activity-clear
+            >
+              {t('activity.filters.clear')}
+            </Button>
+          }
+        />
+      ) : null}
+      {!readFailed && current === 'changes' && !(filtering && allRows.length === 0) ? (
         <section className="rounded-lg border border-border bg-raised px-5 py-2" data-activity-changes>
           <ActivityTimeline
             rows={allRows}
@@ -428,7 +508,7 @@ export function ActivityScreen({
               })}
             </ul>
           ) : (
-            <DataState kind="empty" message={t('activity.none')} />
+            <DataState kind="empty" message={t(filtering ? 'activity.noMatch' : 'activity.none')} />
           )}
         </section>
       ) : null}
