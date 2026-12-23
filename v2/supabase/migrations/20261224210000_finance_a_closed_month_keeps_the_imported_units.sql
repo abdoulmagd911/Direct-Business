@@ -87,21 +87,55 @@ create view finance.import_unit_live with (security_invoker = true) as
            FROM work.import_record t
           WHERE t.deleted_at IS NULL AND t.partner_id = r.partner_id AND t.transaction_ref IS NOT NULL AND t.invoice_ref = r.invoice_ref)));
 
+-- ================================================================ what the closed months kept of them
+create view finance.import_kept with (security_invoker = true) as
+select c.month, k.*
+from finance.month_close c
+cross join lateral pg_catalog.jsonb_to_recordset(c.import_snapshot) as k(
+    id uuid, partner_id uuid, kind text, transaction_ref text, invoice_ref text, tax_no text, record_date date,
+    amount_sar numeric(19,2), revenue_sar numeric(19,2), cost_sar numeric(19,2), profit_sar numeric(19,2),
+    promo_discount_sar numeric(19,2), source_promo text, mapped_kind text, number text,
+    eff_partner_id uuid, merged_by text)
+where c.deleted_at is null and c.import_snapshot is not null;
+comment on view finance.import_kept is 'V540: the imported units the closed months kept, one row each, as at the close.';
+
+-- One sale counts once, across a close too. A row that arrives after the close and is the same document as a kept unit
+-- whose own row no longer counts (the invoice's transactions arrived, the import was undone and read again, the invoice
+-- was excluded there and imported where it belongs) stands for the kept unit: it never counts a second time, whatever
+-- month it is dated in.
+create view finance.import_again with (security_invoker = true) as
+with kept as materialized (
+  select k.id, k.month, k.partner_id, k.mapped_kind, k.transaction_ref, k.invoice_ref, k.number from finance.import_kept k
+),
+gone as materialized (
+  select k.* from kept k
+  where not exists (select 1 from finance.import_unit_live o
+                    where o.id = k.id and o.fully_paid and o.excluded_by is null and not o.promo_pool)
+),
+same as (
+  select r.id, g.id as kept_id from gone g join work.import_record r
+    on r.transaction_ref = g.number and g.mapped_kind = 'transaction'
+  union all
+  select r.id, g.id from gone g join work.import_record r
+    on r.invoice_ref = g.invoice_ref and (r.transaction_ref is null or g.transaction_ref is null)
+)
+select distinct on (r.id) r.id, k.id as kept_id, k.month, k.partner_id = r.partner_id as same_partner
+from same s
+join work.import_record r on r.id = s.id and r.deleted_at is null and r.kind in ('transaction', 'invoice')
+join kept k on k.id = s.kept_id
+where not exists (select 1 from kept o where o.id = r.id)
+order by r.id, k.partner_id = r.partner_id desc, k.month, k.id;
+comment on view finance.import_again is
+  'V540: the imported rows that are the same document as a unit a closed month kept, and which unit that is.';
+
 -- ================================================================ the imported units the figures read
 -- One place decides it, so every tile, list and total follows (V611): a unit a closed month kept is answered as it was
--- kept, in that month and in no other; a unit that is new to a closed month does not count in it (`late_paid`: it is
--- paid, and it is listed as late); everything else is as it is now. `frozen` marks a kept unit: an invoice recorded
--- here later with the same number never takes it out of its closed month.
+-- kept, in that month and in no other; a unit that is new to a closed month, or that stands for a kept one, does not
+-- count (`late_paid`: it is paid, and it is listed as late); everything else is as it is now. `frozen` marks a kept
+-- unit: an invoice recorded here later with the same number never takes it out of its closed month.
 create or replace view finance.import_unit with (security_invoker = true) as
 with kept as (
-  select k.*
-  from finance.month_close c
-  cross join lateral pg_catalog.jsonb_to_recordset(c.import_snapshot) as k(
-      id uuid, partner_id uuid, kind text, transaction_ref text, invoice_ref text, tax_no text, record_date date,
-      amount_sar numeric(19,2), revenue_sar numeric(19,2), cost_sar numeric(19,2), profit_sar numeric(19,2),
-      promo_discount_sar numeric(19,2), source_promo text, mapped_kind text, number text,
-      eff_partner_id uuid, merged_by text)
-  where c.deleted_at is null and c.import_snapshot is not null
+  select * from finance.import_kept
 ),
 closed as (
   select c.month from finance.month_close c where c.deleted_at is null and c.import_snapshot is not null
@@ -109,13 +143,14 @@ closed as (
 select r.id, r.partner_id, r.batch_id, r.kind, r.transaction_ref, r.invoice_ref, r.tax_no, r.record_date, r.amount_sar,
        r.revenue_sar, r.cost_sar, r.profit_sar, r.promo_discount_sar, r.source_promo, r.attribution_promo,
        r.missing_transaction, r.missing_invoice, r.cost_pending, r.provisional,
-       r.fully_paid and cl.month is null as fully_paid,
+       r.fully_paid and cl.month is null and g.id is null as fully_paid,
        r.status_text, r.direct_url, r.mapped_kind, r.number, r.rule_id, r.excluded_by, r.excluded_reason, r.excluded_mode,
        r.excluded_row_level, r.eff_partner_id, r.merged_by, r.promo_pool,
        false as frozen,
-       r.fully_paid and cl.month is not null as late_paid
+       r.fully_paid and (cl.month is not null or g.id is not null) as late_paid
 from finance.import_unit_live r
 left join closed cl on cl.month = pg_catalog.date_trunc('month', r.record_date::timestamp)::date
+left join finance.import_again g on g.id = r.id
 where not exists (select 1 from kept k where k.id = r.id)
 union all
 select k.id, k.partner_id, r.batch_id, k.kind, k.transaction_ref, k.invoice_ref, k.tax_no, k.record_date, k.amount_sar,
@@ -160,7 +195,9 @@ begin
   into snap from finance.money_row_live r where r.counted and r.month_on = m
     -- a unit a month closed earlier has kept stays there, whatever its date says now
     and not exists (select 1 from finance.month_close c cross join pg_catalog.jsonb_array_elements(c.snapshot) e
-                    where c.deleted_at is null and e ->> 'invoice_id' = r.invoice_id::text and e ->> 'unit_kind' = r.unit_kind);
+                    where c.deleted_at is null and e ->> 'invoice_id' = r.invoice_id::text and e ->> 'unit_kind' = r.unit_kind)
+    -- nor one that is the same document as a kept unit: the figures do not count it either
+    and exists (select 1 from finance.money_row x where x.counted and x.invoice_id = r.invoice_id and x.unit_kind = r.unit_kind);
   -- the imported units the month counts, by the very test its figures use
   select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
            'id', r.id, 'partner_id', r.partner_id, 'kind', r.kind, 'transaction_ref', r.transaction_ref,
@@ -211,6 +248,19 @@ create or replace view finance.money_row_calc with (security_invoker = true) as
            FROM finance.month_close c
              CROSS JOIN LATERAL jsonb_array_elements(c.snapshot) e(value)
           WHERE c.deleted_at IS NULL
+        ), again AS MATERIALIZED (
+         -- typed again after the close: the same document as an imported unit a closed month kept, or as one recorded
+         -- here that a closed month kept and that was removed since
+         SELECT r.invoice_id, r.unit_kind
+           FROM live r
+             JOIN finance.import_kept k ON k.partner_id = r.partner_id AND k.mapped_kind = r.unit_kind AND k.number = r.ref
+        UNION
+         SELECT r.invoice_id, r.unit_kind
+           FROM live r
+             JOIN snap k ON k.unit_kind = r.unit_kind AND k.ref = r.ref AND k.invoice_id <> r.invoice_id
+              AND NOT k.partner_id IS DISTINCT FROM r.partner_id
+             LEFT JOIN live o ON o.invoice_id = k.invoice_id AND o.unit_kind = k.unit_kind AND o.counted
+          WHERE o.invoice_id IS NULL
         )
  SELECT r.invoice_id,
     r.unit_kind,
@@ -236,7 +286,7 @@ create or replace view finance.money_row_calc with (security_invoker = true) as
     r.commission,
         CASE
             WHEN s.invoice_id IS NOT NULL THEN true
-            ELSE r.counted AND cl.month IS NULL AND NOT (EXISTS ( SELECT 1
+            ELSE r.counted AND cl.month IS NULL AND ag.invoice_id IS NULL AND NOT (EXISTS ( SELECT 1
                FROM snap k
               WHERE k.invoice_id = r.invoice_id AND k.unit_kind = r.unit_kind))
         END AS counted,
@@ -275,6 +325,7 @@ create or replace view finance.money_row_calc with (security_invoker = true) as
     g.segment_id
    FROM live r
      LEFT JOIN closed cl ON cl.month = r.month_on
+     LEFT JOIN again ag ON ag.invoice_id = r.invoice_id AND ag.unit_kind = r.unit_kind
      LEFT JOIN snap s ON s.month = r.month_on AND s.invoice_id = r.invoice_id AND s.unit_kind = r.unit_kind
      CROSS JOIN LATERAL ( SELECT
                 CASE
@@ -357,37 +408,54 @@ recorded as (
   from live n
   where n.counted and n.month_on in (select c.month from finance.month_close c where c.deleted_at is null)
     and not exists (select 1 from snap s where s.invoice_id = n.invoice_id and s.unit_kind = n.unit_kind)
+    -- typed again with a kept imported unit's number: it is that unit's own later change, listed there
+    and not exists (select 1 from finance.import_kept k where k.partner_id = n.partner_id and k.mapped_kind = n.unit_kind and k.number = n.ref)
 ),
-kept as (
-  select c.month, k.id, k.mapped_kind, k.number, k.revenue_sar as revenue, k.cost_sar as cost
-  from finance.month_close c
-  cross join lateral pg_catalog.jsonb_to_recordset(c.import_snapshot) as k(id uuid, mapped_kind text, number text,
-    revenue_sar numeric(19,2), cost_sar numeric(19,2))
-  where c.deleted_at is null and c.import_snapshot is not null
+kept as materialized (
+  select k.month, k.id, k.partner_id, k.mapped_kind, k.number, k.revenue_sar as revenue, k.cost_sar as cost
+  from finance.import_kept k
 ),
-import_live as (
+import_live as materialized (
   select pg_catalog.date_trunc('month', r.record_date::timestamp)::date as month_on, r.id, r.mapped_kind, r.number,
-         r.revenue_sar as revenue, r.cost_sar as cost
+         r.revenue_sar as revenue, r.cost_sar as cost,
+         coalesce(o.id, case when g.same_partner then g.kept_id end) as kept_id,
+         case when not g.same_partner then g.month end as kept_month
   from finance.import_unit_live r
+  left join kept o on o.id = r.id
+  left join finance.import_again g on g.id = r.id
   where r.fully_paid and r.excluded_by is null and not r.promo_pool and r.record_date is not null
     and not exists (select 1 from live m where m.partner_id = r.partner_id and m.unit_kind = r.mapped_kind and m.ref = r.number)
 ),
+-- what stands for each kept imported unit now: its own row, the transactions that took its place, or the invoice typed
+-- here with its number
+now_kept as (
+  select x.kept_id, sum(x.revenue) as revenue,
+         case when bool_and(x.cost is not null) then sum(x.cost) end as cost, bool_or(x.moved) as moved
+  from (select i.kept_id, i.revenue, i.cost, i.month_on <> k.month as moved
+        from import_live i join kept k on k.id = i.kept_id
+        union all
+        select k.id, m.revenue, m.cost, m.month_on <> k.month
+        from live m join kept k on k.partner_id = m.partner_id and k.mapped_kind = m.unit_kind and k.number = m.ref
+        where m.counted) x
+  group by x.kept_id
+),
 imported as (
   select k.month, k.id as invoice_id, k.mapped_kind as unit_kind, k.number as ref,
-         case when n.id is null then 'dropped' when n.month_on <> k.month then 'moved'
-              when k.revenue is distinct from n.revenue then 'revenue_changed' else 'cost_changed' end as change,
+         case when n.kept_id is null then 'dropped' when k.revenue is distinct from n.revenue then 'revenue_changed'
+              when n.moved then 'moved' else 'cost_changed' end as change,
          coalesce(n.revenue, 0) - coalesce(k.revenue, 0) as revenue_change,
          coalesce(n.cost, 0) - coalesce(k.cost, 0) as cost_change
   from kept k
-  left join import_live n on n.id = k.id
-  where n.id is null or n.month_on <> k.month
+  left join now_kept n on n.kept_id = k.id
+  where n.kept_id is null or n.moved
      or k.revenue is distinct from n.revenue or k.cost is distinct from n.cost
   union all
-  select n.month_on, n.id, n.mapped_kind, n.number, 'late_paid', coalesce(n.revenue, 0), coalesce(n.cost, 0)
+  select coalesce(n.kept_month, n.month_on), n.id, n.mapped_kind, n.number, 'late_paid', coalesce(n.revenue, 0), coalesce(n.cost, 0)
   from import_live n
-  where n.month_on in (select c.month from finance.month_close c
-                       where c.deleted_at is null and c.import_snapshot is not null)
-    and not exists (select 1 from kept k where k.id = n.id)
+  where n.kept_id is null
+    and (n.kept_month is not null
+         or n.month_on in (select c.month from finance.month_close c
+                           where c.deleted_at is null and c.import_snapshot is not null))
 )
 select x.month, x.invoice_id, x.unit_kind, x.ref, x.change, x.revenue_change, x.cost_change,
        case x.change
@@ -1107,7 +1175,11 @@ begin
               ]) f where f is not null) as flags
       from finance.import_unit r
       join work.import_record c on c.id = r.id
-      where r.fully_paid
+      -- the invoice recorded here comes first whatever its month, as in every other figure
+      left join (select distinct m.partner_id, m.unit_kind, m.ref from pg_catalog.unnest(mrows) m
+                 where m.counted or m.excluded_by is not null) h
+        on h.partner_id = r.partner_id and h.unit_kind = r.mapped_kind and h.ref = r.number and not r.frozen
+      where r.fully_paid and h.ref is null
         and r.excluded_mode is distinct from 'hide'
         and r.record_date between p_from and p_to
         and (p_partner is null or r.eff_partner_id = p_partner)
