@@ -22,7 +22,7 @@ Menus: none added. Buttons: one, on the Partners and Suppliers lists of who may 
 - The real corporate clients export was loaded once on a private copy (24 Dec, tracker row 118) and every count agreed.
   It showed two faults, both fixed: its "Registration Numbers" cell holds several labelled numbers, and the VAT number
   was saved as the CR; and one organisation with hundreds of contacts was cut off by the database
-  (`20261225120000`, ORGFILE-03).
+  (`20261225130000`, ORGFILE-03).
 - Before the first real load: take the test rows out of the export, and give its customer types a place. Its words
   (Small Company, Travel Partner …) are not in the app's type list, so all of those rows take the one type chosen.
 - Not loaded on purpose: credit limit, credit days, billing cycle, tender amounts, ID type and ID number.

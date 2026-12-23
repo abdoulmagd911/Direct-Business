@@ -1883,11 +1883,11 @@
       "key": "credit_limit",
       "table": "partner.credit_limit",
       "page": "clients",
-      "owners": "partner.credit_limit_owners",
+      "owners": null,
       "list": false,
       "private": false,
       "visible": null,
-      "level": "partner.row_level",
+      "level": "partner.credit_limit_level",
       "history": false,
       "rule_only": false
     },

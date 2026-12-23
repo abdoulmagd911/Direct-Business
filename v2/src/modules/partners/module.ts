@@ -69,7 +69,6 @@ export default defineModule({
         ['partner_side', 'partner.partner_side', 'partner.partner_side_owners'],
         ['side_status', 'partner.side_status_change', 'partner.side_status_change_owners'],
         ['side_owner', 'partner.side_owner', 'partner.side_owner_owners'],
-        ['credit_limit', 'partner.credit_limit', 'partner.credit_limit_owners'],
         ['identifier', 'partner.identifier', 'partner.identifier_owners'],
         ['match_pin', 'partner.match_pin', 'partner.match_pin_owners'],
         ['contact', 'partner.contact', 'partner.contact_owners'],
@@ -88,6 +87,14 @@ export default defineModule({
       // A side's status changes are its history: never rewritten, not even by retiring a reason (V161).
       ...(key === 'side_status' ? { history: true } : {}),
     })),
+    // A client's credit limit is Finance's to show (V136, V589), so no `owners`, who would see it without Finance.
+    {
+      key: 'credit_limit',
+      table: 'partner.credit_limit',
+      page: 'clients',
+      label: 'entity.credit_limit',
+      level: 'partner.credit_limit_level',
+    },
     // Client-side matters with no organisation of their own (V65, D25).
     { key: 'code_terms', table: 'partner.code_terms', page: 'clients', label: 'entity.code_terms' },
     {
