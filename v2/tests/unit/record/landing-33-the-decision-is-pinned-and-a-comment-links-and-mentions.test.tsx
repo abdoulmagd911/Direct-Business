@@ -3,7 +3,7 @@
  *  - ONE comment is THE DECISION: it is pinned above the thread (before the filters and the list), it says who marked
  *    it, and it wears the mark in the thread too. Whoever may decide is offered "Mark as the decision" on the others
  *    and "Remove the decision mark" on the pinned one; a reader who may not is offered neither.
- *  - A comment's linked records are chips that open the record: a partner its page, a project its tasks, a code its
+ *  - A comment's linked records are chips that open the record: a partner its page, a project its own, a code its
  *    view; a record the reader may not see says only that a record is linked — no name, no address.
  *  - A mention is a link to the person, matched longest name first and in Arabic as in English.
  *  - "@" opens the picker only at the start or after a space, for one line of at most 40 characters.
@@ -136,10 +136,10 @@ describe('the decision', () => {
 });
 
 describe('a comment’s linked records', () => {
-  it('open the record: a partner its page, a project its tasks, a code its view', () => {
+  it('open the record: a partner its page, a project its own, a code its view', () => {
     const html = draw(thread(true));
     expect(html).toContain('href="/partners/org-1"');
-    expect(html).toContain('href="/tasks?project=prj-1"');
+    expect(html).toContain('href="/projects/prj-1"');
     expect(html).toContain('href="/codes?code=code-1"');
     expect(commentLinkHref({ kind: 'invoice', id: 'inv-1' })).toBe('/finance');
   });

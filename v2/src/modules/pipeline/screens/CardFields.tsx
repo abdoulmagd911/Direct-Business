@@ -16,7 +16,7 @@ const NONE = '-';
 /** One field of a card, by its kind: the built-in ones (Partner, Responsible, Source …) and those an admin added alike. */
 export function CardField({
   field: f,
-  screen,
+  sources = [],
   people,
   value,
   onChange,
@@ -27,7 +27,8 @@ export function CardField({
   required = false,
 }: {
   field: BoardField;
-  screen: Screen;
+  /** What the Source field offers. */
+  sources?: Screen['sources'];
   people: OrgPerson[];
   value: string;
   onChange: (v: string) => void;
@@ -49,7 +50,7 @@ export function CardField({
           .map((x) => ({ value: x.id, label: nameOf(x, locale) }))
           .sort((a, b) => a.label.localeCompare(b.label, locale))
       : f.key === 'source'
-        ? screen.sources.map((s) => ({ value: s.key, label: named(s, locale) }))
+        ? sources.map((s) => ({ value: s.key, label: named(s, locale) }))
         : f.options.map((o) => ({ value: o.key, label: locale === 'ar' ? o.ar : o.en }));
   // someone who left, or a source switched off, still reads by name on the card that has it
   const gone = people.find((x) => x.id === value);

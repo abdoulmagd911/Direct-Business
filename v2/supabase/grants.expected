@@ -284,6 +284,7 @@ function api.plan_set_status(p_id uuid, p_status text, p_version integer) execut
 function api.plans(p_department uuid) execute authenticated
 function api.profile_update(p_changes jsonb, p_version integer, p_person_version integer) execute authenticated
 function api.project(p_id uuid) execute authenticated
+function api.project_cards(p_partner uuid) execute authenticated
 function api.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
 function api.project_layout_save(p_values jsonb) execute authenticated
 function api.project_member_set(p_project uuid, p_person uuid, p_on boolean) execute authenticated
@@ -712,6 +713,7 @@ function work.import_ledger(p_partner uuid, p_from date, p_to date) execute auth
 function work.import_require() execute authenticated
 function work.my_streak() execute authenticated
 function work.open_asks() execute authenticated
+function work.project_cards(p_partner uuid) execute authenticated
 function work.project_get(p_id uuid) execute authenticated
 function work.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
 function work.project_layout_save(p_values jsonb) execute authenticated

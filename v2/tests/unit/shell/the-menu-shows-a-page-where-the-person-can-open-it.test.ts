@@ -2,8 +2,8 @@
  * The menu rule (V238, replacing V217's work/manage tiers): a page is in the menu where the person's access opens it
  * (any level above none), whatever their role, and nowhere else; Suppliers is a tab of Partners, never an entry while
  * Partners is open; Settings is the admin's alone, at the foot; the phone bar is the first four and More, with no More for
- * a Viewer whose four fill it. Ctrl K's pages are the same list. A page whose screen is not built (Overview, Pipeline,
- * Projects, Appraisal today) is in none of them, for any role (QA3-002). Every person and level is made up.
+ * a Viewer whose four fill it. Ctrl K's pages are the same list. A page whose screen is not built (Overview
+ * today) is in none of them, for any role (QA3-002). Every person and level is made up.
  * Sabotage: tests/sabotage/nav-access.mjs "menu-ignores-the-access-list", "menu-shows-unbuilt-pages".
  * Reports is built now (its monthly summary is live), so it is in the menu where access opens it.
  */
@@ -32,7 +32,7 @@ const keys = (m: Me) => navFor(m).map((e) => e.page);
 describe('the menu (V238)', () => {
   it('shows a member every page their access opens, in order — Finance and KPIs included', () => {
     const member = me('member', everywhere('own', { pipeline: 'none', overview: 'none', activity: 'none' }));
-    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'finance', 'kpis', 'reports', 'appraisal']);
+    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'projects', 'finance', 'kpis', 'reports', 'appraisal']);
   });
 
   it('shows no page the access closes, whatever the role', () => {
@@ -55,6 +55,7 @@ describe('the menu (V238)', () => {
       'tasks',
       'clients',
       'pipeline',
+      'projects',
       'finance',
       'kpis',
       'reports',
@@ -65,8 +66,8 @@ describe('the menu (V238)', () => {
 
   it('never shows a page whose screen is not built, to any role, in the menu, the bar, More or Ctrl K (QA3-002)', () => {
     // Appraisal left this list with Landing 62c: its evidence view and scoring screens are built
-    // Pipeline left it with Landing 76: its board, funnel and cards are built
-    const unbuilt = ['overview', 'projects'];
+    // Pipeline left it with Landing 76: its board, funnel and cards are built; Projects with 77
+    const unbuilt = ['overview'];
     for (const [role, admin] of [
       ['admin', true],
       ['head', false],
@@ -97,7 +98,7 @@ describe('the menu (V238)', () => {
       'viewer',
       everywhere('view', { tasks: 'none', pipeline: 'none', appraisal: 'none', overview: 'none' }),
     );
-    expect(keys(viewer)).toEqual(['my_day', 'clients', 'finance', 'kpis', 'reports', 'activity']);
+    expect(keys(viewer)).toEqual(['my_day', 'clients', 'projects', 'finance', 'kpis', 'reports', 'activity']);
     expect(barFor(viewer).more).toBe(true);
     const small = me('viewer', everywhere('none', { my_day: 'view', clients: 'view', finance: 'view', kpis: 'view' }));
     expect(barFor(small)).toMatchObject({ rest: [], more: false });
@@ -106,7 +107,14 @@ describe('the menu (V238)', () => {
   it('the bar, More and Ctrl K are cut from the same list', () => {
     const member = me('member', everywhere('own', { pipeline: 'none', overview: 'none', activity: 'none' }));
     const { bar, rest } = barFor(member);
-    expect([...bar, ...rest].map((e) => e.key)).toEqual(menuFor(member).map((e) => e.key));
+    // the same pages; Projects gives its place on the bar to Finance and stands first under More (V709)
+    expect([...bar, ...rest].map((e) => e.key).sort()).toEqual(
+      menuFor(member)
+        .map((e) => e.key)
+        .sort(),
+    );
+    expect(bar.map((e) => e.page)).toEqual(['my_day', 'tasks', 'clients', 'finance']);
+    expect(rest[0]?.page).toBe('projects');
     expect(reachableFor(member).map((e) => e.page)).toEqual(expect.arrayContaining(keys(member)));
   });
 

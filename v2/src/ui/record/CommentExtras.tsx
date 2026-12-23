@@ -18,10 +18,10 @@ export type CommentMention = { id: string; name: string | null; name_ar: string 
 export type PickedLink = { kind: LinkKind; id: string; label: string };
 export type PickedPerson = { id: string; name: string };
 
-/** Where a linked record opens. A project opens its tasks; an invoice opens Finance (it has no page of its own). */
+/** Where a linked record opens. An invoice opens Finance (it has no page of its own). */
 export function commentLinkHref(l: { kind: LinkKind; id: string }): string {
   if (l.kind === 'partner') return `/partners/${l.id}`;
-  if (l.kind === 'project') return `/tasks?project=${l.id}`;
+  if (l.kind === 'project') return `/projects/${l.id}`;
   if (l.kind === 'code') return `/codes?code=${l.id}`;
   return '/finance';
 }

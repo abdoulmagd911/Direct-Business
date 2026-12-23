@@ -540,6 +540,11 @@ begin
 end
 $$;
 
+-- The Pipeline cards a project of this partner's can come from, as the reader sees them.
+create function work.project_cards(p_partner uuid) returns jsonb
+language sql stable security definer set search_path = ''
+as $$ select pipeline.partner_cards(p_partner) $$;
+
 -- What happened on a project, newest first: made, moved to a status, changed, its people, its updates, its tasks done.
 -- Its files are read through their own door, which says who sees which.
 create function work.project_activity(p work.project, p_reader uuid) returns jsonb
@@ -599,6 +604,9 @@ begin
                    where p.card_id is not null and pipeline.row_level(p.card_table, p.card_id, me) >= 'view') y),
     'tasks', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', t.id, 'number', t.number, 'title', t.title,
                 'owner_id', t.owner_id, 'due_on', t.due_on, 'version', t.version, 'status', ts.key, 'meaning', ts.meaning,
+                'blocked_reason', t.blocked_reason,
+                'open_action_items', (select pg_catalog.count(*)::int from work.action_item a
+                                      where a.task_id = t.id and a.deleted_at is null and a.done_on is null),
                 'may_act', authz.level_of(me, 'tasks') = 'full'
                            or (authz.level_of(me, 'tasks') = 'own' and (me in (select work.task_owners(t.id))
                                                                         or core.extra_access(me, 'records.edit_others'))))
@@ -744,9 +752,9 @@ revoke all on function work.project_layout_fixed(), work.project_people(uuid), w
   work.project_may_edit(work.project, uuid), work.project_editable(uuid), work.project_clean_values(jsonb),
   work.project_clean_texts(jsonb), work.project_card_of(text, uuid, uuid), work.project_member_set(uuid, uuid, boolean),
   work.project_layout(), work.project_can(uuid), work.projects_screen(), work.project_activity(work.project, uuid),
-  work.project_file_tokens(uuid, text), work.project_layout_save(jsonb) from public;
+  work.project_file_tokens(uuid, text), work.project_layout_save(jsonb), work.project_cards(uuid) from public;
 grant execute on function work.project_member_set(uuid, uuid, boolean), work.projects_screen(),
-  work.project_layout_save(jsonb) to authenticated;
+  work.project_layout_save(jsonb), work.project_cards(uuid) to authenticated;
 
 create function api.projects_screen() returns jsonb
 language sql stable security invoker set search_path = '' as $$ select work.projects_screen() $$;
@@ -754,5 +762,7 @@ create function api.project_member_set(p_project uuid, p_person uuid, p_on boole
 language sql volatile security invoker set search_path = '' as $$ select work.project_member_set(p_project, p_person, p_on) $$;
 create function api.project_layout_save(p_values jsonb) returns jsonb
 language sql volatile security invoker set search_path = '' as $$ select work.project_layout_save(p_values) $$;
-grant execute on function api.projects_screen(), api.project_member_set(uuid, uuid, boolean), api.project_layout_save(jsonb)
+create function api.project_cards(p_partner uuid) returns jsonb
+language sql stable security invoker set search_path = '' as $$ select work.project_cards(p_partner) $$;
+grant execute on function api.project_cards(uuid), api.projects_screen(), api.project_member_set(uuid, uuid, boolean), api.project_layout_save(jsonb)
   to authenticated;

@@ -177,7 +177,7 @@ export function CardSheet({
     <CardField
       key={f.key}
       field={f}
-      screen={screen}
+      sources={screen.sources}
       people={people}
       value={now[f.key] ?? ''}
       onChange={(v) => set(f.key, v)}
