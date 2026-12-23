@@ -71,6 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onTabChange={setTab}
         items={notifications.items}
         tabUnread={notifications.tabUnread}
+        older={notifications.older}
         failed={notifications.failed}
         reload={notifications.reload}
         markRead={notifications.markRead}

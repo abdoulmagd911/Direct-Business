@@ -63,6 +63,23 @@ const withList = report([row(1), row(2)], {
 const without = report([row(1), row(2)]);
 
 describe('the Ledger lists what is not yet counted', () => {
+  it('the line above the rows says as many as the block lists, whatever the whole period holds (V721)', () => {
+    const out = html(
+      report([row(1), row(2)], {
+        notYetCounted: WAITING,
+        totals: {
+          notYetCountedUnits: 3,
+          notYetCountedAmount: 500,
+          unconfirmedImportUnits: 41,
+        } as LedgerReport['totals'],
+      }),
+    );
+    expect(parts(out, 'data-ledger-waiting-count')[0]!.split('</span>')[0]).toContain('Not yet counted (3)');
+    expect(rowsOf(out).length).toBe(3);
+    expect(out, 'the period’s unpaid imports are not a second number').not.toContain('41');
+    expect(html(without), 'nothing waits, nothing is said').not.toContain('data-ledger-waiting-count');
+  });
+
   it('a Pending and a Draft invoice are rows of their own under Not yet counted (N)', () => {
     const out = html(withList);
     expect(block(out), 'the block is titled with its count').toContain('Not yet counted (3)');
