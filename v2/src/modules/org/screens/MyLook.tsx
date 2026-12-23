@@ -101,7 +101,7 @@ export function MyLook({
                 modes={look.modes}
                 accent={accent}
                 inUse={inUse.theme}
-                className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3"
+                className="sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3"
               />
             </Card>
           ) : (

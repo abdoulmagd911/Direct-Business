@@ -11,7 +11,7 @@ import { cn } from './cn';
 export function LookPreview({ theme, accent, label }: { theme: Theme; accent: string; label: string }) {
   const t = useTranslations();
   const menu = [
-    { icon: Sun, word: t('nav.myDay') },
+    { icon: Sun, word: t('nav.my_day') },
     { icon: ListChecks, word: t('nav.tasks') },
     { icon: Building2, word: t('nav.clients') },
     { icon: ChartColumn, word: t('nav.reports') },

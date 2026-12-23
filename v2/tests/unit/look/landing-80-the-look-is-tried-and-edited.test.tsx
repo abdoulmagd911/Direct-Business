@@ -111,8 +111,14 @@ describe('My profile → Look', () => {
     expect(at('[data-look-own-colours]')!.textContent).toBe('Direct keeps its own colours.');
     expect(at('[data-accent-pick]')).toBeNull();
   });
+  it('the preview speaks in words: no raw key, in either language', () => {
+    show(mine());
+    expect(at('[data-look-preview]')!.textContent).toContain('My day');
+    expect(box.textContent).not.toMatch(/\b(nav|look|theme|common)\./);
+  });
   it('names the accents in Arabic', () => {
     show(mine(), 'ar');
+    expect(box.textContent).not.toMatch(/\b(nav|look|theme|common)\./);
     expect(at('[data-accent-pick="blue"]')!.textContent).toBe('أزرق');
   });
 });
