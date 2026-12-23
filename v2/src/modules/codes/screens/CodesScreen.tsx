@@ -30,7 +30,7 @@ type Locale = 'en' | 'ar';
 const toneOf = (state: CodeState): Tone =>
   state === 'active' ? 'success' : state === 'expired' ? 'danger' : 'neutral';
 
-/** A figure with its currency in the reader's language (ر.س in Arabic, never a hard "SAR"); empty is a dash, never 0. */
+/** A figure with its currency in the reader's language (ريال in Arabic, never a hard "SAR"); empty is a dash, never 0. */
 const moneyOrDash = (value: number | null, locale: Locale, currency: string, className?: string) =>
   value === null ? (
     <span className="text-sm text-muted">—</span>

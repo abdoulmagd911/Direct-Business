@@ -399,7 +399,7 @@ describe('one appraisal’s page (Landing 62c)', () => {
     expect(html).toContain('Locked on 2 Apr 2027');
     expect(html).toContain('Nothing can be scored after locking.');
     expect(html, 'the grade reached is marked among the bands in force').toMatch(
-      /aria-current="true"[^>]*>\s*<span[^>]*>Made-up Low/,
+      /aria-current="true"[^>]*>\s*<(?:span|bdi)[^>]*>Made-up Low/,
     );
     expect(html).toContain('Acknowledged by Test Person One on 1 Apr 2027');
     expect(html).toContain('Locked by Test Boss Two on 2 Apr 2027');
