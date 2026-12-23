@@ -3,14 +3,11 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
-import { buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
-import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
-import { PageHeader } from '@/ui/PageHeader';
 import { Select } from '@/ui/Select';
 import { sectionsOf, type AppraisalEvidence as Evidence, type AppraisalPerson } from '../types';
-import { AppraisalTabs } from './AppraisalTabs';
+import { AppraisalHeader } from './AppraisalHeader';
 
 const day = (d: string, locale: 'en' | 'ar') =>
   formatDate(`${d}T12:00:00+03:00`, locale, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -23,7 +20,6 @@ const day = (d: string, locale: 'en' | 'ar') =>
  */
 export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence; cycle: string; person: string }) {
   const t = useTranslations('pages.appraisal');
-  const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const name = (p: { full_name_en: string; full_name_ar: string | null }) =>
@@ -43,55 +39,29 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
   );
   return (
     <>
-      <PageHeader
-        title={tc('nav.appraisal')}
-        meta={
-          <span data-appraisal-cycle={answer.cycle.label}>
-            {name(who)} ·{' '}
-            {t('cycleOf', {
-              label: answer.cycle.label,
-              from: day(answer.cycle.start, locale),
-              to: day(answer.cycle.end, locale),
-            })}
-          </span>
-        }
+      <AppraisalHeader
+        tab="evidence"
+        who={name(who)}
+        cycle={{ name: answer.cycle.label, from: answer.cycle.start, to: answer.cycle.end }}
+        cycles={answer.cycles.map((c) => ({
+          key: c,
+          name: `${c.slice(0, 4)}-${String(Number(c.slice(0, 4)) + 1).slice(2)}`,
+          href: hrefOf(c, person),
+          on: c === answer.cycle.start,
+        }))}
       />
-      <AppraisalTabs value="evidence" />
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div className="flex items-center gap-2" role="group" aria-label={t('cycle')} data-appraisal-cycles>
-          <span className="text-sm text-muted">{t('cycle')}</span>
-          {answer.cycles.map((c) => {
-            const label = `${c.slice(0, 4)}-${String(Number(c.slice(0, 4)) + 1).slice(2)}`;
-            const here = c === answer.cycle.start;
-            return (
-              <Link
-                key={c}
-                href={hrefOf(c, person)}
-                aria-current={here ? 'true' : undefined}
-                className={cn(
-                  buttonVariants({ variant: here ? 'secondary' : 'ghost', size: 'sm' }),
-                  'font-data max-sm:h-11',
-                  here && 'border-sel bg-sel text-on-sel hover:bg-sel',
-                )}
-              >
-                {label}
-              </Link>
-            );
-          })}
+      {choosable ? (
+        <div className="flex items-center gap-2" data-appraisal-people>
+          <span className="text-sm text-muted">{t('person')}</span>
+          <Select
+            className="w-56"
+            aria-label={t('person')}
+            value={who.id}
+            options={answer.people.map((p: AppraisalPerson) => ({ value: p.id, label: name(p) }))}
+            onValueChange={(id) => router.push(hrefOf(cycle, id))}
+          />
         </div>
-        {choosable ? (
-          <div className="flex items-center gap-2" data-appraisal-people>
-            <span className="text-sm text-muted">{t('person')}</span>
-            <Select
-              className="w-56"
-              aria-label={t('person')}
-              value={who.id}
-              options={answer.people.map((p: AppraisalPerson) => ({ value: p.id, label: name(p) }))}
-              onValueChange={(id) => router.push(hrefOf(cycle, id))}
-            />
-          </div>
-        ) : null}
-      </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-3" data-appraisal-totals>
         {stat(t('counted'), formatNumber(answer.totals.counted, locale), 'counted')}

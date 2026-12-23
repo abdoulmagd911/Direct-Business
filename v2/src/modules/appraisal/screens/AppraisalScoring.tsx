@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
-import { formatDate, formatNumber } from '@/core/i18n/format';
+import { formatNumber } from '@/core/i18n/format';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip, type Tone } from '@/ui/Chip';
@@ -27,8 +27,7 @@ import {
   type Startable,
   type Step,
 } from '../scoring';
-import { AppraisalBanner } from './AppraisalBanner';
-import { AppraisalTabs } from './AppraisalTabs';
+import { AppraisalHeader } from './AppraisalHeader';
 
 export const STEP_TONE: Record<Step, Tone> = {
   draft: 'neutral',
@@ -38,9 +37,6 @@ export const STEP_TONE: Record<Step, Tone> = {
   acknowledged: 'success',
   locked: 'neutral',
 };
-
-const day = (d: string, locale: 'en' | 'ar') =>
-  formatDate(`${d}T12:00:00+03:00`, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * The appraisal's Scoring tab (Landing 62c; V668, V667; the look is the Session 2 board 16): the cycle and its section
@@ -182,49 +178,17 @@ export function AppraisalScoring({ home, cycle }: { home: Home; cycle: string })
 
   return (
     <>
-      <AppraisalBanner
-        eyebrow={
-          <>
-            {tc('nav.appraisal')}
-            {leads ? ` · ${home.admin ? t('everyone') : t('team')}` : ''}
-          </>
-        }
-        title={here ? here.name : tc('nav.appraisal')}
-        sub={
-          here ? (
-            <span data-appraisal-cycle={here.name}>
-              {t('dates', { from: day(here.starts_on, locale), to: day(here.ends_on, locale) })}
-            </span>
-          ) : undefined
-        }
-      >
-        {home.cycles.length > 1 ? (
-          <div
-            className="flex flex-wrap gap-1 rounded-pill bg-raised p-1 shadow-1"
-            role="group"
-            aria-label={t('cycle')}
-            data-appraisal-cycles
-          >
-            {home.cycles.map((c) => {
-              const on = c.id === cycle;
-              return (
-                <Link
-                  key={c.id}
-                  href={`/appraisal/scoring?cycle=${c.id}`}
-                  aria-current={on ? 'true' : undefined}
-                  className={cn(
-                    'flex min-h-9 items-center rounded-pill px-4 font-data text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus max-sm:min-h-11',
-                    on ? 'bg-primary text-on-primary' : 'text-strong hover:bg-pressed',
-                  )}
-                >
-                  {c.name}
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
-      </AppraisalBanner>
-      <AppraisalTabs value="scoring" />
+      <AppraisalHeader
+        tab="scoring"
+        who={t(!leads ? 'mine' : home.admin ? 'everyone' : 'team')}
+        cycle={here ? { name: here.name, from: here.starts_on, to: here.ends_on } : null}
+        cycles={home.cycles.map((c) => ({
+          key: c.id,
+          name: c.name,
+          href: `/appraisal/scoring?cycle=${c.id}`,
+          on: c.id === cycle,
+        }))}
+      />
 
       {!here ? (
         <DataState
