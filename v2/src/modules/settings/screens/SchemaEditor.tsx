@@ -12,6 +12,9 @@ import { Switch } from '@/ui/Switch';
 import type { SettingSchema } from '../schema';
 import { DAY_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
 
+/** The settings whose boxes say how low and how high they go, read from the setting's own floor and ceiling. */
+const RANGED = ['auth.sign_in_lock'];
+
 /** A key in plain words (see keyWord). */
 export function useKeyWords() {
   const t = useTranslations();
@@ -95,13 +98,16 @@ export function SchemaEditor({
     );
   if (schema.type === 'array' && schema.items?.enum) {
     const list = Array.isArray(value) ? (value as (string | number)[]) : [];
+    // kept in the order the choices are listed, not the order they were clicked in
+    const choices = schema.items.enum;
+    const switched = (e: string | number, on: boolean) => choices.filter((x) => (x === e ? on : list.includes(x)));
     return (
       <ul className="flex flex-col gap-2" role="group" aria-label={label}>
-        {schema.items.enum.map((e) => (
+        {choices.map((e) => (
           <li key={String(e)} className="flex items-center gap-2.5">
             <Checkbox
               checked={list.includes(e)}
-              onCheckedChange={(on) => onChange(on ? [...list, e] : list.filter((x) => x !== e))}
+              onCheckedChange={(on) => onChange(switched(e, on === true))}
               label={word(e)}
             />
             <span className="text-sm">{word(e)}</span>
@@ -228,7 +234,14 @@ export function SchemaEditor({
     return (
       <div className="grid gap-3 sm:grid-cols-2">
         {Object.entries(schema.properties).map(([k, s]) => (
-          <Field key={k} label={keyWords(k)}>
+          <Field
+            key={k}
+            label={
+              RANGED.includes(settingKey)
+                ? t('settings.setting.range', { label: keyWords(k), min: s.minimum ?? '', max: s.maximum ?? '' })
+                : keyWords(k)
+            }
+          >
             {(p) => (
               <SchemaEditor
                 {...p}

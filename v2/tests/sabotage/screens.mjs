@@ -807,7 +807,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: '  while (d.getUTCDay() === 5 || d.getUTCDay() === 6);',
+        find: '  while (isWeekend(d, weekend));',
         replace: '  while (false);',
       },
     ],

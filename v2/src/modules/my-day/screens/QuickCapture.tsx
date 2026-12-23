@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
-import { useWeekStart } from '@/core/settings/app-flags';
+import { useWeekStart, useWeekend } from '@/core/settings/app-flags';
 import { clip } from '@/core/i18n/format';
 import { useWords, today } from '@/modules/partners/screens/record/words';
 import { Button } from '@/ui/Button';
@@ -44,6 +44,7 @@ const pill = (on: boolean) =>
 export function QuickCapture() {
   const t = useTranslations();
   const weekStart = useWeekStart();
+  const weekend = useWeekend();
   const words = useWords();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<CaptureKind>('note');
@@ -72,18 +73,18 @@ export function QuickCapture() {
       setDismissed('');
       setVisibility(nextKind === 'idea' ? 'team' : 'private');
       setWhenKey('tomorrow');
-      setPick(tomorrow(at));
+      setPick(tomorrow(at, weekend));
       setOpen(true);
     };
     window.addEventListener(QUICK_CAPTURE_EVENT, show);
     return () => window.removeEventListener(QUICK_CAPTURE_EVENT, show);
-  }, []);
+  }, [weekend]);
 
   // A Reminder is told at its time; a Follow up is the same Reminder, private and tied to its record (#238)
   // a date typed in the text of a Reminder sets its time (V639 (1)), unless the person took it away
   const typed = kind === 'reminder' ? readDateInTitle(text, new Date()) : null;
   const read = typed && typed.found !== dismissed ? typed : null;
-  const chosen = read ? { day: read.day, time: read.time ?? MORNING } : whenFor(whenKey, now, pick, weekStart);
+  const chosen = read ? { day: read.day, time: read.time ?? MORNING } : whenFor(whenKey, now, pick, weekStart, weekend);
   // A neutral title, never the record's name: the note can be shared and the record shows only through `about`, which is
   // filtered per reader (QA-560).
   const words_ = about && !text.trim() ? t('pages.myDay.quick.followUpTitle') : text;

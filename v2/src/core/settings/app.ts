@@ -3,7 +3,17 @@ import { cache } from 'react';
 import { readTwice } from '@/core/db/retry';
 import { serviceDb } from '@/core/db/service';
 import { readTheme, type Theme } from '@/core/prefs';
-import { DEFAULT_WEEK_START, readWeekStart, type WeekStart } from './week';
+import {
+  DEFAULT_LOCK_MINUTES,
+  DEFAULT_REVIEW_DAY,
+  DEFAULT_WEEKEND,
+  DEFAULT_WEEK_START,
+  readReviewDay,
+  readWeekStart,
+  readWeekend,
+  type WeekDay,
+  type WeekStart,
+} from './week';
 import { START_LOOK, lookOf, type Look } from '@/core/prefs/look';
 
 /**
@@ -25,6 +35,11 @@ export type AppSettings = {
   default_start_page: string | null;
   /** Settings › Work, "Week starts on" (work.week_starts_on), as it stands today. */
   week_starts_on: WeekStart;
+  /** Settings › Work, "Weekend days" and "Weekly review day" (Landing 83), as they stand today. */
+  weekend_days?: readonly WeekDay[];
+  review_day?: WeekDay;
+  /** How many minutes a locked e-mail waits (auth.sign_in_lock, Landing 83): the sign-in page says it. */
+  lock_minutes?: number;
   /**
    * Settings › People & access (auth.sign_in_one_answer, Landing 72): the door answers an e-mail that is not
    * listed or is switched off exactly as it answers a wrong password. Off when the database cannot be reached: the
@@ -41,6 +56,9 @@ export const APP_DEFAULTS: AppSettings = {
   default_density: 'comfortable',
   default_start_page: null,
   week_starts_on: DEFAULT_WEEK_START,
+  weekend_days: DEFAULT_WEEKEND,
+  review_day: DEFAULT_REVIEW_DAY,
+  lock_minutes: DEFAULT_LOCK_MINUTES,
   sign_in_one_answer: false,
   look: START_LOOK,
 };
@@ -58,6 +76,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
     const theme = v['app.default_theme'];
     const density = v['app.default_density'];
     const start = v['app.default_start_page'];
+    const lock = v['auth.sign_in_lock_minutes'];
     return {
       arabic_enabled: v['app.arabic_enabled'] === true,
       default_theme: readTheme(typeof theme === 'string' ? theme : null) ?? 'light',
@@ -67,6 +86,9 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
           : 'comfortable',
       default_start_page: typeof start === 'string' && start ? start : null,
       week_starts_on: readWeekStart(v['work.week_starts_on']),
+      weekend_days: readWeekend(v['work.weekend_days']),
+      review_day: readReviewDay(v['work.review_day']),
+      lock_minutes: typeof lock === 'number' && lock > 0 ? lock : DEFAULT_LOCK_MINUTES,
       sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
       look: lookOf(v['app.look']),
     };

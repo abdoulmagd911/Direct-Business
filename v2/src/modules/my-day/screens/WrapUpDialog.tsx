@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekend } from '@/core/settings/app-flags';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { Button } from '@/ui/Button';
 import { cn } from '@/ui/cn';
@@ -68,11 +69,12 @@ export function WrapUpDialog({
   }, [open]);
   // tapping the chosen word again takes the choice back: the row is left alone
   const choose = (id: string, c: WrapChoice) => setStates({ ...states, [id]: states[id] === c ? undefined : c });
-  // on a Thursday, a Friday and a Saturday the next working day is not tomorrow: the choice is called by its day
-  const tomorrowName = tomorrowDayNameOf(day, locale);
+  // before and inside the weekend the next working day is not tomorrow: the choice is called by its day
+  const weekend = useWeekend();
+  const tomorrowName = tomorrowDayNameOf(day, locale, weekend);
   const shortDay = (d: string) =>
     formatDate(d, locale, { weekday: 'short', day: 'numeric', month: 'short', year: undefined });
-  const tomorrowDate = shortDay(nextWorkingDay(day));
+  const tomorrowDate = shortDay(nextWorkingDay(day, weekend));
   const save = async () => {
     if (!items?.length || !wrapPayload(items, states).length) return;
     setBusy(true);

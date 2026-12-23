@@ -472,6 +472,7 @@ function core.files(p_entity text, p_id uuid, p_side text) execute authenticated
 function core.files_remove(p_ids uuid[], p_reason text) execute authenticated
 function core.format_number(prefix text, year integer, n integer, width integer) execute authenticated
 function core.hover_person(p_id uuid) execute authenticated
+function core.is_weekend(p_day date) execute authenticated
 function core.list_items(p_list text, p_include_retired boolean) execute authenticated
 function core.list_remove(p_list text, p_id uuid, p_reason text) execute authenticated
 function core.list_retire(p_list text, p_id uuid, p_replacement uuid, p_reason text) execute authenticated

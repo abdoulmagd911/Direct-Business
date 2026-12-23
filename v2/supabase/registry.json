@@ -495,6 +495,24 @@
       "effective_dated": false
     },
     {
+      "key": "auth.sign_in_lock",
+      "group": "settings.org",
+      "label": "setting.auth.sign_in_lock",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tries": { "type": "integer", "minimum": 3, "maximum": 10 },
+          "minutes": { "type": "integer", "minimum": 10, "maximum": 60 },
+          "checks": { "type": "integer", "minimum": 10, "maximum": 40 }
+        },
+        "required": ["tries", "minutes", "checks"],
+        "additionalProperties": false
+      },
+      "default": { "tries": 5, "minutes": 15, "checks": 20 },
+      "effective_dated": false
+    },
+    {
       "key": "auth.sign_in_one_answer",
       "group": "settings.org",
       "label": "setting.auth.sign_in_one_answer",
@@ -1189,6 +1207,18 @@
       "effective_dated": true
     },
     {
+      "key": "work.review_day",
+      "group": "settings.work",
+      "label": "setting.work.review_day",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+      },
+      "default": "thursday",
+      "effective_dated": true
+    },
+    {
       "key": "work.week_starts_on",
       "group": "settings.work",
       "label": "setting.work.week_starts_on",
@@ -1198,6 +1228,23 @@
         "enum": ["saturday", "sunday", "monday"]
       },
       "default": "sunday",
+      "effective_dated": true
+    },
+    {
+      "key": "work.weekend_days",
+      "group": "settings.work",
+      "label": "setting.work.weekend_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+        }
+      },
+      "default": ["friday", "saturday"],
       "effective_dated": true
     }
   ],

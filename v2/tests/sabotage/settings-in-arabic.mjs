@@ -35,8 +35,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/settings/screens/SchemaEditor.tsx',
-        find: '          <Field key={k} label={keyWords(k)}>',
-        replace: '          <Field key={k} label={k}>',
+        find: '                : keyWords(k)\n            }',
+        replace: '                : k\n            }',
       },
     ],
   },
