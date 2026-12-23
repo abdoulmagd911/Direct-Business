@@ -5,6 +5,18 @@ const HOOK = 'src/ui/use-changed.ts';
 
 export const sabotages = [
   {
+    name: 'a-colleagues-page-leads-to-no-access',
+    breaks: ['e2e:tests/e2e/small-faults-before-go-live.alone.spec.ts'],
+    expect: 'a member is led to a page they may not open',
+    edits: [
+      {
+        file: 'src/modules/org/screens/PersonRecord.tsx',
+        find: "back={{ href: admin ? '/settings/org?tab=people' : '/my-day'",
+        replace: "back={{ href: '/settings/org?tab=people'",
+      },
+    ],
+  },
+  {
     name: 'escape-keeps-a-window-nobody-changed',
     breaks: [ESCAPE],
     expect: 'Escape closes a window nobody changed',

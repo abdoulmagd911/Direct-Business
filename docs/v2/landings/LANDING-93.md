@@ -1,4 +1,4 @@
-# Landing 92 — Small faults fixed before go-live
+# Landing 93 — Small faults fixed before go-live
 
 24 Dec 2026 · branch `v2/c-small-faults-before-go-live`, from the head of pull request 445 · decisions V595 and V596.
 
@@ -28,4 +28,6 @@ Menus: none added. Buttons: none added.
 ## How it is proven
 
 Database: STAFF-01, REASON-01, UNDO-08, LEAVE-06, RPT-05, MORE-09 and a line in MORE-06, with 16 deliberate breaks. Without
-a browser: the download, the upload, Escape in both languages and the names of periods, with 7 more.
+a browser: the download, the upload, Escape in both languages and the names of periods, with 7 more. In a real browser,
+English on a PC and Arabic on a phone: the People link, Escape, a refused file (with 1 more), and, on a local copy with real
+file storage, files with Arabic names saved under their own name and a cut-off upload listed once.
