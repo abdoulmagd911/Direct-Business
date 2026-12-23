@@ -65,7 +65,8 @@ export function AppraisalScoring({
   const [only, setOnly] = useState<Step | 'all'>('all');
   const [busy, setBusy] = useState(false);
   /** How many people in the file just downloaded have no HR number (V750): HR cannot match their row by it. */
-  const [noNumber, setNoNumber] = useState(0);
+  const [file, setFile] = useState({ cycle: '', missing: 0 });
+  const noNumber = file.cycle === cycle ? file.missing : 0;
 
   const name = (en: string, ar: string | null) => (locale === 'ar' && ar) || en;
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
@@ -111,7 +112,7 @@ export function AppraisalScoring({
     setBusy(true);
     await command(words(t('exported')), async () => {
       const out = (await rpc('appraisal_hr_export', { p_cycle: here.id })) as unknown as HrRow[];
-      setNoNumber((out ?? []).filter((r) => !r.hr_number).length);
+      setFile({ cycle: here.id, missing: (out ?? []).filter((r) => !r.hr_number).length });
       const csv = hrCsv(out ?? [], {
         number: t('hr.number'),
         name: t('hr.name'),

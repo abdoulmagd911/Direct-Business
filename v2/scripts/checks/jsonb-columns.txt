@@ -38,3 +38,4 @@ work.project.column_values — a project's values for the columns an admin added
 work.project.section_texts — what is written in the page sections an admin added (V706)
 report.report.snapshot — an issued report's sections and figures exactly as they stood when it was issued; it never changes and is read whole (V715)
 work.import_batch.refused — the invoices of a file that do not count and were not stored, each {number, status, status_at}, so an older file never brings one in as paid (V546)
+appraisal.appraisal.evidence_locked — how many achievements each tied item counted when the appraisal was locked, by item, with the category's names then; it never changes and is read whole (V751)

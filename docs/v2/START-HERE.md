@@ -92,7 +92,7 @@ in `DECISIONS.md`._
   owner asks. What is open, who holds it and when it finishes stands in one place only, the owner's tracker sheet (not in
   this repository).
 - **Agreed and not built:** a switch for every module (V513); Ask on a task (V624); achievements marked "counts for KPI"
-  and linked to their invoice; the HR number in the HR file; a way to correct an issued report; the real figures and
+  and linked to their invoice; a way to correct an issued report; the real figures and
   people.
 - **Arabic for everyone** stays off (V517) until the owner has approved the words; every screen has its Arabic.
 - **Later modules** are in `FUTURE-MODULES.md`.

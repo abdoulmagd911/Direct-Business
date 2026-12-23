@@ -262,6 +262,7 @@ describe('the arithmetic of the set-up', () => {
       target: null,
       direction: 'higher',
       cap_pct: 120,
+      category: '',
       source: 'manual',
       scoring: 'ratio',
       points_table: '',
@@ -291,6 +292,7 @@ describe('the arithmetic of the set-up', () => {
       target: 200,
       direction: 'higher',
       cap_pct: 150,
+      category: '',
     });
     // its code and its scoring rule are not asked there, so they are not checked either
     expect(nodeProblems({ ...f, code: '', scoring: 'rating', rating_max: '' }, true)).toEqual([]);
