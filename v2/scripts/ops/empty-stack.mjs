@@ -21,12 +21,17 @@ if (!dir || fs.existsSync(dir)) {
 fs.mkdirSync(path.join(dir, 'supabase'), { recursive: true });
 for (const f of ['config.toml', 'templates'])
   fs.cpSync(path.join(V2, 'supabase', f), path.join(dir, 'supabase', f), { recursive: true });
+// a name of its own: under the app's name it would open the app's local database again, not an empty one
+const config = path.join(dir, 'supabase', 'config.toml');
+fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(/^project_id = .*$/m, 'project_id = "restore-drill"'));
 const bin = process.env.SUPABASE_BIN || 'supabase';
 /** @param {string[]} args @returns {string} */
 const run = (args) => {
   const r = spawnSync(bin, args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (r.status !== 0) {
-    console.error(`::error title=No empty database::supabase ${args[0]}: ${String(r.stderr).trim().split('\n').at(-1)}`);
+    console.error(
+      `::error title=No empty database::supabase ${args[0]}: ${String(r.stderr).trim().split('\n').at(-1)}`,
+    );
     process.exit(1);
   }
   return r.stdout;

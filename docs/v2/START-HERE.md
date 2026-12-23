@@ -52,6 +52,9 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   report's files; a leaver's Pipeline cards are handed over; what is in use stays, an Undo included; one number, one card.
 - **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
   somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
+- **Backups and the go-live reset** (Landing 88, V560 to V566): a sealed copy of everything every night outside the app,
+  proven by a restore; the reset with its preview, its refusals and the steps of the day in `GO-LIVE-RUNBOOK.md` §4.
+  Both wait for the owner: the backup for its storage keys, the reset for his word.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on

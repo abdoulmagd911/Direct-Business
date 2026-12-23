@@ -25,6 +25,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   if (!on)
-    console.log('::warning title=The nightly backup is switched off::its storage is not set up yet (GO-LIVE-RUNBOOK §2)');
+    console.log(
+      '::warning title=The nightly backup is switched off::its storage is not set up yet (GO-LIVE-RUNBOOK §2)',
+    );
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `on=${on ? 'yes' : 'no'}\n`);
 }

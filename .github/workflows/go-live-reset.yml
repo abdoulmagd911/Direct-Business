@@ -14,7 +14,7 @@ on:
       go_live_on:
         description: the go-live day, YYYY-MM-DD (run only; may stay empty)
         type: string
-        default: ''
+        default: ""
 permissions:
   contents: read
 jobs:
