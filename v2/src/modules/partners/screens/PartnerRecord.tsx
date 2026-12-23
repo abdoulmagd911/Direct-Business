@@ -34,6 +34,7 @@ import { ReadFailed } from './ReadFailed';
 import { markPartnersChanged } from '../list/freshness';
 import type { ReadFailure } from '../read-failure';
 import { sideFieldRows } from '../side-fields';
+import { removesPrimary } from '../primary-contact';
 import { FilesSection } from './record/CompanyTabs';
 import { SummaryTabs } from './record/SummaryTabs';
 import { PartnerAchievements } from './record/PartnerAchievements';
@@ -931,6 +932,9 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
             </section>
             <FilesSection
               partnerId={card.id}
+              // Landing 66 (F-07): the heading names the side this record is open on — "Supplier files" under
+              // Suppliers, never "Partner files" there
+              side={sideOf(side) ? side : (sidesOn[0]?.side ?? side)}
               files={files}
               mayWrite={mayWrite}
               onDone={refresh}
@@ -1271,7 +1275,13 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
         onOpenChange={(o) => !o && setRemovingContact(null)}
         // the contact by the name the reader reads it by, as the list above shows it
         title={t('partners.contact.removeTitle', { name: removingContact ? contactName(removingContact) : '' })}
-        body={t('confirm.body', { item: removingContact ? contactName(removingContact) : '' })}
+        // Landing 66 (F-04): removing the primary contact says what follows — the organisation keeps a primary
+        // contact, the one added first among those that stay (the database's rule, partner.contacts_remove)
+        body={
+          removingContact && removesPrimary(card.contacts, removingContact)
+            ? t('partners.contact.removePrimaryBody', { name: contactName(removingContact) })
+            : t('confirm.body', { item: removingContact ? contactName(removingContact) : '' })
+        }
         cancelLabel={t('common.cancel')}
         confirmLabel={t('common.remove')}
         onConfirm={async () => {

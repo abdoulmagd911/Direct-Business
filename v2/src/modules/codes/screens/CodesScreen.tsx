@@ -19,9 +19,10 @@ import { Money } from '@/ui/Money';
 import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { Select } from '@/ui/Select';
+import { codeLedgerHref, invoiceHrefOf } from '../links';
 import { filterCodes, searchCodes, sortCodes } from '../state';
 import { toggleOf, type RowToggle } from '../toggle';
-import type { CodeDetail, CodeRow, CompanyCodeRow, CodeState, PartnerOption } from '../types';
+import type { CodeDetail, CodeReasons, CodeRow, CompanyCodeRow, CodeState, PartnerOption } from '../types';
 import { FilesSection, type RecordFile } from '@/ui/record/FilesSection';
 
 type Locale = 'en' | 'ar';
@@ -89,6 +90,9 @@ export function CodesScreen({
   companiesFailed,
   files,
   filesFailed,
+  reasons = null,
+  people = {},
+  financeOpen = false,
 }: {
   rows: CodeRow[];
   detail: CodeDetail | null;
@@ -104,6 +108,12 @@ export function CodesScreen({
   /** The selected code's files; null when the read failed (a failed read says so, never an empty section). */
   files: RecordFile[] | null;
   filesFailed: boolean;
+  /** Landing 66 (F-12): the reason behind each recorded use and each partner; null when that read did not answer. */
+  reasons?: CodeReasons | null;
+  /** Who is who, by id, in the language on screen — the person who recorded a use or an attribution. */
+  people?: Record<string, string>;
+  /** The reader has a level on Finance: only then is an invoice's number, or the code itself, a link into it. */
+  financeOpen?: boolean;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -210,6 +220,24 @@ export function CodesScreen({
   };
 
   // the words of a removal's reason box: its button says Remove, in the danger colour — not Save
+  // Landing 66 (F-12): what was typed when a use or an attribution was recorded, with who and when — one muted line
+  // under the row it belongs to. A row with no reason on record (the promo import's) shows none.
+  const useReasons = new Map((reasons?.uses ?? []).map((r) => [r.use_id, r]));
+  const attributionReasons = new Map((reasons?.attributions ?? []).map((r) => [r.id, r]));
+  const reasonLine = (
+    r: { reason: string | null; recorded_by: string | null; recorded_at: string | null } | undefined,
+  ) => {
+    if (!r?.reason) return null;
+    const who = r.recorded_by ? people[r.recorded_by] : undefined;
+    const when = r.recorded_at ? formatDate(r.recorded_at, locale, { dateStyle: 'medium' }) : null;
+    return (
+      <span className="block text-sm text-muted [overflow-wrap:anywhere]" data-code-reason>
+        <span className="text-text">{r.reason}</span>
+        {who || when ? <span className="text-xs">{` · ${[who, when].filter(Boolean).join(' · ')}`}</span> : null}
+      </span>
+    );
+  };
+
   const removeWords = {
     reason: t('common.reason'),
     save: t('common.remove'),
@@ -273,13 +301,17 @@ export function CodesScreen({
             </span>
           }
           actions={
-            <Link
-              href={`/finance?code=${encodeURIComponent(detail.code)}`}
-              className={buttonVariants({ variant: 'secondary' })}
-              data-code-finance-link
-            >
-              {t('pages.codes.detail.viewInFinance')}
-            </Link>
+            // Landing 66 (F-10): the code's invoices in the Finance Ledger — the Ledger tab, filtered to this code,
+            // over the days its uses span. Offered to a reader of Finance only: anyone else met "no access" there.
+            financeOpen ? (
+              <Link
+                href={codeLedgerHref(detail)}
+                className={buttonVariants({ variant: 'secondary' })}
+                data-code-finance-link
+              >
+                {t('pages.codes.detail.viewInFinance')}
+              </Link>
+            ) : undefined
           }
         />
         <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-3 @5xl:grid-cols-5" data-code-totals>
@@ -369,7 +401,19 @@ export function CodesScreen({
                   return (
                     <tr key={l.use_id} className={TR_4} data-code-use={l.use_id} data-counted={l.counted}>
                       <td className={TD_4}>
-                        <bdi className="block font-data font-medium text-strong tabular">{l.ref}</bdi>
+                        {/* Landing 66 (F-12): the invoice's number opens that invoice's day in the Finance Ledger */}
+                        {financeOpen ? (
+                          <Link
+                            href={invoiceHrefOf(l)}
+                            aria-label={t('pages.codes.detail.openInvoice', { number: l.ref })}
+                            className="inline-flex min-h-6 items-center font-data font-medium text-link underline decoration-border-strong underline-offset-[3px] tabular hover:decoration-current max-sm:min-h-11"
+                            data-code-invoice-link
+                          >
+                            <bdi>{l.ref}</bdi>
+                          </Link>
+                        ) : (
+                          <bdi className="block font-data font-medium text-strong tabular">{l.ref}</bdi>
+                        )}
                         {l.direct_url ? (
                           <a
                             href={l.direct_url}
@@ -381,6 +425,7 @@ export function CodesScreen({
                             <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
                           </a>
                         ) : null}
+                        {reasonLine(useReasons.get(l.use_id))}
                       </td>
                       <td className={cn(TD_4, 'whitespace-nowrap text-muted')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.date')}</span>
@@ -513,8 +558,12 @@ export function CodesScreen({
             ) : (
               <ul className="flex flex-col divide-y divide-border">
                 {detail.attributions.map((a) => (
-                  <li key={a.id} className="flex min-h-12 flex-wrap items-center gap-3 px-4 py-2">
-                    <bdi className="min-w-0 truncate text-base text-strong">{nameIn(a, locale) ?? '—'}</bdi>
+                  <li key={a.id} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
+                    {/* Landing 66 (F-12): the partner is the way to its record, with the reason it was added for */}
+                    <span className="flex min-w-0 flex-col">
+                      {owner(a) ?? <bdi className="min-w-0 truncate text-base text-strong">—</bdi>}
+                      {reasonLine(attributionReasons.get(a.id))}
+                    </span>
                     {a.is_promo ? <StatusChip tone="info">{t('pages.codes.partners.promo')}</StatusChip> : null}
                     {full ? (
                       <Button
