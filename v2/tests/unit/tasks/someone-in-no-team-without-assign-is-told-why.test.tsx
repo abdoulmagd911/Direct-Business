@@ -14,7 +14,12 @@ import { ME } from './fixtures';
 
 const me = vi.hoisted(() => ({ current: { team: null as string | null, capabilities: [] as string[] } }));
 vi.mock('@/core/auth/me-context', () => ({
-  useMe: () => ({ person: { id: ME, team_id: me.current.team }, capabilities: me.current.capabilities, levels: {} }),
+  // Own on Tasks, as everyone this rule is about holds: below it the form says something else (Landing 65, B13)
+  useMe: () => ({
+    person: { id: ME, team_id: me.current.team },
+    capabilities: me.current.capabilities,
+    levels: { tasks: 'own' },
+  }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
 

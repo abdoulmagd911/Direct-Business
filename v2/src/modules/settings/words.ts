@@ -1,7 +1,7 @@
 import { formatDate } from '@/core/i18n/format';
 
 /** What the Settings screens need of a translator: `t` and `t.has` (next-intl's, or `createTranslator`'s). */
-export type Say = { (key: string): string; has: (key: string) => boolean };
+export type Say = { (key: string, values?: Record<string, string>): string; has: (key: string) => boolean };
 
 /** File types, as people say them: the format names are the same in every language, the one plain word is not
  * (files.allowed_types holds MIME types — W20). A MIME type with no entry here is written as the format after the slash. */
@@ -94,6 +94,10 @@ export function valueWord(
   return v;
 }
 
+type NamedRow = { title_en: string; title_ar: string; shown: boolean };
+const isNamedRow = (v: unknown): v is NamedRow =>
+  !!v && typeof v === 'object' && 'title_en' in v && 'shown' in v && typeof v.shown === 'boolean';
+
 /** A value as words, for the card and the preview: lists joined, objects as "Key: value" pairs (W16). A field inside an
  * object is worded under the setting's key and its own ("finance.revenue_definition.basis"), as the editor words it. */
 export function valueText(
@@ -104,6 +108,15 @@ export function valueText(
   locale: 'en' | 'ar' = 'en',
 ): string {
   if (value === '' || value === null || value === undefined) return t('settings.setting.notSet');
+  // a list whose rows are named and shown or hidden (the Vision board): the names in order, a hidden one marked —
+  // every box of every row in one line could not be read
+  if (Array.isArray(value) && value.length && value.every(isNamedRow))
+    return value
+      .map((r) => {
+        const name = (locale === 'ar' && r.title_ar) || r.title_en;
+        return r.shown ? name : t('settings.setting.rowHidden', { name });
+      })
+      .join(' · ');
   if (Array.isArray(value))
     return value.length ? value.map((v) => valueText(t, settingKey, v, names, locale)).join(' · ') : '—';
   if (typeof value === 'object')

@@ -31,6 +31,20 @@ export function SchemaValue({ settingKey, value, names }: { settingKey: string; 
   return <>{valueText(t, settingKey, value, nameLookup(names, locale), locale)}</>;
 }
 
+/** What a box of a new row starts on: a number is empty, a switch is on, a choice is its first, words are empty. */
+export function blankOf(s: SettingSchema): unknown {
+  if (s.type === 'number' || s.type === 'integer') return null;
+  if (s.type === 'boolean') return true;
+  return s.enum ? s.enum[0] : '';
+}
+
+const FIRST = ['type', 'code', 'label', 'title_en', 'title_ar'];
+/** The boxes of a row in reading order — what it is, its names, then the rest: the database keeps no order of its own. */
+export function boxesOf(properties: Record<string, SettingSchema>): [string, SettingSchema][] {
+  const at = (k: string) => (FIRST.includes(k) ? FIRST.indexOf(k) : FIRST.length);
+  return Object.entries(properties).sort(([a], [b]) => at(a) - at(b));
+}
+
 /** The control for one schema: switch, select, number, text, a checklist for enum arrays, one line each for string arrays. */
 export function SchemaEditor({
   settingKey,
@@ -120,9 +134,8 @@ export function SchemaEditor({
   // is added, removed and moved by clicks; each box is drawn by its own schema
   if (schema.type === 'array' && schema.items?.type === 'object' && schema.items.properties) {
     const rows = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
-    const props = Object.entries(schema.items.properties);
-    const blank = () =>
-      Object.fromEntries(props.map(([k, s]) => [k, s.type === 'number' || s.type === 'integer' ? null : '']));
+    const props = boxesOf(schema.items.properties);
+    const blank = () => Object.fromEntries(props.map(([k, s]) => [k, blankOf(s)]));
     const swap = (i: number, j: number) => {
       // row i and row j change places
       onChange(rows.map((r, k) => (k === i ? rows[j] : k === j ? rows[i] : r)));
@@ -138,7 +151,7 @@ export function SchemaEditor({
               data-setting-row={i}
             >
               {props.map(([k, s]) => (
-                <Field key={k} label={keyWords(k)} className="min-w-28 flex-1">
+                <Field key={k} label={keyWords(k)} className={s.enum ? 'basis-full' : 'min-w-28 flex-1'}>
                   {(p) => (
                     <SchemaEditor
                       {...p}

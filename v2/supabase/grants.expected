@@ -354,6 +354,7 @@ function api.view_default_set(p_page text, p_view uuid) execute authenticated
 function api.view_save(p_id uuid, p_page text, p_name text, p_query jsonb, p_shared boolean, p_sort integer, p_version integer) execute authenticated
 function api.views(p_page text) execute authenticated
 function api.views_remove(p_ids uuid[], p_reason text) execute authenticated
+function api.vision_board() execute authenticated
 function api.weekly_review(p_day date) execute authenticated
 function api.weekly_unlogged(p_show_routine boolean) execute authenticated
 function api.wrap_up(p_items jsonb) execute authenticated
@@ -660,6 +661,7 @@ function perf.target_delete(p_id uuid, p_reason text) execute authenticated
 function perf.target_period_set(p_plan uuid, p_category uuid, p_period text, p_values jsonb) execute authenticated
 function perf.target_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated
 function perf.targets(p_plan uuid) execute authenticated
+function perf.vision_board() execute authenticated
 function perf.working_days(p_from date, p_to date) execute authenticated
 function pipeline.board(p_entity text, p_filter jsonb) execute authenticated
 function pipeline.bulk_assign(p_entity text, p_ids uuid[], p_owner uuid, p_reason text) execute authenticated
@@ -735,7 +737,6 @@ function work.team_streaks() execute authenticated
 function work.templates_offered(p_event text, p_partner uuid) execute authenticated
 function work.test_tasks_remove(p_ids uuid[], p_reason text) execute authenticated
 function work.weekly_unlogged(p_show_routine boolean) execute authenticated
-function work.weekly_unlogged_list(p_person uuid, p_show_routine boolean) execute authenticated
 schema api usage authenticated
 schema api usage service_role
 schema appraisal usage authenticated

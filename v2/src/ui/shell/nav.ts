@@ -4,6 +4,7 @@ import {
   CheckSquare,
   Circle,
   ClipboardCheck,
+  Eye,
   FileText,
   FolderKanban,
   GitBranch,
@@ -55,6 +56,7 @@ const ICONS: Record<string, LucideIcon> = {
   target: Target,
   'file-text': FileText,
   'clipboard-check': ClipboardCheck,
+  eye: Eye,
   history: History,
   settings: Settings,
 };

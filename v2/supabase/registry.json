@@ -182,6 +182,14 @@
       "nav_group": "main",
       "nav_order": 20,
       "levels": ["none", "view", "own", "full"]
+    },
+    {
+      "key": "vision",
+      "module": "vision",
+      "route": "/reports/vision",
+      "nav_group": "main",
+      "nav_order": 91,
+      "levels": ["none", "view"]
     }
   ],
   "capabilities": [
@@ -834,6 +842,66 @@
         }
       },
       "default": ["last_activity", "next_step", "contracts", "contacts", "files"],
+      "effective_dated": false
+    },
+    {
+      "key": "vision.board",
+      "group": "settings.performance",
+      "label": "setting.vision.board",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 40,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "column_appraisal",
+                "column_work",
+                "column_department",
+                "column_plain",
+                "personal_kpis",
+                "evidence",
+                "my_tasks",
+                "latest_achievements",
+                "kpi_pace",
+                "department_year"
+              ]
+            },
+            "title_en": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "title_ar": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "shown": { "type": "boolean" }
+          },
+          "required": ["type", "title_en", "title_ar", "rows", "shown"],
+          "additionalProperties": false
+        }
+      },
+      "default": [
+        { "type": "column_appraisal", "title_en": "Personal", "title_ar": "شخصي", "rows": 5, "shown": true },
+        {
+          "type": "personal_kpis",
+          "title_en": "Personal KPIs",
+          "title_ar": "المؤشرات الشخصية",
+          "rows": 5,
+          "shown": true
+        },
+        { "type": "evidence", "title_en": "Evidence", "title_ar": "الأدلة", "rows": 5, "shown": true },
+        { "type": "column_work", "title_en": "My work", "title_ar": "عملي", "rows": 5, "shown": true },
+        { "type": "my_tasks", "title_en": "Tasks", "title_ar": "المهام", "rows": 5, "shown": true },
+        {
+          "type": "latest_achievements",
+          "title_en": "Latest achievements",
+          "title_ar": "أحدث الإنجازات",
+          "rows": 3,
+          "shown": true
+        },
+        { "type": "column_department", "title_en": "Department", "title_ar": "الإدارة", "rows": 5, "shown": true },
+        { "type": "kpi_pace", "title_en": "KPI pace", "title_ar": "وتيرة مؤشرات الأداء", "rows": 5, "shown": true },
+        { "type": "department_year", "title_en": "This year", "title_ar": "هذا العام", "rows": 5, "shown": true }
+      ],
       "effective_dated": false
     },
     {
@@ -2453,6 +2521,7 @@
     { "role": "admin", "page": "settings.work", "level": "full" },
     { "role": "admin", "page": "suppliers_partners", "level": "full" },
     { "role": "admin", "page": "tasks", "level": "full" },
+    { "role": "admin", "page": "vision", "level": "view" },
     { "role": "head", "page": "activity", "level": "view" },
     { "role": "head", "page": "appraisal", "level": "own" },
     { "role": "head", "page": "clients", "level": "full" },
@@ -2475,6 +2544,7 @@
     { "role": "head", "page": "settings.work", "level": "none" },
     { "role": "head", "page": "suppliers_partners", "level": "full" },
     { "role": "head", "page": "tasks", "level": "full" },
+    { "role": "head", "page": "vision", "level": "view" },
     { "role": "manager", "page": "activity", "level": "view" },
     { "role": "manager", "page": "appraisal", "level": "own" },
     { "role": "manager", "page": "clients", "level": "full" },
@@ -2497,6 +2567,7 @@
     { "role": "manager", "page": "settings.work", "level": "none" },
     { "role": "manager", "page": "suppliers_partners", "level": "full" },
     { "role": "manager", "page": "tasks", "level": "full" },
+    { "role": "manager", "page": "vision", "level": "view" },
     { "role": "member", "page": "activity", "level": "none" },
     { "role": "member", "page": "appraisal", "level": "own" },
     { "role": "member", "page": "clients", "level": "own" },
@@ -2519,6 +2590,7 @@
     { "role": "member", "page": "settings.work", "level": "none" },
     { "role": "member", "page": "suppliers_partners", "level": "own" },
     { "role": "member", "page": "tasks", "level": "own" },
+    { "role": "member", "page": "vision", "level": "view" },
     { "role": "viewer", "page": "activity", "level": "none" },
     { "role": "viewer", "page": "appraisal", "level": "none" },
     { "role": "viewer", "page": "clients", "level": "view" },
@@ -2540,7 +2612,8 @@
     { "role": "viewer", "page": "settings.profile", "level": "own" },
     { "role": "viewer", "page": "settings.work", "level": "none" },
     { "role": "viewer", "page": "suppliers_partners", "level": "view" },
-    { "role": "viewer", "page": "tasks", "level": "view" }
+    { "role": "viewer", "page": "tasks", "level": "view" },
+    { "role": "viewer", "page": "vision", "level": "view" }
   ],
   "role_capabilities": [
     { "role": "admin", "capability": "clients.assign", "granted": true },
