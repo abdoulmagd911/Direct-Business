@@ -1,5 +1,5 @@
 /**
- * Landing 93 — two gaps of the appraisal, by clicks (V750, V751, V752). An admin types a person's HR number on their
+ * Landing 93 — two gaps of the appraisal, by clicks (V750 to V753). An admin types a person's HR number on their
  * record, is refused, in words, a number somebody else has, and finds the person by it in Settings. An appraisal item is
  * tied to an achievement category in the set-up; the appraisal shows how many of the person's achievements count in it,
  * with the way to them. Once the appraisal is locked the cycle offers neither Edit nor the corporate figure, and the
@@ -177,6 +177,14 @@ test('an HR number and a tied item go from the set-up to the HR file', async ({ 
   await expect(cy.locator('[data-setup-node="A"]')).toBeVisible();
   await expect(cy.locator('[data-setup-node] [data-setup-act="edit"]'), 'a locked cycle offers no edit').toHaveCount(0);
   await expect(cy.locator('[data-setup-act="corporate"]'), 'nor its corporate figure').toHaveCount(0);
+  await cy.locator('[data-setup-act="edit-cycle"]').click();
+  await expect(dialog().getByRole('combobox'), 'whether it takes new appraisals may still change').toHaveCount(1);
+  await expect(dialog().getByRole('textbox'), 'its name, dates and pass mark may not').toHaveCount(0);
+  await look(page, 'cycle-edit-locked-desk');
+  await dialog().getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Closed to new appraisals' }).click();
+  await dialog().locator('[data-setup-save="cycle"]').click();
+  await expect(cy.locator('[data-setup-status="locked"]'), 'and it is saved').toBeVisible();
 
   // ------------------------------------------------------------------ a phone, and Arabic
   await withArabicOn(admin.id, 'Landing 93', async () => {

@@ -42,6 +42,8 @@ export type PointsTable = {
   full_marks: number;
   bands: PointsBand[];
   used: number;
+  /** A locked appraisal was scored by it, so it does not change any more (V753). */
+  locked?: boolean;
 };
 export type SetupTemplate = { id: string; name: string; notes: string | null; cycles: number; nodes: SetupNode[] };
 export type SetupCycle = {

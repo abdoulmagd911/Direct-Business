@@ -3043,6 +3043,7 @@
       "hr_number": "HR number",
       "category_code": "Achievement category",
       "evidence_locked": "Achievements counted when locked",
+      "result_locked": "The result when locked",
       "left_on": "Left on",
       "active": "Active",
       "escalated": "Needs help",
@@ -4404,7 +4405,8 @@
       "bands_invalid": "Add at least one band",
       "in_use": "An item is scored by this table, so it cannot be removed",
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
-      "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
+      "cycle_has_locked": "An appraisal of this cycle is locked, so its items, dates and pass mark no longer change",
+      "points_table_locked": "A locked appraisal was scored with this table, so it no longer changes. Add a new table for later cycles",
       "category_unknown": "No plan has this category any more. Choose another",
       "not_corporate": "This item does not take a corporate figure"
     },

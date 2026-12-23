@@ -1,5 +1,5 @@
 /**
- * Landing 93 (V750, V751): the HR file's first column is the HR number; an item tied to an achievement category
+ * Landing 93 (V750, V751, V753): the HR file's first column is the HR number; an item tied to an achievement category
  * says so in the set-up and shows its count on the appraisal, without a score, and the tie is sent when
  * it is changed. What a cycle with a locked appraisal offers is in the browser test. Every value is made up (rule 7).
  * Sabotage: tests/sabotage/landing-93.mjs.
@@ -151,6 +151,31 @@ describe('an item tied to an achievement category (V751)', () => {
 
   it('reads a set-up from before the list of categories as one with none', () => {
     expect(setupOf({ ...setup(), categories: undefined })?.categories).toEqual([]);
+  });
+});
+
+describe('a points table a locked appraisal was scored by (V753)', () => {
+  it('says so and offers no edit; another one is edited as before', () => {
+    const table = {
+      name_en: 'Made-up',
+      name_ar: 'مختلق',
+      full_marks: 10,
+      bands: [{ from_pct: 0, points: 2 }],
+      used: 1,
+    };
+    const s = {
+      ...setup(),
+      points_tables: [
+        { ...table, id: 'p1', key: 'kept', locked: true },
+        { ...table, id: 'p2', key: 'free', locked: false },
+      ],
+    };
+    const html = words('en', <AppraisalSetup setup={s} part="points" today="2026-12-22" />);
+    const [, kept, free] = html.split('data-setup-points="');
+    expect(kept).toContain('data-setup-points-locked');
+    expect(kept).not.toContain('data-setup-act="edit-points"');
+    expect(free).not.toContain('data-setup-points-locked');
+    expect(free).toContain('data-setup-act="edit-points"');
   });
 });
 

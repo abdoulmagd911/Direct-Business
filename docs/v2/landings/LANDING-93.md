@@ -1,7 +1,7 @@
 # Landing 93 — The HR number, and an appraisal item tied to an achievement category
 
 24 Dec 2026 · base `v2/c-decision-numbers` (`037fcf8c`) · target `v2/main` · branch
-`v2/c-landing-93-hr-number-and-item-category` · tracker rows 86 and 87 · decisions V750, V751, V752.
+`v2/c-landing-93-hr-number-and-item-category` · tracker rows 86 and 87 · decisions V750 to V753.
 
 ## What changes
 
@@ -13,17 +13,21 @@
    category. It scores nothing. The counts are stored at the lock.
 3. **A locked cycle** (V752). Its items and corporate figures are refused by the database on every road, Undo included,
    and the set-up no longer offers the corporate figure there.
+4. **A locked appraisal keeps its result** (V753, found by the review). Its scores, grade bands and evidence list are
+   stored at the lock. The points table, name, dates and pass mark behind it are refused a change, Undo included. The
+   set-up marks such a table Locked, and the edit of such a cycle offers only whether it takes new appraisals.
 
 ## Database
 
-Two migrations: `20261225130000_core_person_hr_number.sql` and `20261225131000_appraisal_item_category.sql`. New columns
+Three migrations: `20261225130000_core_person_hr_number.sql`, `20261225131000_appraisal_item_category.sql` and
+`20261225131500_appraisal_result_kept_at_the_lock.sql`. New columns
 only: `core.person.hr_number`, `appraisal.template_node.category_code`, `appraisal.cycle_node.category_code`,
-`appraisal.appraisal.evidence_locked`. No new table, so the reset list does not change; no new door and no registry change.
+`appraisal.appraisal.evidence_locked` and `result_locked`. No new table, so the reset list does not change; no new door and no registry change.
 
 ## Tests
 
-`PPL-06`, `APR-05`, `tests/unit/appraisal/landing-93-…`, `tests/e2e/landing-93-….alone.spec.ts` (PC, phone, Arabic), and
-eleven deliberate breaks.
+`PPL-06`, `APR-05`, `APR-06`, `tests/unit/appraisal/landing-93-…`, `tests/e2e/landing-93-….alone.spec.ts` (PC, phone, Arabic), and
+seventeen deliberate breaks.
 
 ## Not here
 
