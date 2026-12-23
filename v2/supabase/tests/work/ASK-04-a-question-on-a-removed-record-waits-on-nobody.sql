@@ -23,10 +23,10 @@ select test.eq(jsonb_array_length(api.open_asks() -> 'by_me'), 2, 'two questions
 
 -- the first task is removed with its question still open
 select api.tasks_remove(array[current_setting('t.t')::uuid], 'made up: not needed');
-select test.eq(api.open_asks() -> 'by_me' -> 0 ->> 'body', 'Made-up: is the room booked?',
-  'the asker is left the question on the record that is still there');
 select test.eq(jsonb_array_length(api.open_asks() -> 'by_me'), 1,
   'a question on a removed record is not waiting on others');
+select test.eq(api.open_asks() -> 'by_me' -> 0 ->> 'body', 'Made-up: is the room booked?',
+  'the asker is left the question on the record that is still there');
 select test.as_person(current_setting('t.peer')::uuid);
 select test.eq(jsonb_array_length(api.open_asks() -> 'to_me'), 1,
   'a question on a removed record is not waiting on me');

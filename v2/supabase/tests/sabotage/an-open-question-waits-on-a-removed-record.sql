@@ -1,6 +1,6 @@
 -- Sabotage: an-open-question-waits-on-a-removed-record
 -- Breaks: sql:ASK-04
--- Expect: the asker is left the question on the record that is still there
+-- Expect: a question on a removed record is not waiting on others
 -- The open questions are listed whether or not their record is still there (the function as 20261107130000 wrote it).
 CREATE OR REPLACE FUNCTION work.open_asks()
  RETURNS jsonb
