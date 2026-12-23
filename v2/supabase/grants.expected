@@ -80,6 +80,7 @@ function api.backfill_proposals() execute authenticated
 function api.backfill_tasks(p_request jsonb) execute authenticated
 function api.campaign_code_add(p_code text, p_name text, p_valid_from date, p_valid_to date, p_owner uuid, p_reason text) execute authenticated
 function api.can_see(p_entity text, p_id uuid) execute authenticated
+function api.career_view(p_person uuid) execute authenticated
 function api.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function api.client_id_reopen(p_id uuid, p_reason text) execute authenticated
 function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
@@ -635,6 +636,7 @@ function perf.appraisal_cycle_start(p_day date) execute authenticated
 function perf.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function perf.backfill_achievements(p_request jsonb) execute authenticated
 function perf.backfill_keys_held(p_keys text[]) execute authenticated
+function perf.career_view(p_person uuid) execute authenticated
 function perf.categories(p_plan uuid, p_year integer, p_department uuid) execute authenticated
 function perf.categories_remove(p_ids uuid[], p_reason text) execute authenticated
 function perf.category_retire(p_id uuid, p_replacement uuid, p_reason text) execute authenticated

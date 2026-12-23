@@ -123,7 +123,8 @@
     "files": "Files",
     "profile": "My profile",
     "back": "Back",
-    "vision": "Vision board"
+    "vision": "Vision board",
+    "career": "Career view"
   },
   "top": {
     "search": "Search partners, tasks, invoices",
@@ -1741,6 +1742,39 @@
         "column_work": "Open tasks",
         "column_department": "Open KPI pace"
       }
+    },
+    "career": {
+      "onRecord": "{count, plural, =0 {No cycle on record yet} one {# cycle on record} other {# cycles on record}}",
+      "private": "Private",
+      "readersMe": "You, your manager and admins",
+      "readersOther": "This person, their manager and admins",
+      "change": "Change what shows",
+      "person": "Person",
+      "cycle": "Cycle",
+      "result": "Result",
+      "grade": "Grade",
+      "achievements": "Achievements",
+      "counted": "counted",
+      "viewThem": "View them",
+      "viewThemOf": "View the achievements of {cycle}",
+      "noResult": "No result yet",
+      "kpi": "KPI",
+      "target": "Target",
+      "actual": "Actual",
+      "score": "Score",
+      "met": "Met",
+      "notMet": "Not met",
+      "cycleTabs": "Cycle of the company KPIs",
+      "noCompanyKpis": "This cycle has no company KPI",
+      "noStrengths": "No item has reached the strength score yet",
+      "noStrengthsYet": "Strength points appear with the first result",
+      "nothingShown": "No block is shown on this view",
+      "line": {
+        "of": "{actual} of {target} in {cycle}",
+        "against": "{actual} against a target of {target} in {cycle}",
+        "rated": "Rated {actual} of {max} by the manager in {cycle}",
+        "met": "Met in {cycle}"
+      }
     }
   },
   "entity": {
@@ -1994,6 +2028,10 @@
     },
     "vision": {
       "board": "Vision board: its columns and blocks"
+    },
+    "career": {
+      "view": "Career view: its blocks",
+      "strength_from_pct": "Career view: a strength point starts at, %"
     }
   },
   "levels": {
@@ -2829,6 +2867,15 @@
             "department_year": "Block: the department this year"
           }
         }
+      },
+      "career": {
+        "view": {
+          "type": {
+            "cycles": "Block: appraisal cycles",
+            "company_kpis": "Block: company KPIs",
+            "strengths": "Block: strength points"
+          }
+        }
       }
     },
     "emptyGroup": "Nothing to set up here yet.",
@@ -2949,7 +2996,7 @@
       "at_risk": "At risk from, %",
       "type": "Shows",
       "rows": "Lines at most",
-      "shown": "On the board"
+      "shown": "Visible"
     },
     "fileTypes": {
       "text": "Text"

@@ -178,6 +178,7 @@ export type Database = {
         Returns: Json;
       };
       can_see: { Args: { p_entity: string; p_id: string }; Returns: boolean };
+      career_view: { Args: { p_person?: string }; Returns: Json };
       client_id_close: { Args: { p_closed_on: string; p_id: string; p_reason: string }; Returns: Json };
       client_id_reopen: { Args: { p_id: string; p_reason: string }; Returns: Json };
       code_terms_add: {

@@ -12,6 +12,7 @@ import {
   History,
   LayoutDashboard,
   Settings,
+  Star,
   Sun,
   Tag,
   Target,
@@ -57,6 +58,7 @@ const ICONS: Record<string, LucideIcon> = {
   'file-text': FileText,
   'clipboard-check': ClipboardCheck,
   eye: Eye,
+  star: Star,
   history: History,
   settings: Settings,
 };

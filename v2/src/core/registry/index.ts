@@ -1,6 +1,7 @@
 // The registry index (TECH-SPEC §2.3): every module, in drawer order. A new module is added here and nowhere else;
 // `pnpm registry:sync` then writes the database's copy (V123).
 import appraisal from '../../modules/appraisal/module';
+import career from '../../modules/career/module';
 import codes from '../../modules/codes/module';
 import finance from '../../modules/finance/module';
 import imports from '../../modules/imports/module';
@@ -27,6 +28,7 @@ export const modules: readonly ModuleDef[] = [
   finance,
   imports,
   perf,
+  career,
   reports,
   vision,
   codes,

@@ -24,6 +24,14 @@
       "levels": ["none", "view", "own", "full"]
     },
     {
+      "key": "career",
+      "module": "career",
+      "route": "/kpis/career",
+      "nav_group": "main",
+      "nav_order": 81,
+      "levels": ["none", "own"]
+    },
+    {
       "key": "clients",
       "module": "partners",
       "route": "/partners",
@@ -424,6 +432,47 @@
         "maximum": 365
       },
       "default": 30,
+      "effective_dated": false
+    },
+    {
+      "key": "career.strength_from_pct",
+      "group": "settings.performance",
+      "label": "setting.career.strength_from_pct",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 80,
+      "effective_dated": false
+    },
+    {
+      "key": "career.view",
+      "group": "settings.performance",
+      "label": "setting.career.view",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["cycles", "company_kpis", "strengths"] },
+            "title_en": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "title_ar": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "shown": { "type": "boolean" }
+          },
+          "required": ["type", "title_en", "title_ar", "rows", "shown"],
+          "additionalProperties": false
+        }
+      },
+      "default": [
+        { "type": "cycles", "title_en": "Cycles", "title_ar": "الدورات", "rows": 5, "shown": true },
+        { "type": "company_kpis", "title_en": "Company KPIs", "title_ar": "مؤشرات الشركة", "rows": 10, "shown": true },
+        { "type": "strengths", "title_en": "Strength points", "title_ar": "نقاط القوة", "rows": 4, "shown": true }
+      ],
       "effective_dated": false
     },
     {
@@ -2501,6 +2550,7 @@
   "role_levels": [
     { "role": "admin", "page": "activity", "level": "full" },
     { "role": "admin", "page": "appraisal", "level": "full" },
+    { "role": "admin", "page": "career", "level": "own" },
     { "role": "admin", "page": "clients", "level": "full" },
     { "role": "admin", "page": "codes", "level": "full" },
     { "role": "admin", "page": "files", "level": "full" },
@@ -2524,6 +2574,7 @@
     { "role": "admin", "page": "vision", "level": "view" },
     { "role": "head", "page": "activity", "level": "view" },
     { "role": "head", "page": "appraisal", "level": "own" },
+    { "role": "head", "page": "career", "level": "own" },
     { "role": "head", "page": "clients", "level": "full" },
     { "role": "head", "page": "codes", "level": "full" },
     { "role": "head", "page": "files", "level": "full" },
@@ -2547,6 +2598,7 @@
     { "role": "head", "page": "vision", "level": "view" },
     { "role": "manager", "page": "activity", "level": "view" },
     { "role": "manager", "page": "appraisal", "level": "own" },
+    { "role": "manager", "page": "career", "level": "own" },
     { "role": "manager", "page": "clients", "level": "full" },
     { "role": "manager", "page": "codes", "level": "view" },
     { "role": "manager", "page": "files", "level": "full" },
@@ -2570,6 +2622,7 @@
     { "role": "manager", "page": "vision", "level": "view" },
     { "role": "member", "page": "activity", "level": "none" },
     { "role": "member", "page": "appraisal", "level": "own" },
+    { "role": "member", "page": "career", "level": "own" },
     { "role": "member", "page": "clients", "level": "own" },
     { "role": "member", "page": "codes", "level": "view" },
     { "role": "member", "page": "files", "level": "own" },
@@ -2593,6 +2646,7 @@
     { "role": "member", "page": "vision", "level": "view" },
     { "role": "viewer", "page": "activity", "level": "none" },
     { "role": "viewer", "page": "appraisal", "level": "none" },
+    { "role": "viewer", "page": "career", "level": "none" },
     { "role": "viewer", "page": "clients", "level": "view" },
     { "role": "viewer", "page": "codes", "level": "view" },
     { "role": "viewer", "page": "files", "level": "view" },
