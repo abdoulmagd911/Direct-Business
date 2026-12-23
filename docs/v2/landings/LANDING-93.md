@@ -16,7 +16,7 @@
 
 ## Database
 
-Two migrations: `20261225135000_core_person_hr_number.sql` and `20261225136000_appraisal_item_category.sql`. New columns
+Two migrations: `20261225135000_core_person_hr_number.sql` and `20261225135100_appraisal_item_category.sql`. New columns
 only: `core.person.hr_number`, `appraisal.template_node.category_code`, `appraisal.cycle_node.category_code`,
 `appraisal.appraisal.evidence_locked`. No new table, so the reset list does not change; no new door and no registry change.
 
