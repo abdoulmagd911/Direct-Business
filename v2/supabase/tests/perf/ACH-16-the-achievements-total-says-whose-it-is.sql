@@ -1,4 +1,4 @@
--- ACH-16 — the achievements list says whose achievements its total counts (Landing 82; V730): one's own with the Mine
+-- ACH-16 — the achievements list says whose achievements its total counts (Landing 82; V734): one's own with the Mine
 -- filter; one's team for a person below Full; one's department with Full, several when more are seen; all of them for an
 -- admin; no word when a colleague is named, for the filter says who. Every word is checked against the rows it counts.
 -- Every value is made up.

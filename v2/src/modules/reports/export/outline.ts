@@ -132,7 +132,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
           tables: s.data.total
             ? [
                 {
-                  // the whole department's (V730)
+                  // the whole department's (V734)
                   name: [
                     `${t('department')} ${s.data.total}`,
                     ...s.data.categories.map((c) => `${pickName(locale, c)} ${c.count}`),

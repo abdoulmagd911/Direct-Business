@@ -1,5 +1,5 @@
 /**
- * Landing 82 (V730) in the browser: the same year's achievements are three numbers — mine, my team's, my department's —
+ * Landing 82 (V734) in the browser: the same year's achievements are three numbers — mine, my team's, my department's —
  * and each screen says whose its number is: Reports, Achievements (with and without Mine), the Vision board, the
  * Overview and a numbered report. Wide and at 375 px. Every value is made up. Sabotage: tests/sabotage/landing-82-e2e.mjs.
  */

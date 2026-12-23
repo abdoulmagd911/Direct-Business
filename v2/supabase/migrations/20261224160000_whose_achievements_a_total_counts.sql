@@ -1,4 +1,4 @@
--- Landing 82 (V730): the achievements list says whose achievements its total counts. Reports said 1 and the Vision
+-- Landing 82 (V734): the achievements list says whose achievements its total counts. Reports said 1 and the Vision
 -- board 44 of the same year: both were right, one of the reader's own and their team's, the other of the whole
 -- department, and neither said so. The rule stays perf.sees_achievement's; this only names it. Forward only (V103).
 create function perf.achievements_whose(p_filter jsonb default null) returns text
@@ -23,7 +23,7 @@ as $$
   where p.id = authz.me()
 $$;
 comment on function perf.achievements_whose(jsonb) is
-  'Landing 82 (V730): whose achievements the reader''s list counts: mine, team, no_team, department, departments or all.';
+  'Landing 82 (V734): whose achievements the reader''s list counts: mine, team, no_team, department, departments or all.';
 
 create or replace function api.achievements(p_filter jsonb default null, p_limit int default 50, p_offset int default 0) returns jsonb
 language sql stable security invoker set search_path = ''

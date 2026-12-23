@@ -168,7 +168,7 @@ describe('a report leaves (V715, V719)', () => {
     expect(csv).toContain('"3","Next month"\r\n"\'=1+1 & <b> · Test Person · 31 Dec 2026"');
   });
 
-  it('the achievements leave as the department’s, with their number (V730)', () => {
+  it('the achievements leave as the department’s, with their number (V734)', () => {
     const section = {
       ...report.sections[2]!,
       type: 'achievements',

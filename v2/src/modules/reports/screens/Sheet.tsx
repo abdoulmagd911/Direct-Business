@@ -166,7 +166,7 @@ function HeadEnd({ s }: { s: Section }) {
       </span>
     );
   }
-  // the whole department's, whoever reads the report (V730)
+  // the whole department's, whoever reads the report (V734)
   if (s.type === 'achievements') return <Count n={s.data.total} of={t('department')} />;
   if ('lines' in s.data) return <Count n={s.data.lines.length} />;
   if (s.type === 'results' || s.type === 'finance_summary') {

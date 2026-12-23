@@ -196,7 +196,7 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
   const quiet = (words: string) => <p className="text-sm text-muted">{words}</p>;
   const refused = (page: string) => quiet(tc('state.noAccess', { what: tc(page) }));
 
-  // whose figures a block holds, said beside its name whatever an admin has named it (V730)
+  // whose figures a block holds, said beside its name whatever an admin has named it (V734)
   const department = (
     <StatusChip tone="neutral">
       <span data-whose="department">{tc('whose.department')}</span>

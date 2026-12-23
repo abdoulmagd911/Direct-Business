@@ -1,12 +1,12 @@
 # Landing 82 — Live polish
 
-**Decisions:** V730 to V733 (V734 not used) · **Builder:** P · **Date:** 23 Dec 2026 · **On top of:** Landings 75 to 81 put together
+**Decisions:** V731 to V734 · **Builder:** P · **Date:** 23 Dec 2026 · **On top of:** Landings 75 to 81 put together
 
 ## Why
 
 The master looked at the live site as a person who is not an admin and brought four things back.
 
-## 1 · Whose figure it is (V730)
+## 1 · Whose figure it is (V734)
 
 Reports said 1 achievement and the Vision board 44. Both were right; neither said whose.
 

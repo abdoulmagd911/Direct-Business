@@ -1,5 +1,5 @@
 /**
- * Landing 82 (V730 to V733) in Arabic, wide and on a phone: whose a figure is, the closed set-up with its way back, the
+ * Landing 82 (V731 to V734) in Arabic, wide and on a phone: whose a figure is, the closed set-up with its way back, the
  * one appraisal header and the plain names of the History. It runs alone (Arabic is one setting for everyone).
  * Every value is made up. Sabotage: tests/sabotage/landing-82-e2e.mjs.
  */

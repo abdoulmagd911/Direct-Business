@@ -196,7 +196,7 @@ export type FiguresAnswer = {
 
 export type AchievementsAnswer = {
   total: number;
-  /** Whose achievements the total counts (V730). */
+  /** Whose achievements the total counts (V734). */
   whose?: Whose | null;
   rows: { id: string; title: string; happened_on: string | null; category_en: string; category_ar: string }[];
 };
