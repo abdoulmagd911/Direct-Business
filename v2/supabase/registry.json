@@ -2156,6 +2156,18 @@
       "rule_only": false
     },
     {
+      "key": "kpi_reading",
+      "table": "perf.kpi_reading",
+      "page": "kpis",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "perf.kpi_reading_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "kpi_responsible",
       "table": "perf.kpi_responsible",
       "page": "kpis",

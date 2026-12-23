@@ -196,9 +196,12 @@ function api.import_expense_preview(p_partner uuid, p_rows jsonb) execute authen
 function api.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
 function api.individual_add(p_name text, p_reason text) execute authenticated
 function api.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function api.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function api.kpi_pace(p_month date) execute authenticated
 function api.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
 function api.kpi_responsible_set(p_plan uuid, p_category uuid, p_person uuid) execute authenticated
+function api.kpi_result_remove(p_id uuid, p_version integer, p_reason text) execute authenticated
+function api.kpi_result_save(p_plan uuid, p_category uuid, p_month date, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function api.list(p_list text, p_include_retired boolean) execute authenticated
 function api.list_remove(p_list text, p_id uuid, p_reason text) execute authenticated
 function api.list_retire(p_list text, p_id uuid, p_replacement uuid, p_reason text) execute authenticated
@@ -704,10 +707,13 @@ function perf.category_save(p_id uuid, p_plan uuid, p_values jsonb, p_version in
 function perf.category_usage(p_id uuid) execute authenticated
 function perf.finance_achievements(p_from date, p_to date) execute authenticated
 function perf.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function perf.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function perf.kpi_pace(p_month date) execute authenticated
 function perf.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
 function perf.kpi_responsible_max() execute authenticated
 function perf.kpi_responsible_set(p_plan uuid, p_category uuid, p_person uuid) execute authenticated
+function perf.kpi_result_remove(p_id uuid, p_version integer, p_reason text) execute authenticated
+function perf.kpi_result_save(p_plan uuid, p_category uuid, p_month date, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function perf.pace_bands() execute authenticated
 function perf.pace_pct(p_actual numeric, p_target numeric, p_share numeric, p_rate boolean) execute authenticated
 function perf.pace_status(p_pct integer, p_target numeric, p_share numeric, p_rate boolean) execute authenticated
