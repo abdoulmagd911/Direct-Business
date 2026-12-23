@@ -604,7 +604,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
             <Select
               value={person && row?.role?.id ? row.role.id : ''}
               onValueChange={(v) => setRoleChange(v)}
-              options={org.roles.map((r) => ({ value: r.id, label: pick(r) }))}
+              options={org.roles.filter((r) => r.active !== false).map((r) => ({ value: r.id, label: pick(r) }))}
               className="h-8 text-sm"
             />
           ) : (
@@ -946,8 +946,9 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
 
   return (
     <RecordPage
-      crumbs={[{ label: t('settings.tabs.people'), href: '/settings/org?tab=people' }]}
-      back={{ href: '/settings/org?tab=people', label: t('record.back') }}
+      // the People list opens for an admin only: anyone else would land on No access
+      crumbs={admin ? [{ label: t('settings.tabs.people'), href: '/settings/org?tab=people' }] : undefined}
+      back={{ href: admin ? '/settings/org?tab=people' : '/my-day', label: t('record.back') }}
       avatar={<Avatar person={avatarOf(person, locale)} size="xl" />}
       title={shownName}
       subtitle={[shownTitle, account ? null : pick(team) || pick(dept)].filter(Boolean).join(' · ')}

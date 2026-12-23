@@ -22,6 +22,7 @@ import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ScrollCue } from '@/ui/ScrollCue';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
+import { useChanged } from '@/ui/use-changed';
 import { useMediaQuery } from '@/ui/useMediaQuery';
 import type { PlanKpis as PlanKpisRead } from '../kpis';
 import { kpiFigure } from '../pace';
@@ -132,6 +133,7 @@ export function PlanDetailScreen({
   const [targetMonth, setTargetMonth] = useState('');
   const [targetCount, setTargetCount] = useState('');
   const [targetValue, setTargetValue] = useState('');
+  const targetChanged = useChanged(targetOpen || null, [targetCat, targetMonth, targetCount, targetValue]);
   const chosenTargetCategory = categories.find((c) => c.id === targetCat);
   // a typed KPI's month has one target, its value; a counted one's has a count, and a deal value where it carries one
   const typedTarget = !!chosenTargetCategory && isTyped(chosenTargetCategory);
@@ -246,6 +248,7 @@ export function PlanDetailScreen({
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [draft, setDraft] = useState<CategoryDraft>(blankDraft);
+  const categoryChanged = useChanged(categoryOpen || null, draft);
   const [archiving, setArchiving] = useState<Category | null>(null);
   const [usage, setUsage] = useState<CategoryUsage | null>(null);
   const [replaceWith, setReplaceWith] = useState('');
@@ -877,7 +880,7 @@ export function PlanDetailScreen({
         open={targetOpen}
         onOpenChange={setTargetOpen}
         title={editingTarget === null ? t('settings.targets.addTarget') : t('settings.targets.editTarget')}
-        dirty={targetCat !== '' || targetCount !== '' || targetValue !== ''}
+        dirty={targetChanged}
         closeLabel={t('common.cancel')}
         footer={
           <>
@@ -954,7 +957,7 @@ export function PlanDetailScreen({
             ? t('settings.list.new')
             : t('settings.list.edit', { name: catName(editingCategory) })
         }
-        dirty={draft.name_en !== '' || draft.name_ar !== ''}
+        dirty={categoryChanged}
         closeLabel={t('common.cancel')}
         footer={
           <>

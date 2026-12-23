@@ -57,6 +57,12 @@ describe('the periods of a kind (V715)', () => {
     expect(placeOf({ months: 3, follows: 'appraisal' }, '2027-01-01')).toEqual({ year: '\u20662026-27\u2069', nth: 4 });
     expect(periodName({ months: 1, follows: 'department' }, '2026-11-01', 'en', say('en'))).toBe('November 2026');
     expect(periodName(quarterly, '2026-07-01', 'en', say('en'))).toBe('Q3 2026');
+    const yearly = { months: 12, follows: 'appraisal' } as const;
+    const long = (locale: 'en' | 'ar', from: string) =>
+      periodName(yearly, from, locale, say(locale), false, '2026-04-01').replace(/[\u2066\u2069]/g, '');
+    expect(long('en', '2026-04-01')).toBe('2026-27');
+    expect(long('en', '2027-04-01'), 'two yearly reports of one longer year are told apart').toBe('2026-27, part 2');
+    expect(long('ar', '2027-04-01')).toBe('2026-27، الجزء 2');
   });
 
   it('offers the last period that is over, else the first one free', () => {
@@ -65,6 +71,8 @@ describe('the periods of a kind (V715)', () => {
     expect(nextPeriod(free, 3, '2027-01-01')).toBe('2026-10-01');
     expect(nextPeriod(periodsOf(quarterly, 2027), 3, '2026-12-23')).toBe('2027-01-01');
     expect(nextPeriod([], 3, '2026-12-23')).toBeUndefined();
+    // the last part of a longer year is over with its year, not a whole period later (V596)
+    expect(nextPeriod(['2026-04-01', '2027-04-01'], 12, '2027-07-01', '2027-07-01')).toBe('2027-04-01');
   });
 });
 

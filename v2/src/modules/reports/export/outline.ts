@@ -46,7 +46,8 @@ export function periodName(
     return formatDate(noon(from), locale, { day: undefined, month: short ? 'short' : 'long', year: 'numeric' });
   const { year, nth } = placeOf(kind, from, yearStart);
   return kind.months === 12
-    ? t('period.year', { year })
+    ? // a year made longer by a change of its first month holds a second, shorter part (V596)
+      t(nth > 1 ? 'period.yearPart' : 'period.year', { nth, year })
     : t(kind.months === 3 ? 'period.quarter' : 'period.half', { nth, year });
 }
 

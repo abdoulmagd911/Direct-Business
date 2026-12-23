@@ -28,6 +28,8 @@ export type OrgRole = {
   name_ar: string | null;
   sort: number;
   is_admin: boolean;
+  /** Off once its adding was undone: nobody is given it (V595). */
+  active?: boolean;
   version?: number;
 };
 export type OrgPerson = {

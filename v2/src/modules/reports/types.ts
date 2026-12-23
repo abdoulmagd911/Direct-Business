@@ -177,6 +177,12 @@ export function addMonths(day: string, by: number): string {
   return `${Math.floor(at / 12)}-${two((at % 12) + 1)}-01`;
 }
 
+/** The day the year after starts. */
+export function nextYearStart(kind: Pick<Kind, 'follows'>, year: number, starts: Record<string, string> = {}): string {
+  const own = kind.follows === 'appraisal';
+  return (own && starts[year + 1]) || addMonths((own && starts[year]) || `${year}-${own ? '04' : '01'}-01`, 12);
+}
+
 /**
  * The first day of each period a kind has in a year: the year starts in January, or on the day the database answers for
  * the appraisal's (`starts` of `api.reports`, V743) and runs to the day the next one starts.
@@ -188,7 +194,7 @@ export function periodsOf(
 ): string[] {
   const own = kind.follows === 'appraisal';
   const first = (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
-  const next = (own && starts[year + 1]) || addMonths(first, 12);
+  const next = nextYearStart(kind, year, starts);
   const out: string[] = [];
   for (let day = first; day < next; day = addMonths(day, kind.months)) out.push(day);
   return out;
@@ -211,9 +217,12 @@ export function placeOf(
   };
 }
 
-/** The period New report offers first: the last one that is over and has no report, else the first free one. */
-export function nextPeriod(free: string[], months: number, today: string): string | undefined {
-  return [...free].reverse().find((p) => addMonths(p, months) <= today) ?? free[0];
+/**
+ * The period New report offers first: the last one that is over and has no report, else the first free one. A period is
+ * over with its year at the latest (V596): `next` is the day the year after starts.
+ */
+export function nextPeriod(free: string[], months: number, today: string, next = '9999-01-01'): string | undefined {
+  return [...free].reverse().find((p) => next <= today || addMonths(p, months) <= today) ?? free[0];
 }
 
 /** Moves the item at `from` one step; at an end it stays. */
