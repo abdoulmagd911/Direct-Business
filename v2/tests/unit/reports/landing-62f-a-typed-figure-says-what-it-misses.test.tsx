@@ -130,10 +130,30 @@ describe('a report says what a typed figure misses', () => {
   });
 
   it('and in its files, in both languages', () => {
-    const said = 'Made-up satisfaction (2 of 3 months typed · Provisional)';
+    const said = 'Made-up satisfaction · 2 of 3 months typed · Provisional';
     expect(files(both).csv.split(said)).toHaveLength(3);
     expect(files(both).slides).toContain(said);
-    expect(files(both, 'ar').csv).toContain('رضا تجريبي (أُدخلت نتائج 2 من 3 أشهر · مبدئي)');
+    expect(files(both, 'ar').csv).toContain('رضا تجريبي · أُدخلت نتائج 2 من 3 أشهر · مبدئي');
+  });
+
+  it('and beside money whose cost is not all known, in every file and both languages', () => {
+    const money: IndicatorRow = {
+      ...indicator,
+      unit: null,
+      measured: null,
+      months: null,
+      name_en: null,
+      name_ar: null,
+      source: 'profit',
+      percent: false,
+      finance: true,
+    };
+    const r = report({ indicators: [money, { ...money, id: 'j', source: 'bookings', provisional: undefined }] });
+    const notes = [...show(<Sheet report={r} names={{}} />).querySelectorAll('[data-report-typed-note]')];
+    expect(notes.map((n) => n.textContent)).toEqual(['Provisional']);
+    expect(files(r).csv).toContain('"Profit (SAR) · Provisional"');
+    expect(files(r).slides).toContain('Profit (SAR) · Provisional');
+    expect(files(r, 'ar').csv).toContain('· مبدئي"');
   });
 
   it('and nothing when every month is typed and Final, or when the KPI is counted, or issued before', () => {
