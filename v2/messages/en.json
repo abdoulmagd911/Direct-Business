@@ -2506,7 +2506,9 @@
     "project_column": "Projects column",
     "project_section": "Project page section",
     "project_member": "Person on a project",
-    "commission_kind": "Commission kind"
+    "commission_kind": "Commission kind",
+    "achievement_invoice": "Achievement invoice",
+    "impact_level": "Impact level"
   },
   "status": {
     "done": "Done",

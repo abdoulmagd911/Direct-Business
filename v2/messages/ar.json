@@ -2506,7 +2506,9 @@
     "project_column": "عمود في المشاريع",
     "project_section": "قسم في صفحة المشروع",
     "project_member": "شخص في مشروع",
-    "commission_kind": "نوع العمولة"
+    "commission_kind": "نوع العمولة",
+    "achievement_invoice": "فاتورة إنجاز",
+    "impact_level": "مستوى الأثر"
   },
   "status": {
     "done": "منجزة",

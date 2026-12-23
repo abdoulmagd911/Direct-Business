@@ -20,6 +20,9 @@ function api.achievement_categories_remove(p_ids uuid[], p_reason text) execute 
 function api.achievement_category_retire(p_id uuid, p_replacement uuid, p_reason text) execute authenticated
 function api.achievement_category_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated
 function api.achievement_category_usage(p_id uuid) execute authenticated
+function api.achievement_invoice_add(p_id uuid, p_source text, p_invoice uuid) execute authenticated
+function api.achievement_invoice_remove(p_id uuid) execute authenticated
+function api.achievement_invoices(p_id uuid) execute authenticated
 function api.achievement_line(p_id uuid, p_locale text) execute authenticated
 function api.achievement_log(p_values jsonb, p_refs jsonb, p_participants uuid[]) execute authenticated
 function api.achievement_move(p_id uuid, p_to date, p_reason text, p_version integer) execute authenticated
@@ -148,6 +151,7 @@ function api.finance_import_map(p_source text) execute authenticated
 function api.finance_import_recognise(p_source text, p_headers text[]) execute authenticated
 function api.finance_import_rule_check(p_partner uuid, p_source_promo text) execute authenticated
 function api.finance_income_by_service(p_from date, p_to date) execute authenticated
+function api.finance_invoice_achievements(p_invoice uuid) execute authenticated
 function api.finance_invoice_card(p_invoice uuid) execute authenticated
 function api.finance_invoice_partner_pick(p_invoice uuid, p_partner uuid, p_reason text) execute authenticated
 function api.finance_last_saved() execute authenticated
@@ -198,6 +202,7 @@ function api.import_ledger(p_partner uuid, p_from date, p_to date) execute authe
 function api.import_route(p_rows jsonb) execute authenticated
 function api.individual_add(p_name text, p_reason text) execute authenticated
 function api.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function api.kpi_linked_revenue(p_month date) execute authenticated
 function api.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function api.kpi_pace(p_month date) execute authenticated
 function api.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
@@ -689,6 +694,9 @@ function partner.side_owner_set(p_id uuid, p_side text, p_person uuid, p_from da
 function partner.side_set(p_id uuid, p_side text, p_values jsonb, p_reason text) execute authenticated
 function partner.side_status_set(p_id uuid, p_side text, p_status text, p_effective_on date, p_reason_id uuid, p_note text) execute authenticated
 function perf.achievement_get(p_id uuid) execute authenticated
+function perf.achievement_invoice_add(p_id uuid, p_source text, p_invoice uuid) execute authenticated
+function perf.achievement_invoice_remove(p_id uuid) execute authenticated
+function perf.achievement_invoices(p_id uuid) execute authenticated
 function perf.achievement_line(p_id uuid, p_locale text) execute authenticated
 function perf.achievement_list(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
 function perf.achievement_log(p_values jsonb, p_refs jsonb, p_participants uuid[]) execute authenticated
@@ -712,7 +720,9 @@ function perf.category_retire(p_id uuid, p_replacement uuid, p_reason text) exec
 function perf.category_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated
 function perf.category_usage(p_id uuid) execute authenticated
 function perf.finance_achievements(p_from date, p_to date) execute authenticated
+function perf.invoice_achievements(p_invoice uuid) execute authenticated
 function perf.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function perf.kpi_linked_revenue(p_month date) execute authenticated
 function perf.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function perf.kpi_pace(p_month date) execute authenticated
 function perf.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
