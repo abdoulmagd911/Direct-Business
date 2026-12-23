@@ -13,8 +13,9 @@ export type WorkCount = {
   /** Of the open ones: due on Riyadh's today, and due before it (past work is never overdue, V491). */
   dueToday: number;
   overdue: number;
-  /** Done tasks among the rows (cancelled ones are counted nowhere). */
+  /** Done tasks among the rows, and cancelled ones: together the tasks the list puts away (V722). */
   done: number;
+  cancelled: number;
 };
 
 type Counted = Pick<TaskRow, 'meaning' | 'due_on' | 'past_work' | 'owner_id'>;
@@ -25,9 +26,10 @@ export const MY_WORK_FILTER = { scope: 'my_work' } as const;
 /** Counts the rows of one task list as the Tasks tab does. `today` is Riyadh's day (`riyadhDay(new Date())`), `me` the
  *  reader's person id (`me.person.id`). */
 export function workCount(rows: readonly Counted[], today: string, me: string): WorkCount {
-  const out: WorkCount = { open: 0, owned: 0, helping: 0, dueToday: 0, overdue: 0, done: 0 };
+  const out: WorkCount = { open: 0, owned: 0, helping: 0, dueToday: 0, overdue: 0, done: 0, cancelled: 0 };
   for (const r of rows) {
     if (r.meaning === 'done') out.done += 1;
+    if (r.meaning === 'cancelled') out.cancelled += 1;
     if (r.meaning !== 'not_started' && r.meaning !== 'in_progress') continue;
     out.open += 1;
     if (r.owner_id === me) out.owned += 1;

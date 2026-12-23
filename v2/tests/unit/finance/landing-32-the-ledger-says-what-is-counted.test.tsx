@@ -2,7 +2,7 @@
  * Landing 32 (Finance F-B) — the unified Ledger says what is counted.
  * A5: with no counted cost the strip's Cost and Profit are a dash with "Not known yet" — never 0 — and so are an
  *     organisation's cost and profit in the by-organisation table.
- * A2: every row has a "Counted?" cell; a row that does not count is listed apart under "Not counted (N)" with its
+ * A2: every row has a "Counted?" cell; a row that does not count is listed apart under "Excluded (N)" with its
  *     revenue and the reason typed, and is in no total; an admin may Exclude a counted row and Include one excluded
  *     by hand — a row a list rule catches points to Settings → Finance instead; nobody else gets a button.
  * A3: a code text that matched no code (or more than one) is a warning on the row.
@@ -113,10 +113,10 @@ describe('A2 — the Counted? column and the rows listed apart', () => {
     expect(mainTable(out), 'the main table lists counted rows only').not.toContain('TX-MADE-3');
     expect(mainTable(out)).not.toContain('TX-MADE-4');
     const list = apart(out);
-    expect(list, 'its heading counts the rows').toContain('Not counted (2)');
+    expect(list, 'its heading counts the rows').toContain('Excluded (2)');
     expect(list.match(/data-ledger-not-counted-row/g)?.length).toBe(2);
     expect(list.match(/data-ledger-counted="no"/g)?.length).toBe(2);
-    expect(apart(html(mixed, { locale: 'ar' }))).toContain('غير محتسب (2)');
+    expect(apart(html(mixed, { locale: 'ar' }))).toContain('مستبعد (2)');
   });
 
   it('a row listed apart shows its revenue and the reason typed', () => {
@@ -139,7 +139,7 @@ describe('A2 — the Counted? column and the rows listed apart', () => {
     const out = html(mixed);
     expect(strip(out, 'revenue')).toContain('43,210');
     expect(strip(out, 'revenue')).not.toContain('59,860');
-    expect(out, 'the units are the counted rows').toMatch(/Units: <b[^>]*>2<\/b>/);
+    expect(out, 'the units are the counted rows').toMatch(/Counted rows: <b[^>]*>2<\/b>/);
   });
 
   it('with nothing left out there is no such section', () => {

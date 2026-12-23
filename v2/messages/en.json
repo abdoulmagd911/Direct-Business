@@ -1064,7 +1064,7 @@
       "load": {
         "title": "Team load",
         "empty": "Nobody in your departments has live work yet",
-        "open": "{count, plural, one {# open task} other {# open tasks}}",
+        "open": "Responsible for {count, plural, one {# open task} other {# open tasks}}",
         "overdue": "{count} overdue",
         "items": "{count, plural, one {# action item} other {# action items}}",
         "clients": "{count, plural, one {# partner} other {# partners}}",
@@ -1313,7 +1313,10 @@
         "steps": "{done} of {total} steps",
         "showDone": "Show done ({count})",
         "hideDone": "Hide done",
-        "openTeam": "Open Team"
+        "openTeam": "Open Team",
+        "cancelled": "{count} cancelled",
+        "showClosed": "Show done and cancelled ({count})",
+        "narrowed": "{view}, filtered"
       },
       "comments": {
         "mentionNote": "A person you mention is added as a helper: the task shows under their Helping. The Responsible does not change."
@@ -4299,7 +4302,8 @@
       "other": "{actor} · {record}"
     },
     "none": "Nothing new. You are told here when work is assigned to you, someone mentions you, or a record you follow changes.",
-    "someDetails": "some details"
+    "someDetails": "some details",
+    "older": "{count, plural, one {# older unread notice is not listed} other {# older unread notices are not listed}}"
   },
   "follow": {
     "follow": "Watch",
@@ -4495,8 +4499,8 @@
       "hideImported": "Hide imported rows",
       "notYetCounted": "Not yet counted",
       "allCounted": "Everything is counted",
-      "heldRows": "{count, plural, one {# row is recorded but not paid yet} other {# rows are recorded but not paid yet}}",
-      "excludedRows": "{count, plural, one {# row is excluded} other {# rows are excluded}}",
+      "heldRows": "{count, plural, one {# row waits for nothing: cancelled, void or with no amount} other {# rows wait for nothing: cancelled, void or with no amount}}",
+      "excludedRows": "{count, plural, one {# more row is excluded} other {# more rows are excluded}}",
       "tenders": "Tenders",
       "tendersNone": "No tenders on this partner yet",
       "tenderAmount": "Tender amount",
@@ -4515,7 +4519,7 @@
       "supplierIdsNone": "No supplier IDs on this partner yet",
       "imported": "Imported",
       "reference": "Reference",
-      "notCountedRows": "Not counted ({count})",
+      "notCountedRows": "Excluded ({count})",
       "notCountedReason": "Reason",
       "notCountedPill": "Not counted",
       "listRule": "Excluded by a list rule — change it in Settings → Finance",
@@ -4534,7 +4538,8 @@
       "contractQuarter": "Q{quarter} {year}",
       "contractTotal": "Counted in the contract's term:",
       "contractNoPayments": "No invoice inside this contract's term yet.",
-      "contractOpenEnded": "no end date"
+      "contractOpenEnded": "no end date",
+      "hiddenImports": "{count, plural, one {# imported row is hidden here} other {# imported rows are hidden here}}"
     },
     "archive": {
       "title": "All files",
@@ -4815,8 +4820,7 @@
       "notCounted": "not counted yet",
       "clear": "Press again to show all",
       "all": "All",
-      "prospectsChip": "Prospects",
-      "attention": "Needs attention"
+      "prospectsChip": "Prospects"
     },
     "list": {
       "failed": "Organisations could not load.",
@@ -4893,9 +4897,9 @@
     "commissions": "Commissions paid outside Payments are not included.",
     "attention": {
       "title": "Needs attention",
-      "checks": "Checks failing",
-      "noClient": "No client",
-      "late": "Late changes"
+      "checks": "Invoice checks failing",
+      "noClient": "Counted rows with no partner",
+      "late": "Late changes in closed months"
     },
     "months": {
       "title": "Months",
@@ -4988,7 +4992,7 @@
       "saveHint": "Save keeps these filters under a name.",
       "export": "Export",
       "totals": "Totals for this view",
-      "units": "Units",
+      "units": "Counted rows",
       "revenue": "Revenue",
       "cost": "Cost",
       "profit": "Profit",
@@ -5038,7 +5042,7 @@
       "exclude": "Exclude",
       "include": "Include",
       "byListRule": "Excluded by a list rule — change it in Settings → Finance",
-      "notCountedTitle": "Not counted ({count})",
+      "notCountedTitle": "Excluded ({count})",
       "notCountedNote": "Stored, and out of every figure above.",
       "notYetCountedTitle": "Not yet counted ({count})",
       "notYetCountedNote": "Not fully paid yet. Listed here, and in no figure above until paid.",
@@ -5184,7 +5188,7 @@
       "counted": "Counted",
       "notCounted": "Not counted",
       "excluded": "Excluded",
-      "notPaid": "Not fully paid",
+      "notPaid": "Not fully paid, or cancelled",
       "promoPool": "Promo pool",
       "units": "Rows",
       "revenue": "Revenue",
@@ -5257,7 +5261,7 @@
       "failed": "the held rows",
       "empty": "Nothing is held in this period.",
       "reason": {
-        "no_organisation": "No partner matched",
+        "no_organisation": "No partner matched, counted or not",
         "no_client_id": "No client ID",
         "same_number": "One number under more than one partner"
       },

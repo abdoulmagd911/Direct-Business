@@ -6,7 +6,7 @@ import { DataState } from '@/ui/DataState';
 import { PageHeader } from '@/ui/PageHeader';
 import { Page } from '@/ui/shell/Page';
 import { PartnersList } from './PartnersList';
-import { filtersOf, readFilters } from '../list/filters';
+import { filtersOf, narrows, readFilters } from '../list/filters';
 import { NO_COUNTS, cardDimensionOn, countsFromRows, countsOf, withCounts, type KpiCounts } from '../list/kpi';
 import { SideTabs } from '../list/SideTabs';
 import { readFailure, type ReadFailure } from '../read-failure';
@@ -99,7 +99,8 @@ export async function PartnersListPage({
         ? countsFromRows(answer.rows, answer.total)
         : NO_COUNTS));
   const totals: Record<Side, number | null> = {
-    [side]: answer?.total ?? null,
+    // V723: the tab opens the whole side, so its number is the whole side's — none while a filter narrows the list
+    [side]: narrows(filters) ? null : (answer?.total ?? null),
     [other]: null,
   } as Record<Side, number | null>;
   return (

@@ -166,7 +166,7 @@ describe('3 · the list shows open tasks; Show done brings the rest back', () =>
     expect(has(html, 'data-task-row="TSK-2026-0101"'), 'the open task is listed').toBe(true);
     expect(has(html, 'data-task-row="TSK-2026-0102"'), 'the done task is put away').toBe(false);
     expect(has(html, 'data-task-row="TSK-2026-0103"'), 'the cancelled task is put away').toBe(false);
-    expect(html).toMatch(/data-task-show-done="off"[^>]*>Show done \(2\)</);
+    expect(html).toMatch(/data-task-show-done="off"[^>]*>Show done and cancelled \(2\)</);
   });
 
   it('the count line still counts the finished tasks', () => {

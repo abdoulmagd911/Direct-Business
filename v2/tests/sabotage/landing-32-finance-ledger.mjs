@@ -196,7 +196,7 @@ export const sabotages = [
   {
     name: 'counted-table-swaps-its-columns',
     breaks: [TABLE],
-    expect: 'what is not counted is split: Excluded · Not fully paid · Promo pool',
+    expect: 'what is not counted is split: Excluded · Not fully paid, or cancelled · Promo pool',
     edits: [
       {
         file: COUNTED,

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { errorKey } from '@/core/db/words';
 import { formatDate } from '@/core/i18n/format';
+import { shownItems } from '@/core/notify/shown';
 import { NOTIFICATION_TABS, type Notification, type NotificationTab } from '@/core/notify/useNotifications';
 import { snoozeForAWeek, snoozeUntilTomorrow, tomorrowDayName, weekOutDay } from '@/modules/my-day/when';
 import { Button } from '../Button';
@@ -40,6 +41,7 @@ export function NotificationsPanel({
   onTabChange,
   items,
   tabUnread,
+  older = 0,
   failed,
   reload,
   markRead,
@@ -50,8 +52,10 @@ export function NotificationsPanel({
   tab: NotificationTab;
   onTabChange: (t: NotificationTab) => void;
   items: Notification[] | null;
-  /** Unread per tab, from the rows the list shows (null until read): each tab says its own number. */
+  /** Unread per tab, counted as the list draws them (null until read): each tab says its own number. */
   tabUnread: (k: NotificationTab) => number | null;
+  /** Unread notices of this tab older than the list holds: said under the list, so the numbers add up (V720). */
+  older?: number;
   failed: boolean;
   reload: () => Promise<void>;
   markRead: (ids?: string[]) => Promise<void>;
@@ -127,64 +131,6 @@ export function NotificationsPanel({
     onOpenChange(false);
     if (ids.length) await act(() => markRead(ids));
   };
-  // Comment notices collapse to one item per record per day: the newest row's line, a count and the latest
-  // comment's preview, one unread dot when any of them is unread; mark-read and snooze take them all together.
-  const previewOf = (n: Notification) =>
-    typeof n.label_args?.preview === 'string' ? (n.label_args.preview as string) : null;
-  type Shown = {
-    key: string;
-    ids: string[];
-    unreadIds: string[];
-    newest: Notification;
-    count: number;
-    preview: string | null;
-    unread: boolean;
-  };
-  const collapse = (rows: Notification[]): Shown[] => {
-    const out: Shown[] = [];
-    const byKey = new Map<string, Shown>();
-    for (const n of rows) {
-      if (n.kind !== 'commented' || !n.entity || !n.entity_id) {
-        out.push({
-          key: n.id,
-          ids: [n.id],
-          unreadIds: n.read_at ? [] : [n.id],
-          newest: n,
-          count: 1,
-          preview: null,
-          unread: !n.read_at,
-        });
-        continue;
-      }
-      const key = `commented:${n.entity}:${n.entity_id}:${riyadhDay(new Date(n.created_at))}`;
-      const g = byKey.get(key);
-      if (!g) {
-        const s: Shown = {
-          key,
-          ids: [n.id],
-          unreadIds: n.read_at ? [] : [n.id],
-          newest: n,
-          count: 1,
-          preview: previewOf(n),
-          unread: !n.read_at,
-        };
-        byKey.set(key, s);
-        out.push(s);
-      } else {
-        g.ids.push(n.id);
-        if (!n.read_at) {
-          g.unreadIds.push(n.id);
-          g.unread = true;
-        }
-        g.count += 1;
-        if (n.created_at > g.newest.created_at) {
-          g.newest = n;
-          g.preview = previewOf(n);
-        }
-      }
-    }
-    return out;
-  };
   // the current time, as the panel opens: the day groups and the snooze days come from it. Before, this was the
   // session's last_seen_at — frozen at page load — so a page left open past midnight grouped today's notices under
   // yesterday and snoozed until the wrong tomorrow (F237).
@@ -193,9 +139,9 @@ export function NotificationsPanel({
   const groups = (['today', 'yesterday', 'earlier'] as const)
     .map((g) => ({
       key: g,
-      rows: (items ?? []).filter((n) => groupOf(n.created_at, now) === g),
+      items: shownItems((items ?? []).filter((n) => groupOf(n.created_at, now) === g)),
     }))
-    .map((g) => ({ ...g, unread: g.rows.filter((n) => !n.read_at).length }));
+    .map((g) => ({ ...g, unread: g.items.filter((s) => s.unread).length }));
   const unreadShown = (items ?? []).filter((n) => !n.read_at).map((n) => n.id);
   const unreadHere = unreadShown.length > 0;
 
@@ -254,7 +200,7 @@ export function NotificationsPanel({
                 <DataState kind="empty" what={t('notifications.title')} message={t('notifications.none')} />
               ) : (
                 groups
-                  .filter((g) => g.rows.length)
+                  .filter((g) => g.items.length)
                   .map((g) => (
                     <section key={g.key} className="mb-2" data-notifications-group={g.key}>
                       <h3
@@ -269,7 +215,7 @@ export function NotificationsPanel({
                         ) : null}
                       </h3>
                       <ul className="flex flex-col">
-                        {collapse(g.rows).map((s) => {
+                        {g.items.map((s) => {
                           const n = s.newest;
                           const href = hrefOf(n);
                           const line = wordsOf(n, now);
@@ -375,6 +321,11 @@ export function NotificationsPanel({
                     </section>
                   ))
               )}
+              {!failed && items !== null && older > 0 ? (
+                <p className="px-3 pb-3 pt-1 text-xs text-muted" data-notifications-older>
+                  {t('notifications.older', { count: older })}
+                </p>
+              ) : null}
             </div>
           </RD.Content>
         </RD.Portal>
