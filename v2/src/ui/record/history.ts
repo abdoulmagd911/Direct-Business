@@ -15,12 +15,12 @@ export type HistoryRow = {
   /** The record's changes in this request (record_history: one; activity: several). */
   changes: { entity?: string; id?: string; action: string; fields: string[]; before?: unknown; after?: unknown }[];
   /**
-   * Landing 69 (F-21), the whole log only: the record whose page shows the request's first change — the organisation
+   * Landing 69 (F-21): the record whose page shows the request's first change — the organisation
    * a contact belongs to, the task a comment is on. Null when the change opens itself, or has no such record.
    */
   home?: { entity: string; id: string } | null;
   /**
-   * Landing 69 (F-22), the whole log only: the names of the records its changed fields point at, by id — a side's
+   * Landing 69 (F-22): the names of the records its changed fields point at, by id — a side's
    * tier, a contact's role, a task's organisation. An id with no name here is one the reader may not see.
    */
   names?: Record<string, { en: string | null; ar: string | null }> | null;
@@ -44,6 +44,10 @@ export type RecordChange = {
   undo_of: string | null;
   /** Which kind of record the change is to: the record itself, or a task's helper, or the reader's follow-up (B). */
   entity?: string;
+  /** Landing 82 (V733): the changed row, the record it lives on, and the names its changed fields point at. */
+  id?: string;
+  home?: HistoryRow['home'];
+  names?: HistoryRow['names'];
 };
 
 /** api.record_history's flat changes → one HistoryRow per request (newest first), the shape api.activity already has. */
@@ -70,11 +74,15 @@ export function historyRows(
           undone: c.undone,
           undo_of: c.undo_of,
           changes: [],
+          // a row with no home of its own (a follow-up) is shown on this record's page
+          home: c.home ?? { entity, id },
+          names: {},
         })
         .get(c.request_id)!;
+    row.names = { ...row.names, ...c.names };
     row.changes.push({
       entity: c.entity ?? entity,
-      id,
+      id: c.id ?? id,
       action: c.action,
       fields: c.fields ?? [],
       before: c.before,

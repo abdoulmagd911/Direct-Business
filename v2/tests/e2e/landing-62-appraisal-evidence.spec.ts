@@ -110,7 +110,7 @@ test('a member reads their evidence for the cycle, their manager reads it too, a
   await hydrated(cp);
   await cp.goto(`/appraisal?person=${owner.id}`);
   await hydrated(cp);
-  await expect(cp.getByText('You do not have access to Appraisal'), 'a colleague is refused').toBeVisible();
+  await expect(cp.getByText("You do not have access to this person's appraisal"), 'a colleague is refused').toBeVisible();
   await expect(cp.locator('[data-appraisal-achievements]')).toHaveCount(0);
   await c.close();
 });
