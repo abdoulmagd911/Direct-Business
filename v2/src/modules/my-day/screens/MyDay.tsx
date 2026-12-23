@@ -280,7 +280,7 @@ export function MyDay({ data }: { data: MyDayData }) {
                           .join(' · ')}
                       </span>
                     </span>
-                    <span className="flex flex-wrap gap-1.5">
+                    <span className="flex w-full flex-wrap gap-1.5 sm:w-auto">
                       <AskMarks ask={a} locale={locale} />
                     </span>
                   </li>
@@ -372,7 +372,7 @@ export function MyDay({ data }: { data: MyDayData }) {
                           .join(' · ')}
                       </span>
                     </span>
-                    <span className="flex flex-wrap gap-1.5">
+                    <span className="flex w-full flex-wrap gap-1.5 sm:w-auto">
                       <AskMarks ask={a} locale={locale} />
                     </span>
                   </li>

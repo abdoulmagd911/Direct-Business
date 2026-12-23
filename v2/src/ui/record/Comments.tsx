@@ -7,6 +7,7 @@ import { command } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
 import { recordFileDownloadUrl } from '@/core/files/download-url';
 import { formatDate } from '@/core/i18n/format';
+import { riyadhDay } from '@/core/notify/shown';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { Confirm } from '@/ui/Confirm';
@@ -190,6 +191,7 @@ export function Comments({
   // V761: what is asked for (the list's first until another is picked) and the day it is wanted by
   const [askKind, setAskKind] = useState<string | undefined>();
   const [answerBy, setAnswerBy] = useState<string | undefined>();
+  const [byError, setByError] = useState<string | undefined>();
   const [answerYes, setAnswerYes] = useState<boolean | null>(null);
   const [askError, setAskError] = useState<string | undefined>();
   const [answering, setAnswering] = useState<string | null>(null);
@@ -376,6 +378,10 @@ export function Comments({
     const problem = check(text, t('record.comments.bodyRequired'));
     if (problem) return setError(problem);
     if (mode === 'ask' && !askedTo) return setAskError(t('record.comments.askedToRequired'));
+    if (mode === 'ask' && answerBy) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(answerBy)) return setByError(t('record.comments.answerByNotADay'));
+      if (answerBy < riyadhDay(new Date())) return setByError(t('record.comments.answerByPast'));
+    }
     setBusy('add');
     const body = text.trim();
     const asked = mode === 'ask' ? (askedTo ?? null) : null;
@@ -918,18 +924,27 @@ export function Comments({
                   )}
                 </Field>
               ) : null}
-              <Field label={t('record.comments.answerBy')}>
+              <Field label={t('record.comments.answerBy')} error={byError}>
                 {(p) => (
                   <DatePicker
                     id={p.id}
                     describedBy={p['aria-describedby']}
                     value={answerBy}
-                    onChange={(v) => setAnswerBy(v ?? undefined)}
+                    invalid={p['aria-invalid']}
+                    min={riyadhDay(new Date())}
+                    onChange={(v) => {
+                      setByError(undefined);
+                      setAnswerBy(v);
+                    }}
                     chips="due"
+                    testId="ask"
                     name="answer-by"
                   />
                 )}
               </Field>
+              <p className="text-sm text-muted sm:col-span-2" data-ask-seen>
+                {t('record.comments.askSeen')}
+              </p>
             </div>
           ) : null}
           <Field label={t('record.comments.write')} error={editing ? undefined : error}>
