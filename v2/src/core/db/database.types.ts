@@ -517,6 +517,7 @@ export type Database = {
       match_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       me: { Args: Record<PropertyKey, never>; Returns: Json };
       my_day: { Args: { p_limit?: number; p_offset?: number; p_scope?: string; p_since?: string }; Returns: Json };
+      my_day_view_set: { Args: { p_view: string }; Returns: Json };
       my_devices: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -755,6 +756,7 @@ export type Database = {
       task_nudge_later: { Args: { p_id: string }; Returns: Json };
       task_ref_add: { Args: { p_system: string; p_task: string; p_value: string }; Returns: Json };
       task_refs_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      task_reopen: { Args: { p_id: string }; Returns: Json };
       task_star: { Args: { p_id: string; p_starred: boolean }; Returns: Json };
       task_status_set: {
         Args: { p_close_items?: boolean; p_happened_on?: string; p_id: string; p_reason?: string; p_status: string };

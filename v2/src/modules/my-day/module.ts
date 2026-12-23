@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
 
 // My day (V9): the person's own page. Levels: TECH-SPEC §8.
@@ -62,6 +63,17 @@ export default defineModule({
       owners: 'person_id',
       visible: 'core.reminder_visible',
       ruleOnly: true,
+    },
+  ],
+  settings: [
+    {
+      // Landing 68 (B2): how "The rest of today" opens for someone who has not chosen for themselves — by kind (the
+      // boards) or by priority (the four boxes, V661). A person's own choice, kept on their profile, wins over it.
+      key: 'my_day.rest_view',
+      group: 'settings.work',
+      label: 'setting.my_day.rest_view',
+      schema: z.enum(['kind', 'priority']),
+      default: 'kind',
     },
   ],
 });

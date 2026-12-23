@@ -336,8 +336,13 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
                       {t('actions.move')}
                     </MenuItem>
                   ) : null}
-                  {full && a.needs_owner ? (
-                    <MenuItem onSelect={() => setAssigning(true)}>{t('actions.assign')}</MenuItem>
+                  {/* Landing 68 (B11): Assign is offered on every achievement to whoever the database lets assign one
+                      (Full on KPIs) — before, only on an achievement that had nobody, so one given to the wrong
+                      person could not be moved from the screen */}
+                  {full ? (
+                    <MenuItem onSelect={() => setAssigning(true)} data-achievement-assign>
+                      {t('actions.assign')}
+                    </MenuItem>
                   ) : null}
                   <MenuItem icon={<Trash2 />} onSelect={() => setRemoving(true)}>
                     {t('actions.remove')}
@@ -795,14 +800,17 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
           </Button>
         }
       >
-        <Field label={t('fields.owner')}>
+        <Field label={t('fields.responsible')}>
           {(p) => (
             <Select
               id={p.id}
-              aria-label={t('fields.owner')}
+              aria-label={t('fields.responsible')}
               value={newOwner}
               placeholder={t('actions.choose')}
-              options={(org?.people ?? []).map((x) => ({ value: x.id, label: nameOf(x, locale) }))}
+              // whoever holds it now is not offered: assigning it to them would change nothing
+              options={(org?.people ?? [])
+                .filter((x) => x.id !== a.owner_id)
+                .map((x) => ({ value: x.id, label: nameOf(x, locale) }))}
               onValueChange={setNewOwner}
             />
           )}

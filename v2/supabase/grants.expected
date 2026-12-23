@@ -209,6 +209,7 @@ function api.match_pin_set(p_invoice uuid, p_partner uuid, p_kind text, p_reason
 function api.match_queue() execute authenticated
 function api.me() execute authenticated
 function api.my_day(p_scope text, p_limit integer, p_offset integer, p_since timestamp with time zone) execute authenticated
+function api.my_day_view_set(p_view text) execute authenticated
 function api.my_devices() execute authenticated
 function api.my_follow_ups(p_entity text, p_id uuid) execute authenticated
 function api.my_note(p_id uuid) execute authenticated
@@ -334,6 +335,7 @@ function api.task_nudge_dismiss(p_id uuid, p_dismissed boolean) execute authenti
 function api.task_nudge_later(p_id uuid) execute authenticated
 function api.task_ref_add(p_task uuid, p_system text, p_value text) execute authenticated
 function api.task_refs_remove(p_ids uuid[], p_reason text) execute authenticated
+function api.task_reopen(p_id uuid) execute authenticated
 function api.task_star(p_id uuid, p_starred boolean) execute authenticated
 function api.task_status_set(p_id uuid, p_status text, p_happened_on date, p_reason text, p_close_items boolean) execute authenticated
 function api.task_template_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
@@ -578,6 +580,7 @@ function finance.tenders(p_partner uuid) execute authenticated
 function finance.unified_ledger(p_from date, p_to date, p_partner uuid, p_client_id text, p_kind text, p_code text, p_project text) execute authenticated
 function my.from_note_of(p_entity text, p_id uuid) execute authenticated
 function my.my_day(p_scope text, p_limit integer, p_offset integer, p_since timestamp with time zone) execute authenticated
+function my.my_day_view_set(p_view text) execute authenticated
 function my.my_follow_ups(p_entity text, p_id uuid) execute authenticated
 function my.my_notes_by_kind(p_scope text, p_kind text, p_limit integer, p_offset integer) execute authenticated
 function my.my_notes_remove(p_ids uuid[], p_reason text, p_delete_reminders boolean) execute authenticated
@@ -735,6 +738,7 @@ function work.task_nudge_dismiss(p_id uuid, p_dismissed boolean) execute authent
 function work.task_nudge_later(p_id uuid) execute authenticated
 function work.task_ref_add(p_task uuid, p_system text, p_value text) execute authenticated
 function work.task_refs_remove(p_ids uuid[], p_reason text) execute authenticated
+function work.task_reopen(p_id uuid) execute authenticated
 function work.task_star(p_id uuid, p_starred boolean) execute authenticated
 function work.task_status_set(p_id uuid, p_status text, p_happened_on date, p_reason text, p_close_items boolean) execute authenticated
 function work.task_template_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated

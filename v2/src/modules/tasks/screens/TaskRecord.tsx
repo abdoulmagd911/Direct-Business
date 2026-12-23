@@ -20,7 +20,6 @@ import { Field } from '@/ui/Field';
 import { Input, Textarea } from '@/ui/Input';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { Select } from '@/ui/Select';
-import type { ListEntry } from '@/modules/partners/types';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ActivityTimeline } from '@/ui/record/ActivityTimeline';
 import { OpenAskChips, RecordHeaderCounts } from '@/ui/record/Comments';
@@ -33,7 +32,16 @@ import { RailField, RailSection } from '@/ui/record/Rail';
 import { RecordPage } from '@/ui/record/RecordPage';
 import { navStartedTo } from '@/ui/shell/nav-pending';
 import type { TaskLookups } from '../load';
-import { STATUS_TONE, TITLE_MAX, achievementStrip, dueState, riyadhDay, statusView, taskIsTestOwned } from '../rules';
+import {
+  STATUS_TONE,
+  TITLE_MAX,
+  achievementStrip,
+  dueState,
+  riyadhDay,
+  statusView,
+  taskIsTestOwned,
+  whereChanges,
+} from '../rules';
 import type { TaskComments as Comments, TaskDetail } from '../types';
 import { Checklist } from './Checklist';
 import { Delegate } from './Delegate';
@@ -638,25 +646,58 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
         ) : null}
         {tab === 'items' ? <Checklist task={task} personName={names.person} locale={names.locale} /> : null}
       </RecordPage>
-      <EditTask open={editing} onOpenChange={setEditing} task={task} priorities={lookups.priorities} />
+      <EditTask
+        open={editing}
+        onOpenChange={setEditing}
+        task={task}
+        lookups={lookups}
+        mayHelp={mayHelp}
+        mayPlace={mayPlace}
+        // Hand over has its own box (a reason is required, Landing 33): Edit closes and that box opens
+        onHandOver={
+          mayAssign
+            ? () => {
+                setEditing(false);
+                setDelegating(true);
+              }
+            : undefined
+        }
+      />
       <Escalate open={escalating} onOpenChange={setEscalating} task={task} org={lookups.org} />
       <Delegate open={delegating} onOpenChange={setDelegating} task={task} org={lookups.org} />
     </>
   );
 }
 
-/** Edit the task's own words and days (api.task_update, checked against the version it was opened at). */
+/** What Edit needs beside the task: the names it offers, and what this reader may do with the task's people. */
+type EditProps = {
+  task: TaskDetail;
+  lookups: TaskLookups;
+  /** May change the helpers (whoever may edit an open task). */
+  mayHelp: boolean;
+  /** May name a Responsible on a task that has none (`tasks.assign`). */
+  mayPlace: boolean;
+  /** Opens Hand over; absent when this reader may not hand the task over. */
+  onHandOver?: () => void;
+};
+
+/**
+ * Edit the task (api.task_update, checked against the version it was opened at).
+ * Landing 68 (B8): Edit offered Title, Due, Notes and Priority only — the partner, the project, the Responsible and
+ * the helpers could be read on the page and changed nowhere in Edit (the partner and the project nowhere at all).
+ * Now Edit holds all of them: the partner and the project are saved with the form; the Responsible and the helpers
+ * are the page's own controls (Hand over with its reason, the helpers list), each saved the moment it is used, as on
+ * the page.
+ */
 function EditTask({
   open,
   onOpenChange,
-  task,
-  priorities,
-}: {
+  ...rest
+}: EditProps & {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  task: TaskDetail;
-  priorities: ListEntry[];
 }) {
+  const { task } = rest;
   const t = useTranslations();
   return (
     <Dialog
@@ -668,15 +709,31 @@ function EditTask({
       // phone-actions test (and a user closing a clean edit) relies on. Clearing the due date is done
       // by the dialog's own Clear button next to the field, not by the browser picker's Clear.
     >
-      {open ? <EditForm task={task} priorities={priorities} onClose={() => onOpenChange(false)} /> : null}
+      {open ? <TaskEditForm {...rest} onClose={() => onOpenChange(false)} /> : null}
     </Dialog>
   );
 }
 
-function EditForm({ task, priorities, onClose }: { task: TaskDetail; priorities: ListEntry[]; onClose: () => void }) {
+/** The form itself (exported for its test): everything Edit holds, saved by one Save but for the people. */
+export function TaskEditForm({
+  task,
+  lookups,
+  mayHelp,
+  mayPlace,
+  onHandOver,
+  onClose,
+}: EditProps & { onClose: () => void }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const words = useCommandWords();
+  const { priorities, partners, projects } = lookups;
+  const people = lookups.org?.people ?? [];
+  const names = useNames(lookups.org, partners, projects);
+  const pick = (x: { name_en: string; name_ar: string | null }) =>
+    locale === 'ar' && x.name_ar ? x.name_ar : x.name_en;
+  // a task's own partner or project is always offered, by its name, even when this reader's lists do not hold it
+  const partnerOptions = partners.some((p) => p.id === task.partner_id) || !task.partner_id ? partners : null;
+  const projectOptions = projects.some((p) => p.id === task.project_id) || !task.project_id ? projects : null;
   const stored = {
     title: task.title,
     due_on: task.due_on ?? '',
@@ -684,6 +741,9 @@ function EditForm({ task, priorities, onClose }: { task: TaskDetail; priorities:
     // FIX-05 (F-B1-06): the priority is editable here — before, the dialog had no Priority field, so a stored
     // priority could not be seen or changed on the record. '' is no priority; task_update clears it (list_id '').
     priority: task.priority ?? '',
+    // Landing 68 (B8): where the task belongs — '' is internal work (no partner) and no project
+    partner: task.partner_id ?? '',
+    project: task.project_id ?? '',
   };
   const [f, setF] = useState(stored);
   const [version] = useState(task.version);
@@ -701,6 +761,7 @@ function EditForm({ task, priorities, onClose }: { task: TaskDetail; priorities:
     if (f.due_on !== stored.due_on) changes.due_on = f.due_on || null;
     if (f.notes !== stored.notes && f.notes.trim() !== stored.notes.trim()) changes.notes = f.notes.trim() || null;
     if (f.priority !== stored.priority) changes.priority = f.priority;
+    Object.assign(changes, whereChanges(stored, f));
     if (!Object.keys(changes).length) return onClose();
     setBusy(true);
     await command(
@@ -725,6 +786,29 @@ function EditForm({ task, priorities, onClose }: { task: TaskDetail; priorities:
       <Field label={t('pages.tasks.fields.title')} error={error}>
         {(p) => <Input {...p} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} name="title" />}
       </Field>
+      {/* the Responsible: Hand over is its own box, with its required reason (Landing 33); a task with nobody
+          yet is given one here by whoever gives work */}
+      <Field label={t('pages.tasks.fields.responsible')}>
+        {(p) =>
+          mayPlace ? (
+            <OwnerPicker task={task} people={people} locale={names.locale} />
+          ) : (
+            <span id={p.id} className="flex flex-wrap items-center gap-2" data-edit-responsible>
+              <span>{names.person(task.owner_id)}</span>
+              {onHandOver ? (
+                <Button size="sm" onClick={onHandOver} data-edit-hand-over>
+                  {t('pages.tasks.edit.handOver')}
+                </Button>
+              ) : null}
+            </span>
+          )
+        }
+      </Field>
+      {mayHelp ? (
+        <Field label={t('pages.tasks.fields.helpers')}>
+          {() => <HelpersField task={task} people={people} locale={names.locale} />}
+        </Field>
+      ) : null}
       <Field label={t('pages.tasks.fields.due')}>
         {(p) => (
           <DatePicker
@@ -738,6 +822,44 @@ function EditForm({ task, priorities, onClose }: { task: TaskDetail; priorities:
           />
         )}
       </Field>
+      {partnerOptions ? (
+        <Field label={t('pages.tasks.fields.client')}>
+          {(p) => (
+            <Select
+              id={p.id}
+              value={f.partner || '__none'}
+              // a partner of its own choosing takes the task off its project, as in Add task (V194)
+              onValueChange={(v) => setF({ ...f, partner: v === '__none' ? '' : v, project: '' })}
+              options={[
+                { value: '__none', label: t('pages.tasks.add.internal') },
+                ...partnerOptions.map((x) => ({ value: x.id, label: pick(x) })),
+              ]}
+            />
+          )}
+        </Field>
+      ) : null}
+      {projectOptions && (projectOptions.length || task.project_id) ? (
+        <Field label={t('pages.tasks.fields.project')}>
+          {(p) => (
+            <Select
+              id={p.id}
+              value={f.project || '__none'}
+              // a project brings its own partner (V194): the partner box follows it
+              onValueChange={(v) =>
+                setF({
+                  ...f,
+                  project: v === '__none' ? '' : v,
+                  partner: v === '__none' ? f.partner : '',
+                })
+              }
+              options={[
+                { value: '__none', label: t('common.none') },
+                ...projectOptions.map((x) => ({ value: x.id, label: `${x.number} · ${pick(x)}` })),
+              ]}
+            />
+          )}
+        </Field>
+      ) : null}
       <Field label={t('pages.tasks.fields.notes')}>
         {(p) => (
           <Textarea

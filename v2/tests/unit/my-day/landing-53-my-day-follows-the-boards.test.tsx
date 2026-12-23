@@ -191,14 +191,18 @@ describe("Today's three as the board draws it", () => {
     expect(text('[data-three-row="TSK-001"] [data-row-kind]')).toBe('اجتماع');
   });
 
-  it('keeps a task finished today in its place, ticked, with nothing to press; an open row keeps its controls', async () => {
+  it('keeps a task finished today in its place, ticked — its tick unticks it, its star is a mark; an open row keeps its controls', async () => {
     await draw();
     expect(all('[data-three-group="important"] [data-three-row]').map((r) => r.getAttribute('data-three-row'))).toEqual(
       ['TSK-001', 'TSK-002', 'TSK-003'],
     );
     const done = one('[data-three-row="TSK-001"]')!;
     expect(done.hasAttribute('data-row-done')).toBe(true);
-    expect(done.querySelector('button'), 'a done row has no button: neither a tick nor a star to press').toBeNull();
+    // Landing 68 (B1): the tick of a done row is the one thing to press — it unticks; the star is still only a mark
+    expect(
+      [...done.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')),
+      'a done row has one button, its untick, and no star to press',
+    ).toEqual(['Mark “Made-up task 1” not done']);
     expect(done.querySelector('[data-today-open]')?.className).toContain('line-through');
     const open = one('[data-three-row="TSK-002"]')!;
     expect(open.hasAttribute('data-row-done')).toBe(false);
@@ -346,12 +350,22 @@ describe('one switch turns the rest of today to the four boxes and back', () => 
     expect(one('[data-today-views]')).toBeNull();
   });
 
-  it('remembers the choice in this browser', async () => {
+  // Landing 68 (B2): the choice is the person's, kept on their profile — the browser holds it only while that save
+  // has not finished (the whole rule: tests/unit/my-day/landing-68-…)
+  it('keeps a choice whose save has not finished in this browser, and opens on it again', async () => {
+    const { rpc } = await import('@/core/db/rpc');
+    vi.mocked(rpc).mockImplementation(async (name: string) => {
+      if (name === 'my_day_view_set') throw new Error('made up: no connection');
+      return name === 'my_streak' ? { days: 6, today_done: 7, target: 3 } : [];
+    });
     await draw();
     await press('[data-rest-view-option="priority"]');
     act(() => root?.unmount());
     document.body.innerHTML = '';
     await draw();
     expect(one('[data-today-block]')?.getAttribute('data-rest-view')).toBe('priority');
+    vi.mocked(rpc).mockImplementation(async (name: string) =>
+      name === 'my_streak' ? { days: 6, today_done: 7, target: 3 } : [],
+    );
   });
 });

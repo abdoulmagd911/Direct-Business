@@ -415,3 +415,9 @@ export function restByKind<R extends { about: unknown }>(tasks: TodayTask[], rem
 /** How a block is grouped on My day: by kind (the boards' default) or by priority — the four boxes of V661. */
 export const REST_VIEWS = ['kind', 'priority'] as const;
 export type RestView = (typeof REST_VIEWS)[number];
+
+/**
+ * How "The rest of today" opens (Landing 68, B2): what the database says for this person — their own choice, else the
+ * workspace's setting `my_day.rest_view` (`api.my_day`'s `rest_view`). An answer that says nothing reads by kind.
+ */
+export const restViewOf = (said: unknown): RestView => REST_VIEWS.find((v) => v === said) ?? 'kind';

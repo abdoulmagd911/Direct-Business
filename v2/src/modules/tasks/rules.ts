@@ -535,6 +535,27 @@ export function quickAddValues(
   return { values };
 }
 
+// ---------------------------------------------------------------- Edit: where the task belongs (Landing 68, B8)
+
+/**
+ * What Edit sends api.task_update when the partner or the project was changed ('' is none). Only what changed is
+ * sent. A project brings its own partner, so the partner is then left to the database (V194); a partner picked by
+ * hand takes the task off its project; and the kind of work follows — work with a partner or a project is client
+ * work, work with neither is internal (the table's own rule, so the database never has to refuse the save).
+ */
+export function whereChanges(
+  stored: { partner: string; project: string },
+  now: { partner: string; project: string },
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (now.project !== stored.project) out.project_id = now.project;
+  // a project names the partner itself; without one the partner box is what counts
+  if (!now.project && now.partner !== stored.partner) out.partner_id = now.partner;
+  if (!now.project && stored.project && now.partner === stored.partner && !now.partner) out.partner_id = '';
+  if (Object.keys(out).length) out.work_type = now.project || now.partner ? 'client' : 'internal';
+  return out;
+}
+
 // ---------------------------------------------------------------- Escalate (V401)
 
 /** Whom a task is escalated to: someone else who can be given work (V465) — never me, never the admin or test account. */

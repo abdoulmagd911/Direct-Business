@@ -57,14 +57,15 @@ export function SavedViewsBar({
     has: (k) => t.has(k),
     failed: (k, d) => t(k, { detail: d }),
   };
-  const { views, failed, reload, save, setDefault, remove } = useSavedViews(page, words);
+  const { views, read, failed, reload, save, setDefault, remove } = useSavedViews(page, words);
   const opened = useRef(false);
   useEffect(() => {
-    const d = views?.find((v) => v.default);
-    if (!onDefault || opened.current || !views) return;
+    const d = views.find((v) => v.default);
+    // the default is known only once the saved views have been read (the page's own views are there from the start)
+    if (!onDefault || opened.current || !read) return;
     opened.current = true;
     if (d) onDefault({ key: d.id, query: d.query });
-  }, [views, onDefault]);
+  }, [views, read, onDefault]);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
   const [shared, setShared] = useState(false);
@@ -76,7 +77,7 @@ export function SavedViewsBar({
   // the box and Save waits — before, the only word was a refusal toast that vanished while the dialog stayed open.
   const nameTaken = (typed: string, except?: string) => {
     const k = typed.trim().toLowerCase();
-    return !!k && (views ?? []).some((v) => v.mine && v.id !== except && v.name.trim().toLowerCase() === k);
+    return !!k && views.some((v) => v.mine && v.id !== except && v.name.trim().toLowerCase() === k);
   };
   const takenWord = t('errors.view.name_taken');
   const submitRename = async () => {
@@ -127,7 +128,7 @@ export function SavedViewsBar({
           {f.label}
         </button>
       ))}
-      {(views ?? []).map((v) => (
+      {views.map((v) => (
         <span key={v.id} className="inline-flex items-center" data-saved-view={v.id}>
           <button
             type="button"

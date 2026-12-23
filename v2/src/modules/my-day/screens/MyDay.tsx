@@ -15,7 +15,7 @@ import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Tabs } from '@/ui/Tabs';
 import { entityRoute } from '@/ui/entity-route';
-import { BLOCK_ROWS, todaysThree } from '../logic';
+import { BLOCK_ROWS, restViewOf, todaysThree } from '../logic';
 import { CAPTURE_KINDS, openQuickCapture, type CaptureKind } from '../quick-capture';
 import { markReminderDone } from '../reminder-done';
 import { laterReminders } from '../today-reminders';
@@ -170,6 +170,8 @@ export function MyDay({ data }: { data: MyDayData }) {
       {/* Landing 34: the banner, then Today's three, then the rest — on Me, for everyone who has a My day, tasks or none */}
       {scope === 'me' ? <TodaysThree three={three} statuses={data.statuses} /> : null}
       {/* Landing 53 (the boards): the rest of today sits right under the three, grouped by kind; the four boxes are its other view */}
+      {/* Landing 68 (B2): it opens the way this person chose — by kind or by priority (the four boxes) — else the
+          way the workspace's setting says; the database answers which (`rest_view`) */}
       {scope === 'me' ? (
         <TodayBlock
           tasks={belowThree}
@@ -178,7 +180,8 @@ export function MyDay({ data }: { data: MyDayData }) {
           carried={answer.carried_over?.length ?? 0}
           pending={answer.reminders}
           due={data.due}
-          initialView="kind"
+          initialView={restViewOf(answer.rest_view)}
+          switchable
         />
       ) : null}
       {/* the manager's view of the team's streaks; nothing at all for someone who manages nobody */}

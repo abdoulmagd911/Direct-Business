@@ -9,7 +9,6 @@ import { StatusChip } from '@/ui/Chip';
 import { Confirm } from '@/ui/Confirm';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { ReasonDialog } from '@/ui/ReasonDialog';
-import { cn } from '@/ui/cn';
 import { STATUS_TONE, planMove, statusMoves, statusView, type Move } from '../rules';
 import type { TaskRow, TaskStatus } from '../types';
 import { useCommandWords } from './words';
@@ -170,23 +169,68 @@ export const statusName = (s: Pick<TaskStatus, 'name_en' | 'name_ar'>, locale: s
  * The round tick on a list row (My day's Today block and the Tasks list): a short "Mark done?" box with Done and Cancel,
  * Done focused so Enter confirms (the owner's pop-up, OQ-60, V641); then the move, asking about open items if there are
  * any, and the Undo toast. A checklist item's own tick stays one tap.
+ *
+ * Landing 68 (B1): a DONE task's tick is a control too — it unticks. Before, once the toast's Undo had gone the tick
+ * was a picture, and a task ticked by mistake on My day could not be put back from there. The untick asks first, then
+ * the database puts the task back in the status it held before it was finished (`api.task_reopen`), with Undo. A
+ * cancelled task's mark stays a picture: it carries a reason and is brought back from its own page.
  */
 export function DoneTick({ task, statuses, title }: { task: Task; statuses: TaskStatus[]; title: string }) {
   const t = useTranslations();
+  const words = useCommandWords();
   const move = useStatusMove(task, statuses);
   const [asking, setAsking] = useState(false);
+  const [unticking, setUnticking] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const closed = task.meaning === 'done' || task.meaning === 'cancelled';
+  const reopen = async () => {
+    setReopening(true);
+    await command(
+      words(t('pages.tasks.reopen.done', { title: clip(task.title), number: task.number })),
+      () => rpc('task_reopen', { p_id: task.id }) as Promise<{ request_id?: string | null }>,
+    );
+    setReopening(false);
+  };
+  if (task.meaning === 'done') {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setUnticking(true)}
+          disabled={reopening}
+          aria-label={t('pages.tasks.reopen.label', { title })}
+          aria-pressed="true"
+          data-undone-tick
+          className="group relative z-10 -mx-2.5 -mb-2.5 -mt-2 inline-grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-50"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-6 place-items-center rounded-full border border-success bg-success-soft text-success group-hover:border-border-strong group-hover:bg-raised group-hover:text-muted"
+          >
+            <Check className="size-3.5" />
+          </span>
+        </button>
+        <Confirm
+          open={unticking}
+          onOpenChange={setUnticking}
+          title={t('pages.tasks.reopen.ask')}
+          body={title}
+          cancelLabel={t('common.cancel')}
+          confirmLabel={t('pages.tasks.reopen.confirm')}
+          destructive={false}
+          focus="confirm"
+          busy={reopening}
+          onConfirm={() => reopen()}
+        />
+      </>
+    );
+  }
   if (!move.markDone || closed) {
     return (
       <span
         aria-hidden="true"
-        className={cn(
-          'mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-full border border-border-strong',
-          task.meaning === 'done' && 'border-success bg-success-soft text-success',
-        )}
-      >
-        {task.meaning === 'done' ? <Check className="size-3.5" /> : null}
-      </span>
+        className="mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-full border border-border-strong"
+      />
     );
   }
   return (

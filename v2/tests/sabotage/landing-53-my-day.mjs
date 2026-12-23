@@ -65,7 +65,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/MyDay.tsx',
-        find: 'initialView="kind"',
+        find: 'initialView={restViewOf(answer.rest_view)}',
         replace: 'initialView="priority"',
       },
     ],
@@ -139,7 +139,7 @@ export const sabotages = [
     // the choice is not kept
     name: 'l53-the-view-choice-is-forgotten',
     breaks: [SCREEN],
-    expect: 'remembers the choice in this browser',
+    expect: 'keeps a choice whose save has not finished in this browser',
     edits: [
       {
         file: 'src/core/prefs/rest-view.ts',
