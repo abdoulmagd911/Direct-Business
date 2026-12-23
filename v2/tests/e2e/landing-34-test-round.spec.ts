@@ -25,6 +25,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { blocksSettled, openFinanceTab } from './support/finance-blocks';
 import {
+  clientId,
   DESKTOP,
   PHONE,
   daysAgo,
@@ -587,7 +588,7 @@ test('d · a member sees Finance — the menu, the bar, Ctrl K, by address, on a
         sides: [{ side: 'client', type: 'corporate', owner_id: person.id }],
       },
     });
-    const cid = `9904${Math.floor(Math.random() * 90000 + 10000)}`;
+    const cid = clientId('9904');
     await adminDoor('identifier_add', {
       p_partner: made.id!,
       p_kind: 'payments_client_id',

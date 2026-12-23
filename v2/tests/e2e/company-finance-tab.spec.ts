@@ -9,6 +9,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
+import { clientId } from './support/landing-32';
 import { callAs, makePerson, signIn, sql } from './support/stack';
 
 const hydrated = (page: Page) =>
@@ -17,7 +18,6 @@ const tag = () => Math.random().toString(36).slice(2, 8);
 // today in Riyadh, in the tab's year-to-date period
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
 const ref = () => `TX-C${Math.floor(Math.random() * 900000 + 100000)}`;
-const clientId = () => `88${Math.floor(Math.random() * 90000 + 10000)}`;
 
 type Door = (fn: string, args: Record<string, unknown>) => Promise<{ id?: string }>;
 
@@ -30,7 +30,7 @@ const ledgerReady = (page: Page) =>
 
 /** A partner with a client ID, two manual rows (one costed, one provisional) and two imported rows. */
 async function seedCompany(call: Door, adminId: string) {
-  const cid = clientId();
+  const cid = clientId('88');
   const d = today();
   const p = await call('partner_create', {
     p_partner: { trade_name_en: `Made Up Tab Co ${tag()}`, sides: [{ side: 'client', type: 'corporate' }] },
@@ -96,7 +96,7 @@ async function seedCompany(call: Door, adminId: string) {
 
 /** A partner with one manual row only, fully paid, no expense at all. */
 async function seedCostMissing(call: Door) {
-  const cid = clientId();
+  const cid = clientId('88');
   const d = today();
   const p = await call('partner_create', {
     p_partner: { trade_name_en: `Made Up No Cost Co ${tag()}`, sides: [{ side: 'client', type: 'corporate' }] },

@@ -24,14 +24,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { ensureAchievementPlan } from './support/achievement-plan';
 import { blocksSettled, openFinanceTab } from './support/finance-blocks';
 import { oldMonth } from './support/finance-month';
-import { hydrated, num, signedInAdmin, tag, today, type Door } from './support/landing-32';
+import { clientId, hydrated, num, signedInAdmin, tag, today, type Door } from './support/landing-32';
 import { sql } from './support/stack';
 
 test.describe.configure({ timeout: 240_000 });
 test.beforeAll(ensureAchievementPlan);
 
-/** A made-up client ID: 9935 and five more digits. */
-const clientId = () => `9935${Math.floor(Math.random() * 90000 + 10000)}`;
 /** A made-up transaction number. */
 const ref = () => `TX-R${Math.floor(Math.random() * 900000 + 100000)}`;
 /** The words a block says when its read failed ("… could not be loaded"). */
@@ -131,7 +129,7 @@ test('1 · a Client ID added on the client page shows on Finance, and an invoice
   await page.setViewportSize({ width: 1440, height: 900 });
   const { call } = await signedInAdmin(page);
   const org = await seedClient(call, 'Reflect');
-  const cid = clientId();
+  const cid = clientId('9935');
   const d = today();
   const yearStart = `${d.slice(0, 4)}-01-01`;
   const ym = await oldMonth('e2e_l35_reflection_month');
