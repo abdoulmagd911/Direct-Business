@@ -21,7 +21,11 @@ vi.mock('@/core/auth/me-context', () => ({ useMe: () => ({ levels: { finance: 'f
 vi.mock('@/ui/SavedViewsBar', () => ({ SavedViewsBar: () => <div data-saved-views-stub /> }));
 
 type Block = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; data: unknown };
-const reads: { ledger: Block } = { ledger: { status: 'loading' } };
+const NONE_LEFT = { excluded_units: 0, held_units: 0 };
+const reads: { ledger: Block; left: { excluded_units: number; held_units: number } } = {
+  ledger: { status: 'loading' },
+  left: NONE_LEFT,
+};
 vi.mock('@/modules/finance/use-reads', () => ({
   useFinanceRead: (fn: string) => ({
     block:
@@ -29,7 +33,7 @@ vi.mock('@/modules/finance/use-reads', () => ({
         ? reads.ledger
         : fn === 'finance_payments_as_of'
           ? { status: 'ready', data: { as_of: '2026-11-10' } }
-          : { status: 'ready', data: { excluded_units: 0, held_units: 0 } },
+          : { status: 'ready', data: reads.left },
     retry: () => {},
   }),
 }));
@@ -105,6 +109,7 @@ afterEach(() => {
   root = null;
   document.body.innerHTML = '';
   reads.ledger = { status: 'loading' };
+  reads.left = NONE_LEFT;
 });
 
 const draw = async (data: unknown, over: { locale?: 'en' | 'ar'; hideImported?: boolean } = {}) => {
@@ -181,6 +186,29 @@ describe("a Pending invoice on an organisation's Finance tab", () => {
   it('the Imported switch hides an imported waiting row', async () => {
     await draw(LEDGER, { hideImported: true });
     expect(waiting().map((r) => r.getAttribute('data-partner-finance-waiting-row'))).toEqual(['9903700012']);
+  });
+
+  it('the title counts the rows it lists, and no line repeats them (V721)', async () => {
+    // one document recorded here waits, one imported row waits: the read of what is held says the first again
+    reads.left = { excluded_units: 0, held_units: 1 };
+    await draw(LEDGER);
+    const title = () => document.querySelector('[data-partner-finance-waiting-title]')!.textContent;
+    const said = (k: string) => document.querySelector(`[data-partner-finance-${k}]`)?.textContent ?? null;
+    expect(title()).toBe('Not yet counted (2)');
+    expect(waiting().length).toBe(2);
+    expect([said('held'), said('excluded'), said('unconfirmed'), said('hidden')]).toEqual([null, null, null, null]);
+  });
+
+  it('what the list does not show is said beside it, by its own number (V721)', async () => {
+    // three held here, one of them listed; two excluded, none listed; the imported one hidden by the switch
+    reads.left = { excluded_units: 2, held_units: 3 };
+    await draw(LEDGER, { hideImported: true });
+    const said = (k: string) => document.querySelector(`[data-partner-finance-${k}]`)?.textContent ?? null;
+    expect(document.querySelector('[data-partner-finance-waiting-title]')!.textContent).toBe('Not yet counted (1)');
+    expect(waiting().length).toBe(1);
+    expect(said('held')).toBe('2 rows wait for nothing: cancelled, void or with no amount');
+    expect(said('excluded')).toBe('2 more rows are excluded');
+    expect(said('hidden')).toBe('1 imported row is hidden here');
   });
 
   it('reads in Arabic', async () => {

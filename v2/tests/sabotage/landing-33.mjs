@@ -62,13 +62,13 @@ export const sabotages = [
     edits: [{ file: EXTRAS, find: '        l.hidden ? (', replace: '        l.hidden && false ? (' }],
   },
   {
-    name: 'l33-a-project-link-opens-the-projects-page',
+    name: 'l33-a-project-link-opens-the-list',
     breaks: [THREAD],
-    expect: '> open the record: a partner its page, a project its tasks, a code its view',
+    expect: '> open the record: a partner its page, a project its own, a code its view',
     edits: [
       {
         file: EXTRAS,
-        find: "  if (l.kind === 'project') return `/tasks?project=${l.id}`;",
+        find: "  if (l.kind === 'project') return `/projects/${l.id}`;",
         replace: "  if (l.kind === 'project') return '/projects';",
       },
     ],
@@ -85,6 +85,12 @@ export const sabotages = [
         replace: '    .sort((a, b) => a.text.length - b.text.length);',
       },
     ],
+  },
+  {
+    name: 'l33-a-mention-links-to-nobody',
+    breaks: [THREAD],
+    expect: '> is a link to the person, the longest name first',
+    edits: [{ file: EXTRAS, find: 'href={`/people/${p.id}`} className', replace: 'href="/people" className' }],
   },
   {
     name: 'l33-an-at-sign-inside-a-word-opens-the-picker',
@@ -196,7 +202,7 @@ export const sabotages = [
   {
     name: 'e2e-l33-a-mention-is-not-sent',
     breaks: [BROWSER],
-    expect: 'the mention links to the person',
+    expect: 'the person is told once',
     edits: [
       {
         file: COMMENTS,

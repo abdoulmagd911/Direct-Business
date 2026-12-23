@@ -98,6 +98,25 @@ describe('the cards’ figures come from the list read', () => {
     expect(props.counts).toMatchObject({ quiet: 5, stale: 7 });
   });
 
+  it('a side’s tab says the whole side, and no number while anything narrows the list (V723)', async () => {
+    const tab = async (q: Record<string, string>) =>
+      ((await open(q)) as unknown as { tabs: { props: { totals: Record<string, number | null> } } }).tabs.props.totals;
+    expect(await tab({}), 'the whole side, and nothing for the side not read').toEqual({
+      client: ROWS.length,
+      supplier_partner: null,
+    });
+    expect((await tab({ view: 'made-up-view' })).client, 'a saved view’s name alone narrows nothing').toBe(ROWS.length);
+    const narrowing: Record<string, string>[] = [
+      { q: 'najd' },
+      { status: 'active' },
+      { stale: '1' },
+      { quiet: '1' },
+      { archived: '1' },
+      { key: '1' },
+    ];
+    for (const q of narrowing) expect((await tab(q)).client, JSON.stringify(q)).toBeNull();
+  });
+
   it('past the row cap the figures are still the whole list’s, not the rows on screen', async () => {
     partners = () => ({
       total: 612,

@@ -3,10 +3,10 @@ import { LogOut, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMe } from '@/core/auth/me-context';
-import { THEMES, type Theme } from '@/core/prefs';
+import { type Theme } from '@/core/prefs';
 import { useLanguageChoice } from '@/core/prefs/use-language-choice';
 import { useThemeChoice } from '@/core/prefs/use-theme-choice';
-import { useArabicEnabled } from '@/core/settings/app-flags';
+import { useArabicEnabled, useLook } from '@/core/settings/app-flags';
 import { Avatar } from '../Avatar';
 import { personOf } from '../person';
 import {
@@ -37,6 +37,8 @@ export function ProfileMenu() {
   const me = useMe();
   const person = personOf(me);
   const { theme, choose } = useThemeChoice();
+  // the modes the admin offers; none to pick when the look is the same for everyone (Settings → Look, Landing 80)
+  const look = useLook();
   // Landing 34 (item 11): while Arabic is on (Settings → App), each person picks their language here
   const arabic = useArabicEnabled();
   const language = useLanguageChoice();
@@ -61,17 +63,21 @@ export function ProfileMenu() {
             {t('profileMenu.myProfile')}
           </Link>
         </MenuItem>
-        <MenuSeparator />
-        <MenuLabel>{t('themePicker.title')}</MenuLabel>
-        <MenuRadioGroup value={theme} onValueChange={(v) => void choose(v as Theme)} data-theme-menu>
-          {THEMES.map((k) => (
-            // the menu stays open on a pick, so the change is seen at once and another can be tried
-            <MenuRadioItem key={k} value={k} onSelect={(e) => e.preventDefault()} data-theme-item={k}>
-              <ThemeSwatch theme={k} />
-              {t(`theme.${k}`)}
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
+        {look.may_change !== 'none' ? (
+          <>
+            <MenuSeparator />
+            <MenuLabel>{t('themePicker.title')}</MenuLabel>
+            <MenuRadioGroup value={theme} onValueChange={(v) => void choose(v as Theme)} data-theme-menu>
+              {look.modes.map((k) => (
+                // the menu stays open on a pick, so the change is seen at once and another can be tried
+                <MenuRadioItem key={k} value={k} onSelect={(e) => e.preventDefault()} data-theme-item={k}>
+                  <ThemeSwatch theme={k} />
+                  {t(`theme.${k}`)}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </>
+        ) : null}
         {arabic ? (
           <>
             <MenuSeparator />

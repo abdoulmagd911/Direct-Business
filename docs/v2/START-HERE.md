@@ -35,6 +35,12 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   achievements for the 1 April – 31 March cycle to the person, their direct manager and an admin (Landing 62,
   V666); the appraisal's tables, its one scoring formula, its six steps and the HR export are in the database with no
   screen yet (Landing 62b, V667).
+- **The Pipeline** (Landing 76, V700 to V705): boards kept by clicks (Corporate deals, Tenders, Partnerships and any an
+  admin adds), their stages, funnel, card fields, tasks and files; a member sees the cards they are on.
+- **Projects** (Landing 77, V706 to V709): the list and each project's page (progress, tasks, partner and Pipeline card,
+  people, files, updates, activity); statuses, list columns and page sections kept by clicks.
+- **Every number is the rows you see** (Landing 81, V720 to V724): what each number on Tasks, Achievements, Clients,
+  Suppliers, Finance and the bell counts is one table in `landings/LANDING-81.md`.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
@@ -43,7 +49,7 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   `claude/nice-einstein-v6ntng`, draft PR #417) · the Vision board, then the Career view · Pipeline with its funnel,
   Projects, Overview, numbered monthly and quarterly reports · Arabic from the 271-term list · the test-cleanup list
   and the hard-reset preparation (no wipe).
-- **Not built yet:** Pipeline, Projects, Overview, the appraisal's screens, numbered reports, and Arabic switched on
+- **Not built yet:** Overview, the appraisal's screens, numbered reports, and Arabic switched on
   for everyone (V517).
 - **Data in production is test data** until the go-live wipe, which runs only on the owner's word (V533,
   `GO-LIVE-RUNBOOK.md`). Changes made to live data outside a landing — the test logins, plan activations, data

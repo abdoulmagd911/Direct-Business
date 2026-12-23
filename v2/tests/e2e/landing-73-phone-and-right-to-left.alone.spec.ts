@@ -51,6 +51,11 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
     await signIn(page, member.email, '/tasks/new');
     await hydrated(page);
     await expect(page.locator('html'), 'the page reads right to left').toHaveAttribute('dir', 'rtl');
+    // V728: the shared choice boxes (and menus, below) lie the way the page reads
+    await expect(page.locator('button[role="combobox"]').first(), 'a choice box reads right to left').toHaveAttribute(
+      'dir',
+      'rtl',
+    );
 
     // the date box: a day in the middle of a month, then the calendar's own keys
     const due = page.locator('form[data-quick-add] input[name="due"]');
@@ -74,6 +79,9 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
     // the bell's tab row: three tabs, the first open
     await page.goto('/my-day');
     await hydrated(page);
+    await page.locator('[data-profile-chip]').click();
+    await expect(page.getByRole('menu'), 'an open menu reads right to left').toHaveAttribute('dir', 'rtl');
+    await page.keyboard.press('Escape');
     await page.locator('[data-bell]').click();
     const tabs = page.getByRole('dialog').getByRole('tablist').getByRole('tab');
     await expect(tabs, 'the bell has its three tabs').toHaveCount(3);

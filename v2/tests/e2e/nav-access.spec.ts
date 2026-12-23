@@ -108,6 +108,13 @@ async function phonePages(page: Page) {
   return [...bar, ...more];
 }
 
+/** The phone's order (V705, V709, V710): the menu's own, but Overview, Pipeline and Projects open More, never the bar. */
+function phoneOrder(menu: string[]): string[] {
+  const under = ['Overview', 'Pipeline', 'Projects'].filter((l) => menu.includes(l));
+  const rest = menu.filter((l) => !under.includes(l));
+  return [...rest.slice(0, 4), ...under, ...rest.slice(4)];
+}
+
 for (const who of ['admin', 'Commercial member'] as const) {
   test(`${who}: the desktop menu, the phone bar and More are one list, and every entry opens a page`, async ({
     browser,
@@ -124,8 +131,8 @@ for (const who of ['admin', 'Commercial member'] as const) {
     await hydrated(phone);
     expect(
       await phonePages(phone),
-      'the phone bar and More list what the desktop menu does, in the same order',
-    ).toEqual(wide);
+      'the phone bar and More list what the desktop menu does, Overview, Pipeline and Projects first under More',
+    ).toEqual(phoneOrder(wide));
 
     // a page is in the menu only because it opens: every entry lands on a page, never on the no-access state
     const hrefs = await desktop

@@ -201,12 +201,12 @@ describe('the cards as drawn', () => {
 });
 
 describe('the phone’s three chips are the same filters', () => {
-  it('All · Prospects · Needs attention, each with its count', () => {
+  it('All · Prospects · Stale, each with its count', () => {
     const { html, href } = draw(f({ q: 'najd' }));
     const chips = html.slice(html.indexOf('data-partner-kpi-chips'));
     expect(chips).toMatch(/All<span[^>]*>6</);
     expect(chips).toMatch(/Prospects<span[^>]*>1</);
-    expect(chips).toMatch(/Needs attention<span[^>]*>2</);
+    expect(chips).toMatch(/Stale<span[^>]*>2</);
     expect(href('data-kpi-chip="prospects"')).toBe('/partners?q=najd&status=prospect');
     expect(href('data-kpi-chip="attention"')).toBe('/partners?q=najd&stale=1');
   });

@@ -17,6 +17,9 @@ import { SettingsGroup } from '@/modules/settings/screens/SettingsGroup';
 import { SettingsMenuList } from '@/modules/settings/screens/SettingsMenuList';
 import { TargetsScreen } from '@/modules/perf/screens/TargetsScreen';
 import type { PlanRow } from '@/modules/perf/types';
+import { LookEditor } from '@/modules/settings/screens/LookEditor';
+import { lookOf } from '@/core/prefs/look';
+import { readTheme } from '@/core/prefs';
 import { LIST_VALUES, type ChoiceNames } from '@/modules/settings/words';
 import { SettingsShell } from '@/modules/settings/screens/SettingsShell';
 import { buttonVariants } from '@/ui/button-variants';
@@ -171,6 +174,19 @@ export default async function SettingsGroupPage({
           settings={answer.settings}
           canEdit={answer.can_edit}
           today={today}
+        />
+      </SettingsShell>
+    );
+  }
+  // Look (Landing 80): the modes and accents have a screen of their own, never the plain setting cards
+  if (group === 'look') {
+    const valueOf = (key: string) => answer.settings.find((x) => x.key === key)?.value;
+    return (
+      <SettingsShell current={group} title={t(def.label)}>
+        <LookEditor
+          look={lookOf(valueOf('app.look'))}
+          defaultMode={readTheme(valueOf('app.default_theme') as string) ?? 'light'}
+          canEdit={answer.can_edit}
         />
       </SettingsShell>
     );

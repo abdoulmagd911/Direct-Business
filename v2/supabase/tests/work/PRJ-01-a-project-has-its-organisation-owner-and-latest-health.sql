@@ -2,6 +2,8 @@
 -- update is the project's chip, with its one line; a project closes with its status; only its owner or Full changes it,
 -- and a project with live tasks is not removed. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/the-oldest-health-shows.sql.
+insert into core.setting (key, department_id, value, valid_from, reason)
+values ('projects.member_sees', null, '"department"', core.riyadh_today() - 60, 'made up: the whole team sees the projects');
 insert into core.team (department_id, code, name_en, name_ar)
 values (test.department('commercial'), 'test_desk', 'Test Desk', 'فريق الاختبار');
 select set_config('t.head', test.person('Test Head', 'head')::text, true);

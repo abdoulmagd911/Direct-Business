@@ -292,8 +292,16 @@ describe('F-21 — a line opens the record it lives on', () => {
     expect(q('[data-history-row] a[href^="/partners/"]')).toBeNull();
   });
   it('a home of a kind with no page is no link either', () => {
-    draw({ rows: [contact({ entity: 'opportunity', id: 'o1' })] });
+    draw({ rows: [contact({ entity: 'stage', id: 's1' })] });
     expect(title().tagName).toBe('SPAN');
+  });
+  it('a home on the Pipeline opens there (V700)', () => {
+    draw({ rows: [contact({ entity: 'opportunity', id: 'o1' })] });
+    expect(title().getAttribute('href')).toBe('/pipeline?card=o1');
+  });
+  it('and a home in Reports opens the report (V727)', () => {
+    draw({ rows: [contact({ entity: 'report', id: 'r1' })] });
+    expect(title().getAttribute('href')).toBe('/reports/r1');
   });
   it('a record with a page of its own still opens itself, whatever home is named', () => {
     draw({ rows: [{ ...aTask, home: { entity: 'partner', id: PARTNER } }] });

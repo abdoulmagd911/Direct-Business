@@ -5,7 +5,8 @@ import { SIDE_ROUTE, type Side } from '../types';
 /**
  * Partners · Suppliers as the look's pill tabs on a soft track (V21, V217): each tab is its own address, the open
  * one a white pill that says so (`aria-current="page"`); 44 px tall on a phone, where the two share the row. A side's
- * count shows once its own list has been read (FIX-45: the other side is not read just to fill a number).
+ * count is the whole side's, as pressing the tab opens it (V723): none while a filter narrows the list, and none until
+ * its own list has been read (FIX-45: the other side is not read just to fill a number).
  */
 export function SideTabs({
   side,

@@ -125,15 +125,20 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K], opts: { 
   window.dispatchEvent(new CustomEvent('v2:prefs', { detail: readPrefs() }));
 }
 
+/** What the page should wear, the last one asked for: a cross-fade paints a moment later, and must not bring back an older one. */
+let wanted: Prefs | null = null;
+
 /** Mirrors the server's <html> attributes so a change shows at once, without a reload. */
 export function applyPrefsToDocument(prefs: Prefs): void {
   if (typeof document === 'undefined') return;
   const html = document.documentElement;
+  wanted = prefs;
   const apply = () => {
-    html.dataset.theme = prefs.theme;
-    html.dataset.density = prefs.density;
-    html.setAttribute('dir', dirOf(prefs));
-    html.setAttribute('lang', prefs.locale);
+    const now = wanted ?? prefs;
+    html.dataset.theme = now.theme;
+    html.dataset.density = now.density;
+    html.setAttribute('dir', dirOf(now));
+    html.setAttribute('lang', now.locale);
   };
   // A theme change cross-fades the whole app (200 ms, globals.css): the browser snapshots the old colours and fades
   // to the new ones, so every colour changes together. Instant with "reduce motion", or where the browser has no

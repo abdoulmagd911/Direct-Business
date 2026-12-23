@@ -4,6 +4,7 @@ import { useMe } from '@/core/auth/me-context';
 import { onRefetch } from '@/core/commands/refetch';
 import { browserDb } from '@/core/db/client';
 import { rpc } from '@/core/db/rpc';
+import { unreadOf } from './shown';
 
 export const NOTIFICATION_TABS = ['all', 'mentions', 'assigned'] as const;
 export type NotificationTab = (typeof NOTIFICATION_TABS)[number];
@@ -134,11 +135,24 @@ export function useNotifications(tab: NotificationTab) {
   );
 
   const items = all === null ? null : all.filter((n) => tabHas(tab, n.kind));
-  /** Unread per tab, from the same read as the list; null until the list has been read. */
-  const tabUnread = (k: NotificationTab) => {
-    if (unread === null || tabCounts === null) return null;
-    return k === 'all' ? unread : tabCounts[k];
-  };
+  /** Unread per tab, from the same read as the list and counted as it draws them (V720); null until it is read. */
+  const numbers = (k: NotificationTab) =>
+    all === null || unread === null || tabCounts === null
+      ? null
+      : unreadOf(
+          all.filter((n) => tabHas(k, n.kind)),
+          k === 'all' ? unread : tabCounts[k],
+        );
+  const tabUnread = (k: NotificationTab) => numbers(k)?.total ?? null;
 
-  return { unread, items, tabUnread, failed, reload, markRead, snooze };
+  return {
+    unread: tabUnread('all'),
+    older: numbers(tab)?.older ?? 0,
+    items,
+    tabUnread,
+    failed,
+    reload,
+    markRead,
+    snooze,
+  };
 }

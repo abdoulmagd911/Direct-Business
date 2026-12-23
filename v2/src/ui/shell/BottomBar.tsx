@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
 import { useThemeChoice } from '@/core/prefs/use-theme-choice';
+import { useLook } from '@/core/settings/app-flags';
 import { cn } from '../cn';
 import { IconButton } from '../IconButton';
 import { ThemeRows } from '../ThemePicker';
@@ -37,6 +38,7 @@ export function BottomBar() {
     if (!open) setThemes(false);
   };
   const { theme, choose } = useThemeChoice();
+  const look = useLook();
   // The More button is the sheet's Radix trigger, so Escape returns focus to it (M93).
   const { bar: primary, rest, more: withMore } = barFor(me);
   const isActive = (p: NavEntry) => isActiveEntry(p, pathname, view);
@@ -122,7 +124,7 @@ export function BottomBar() {
           </header>
           {themes ? (
             <div className="overflow-y-auto px-4 pb-4 pt-1" data-more-theme-sheet>
-              <ThemeRows value={theme} onChange={choose} />
+              <ThemeRows value={theme} onChange={choose} modes={look.modes} />
             </div>
           ) : (
             <div className="flex flex-col overflow-y-auto pb-2">
@@ -146,17 +148,19 @@ export function BottomBar() {
                   </Link>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => setThemes(true)}
-                data-more-theme
-                className="flex min-h-14 items-center gap-3 border-t border-border px-4 text-start text-base font-medium text-strong first:border-t-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&_svg]:text-muted"
-              >
-                <Palette className="size-5" aria-hidden="true" />
-                <span className="flex-1">{t('themePicker.title')}</span>
-                <span className="text-sm font-normal text-muted">{t(`theme.${theme}`)}</span>
-                <ChevronRight className="size-5 rtl:-scale-x-100" aria-hidden="true" />
-              </button>
+              {look.may_change !== 'none' ? (
+                <button
+                  type="button"
+                  onClick={() => setThemes(true)}
+                  data-more-theme
+                  className="flex min-h-14 items-center gap-3 border-t border-border px-4 text-start text-base font-medium text-strong first:border-t-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&_svg]:text-muted"
+                >
+                  <Palette className="size-5" aria-hidden="true" />
+                  <span className="flex-1">{t('themePicker.title')}</span>
+                  <span className="text-sm font-normal text-muted">{t(`theme.${theme}`)}</span>
+                  <ChevronRight className="size-5 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={signOut}

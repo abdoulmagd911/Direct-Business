@@ -130,3 +130,10 @@ select test.raises(format('select audit.row_as_json(%L, %L)', 'partner.partner',
   'no signed-in person reads a row through the log''s helper');
 select test.raises(format('select audit.reference_word(%L, %L, %L, %L)', current_setting('t.head'), 'partner.contact', 'partner_id', current_setting('t.p')),
   '42501', 'nor asks it for a name');
+
+-- V727: a change to a project's people opens the project
+select test.as_person(current_setting('t.head')::uuid);
+select set_config('t.prj', api.project_save(null, '{"name": "Made-up opening", "work_type": "internal"}') ->> 'id', true);
+select set_config('t.joined', api.project_member_set(current_setting('t.prj')::uuid, current_setting('t.head')::uuid, true) ->> 'request_id', true);
+select test.eq(pg_temp.line(current_setting('t.joined')) -> 'home',
+  jsonb_build_object('entity', 'project', 'id', current_setting('t.prj')), 'a project''s people live on the project');

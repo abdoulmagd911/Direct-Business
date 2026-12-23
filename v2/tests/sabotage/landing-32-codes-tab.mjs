@@ -185,13 +185,13 @@ export const sabotages = [
   {
     name: 'l32-tab-apart-rows-are-not-listed',
     breaks: [TAB_TEST],
-    expect: '> lists the rows that do not count apart, under "Not counted (N)", with revenue and the reason',
+    expect: '> lists the rows that do not count apart, under "Excluded (N)", with revenue and the reason',
     edits: [{ file: TABS, find: '          {apartRows.length ? (', replace: '          {apartRows.length < 0 ? (' }],
   },
   {
     name: 'l32-tab-apart-row-loses-its-reason',
     breaks: [TAB_TEST],
-    expect: '> lists the rows that do not count apart, under "Not counted (N)", with revenue and the reason',
+    expect: '> lists the rows that do not count apart, under "Excluded (N)", with revenue and the reason',
     edits: [{ file: TABS, find: '{r.not_counted_reason ? (', replace: '{r.not_counted_reason && r.counted ? (' }],
   },
   {
@@ -299,8 +299,8 @@ export const sabotages = [
     edits: [
       {
         file: 'messages/ar.json',
-        find: '"notCountedRows": "غير محتسب ({count})"',
-        replace: '"notCountedRows": "Not counted ({count})"',
+        find: '"notCountedRows": "مستبعد ({count})"',
+        replace: '"notCountedRows": "Excluded ({count})"',
       },
     ],
   },

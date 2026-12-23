@@ -152,12 +152,12 @@ export const sabotages = [
   {
     name: 'partners-needs-attention-shows-the-prospects-count',
     breaks: [T_CARDS],
-    expect: '> All · Prospects · Needs attention, each with its count',
+    expect: '> All · Prospects · Stale, each with its count',
     edits: [
       {
         file: CARDS,
-        find: "label: t('attention'), count: counts.stale,",
-        replace: "label: t('attention'), count: counts.prospects,",
+        find: "label: t('stale'), count: counts.stale,",
+        replace: "label: t('stale'), count: counts.prospects,",
       },
     ],
   },

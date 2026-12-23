@@ -63,10 +63,15 @@ test('opening My profile does not turn the theme into a choice of this browser: 
 
   // changed on another device, or by the admin
   await sql(`update core.person_profile set theme = 'light' where person_id = $1`, [member.id]);
+  // the other tab first: once alive, any page puts a wrong theme right by itself, so only the first bytes the server
+  // sends tell whether opening My profile left a choice of this browser behind
+  const first = await tab2.reload();
+  expect(await first!.text(), "the other tab's first bytes follow the profile, not this browser").toMatch(
+    /<html[^>]*data-theme="light"/,
+  );
+  await hydrated(tab2);
   await page.reload();
   await hydrated(page);
-  await tab2.reload();
-  await hydrated(tab2);
   expect(await theme(page), 'the profile page follows the profile').toBe('light');
   expect(await theme(tab2), 'so does the other tab').toBe('light');
 });

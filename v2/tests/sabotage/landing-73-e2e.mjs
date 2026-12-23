@@ -54,4 +54,16 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'e2e-l73-the-page-does-not-hand-its-direction-down',
+    breaks: [SPEC],
+    expect: 'a choice box reads right to left',
+    edits: [
+      {
+        file: 'src/app/layout.tsx',
+        find: '<DirectionProvider dir={dirOf(prefs)}>',
+        replace: '<DirectionProvider dir="ltr">',
+      },
+    ],
+  },
 ];

@@ -513,7 +513,7 @@ for (const w of WIDTHS) {
     const { ctx, page } = await signedIn(browser, admin, w.width, w.height, '/tasks?view=team');
     const card = page.locator(`[data-team-load] [data-load-person="${busyName}"]`);
     await expect(card, 'the team’s load names the busy colleague').toBeVisible();
-    await expect(card.locator('[data-load-open]')).toHaveText('3 open tasks');
+    await expect(card.locator('[data-load-open]')).toHaveText('Responsible for 3 open tasks');
     await expect(card.locator('[data-load-overdue]')).toHaveText('2 overdue');
     await noSidewaysScroll(page, `${w.name} team load`);
     await page.screenshot({ path: shot(`tasks-team-load-${w.name}`), fullPage: true });

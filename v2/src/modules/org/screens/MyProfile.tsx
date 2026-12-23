@@ -1,5 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { run } from '@/core/commands/run';
@@ -9,10 +10,14 @@ import { rpc } from '@/core/db/rpc';
 import { formatDate } from '@/core/i18n/format';
 import { DENSITIES, DIRS, PREF_DEFS, readPrefs, readTheme, setPref, type Theme } from '@/core/prefs';
 import { personLocale } from '@/core/prefs/effective';
+import { worn } from '@/core/prefs/look';
 import { usePrefs } from '@/core/prefs/usePrefs';
+import { useLook } from '@/core/settings/app-flags';
 import { NOTIFICATION_KINDS, WORK_NOTIFICATION_KINDS } from '@/modules/settings/module';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
+import { buttonVariants } from '@/ui/button-variants';
+import { cn } from '@/ui/cn';
 import { changePassword, type PasswordError } from '@/core/auth/password-actions';
 import { MIN_PASSWORD } from '@/core/auth/password-rules';
 import { StatusChip } from '@/ui/Chip';
@@ -83,6 +88,8 @@ export function MyProfile({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  // the modes an admin offers, and whether a person chooses at all (Settings → Look, Landing 80)
+  const look = useLook();
   /**
    * The screen shows the stored profile: its state is rebuilt from `me` every time the server answers again (a refresh,
    * an Undo — `run` refreshes after both), so an undone value never lingers on screen; and the theme, density and
@@ -97,7 +104,9 @@ export function MyProfile({
   useEffect(() => {
     const before = readPrefs();
     // the cookies are a cache of the profile, never a choice of this browser (one source, the same in every tab)
-    setPref('theme', readTheme(me.profile?.theme) ?? PREF_DEFS.theme.default, { cache: true });
+    setPref('theme', worn(look, { theme: readTheme(me.profile?.theme), accent: null }, defaultTheme ?? 'light').theme, {
+      cache: true,
+    });
     setPref('density', me.profile?.density ?? PREF_DEFS.density.default, { cache: true });
     // the language by the one rule (personLocale), never "English unless saved": with Arabic on, a person who chose
     // none reads Arabic, and writing English here flipped them back on every visit to this page (Landing 34b)
@@ -106,7 +115,7 @@ export function MyProfile({
       setPref('drawer', me.profile.drawer_pinned ? 'pinned' : 'collapsed');
     // the words on screen come from the server in the cookie's language: a reverted language needs one more answer
     if (readPrefs().locale !== before.locale) router.refresh();
-  }, [me, router, arabicEnabled]);
+  }, [me, router, arabicEnabled, look, defaultTheme]);
   const [deviceRows, setDeviceRows] = useState(devices);
   const { prefs, set: setPrefs } = usePrefs();
   const dev = process.env.NODE_ENV !== 'production';
@@ -221,7 +230,8 @@ export function MyProfile({
   const notify = (state.profile?.notify as Record<string, { in_app?: boolean }> | null) ?? {};
   const density = state.profile?.density ?? 'comfortable';
   // a profile saved while Colorful was offered reads as Light (V636); with none saved, what the screen shows now
-  const theme = readTheme(state.profile?.theme) ?? prefs.theme;
+  const own = readTheme(state.profile?.theme);
+  const theme = own && look.modes.includes(own) ? own : prefs.theme;
   // a work-tier person sees the eight that are about their own work; Manager, Head and Admin see every kind (V217)
   const notifyKinds = isManageTier(me) ? NOTIFICATION_KINDS : WORK_NOTIFICATION_KINDS;
 
@@ -255,12 +265,28 @@ export function MyProfile({
         {/* Landing 31: five cards with a small drawing of each theme; picking one changes the app at once and saves it */}
         <div className="mb-5 flex flex-col gap-2" data-profile-theme>
           <span className="text-sm font-medium text-strong">{t('themePicker.title')}</span>
-          <ThemeCards
-            value={theme}
-            onChange={(v) => void save({ theme: v as Profile['theme'] })}
-            defaultTheme={defaultTheme}
-          />
-          <p className="text-sm text-muted">{t('themePicker.hint')}</p>
+          {look.may_change === 'none' ? (
+            <p className="text-sm text-muted" data-look-set-for-all>
+              {t('look.setForAll')}
+            </p>
+          ) : (
+            <>
+              <ThemeCards
+                value={theme}
+                onChange={(v) => void save({ theme: v as Profile['theme'] })}
+                defaultTheme={defaultTheme}
+                modes={look.modes}
+              />
+              <p className="text-sm text-muted">{t('themePicker.hint')}</p>
+              <Link
+                href="/profile/look"
+                className={cn(buttonVariants({ size: 'sm' }), 'self-start max-sm:h-11')}
+                data-profile-look
+              >
+                {t('look.change')}
+              </Link>
+            </>
+          )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('profile.density')}>

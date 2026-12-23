@@ -58,4 +58,16 @@ export const sabotages = [
     expect: 'and they read right to left',
     edits: [{ file: TOAST, find: "dir={rtl ? 'rtl' : 'ltr'}", replace: 'dir="ltr"' }],
   },
+  {
+    name: 'l73-choice-boxes-lie-left-to-right-in-arabic',
+    breaks: [TEST],
+    expect: 'ar: the choice box',
+    edits: [{ file: 'src/ui/Select.tsx', find: ' disabled={disabled} dir={dir}>', replace: ' disabled={disabled}>' }],
+  },
+  {
+    name: 'l73-menus-lie-left-to-right-in-arabic',
+    breaks: [TEST],
+    expect: 'ar: the open menu',
+    edits: [{ file: 'src/ui/Menu.tsx', find: '<RM.Root dir={dir} {...props} />', replace: '<RM.Root {...props} />' }],
+  },
 ];

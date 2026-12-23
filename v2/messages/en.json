@@ -115,7 +115,8 @@
       "performance": "Targets",
       "finance": "Finance",
       "work": "Work",
-      "app": "App"
+      "app": "App",
+      "look": "Look"
     },
     "settings_home": "Settings",
     "clients": "Partners",
@@ -123,7 +124,8 @@
     "files": "Files",
     "profile": "My profile",
     "back": "Back",
-    "vision": "Vision board"
+    "vision": "Vision board",
+    "career": "Career view"
   },
   "top": {
     "search": "Search partners, tasks, invoices",
@@ -169,13 +171,13 @@
     "colorful": "Colorful",
     "direct": "Direct",
     "turquoise": "Turquoise",
-    "system": "System"
+    "system": "Device"
   },
   "themePicker": {
     "title": "Theme",
     "optIn": "Opt-in",
     "default": "Default",
-    "hint": "Changes the whole app at once and is saved to your profile. System switches between Light and Dark with your device.",
+    "hint": "Changes the whole app at once and is saved to your profile. Device switches between Light and Dark with your device.",
     "saved": "Saved to your profile, so every device you sign in on looks the same.",
     "line": {
       "light": "White cards, slate frame",
@@ -1062,7 +1064,7 @@
       "load": {
         "title": "Team load",
         "empty": "Nobody in your departments has live work yet",
-        "open": "{count, plural, one {# open task} other {# open tasks}}",
+        "open": "Responsible for {count, plural, one {# open task} other {# open tasks}}",
         "overdue": "{count} overdue",
         "items": "{count, plural, one {# action item} other {# action items}}",
         "clients": "{count, plural, one {# partner} other {# partners}}",
@@ -1311,7 +1313,10 @@
         "steps": "{done} of {total} steps",
         "showDone": "Show done ({count})",
         "hideDone": "Hide done",
-        "openTeam": "Open Team"
+        "openTeam": "Open Team",
+        "cancelled": "{count} cancelled",
+        "showClosed": "Show done and cancelled ({count})",
+        "narrowed": "{view}, filtered"
       },
       "comments": {
         "mentionNote": "A person you mention is added as a helper: the task shows under their Helping. The Responsible does not change."
@@ -1729,6 +1734,550 @@
       },
       "tabSetup": "Set-up"
     },
+    "overview": {
+      "view": "View",
+      "views": {
+        "team": "Team",
+        "me": "Me"
+      },
+      "periods": "Department year {year} · Q{quarter} · Appraisal year {appraisal}",
+      "arrange": "Arrange",
+      "arrangeBlocks": "Arrange blocks",
+      "allHidden": "Every block is hidden",
+      "menu": "{name}: more",
+      "hide": "Hide",
+      "hiddenDone": "{name} hidden",
+      "makeFull": "Full width",
+      "makeHalf": "Half width",
+      "saved": "Overview arranged",
+      "reset": "Reset",
+      "resetDone": "Overview reset",
+      "appliesTo": "Applies to",
+      "onlyMe": "Only me",
+      "everyone": "Everyone",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "addBlock": "Add block",
+      "half": "Half",
+      "full": "Full",
+      "widthOf": "Width of {name}",
+      "show": "Show {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "editBlock": "Edit {name}",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "rows": "Rows",
+      "rowsRange": "A whole number from 1 to {max}",
+      "leaveTitle": "Leave without saving?",
+      "leave": "Leave",
+      "stay": "Stay",
+      "kinds": {
+        "team": {
+          "today": "Today",
+          "waits": "Waits on me",
+          "kpi_pace": "KPI pace",
+          "team_load": "Team load",
+          "projects": "Projects",
+          "achievements": "Achievements",
+          "finance": "Finance",
+          "figures": "Department figures",
+          "reports": "Reports"
+        },
+        "me": {
+          "today": "Today",
+          "my_kpis": "My KPIs",
+          "waits": "Waits on me",
+          "my_pipeline": "My pipeline",
+          "projects": "My projects",
+          "achievements": "My achievements",
+          "kpi_pace": "KPI pace",
+          "reports": "Reports"
+        }
+      },
+      "openTasks": "Open tasks",
+      "openKpiPace": "Open KPI pace",
+      "openAppraisal": "Open appraisal",
+      "openPipeline": "Open pipeline",
+      "openProjects": "Open projects",
+      "openAchievements": "Open achievements",
+      "openFinance": "Open finance",
+      "departmentYear": "Department year · {from} – {to}",
+      "appraisalYear": "Appraisal year · {from} – {to}",
+      "appraisalYearLabel": "Appraisal year",
+      "fromTo": "{from} – {to}",
+      "openCards": "{count, plural, one {# open card} other {# open cards}}",
+      "myCards": "{count, plural, one {# card} other {# cards}} · {value} SAR",
+      "openTasksCount": "Responsible for {count, plural, one {# open task} other {# open tasks}}",
+      "dueToday": "Due today",
+      "overdue": "Overdue",
+      "doneToday": "Done today",
+      "open": "Open",
+      "today": "Today",
+      "nothingDue": "Nothing is due today",
+      "nothingWaits": "Nothing waits on you",
+      "noKpis": "No KPI in this period",
+      "noStages": "No stage yet",
+      "noCards": "No open card",
+      "noProjects": "No open project",
+      "noOpenTasks": "No open task",
+      "noAchievements": "No achievement yet",
+      "waits": {
+        "appraisal_self": "Self appraisal",
+        "appraisal_acknowledge": "Appraisal to acknowledge",
+        "appraisal_start": "Appraisal to start",
+        "appraisal_review": "Appraisal review",
+        "appraisal_lock": "Appraisal to lock",
+        "task_raised": "Task needing help",
+        "question": "Question to answer",
+        "project_start": "Project to start",
+        "report_issue": "Report to issue"
+      },
+      "year": "Year",
+      "quarter": "Quarter",
+      "q": "Q{quarter}",
+      "kpi": "KPI",
+      "quarterTarget": "Q{quarter} target",
+      "xOfY": "{x} of {y}",
+      "conversion": "Reached {stage}",
+      "openValue": "Open value",
+      "money": {
+        "revenue": "Revenue (SAR)",
+        "cost": "Cost (SAR)",
+        "profit": "Profit (SAR)"
+      },
+      "figures": {
+        "sign_ups": "New clients",
+        "onboarded": "Clients onboarded",
+        "tenders_submitted": "Tenders submitted",
+        "awarded_value": "Awarded value (SAR)",
+        "partnerships_signed": "Partnerships signed",
+        "government_contracts": "Government contracts"
+      },
+      "lastYear": "last year {value}",
+      "openReports": "Open reports"
+    },
+    "numberedReports": {
+      "views": "Reports",
+      "title": "Issued reports",
+      "issuedIn": "{count} issued in {year}",
+      "year": "Year",
+      "editSections": "Edit sections",
+      "newReport": "New report",
+      "number": "Number",
+      "noNumber": "No number",
+      "draft": "Draft",
+      "issued": "Issued",
+      "issuedBy": "Issued by",
+      "due": "Due {day}",
+      "dueWord": "Due",
+      "sectionsCount": "{count, plural, one {# section} other {# sections}}",
+      "sections": "Sections",
+      "showMore": "Show {count} more",
+      "noneFound": "No report matches",
+      "noneIn": "No report in {year} yet",
+      "noneYet": "No report yet",
+      "downloadOf": "Download {number}",
+      "downloaded": "{number} downloaded",
+      "formats": {
+        "pdf": "PDF",
+        "pptx": "PowerPoint",
+        "csv": "CSV"
+      },
+      "kindReport": "{name} report",
+      "period": {
+        "year": "{year}",
+        "quarter": "Q{nth} {year}",
+        "half": "H{nth} {year}"
+      },
+      "periodWord": "Period",
+      "responsible": "Responsible",
+      "start": "Start report",
+      "added": "Report started",
+      "allTaken": "Every period of this year has a report",
+      "yearLine": {
+        "department": "Department year {year}",
+        "appraisal": "Appraisal year {year}"
+      },
+      "types": {
+        "results": "Results",
+        "kpi_pace": "KPI pace",
+        "pipeline": "Pipeline",
+        "achievements": "Achievements",
+        "challenges": "Challenges",
+        "notes": "Notes",
+        "plan_indicators": "Plan indicators",
+        "finance_summary": "Finance summary",
+        "next_targets": {
+          "m1": "Next month",
+          "m3": "Next quarter",
+          "m6": "Next half",
+          "m12": "Next year"
+        }
+      },
+      "sources": {
+        "revenue": "Revenue (SAR)",
+        "cost": "Cost (SAR)",
+        "profit": "Profit (SAR)",
+        "bookings": "Bookings"
+      },
+      "inSar": "{name} (SAR)",
+      "status": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "behind": "Behind",
+        "not_started": "Not started",
+        "not_measured": "Not measured"
+      },
+      "cols": {
+        "report": "Report",
+        "status": "Status",
+        "stage": "Stage",
+        "cards": "Cards",
+        "value": "Value (SAR)",
+        "toNext": "To next stage",
+        "figure": "Figure",
+        "thisPeriod": "This period",
+        "yearBefore": "A year before",
+        "kpi": "KPI",
+        "target": "Target",
+        "actual": "Actual",
+        "pace": "Pace",
+        "indicator": "Indicator",
+        "achievement": "Achievement",
+        "number": "Number",
+        "date": "Date",
+        "month": "Month"
+      },
+      "none": "Nothing in this period",
+      "closed": "Not open to you",
+      "open": "Open",
+      "solved": "Solved",
+      "provisional": "Provisional",
+      "ofRevenue": "{pct} of revenue",
+      "onLastYear": "{change} on {period}",
+      "xOfY": "{x} of {y}",
+      "issuedOnBy": "Issued {day} by {name}",
+      "editSection": "Edit {name}",
+      "line": "Line {n}",
+      "addLine": "Add line",
+      "solvedLine": "Line {n} is solved",
+      "upLine": "Move line {n} up",
+      "downLine": "Move line {n} down",
+      "removeLine": "Remove line {n}",
+      "linesSaved": "{name} saved",
+      "figuresSaved": "Figures saved",
+      "noTyped": "No figure here is typed",
+      "notNumber": "Enter a number",
+      "issue": "Issue report",
+      "issueTitle": "Issue {name} as {number}?",
+      "issueBody": "An issued report can no longer be changed.",
+      "issuedDone": "{name} issued",
+      "removeTitle": "Remove {name}?",
+      "removed": "{name} removed",
+      "change": "Change report",
+      "changed": "Report changed",
+      "export": "Export",
+      "language": "Language",
+      "langs": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "editReports": "Edit reports",
+      "addKind": "Add report",
+      "nameNeeded": "Give it a name",
+      "covers": "Covers",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "follows": "Follows",
+      "years": {
+        "department": "Department year, Jan – Dec",
+        "appraisal": "Appraisal year, Apr – Mar"
+      },
+      "dueDay": "Due day of the month after",
+      "range": "A whole number from {min} to {max}",
+      "addSection": "Add section",
+      "addIndicator": "Add indicator",
+      "typedName": "Typed figure",
+      "nameOf": "Name of {name}",
+      "percentOf": "{name} is a percentage",
+      "showAllN": "Show all {count}",
+      "prefix": "Prefix",
+      "prefixRule": "1 to 8 letters or digits",
+      "format": "Format",
+      "numberFormats": {
+        "prefix_year_number": "Prefix-Year-Number",
+        "year_number": "Year-Number",
+        "prefix_number": "Prefix-Number"
+      },
+      "nextNumber": "Next number",
+      "numberAfter": "A number after {used}, 6 digits at most",
+      "restarts": "Starts again",
+      "restart": {
+        "year": "Each year",
+        "never": "Never"
+      },
+      "offered": "Offer this report",
+      "show": "Show {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "removeRow": "Remove {name}",
+      "setUpSaved": "Reports set up"
+    },
+    "pipeline": {
+      "board": "Board",
+      "total": "{count, plural, one {# card} other {# cards}} · {amount} SAR",
+      "sar": "{amount} SAR",
+      "editStages": "Edit stages",
+      "addCard": "Add card",
+      "moveTo": "Move to",
+      "cardMenu": "Actions for {title}",
+      "removeCard": "Remove card",
+      "removeTitle": "Remove {title}?",
+      "removed": "{number} removed",
+      "any": "Any",
+      "clear": "Clear filters",
+      "names": "People and file kinds",
+      "hidden": "Hidden stages: {count, plural, one {# card} other {# cards}}",
+      "hideHidden": "Hide the hidden stages",
+      "views": {
+        "all": "All cards",
+        "due_month": "Due this month",
+        "large": "Large deals"
+      },
+      "value": {
+        "large": "{amount} SAR or more",
+        "some": "With a value",
+        "none": "No value yet"
+      },
+      "due": {
+        "overdue": "Overdue",
+        "month": "This month",
+        "none": "No date"
+      },
+      "funnel": {
+        "title": "Funnel",
+        "open": "Open value {amount} SAR",
+        "rate": "{from} to {to} {rate}",
+        "wentOn": "Went on to the next stage:"
+      },
+      "move": {
+        "done": "{title} moved to {stage}",
+        "title": "Move {title} to {stage}",
+        "save": "Move",
+        "reason": "Reason",
+        "note": "Note",
+        "lostReason": "Why it was lost",
+        "awarded": "Awarded value (SAR)",
+        "ticket": "Direct ticket",
+        "choose": "Choose",
+        "needed": "This is needed"
+      },
+      "card": {
+        "newTitle": "New card",
+        "title": "Title",
+        "stage": "Stage",
+        "none": "None",
+        "choose": "Choose",
+        "inSar": "{name} (SAR)",
+        "needed": "This is needed",
+        "notNumber": "Write a number",
+        "saved": "{number} saved",
+        "added": "Card added",
+        "openPartner": "Open {name}",
+        "segmentReason": "Why this tender is outside Government",
+        "side": "Side",
+        "sides": {
+          "client": "Partner",
+          "supplier_partner": "Supplier"
+        },
+        "type": "Type",
+        "rest": "Tasks, files and activity",
+        "tasks": "Tasks",
+        "addTask": "Add task",
+        "taskTitle": "What needs doing",
+        "taskDue": "Due date",
+        "taskAdded": "Task added",
+        "activity": "Activity"
+      },
+      "edit": {
+        "title": "Edit board",
+        "namesIn": "Names in",
+        "languages": {
+          "en": "English",
+          "ar": "العربية"
+        },
+        "boardName": "Board name",
+        "prefix": "Card numbers start with",
+        "stages": "Stages",
+        "addStage": "Add stage",
+        "funnel": "Funnel",
+        "funnel_count": "Count per stage",
+        "funnel_value": "Value per stage",
+        "funnel_conversion": "Conversion between stages",
+        "valueFrom": "Value from",
+        "wonStage": "Counts as won",
+        "fields": "Card fields",
+        "addField": "Add field",
+        "cards": "{count, plural, one {# card} other {# cards}}",
+        "new": "New",
+        "unnamed": "New row",
+        "nameOf": "Name of {what}",
+        "show": "Show {name}",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "grip": "Drag {name}",
+        "remove": "Remove {name}",
+        "option": "Choice {n}",
+        "addOption": "Add choice",
+        "kinds": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "person": "Person",
+          "list": "List",
+          "link": "Link"
+        },
+        "held": {
+          "cards": "Move its cards first",
+          "meaning": "The app needs this stage. Hide it or rename it.",
+          "field": "The app needs this field. Hide it or rename it.",
+          "board": "Remove its cards first"
+        },
+        "problems": {
+          "name": "Write a name",
+          "prefix": "Two to five English letters",
+          "options": "A list needs at least one choice",
+          "no_stage": "A board needs at least one open stage"
+        },
+        "saved": "{name} saved",
+        "added": "{name} added",
+        "removed": "{name} removed",
+        "newBoard": "New board",
+        "name_en": "Name in English",
+        "name_ar": "Name in Arabic",
+        "removeBoard": "Remove board",
+        "removeTitle": "Remove the board {name}?"
+      }
+    },
+    "projects": {
+      "total": "{count, plural, one {1 project} other {# projects}} · {open} open",
+      "views": {
+        "all": "All",
+        "open": "Open",
+        "active": "Active"
+      },
+      "types": {
+        "client": "For a partner",
+        "internal": "Internal"
+      },
+      "any": "Any",
+      "clear": "Clear",
+      "open": "Open",
+      "names": "The names",
+      "editColumns": "Edit columns",
+      "newProject": "New project",
+      "empty": "No projects yet",
+      "noMatch": "No project matches these filters",
+      "doneOf": "{done} of {total}",
+      "doneCount": "{done} of {total} done",
+      "ofTotal": "of {total}",
+      "tasksDone": "Tasks done",
+      "due": "Due",
+      "late": "Overdue",
+      "responsible": "Responsible",
+      "arrange": "Arrange",
+      "write": "Write",
+      "showAll": "Show all ({count})",
+      "showLess": "Show less",
+      "edit": {
+        "open": "Edit",
+        "title": "Edit projects",
+        "saved": "Projects saved",
+        "statuses": "Statuses",
+        "columns": "List columns",
+        "sections": "Page sections",
+        "projects": "{count, plural, one {1 project} other {# projects}}",
+        "written": "Text on each project",
+        "add": {
+          "status": "Add status",
+          "column": "Add column",
+          "section": "Add section"
+        },
+        "countsAs": {
+          "planned": "Planned work",
+          "active": "Work under way",
+          "on_hold": "Work on hold",
+          "done": "Finished work",
+          "cancelled": "Cancelled work"
+        },
+        "held": {
+          "status": "Move its projects to another status first",
+          "column": "The app needs this column. Hide it or rename it.",
+          "section": "The app needs this section. Hide it or rename it."
+        },
+        "problems": {
+          "options": "A list needs at least one choice",
+          "last_status": "Keep one status for work under way and one for finished work",
+          "name_column": "The project's name stays in the list"
+        }
+      },
+      "form": {
+        "newTitle": "New project",
+        "editTitle": "Edit project",
+        "added": "Project added",
+        "saved": "{number} saved",
+        "start_on": "Start",
+        "due_on": "End",
+        "card": "Pipeline card",
+        "none": "None",
+        "description": "Description",
+        "remove": "Remove project",
+        "removeTitle": "Remove {name}?",
+        "reason": "Reason",
+        "removed": "{number} removed",
+        "problems": {
+          "needed": "Needed",
+          "number": "Write a number",
+          "dates": "The end is before the start"
+        }
+      },
+      "task": {
+        "add": "Add task",
+        "title": "Task",
+        "added": "Task added",
+        "none": "No tasks yet",
+        "done": "Done: {title}"
+      },
+      "people": {
+        "add": "Add a person",
+        "member": "Member",
+        "added": "{name} added",
+        "removed": "{name} taken off",
+        "remove": "Take {name} off",
+        "left": "Someone who left"
+      },
+      "health": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "off_track": "Off track"
+      },
+      "update": {
+        "add": "Add an update",
+        "added": "Update added",
+        "how": "How it is going",
+        "line": "What to know",
+        "none": "No updates yet"
+      },
+      "happened": {
+        "created": "Project created",
+        "status": "Status changed to {what}",
+        "changed": "Project edited",
+        "person": "People changed: {what}",
+        "update": "Update: {what}",
+        "task_done": "{what} done",
+        "file": "File added: {what}"
+      }
+    },
     "vision": {
       "title": "Vision board",
       "readOnly": "Read only",
@@ -1754,6 +2303,39 @@
         "column_appraisal": "Open appraisal",
         "column_work": "Open tasks",
         "column_department": "Open KPI pace"
+      }
+    },
+    "career": {
+      "onRecord": "{count, plural, =0 {No cycle on record yet} one {# cycle on record} other {# cycles on record}}",
+      "private": "Private",
+      "readersMe": "You, your manager and admins",
+      "readersOther": "This person, their manager and admins",
+      "change": "Change what shows",
+      "person": "Person",
+      "cycle": "Cycle",
+      "result": "Result",
+      "grade": "Grade",
+      "achievements": "Achievements",
+      "counted": "counted",
+      "viewThem": "View them",
+      "viewThemOf": "View the achievements of {cycle}",
+      "noResult": "No result yet",
+      "kpi": "KPI",
+      "target": "Target",
+      "actual": "Actual",
+      "score": "Score",
+      "met": "Met",
+      "notMet": "Not met",
+      "cycleTabs": "Cycle of the corporate KPIs",
+      "noCompanyKpis": "This cycle has no corporate KPI",
+      "noStrengths": "No item has reached the strength score yet",
+      "noStrengthsYet": "Strength points appear with the first result",
+      "nothingShown": "No block is shown on this view",
+      "line": {
+        "of": "{actual} of {target} in {cycle}",
+        "against": "{actual} against a target of {target} in {cycle}",
+        "rated": "Rated {actual} of {max} by the manager in {cycle}",
+        "met": "Met in {cycle}"
       }
     }
   },
@@ -1868,7 +2450,14 @@
     "item_class": "Item class",
     "my_carry": "Wrap-up move",
     "achievement_ref": "Evidence reference",
-    "merge_rule": "Merge rule"
+    "merge_rule": "Merge rule",
+    "deal": "Deal",
+    "pipeline_board": "Pipeline board",
+    "pipeline_field": "Card field",
+    "pipeline_card_task": "Card task",
+    "project_column": "Projects column",
+    "project_section": "Project page section",
+    "project_member": "Person on a project"
   },
   "status": {
     "done": "Done",
@@ -1927,6 +2516,12 @@
     },
     "records": {
       "edit_others": "Edit someone else's work"
+    },
+    "overview": {
+      "team": "See the Overview's Team view"
+    },
+    "reports": {
+      "write": "Write and issue reports"
     }
   },
   "setting": {
@@ -1960,7 +2555,8 @@
       "default_density": "Default density",
       "default_start_page": "Default start page",
       "export_formats": "Export formats",
-      "go_live_on": "The day the app went live"
+      "go_live_on": "The day the app went live",
+      "look": "Modes and accents"
     },
     "audit": {
       "undo_window_hours": "Hours an action can still be undone",
@@ -2008,8 +2604,22 @@
       "pace_bands": "KPI pace: the bands, in percent",
       "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
     },
+    "overview": {
+      "first_year": "The earliest year the Overview offers"
+    },
+    "pipeline": {
+      "member_sees": "What someone with their own level sees in the Pipeline",
+      "large_deal_sar": "A large deal starts at (SAR)"
+    },
+    "projects": {
+      "member_sees": "What someone with their own level sees in Projects"
+    },
     "vision": {
       "board": "Vision board: its columns and blocks"
+    },
+    "career": {
+      "view": "Career view: its blocks",
+      "strength_from_pct": "Career view: a strength point starts at, %"
     },
     "my_day": {
       "rest_view": "My day: how “The rest of today” opens for someone who has not chosen"
@@ -2251,6 +2861,43 @@
       "finance": {
         "deal_type_set": "Deal type set on {number}",
         "commission_set": "Commission named on {number}"
+      },
+      "overview": {
+        "arranged": "Overview arranged",
+        "reset": "Overview reset"
+      },
+      "report": {
+        "started": "Report started",
+        "added": "Report added",
+        "changed": "Report changed",
+        "removed": "Report removed",
+        "lines_saved": "Report lines saved",
+        "figures_saved": "Report figures saved",
+        "issued": "Report {number} issued",
+        "setup_saved": "Reports set up",
+        "kind_removed": "Kind of report removed"
+      },
+      "pipeline": {
+        "moved": "Moved to another stage",
+        "card_added": "Card added",
+        "card_changed": "Card changed",
+        "board_added": "Board {name} added",
+        "board_changed": "Board {name} changed",
+        "board_removed": "Board removed"
+      },
+      "deal": {
+        "created": "Deal added",
+        "changed": "Deal changed",
+        "removed": "Deal removed"
+      },
+      "project": {
+        "created": "Project added",
+        "changed": "Project changed",
+        "removed": "Project removed",
+        "health_set": "Update added to a project",
+        "person_added": "Person added to a project",
+        "person_removed": "Person taken off a project",
+        "layout_changed": "Projects list and page changed"
       }
     },
     "signIn": {
@@ -2433,6 +3080,21 @@
       "work_type": "Work type",
       "answer": "Answer",
       "target_count": "Target",
+      "stage_id": "Stage",
+      "value_sar": "Value",
+      "field_values": "Card fields",
+      "won_on": "Won on",
+      "lost_reason_id": "Lost reason",
+      "source_id": "Source",
+      "submission_due_on": "Submission due",
+      "awarded_value_sar": "Awarded value",
+      "expected_value_sar": "Expected value",
+      "submitted_on": "Submitted on",
+      "awarded_on": "Awarded on",
+      "signed_on": "Signed on",
+      "ticket_ref": "Direct ticket",
+      "prefix": "Card numbers start with",
+      "shown": "Shown",
       "my_day_view": "My day: Group by"
     },
     "moreFields": "+{count} more",
@@ -2828,6 +3490,13 @@
           "reports": "Reports",
           "appraisal": "Appraisal",
           "activity": "Activity"
+        },
+        "look": {
+          "may_change": {
+            "mode_and_accent": "Mode and accent",
+            "mode": "Mode only",
+            "none": "Nothing"
+          }
         }
       },
       "finance": {
@@ -2836,6 +3505,18 @@
             "revenue": "Revenue",
             "profit": "Profit"
           }
+        }
+      },
+      "pipeline": {
+        "member_sees": {
+          "own": "The cards they are on",
+          "department": "Their department's cards"
+        }
+      },
+      "projects": {
+        "member_sees": {
+          "own": "The projects they are on",
+          "department": "Their department's projects"
         }
       },
       "vision": {
@@ -2851,6 +3532,15 @@
             "latest_achievements": "Block: my latest achievements",
             "kpi_pace": "Block: KPI pace",
             "department_year": "Block: the department this year"
+          }
+        }
+      },
+      "career": {
+        "view": {
+          "type": {
+            "cycles": "Block: appraisal cycles",
+            "company_kpis": "Block: corporate KPIs",
+            "strengths": "Block: strength points"
           }
         }
       },
@@ -2979,7 +3669,15 @@
       "at_risk": "At risk from, %",
       "type": "Shows",
       "rows": "Lines at most",
-      "shown": "On the board"
+      "shown": "Visible",
+      "modes": "Modes",
+      "accents": "Accents",
+      "key": "Key",
+      "name_en": "Name in English",
+      "name_ar": "Name in Arabic",
+      "color": "Colour",
+      "default_accent": "Accent for new people",
+      "may_change": "Each person may change"
     },
     "fileTypes": {
       "text": "Text"
@@ -3088,6 +3786,34 @@
         "shown": "{name} shown",
         "removed": "{name} removed from the KPIs"
       }
+    },
+    "look": {
+      "accents": "Accents",
+      "add": "Add accent",
+      "newAccent": "New accent",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "colour": "Colour: {name}",
+      "pick": "Pick a colour: {name}",
+      "show": "Show: {name}",
+      "up": "Move up: {name}",
+      "down": "Move down: {name}",
+      "remove": "Remove: {name}",
+      "locked": "{name} is what new people start with",
+      "modes": "Modes",
+      "defaultMode": "New people start with",
+      "defaultAccent": "Accent for new people",
+      "mayChange": "Each person may change",
+      "save": "Save",
+      "saved": "Look saved",
+      "reason": "Changed in Settings, Look",
+      "problem": {
+        "no_name": "Give it a name in both languages.",
+        "twice": "Another accent has this name.",
+        "not_a_colour": "Write the colour as # and six characters.",
+        "too_light": "Too light: white words on a button in this colour are hard to read. Pick a darker one.",
+        "too_dark": "Too dark: words in this colour are hard to read in Dark. Pick a lighter one."
+      }
     }
   },
   "errors": {
@@ -3117,8 +3843,11 @@
       "before_2024": "Dates start 1 Jan 2024"
     },
     "overview": {
-      "period_invalid": "The period ends before it starts",
-      "unknown_period": "Choose month, quarter or year to date, or your own dates"
+      "period_invalid": "That period cannot be shown",
+      "unknown_period": "Choose month, quarter or year to date, or your own dates",
+      "unknown_view": "That view does not exist",
+      "unknown_scope": "Choose who the arrangement applies to",
+      "blocks_invalid": "The arrangement could not be read. Open the page again."
     },
     "opportunity": {
       "handover_needs_ticket": "Handed to Product needs the Direct ticket",
@@ -3147,7 +3876,20 @@
       "same_stage": "It is already at that stage",
       "unknown_stage": "That is not a stage of this board: {detail}",
       "unknown_board": "That is not a board: {detail}",
-      "source_required": "Choose where it came from"
+      "source_required": "Choose where it came from",
+      "partner_required": "Choose the partner",
+      "field_value_invalid": "That value does not fit the field: {detail}",
+      "stage_locked": "The app needs the stage {detail}. Hide it or rename it.",
+      "stage_has_cards": "Move the cards out of {detail} first",
+      "stage_last": "A board needs at least one open stage",
+      "field_locked": "The app needs the field {detail}. Hide it or rename it.",
+      "value_field_invalid": "The value must come from a number field",
+      "won_stage_invalid": "Choose a stage of this board to count as won",
+      "options_required": "A list needs at least one choice",
+      "name_required": "Write a name in each row",
+      "prefix_invalid": "Card numbers start with two to five English letters",
+      "board_locked": "The app needs this board",
+      "board_has_cards": "Remove the board's cards first"
     },
     "kind": {
       "PermissionDenied": "You do not have access to do this",
@@ -3219,7 +3961,9 @@
       "invalid": "That value is not allowed: {detail}",
       "arabic_not_enabled": "Arabic is not switched on yet",
       "unknown_field": "Unknown field: {detail}",
-      "nothing_to_change": "Nothing to change"
+      "nothing_to_change": "Nothing to change",
+      "look_is_set_for_all": "An admin has set this for everyone",
+      "look_not_offered": "That choice is no longer offered"
     },
     "setting": {
       "invalid": "That value is not allowed: {detail}",
@@ -3451,6 +4195,52 @@
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
       "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
       "not_corporate": "This item does not take a corporate figure"
+    },
+    "look": {
+      "accent_not_a_colour": "{detail}: write the colour as # and six characters",
+      "accent_too_light": "{detail} is too light: white words on a button in it are hard to read. Pick a darker colour",
+      "accent_too_dark": "{detail} is too dark: words in it are hard to read in Dark. Pick a lighter colour",
+      "accent_no_name": "Every accent needs a name in both languages",
+      "accent_twice": "Two accents are the same: {detail}",
+      "no_mode": "Keep at least one mode",
+      "default_accent_not_offered": "The accent for new people must be one that shows",
+      "default_mode_not_offered": "The mode new people start with must be one that shows"
+    },
+    "report": {
+      "issued": "An issued report cannot be changed",
+      "period_invalid": "That period cannot be reported",
+      "period_open": "This period is still running",
+      "exists": "This period already has a report",
+      "person_invalid": "Choose someone who writes reports",
+      "kind_invalid": "Choose the kind of report",
+      "kind_used": "This kind already has reports",
+      "section_invalid": "That section cannot be used here",
+      "lines_invalid": "Each line needs its text, 2,000 characters at most",
+      "figures_invalid": "These figures cannot be typed",
+      "setup_invalid": "The set-up could not be read. Check the names and numbers.",
+      "number_used": "That number was already given. Choose a later one.",
+      "no_sections": "This report has no section to issue",
+      "needs_page": "Issuing needs the pages this report reads from"
+    },
+    "project": {
+      "card_of_other_partner": "That card belongs to another partner",
+      "column_value_invalid": "That value does not fit the column: {detail}",
+      "value_invalid": "A value cannot be below zero",
+      "person_elsewhere": "Choose someone from the project's department",
+      "part_locked": "The app needs {detail}. Hide it or rename it.",
+      "status_has_projects": "Move the projects out of {detail} first",
+      "status_last": "Keep one status for work under way and one for finished work",
+      "options_required": "A list needs at least one choice",
+      "name_column_stays": "The project's name stays in the list",
+      "part_name_required": "Write a name in each row",
+      "name_required": "A project needs a name",
+      "client_needs_partner": "Choose the partner",
+      "due_before_start": "The end is before the start",
+      "has_tasks": "Remove its tasks first, or move them to another project",
+      "health_invalid": "Choose how it is going",
+      "health_line_required": "Write one line about it",
+      "owner_has_no_department": "The responsible person is in no department yet",
+      "partner_fixed": "Its tasks are for this partner, so the partner stays"
     }
   },
   "notifications": {
@@ -3512,7 +4302,8 @@
       "other": "{actor} · {record}"
     },
     "none": "Nothing new. You are told here when work is assigned to you, someone mentions you, or a record you follow changes.",
-    "someDetails": "some details"
+    "someDetails": "some details",
+    "older": "{count, plural, one {# older unread notice is not listed} other {# older unread notices are not listed}}"
   },
   "follow": {
     "follow": "Watch",
@@ -3708,8 +4499,8 @@
       "hideImported": "Hide imported rows",
       "notYetCounted": "Not yet counted",
       "allCounted": "Everything is counted",
-      "heldRows": "{count, plural, one {# row is recorded but not paid yet} other {# rows are recorded but not paid yet}}",
-      "excludedRows": "{count, plural, one {# row is excluded} other {# rows are excluded}}",
+      "heldRows": "{count, plural, one {# row waits for nothing: cancelled, void or with no amount} other {# rows wait for nothing: cancelled, void or with no amount}}",
+      "excludedRows": "{count, plural, one {# more row is excluded} other {# more rows are excluded}}",
       "tenders": "Tenders",
       "tendersNone": "No tenders on this partner yet",
       "tenderAmount": "Tender amount",
@@ -3728,7 +4519,7 @@
       "supplierIdsNone": "No supplier IDs on this partner yet",
       "imported": "Imported",
       "reference": "Reference",
-      "notCountedRows": "Not counted ({count})",
+      "notCountedRows": "Excluded ({count})",
       "notCountedReason": "Reason",
       "notCountedPill": "Not counted",
       "listRule": "Excluded by a list rule — change it in Settings → Finance",
@@ -3747,7 +4538,8 @@
       "contractQuarter": "Q{quarter} {year}",
       "contractTotal": "Counted in the contract's term:",
       "contractNoPayments": "No invoice inside this contract's term yet.",
-      "contractOpenEnded": "no end date"
+      "contractOpenEnded": "no end date",
+      "hiddenImports": "{count, plural, one {# imported row is hidden here} other {# imported rows are hidden here}}"
     },
     "archive": {
       "title": "All files",
@@ -4028,8 +4820,7 @@
       "notCounted": "not counted yet",
       "clear": "Press again to show all",
       "all": "All",
-      "prospectsChip": "Prospects",
-      "attention": "Needs attention"
+      "prospectsChip": "Prospects"
     },
     "list": {
       "failed": "Organisations could not load.",
@@ -4106,9 +4897,9 @@
     "commissions": "Commissions paid outside Payments are not included.",
     "attention": {
       "title": "Needs attention",
-      "checks": "Checks failing",
-      "noClient": "No client",
-      "late": "Late changes"
+      "checks": "Invoice checks failing",
+      "noClient": "Counted rows with no partner",
+      "late": "Late changes in closed months"
     },
     "months": {
       "title": "Months",
@@ -4201,7 +4992,7 @@
       "saveHint": "Save keeps these filters under a name.",
       "export": "Export",
       "totals": "Totals for this view",
-      "units": "Units",
+      "units": "Counted rows",
       "revenue": "Revenue",
       "cost": "Cost",
       "profit": "Profit",
@@ -4251,7 +5042,7 @@
       "exclude": "Exclude",
       "include": "Include",
       "byListRule": "Excluded by a list rule — change it in Settings → Finance",
-      "notCountedTitle": "Not counted ({count})",
+      "notCountedTitle": "Excluded ({count})",
       "notCountedNote": "Stored, and out of every figure above.",
       "notYetCountedTitle": "Not yet counted ({count})",
       "notYetCountedNote": "Not fully paid yet. Listed here, and in no figure above until paid.",
@@ -4397,7 +5188,7 @@
       "counted": "Counted",
       "notCounted": "Not counted",
       "excluded": "Excluded",
-      "notPaid": "Not fully paid",
+      "notPaid": "Not fully paid, or cancelled",
       "promoPool": "Promo pool",
       "units": "Rows",
       "revenue": "Revenue",
@@ -4470,7 +5261,7 @@
       "failed": "the held rows",
       "empty": "Nothing is held in this period.",
       "reason": {
-        "no_organisation": "No partner matched",
+        "no_organisation": "No partner matched, counted or not",
         "no_client_id": "No client ID",
         "same_number": "One number under more than one partner"
       },
@@ -4647,5 +5438,27 @@
     "deleteTarget": "Delete target",
     "targetDeleted": "Target deleted",
     "deleteConfirm": "Delete the {month} target for {category}? Achievements already logged stay."
+  },
+  "look": {
+    "title": "Look",
+    "onlyMe": "Only me",
+    "mode": "Mode",
+    "accent": "Accent",
+    "inUse": "In use",
+    "apply": "Apply",
+    "saved": "Look saved",
+    "change": "Accent and preview",
+    "setForAll": "An admin has set one look for everyone.",
+    "ownColours": "{mode} keeps its own colours.",
+    "preview": {
+      "title": "Preview",
+      "hello": "Good morning",
+      "one": "Send hotel options",
+      "two": "Confirm the charter dates",
+      "add": "Add task",
+      "open": "Open tasks",
+      "title3": "Today's three",
+      "three": "Update the site visit plan"
+    }
   }
 }

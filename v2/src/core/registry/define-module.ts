@@ -48,6 +48,8 @@ export interface PageDef {
     from?: 'head';
     /** Shown as a tab of another main page, never in the menu itself (Suppliers is the second tab of Partners). */
     tabOf?: string;
+    /** Never one of the phone bar's four places: it sits in the bar's More with the rest of the menu (Landing 78). */
+    barSkip?: boolean;
   };
   /** The page's screen is built: its Create item may show, and it no longer says "Being built." (set by whoever lands it). */
   built?: boolean;

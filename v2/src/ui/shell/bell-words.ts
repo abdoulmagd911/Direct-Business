@@ -1,9 +1,11 @@
+import { riyadhDay } from '@/core/notify/shown';
 import type { Notification } from '@/core/notify/useNotifications';
+
+export { riyadhDay };
 
 export type Group = 'today' | 'yesterday' | 'earlier';
 
 const DAY_MS = 86_400_000;
-export const riyadhDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 
 /** Today, yesterday and tomorrow are Riyadh days counted from the SERVER's clock (V40, QA-74): the browser's clock and zone decide nothing. */
 export const groupOf = (at: string, now: Date): Group => {

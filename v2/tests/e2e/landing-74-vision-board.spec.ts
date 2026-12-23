@@ -34,7 +34,7 @@ test('the Vision board: what a person sees, wide and on a phone, and what an adm
     const m = await signedInAs(browser, seed.member, '/reports');
     const mp = m.page;
     await hydrated(mp);
-    await mp.locator('[data-report-vision]').click();
+    await mp.locator('#main').getByRole('link', { name: 'Vision board' }).click();
     await expect(mp).toHaveURL(/\/reports\/vision$/);
     await expect(mp.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(mp.locator('nav a[aria-current="page"]').filter({ hasText: 'Reports' }).first()).toBeVisible();

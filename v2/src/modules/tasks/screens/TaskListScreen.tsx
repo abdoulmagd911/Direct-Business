@@ -115,7 +115,8 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
   // screen — `workCount`, the same function My day's banner reads. The tab carries its number only while the rows are
   // the whole tab: no chip, no search, no saved view, and not past the first page of 200; Past work has none.
   const counts = workCount(rows, today, me.person.id);
-  const wholeTab = !!list && !list.more && !isFiltered(f) && !f.starred && !f.escalated;
+  const narrowed = isFiltered(f) || !!f.starred || !!f.escalated;
+  const wholeTab = !!list && !list.more && !narrowed;
   // Landing 57: the list draws open tasks only unless asked (`hidesClosed`); the count line above still counts them all
   const putAway = hidesClosed(f);
   // A task finished here (ticked on this list) stays on screen, saying Done, until the list is left or reloaded —
@@ -128,7 +129,13 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
     setSeenOpen({ key: listKey, ids: [...new Set([...seenOpen.ids, ...openIds])] });
   const keptHere = (r: (typeof rows)[number]) => seenOpen.key === listKey && seenOpen.ids.includes(r.id);
   const hidden = (r: (typeof rows)[number]) => putAway && isClosedRow(r) && !keptHere(r);
-  const closedCount = rows.filter((r) => isClosedRow(r) && !keptHere(r)).length;
+  const closed = rows.filter((r) => isClosedRow(r) && !keptHere(r));
+  const closedCount = closed.length;
+  // the button names what it brings back: cancelled tasks are put away with the done ones (V722)
+  const showDoneWords = t(
+    closed.some((r) => r.meaning === 'cancelled') ? 'pages.tasks.look.showClosed' : 'pages.tasks.look.showDone',
+    { count: closedCount },
+  );
   const listed = rows.filter((r) => !hidden(r));
   // the rows a person can see and select: the list's drawn ones, or every row on the board and the calendar
   const visible = layout === 'list' ? listed : rows;
@@ -276,12 +283,18 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
       />
       {list && !list.more ? (
         <p className="break-words text-sm leading-5 text-muted" data-task-count-line data-open={counts.open}>
-          <b className="font-semibold text-strong">{t(`pages.tasks.views.${f.scope}`)}</b>
+          <b className="font-semibold text-strong">
+            {/* the tab's name alone is the whole tab; with a filter on, the numbers are of what it leaves (V722) */}
+            {narrowed
+              ? t('pages.tasks.look.narrowed', { view: t(`pages.tasks.views.${f.scope}`) })
+              : t(`pages.tasks.views.${f.scope}`)}
+          </b>
           {` · ${[
             t('pages.tasks.look.open', { count: counts.open }),
             t('pages.tasks.look.dueToday', { count: counts.dueToday }),
             t('pages.tasks.look.overdue', { count: counts.overdue }),
             t('pages.tasks.look.done', { count: counts.done }),
+            ...(counts.cancelled ? [t('pages.tasks.look.cancelled', { count: counts.cancelled })] : []),
           ].join(' · ')}`}
         </p>
       ) : null}
@@ -406,7 +419,7 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
                 aria-pressed={!!f.done}
                 data-task-show-done={f.done ? 'on' : 'off'}
               >
-                {f.done ? t('pages.tasks.look.hideDone') : t('pages.tasks.look.showDone', { count: closedCount })}
+                {f.done ? t('pages.tasks.look.hideDone') : showDoneWords}
               </Button>
             ) : null}
           </>
@@ -440,7 +453,7 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
           message={t('pages.tasks.allDone')}
           action={
             <Button variant="secondary" onClick={() => go({ done: true })} data-empty-show-done>
-              {t('pages.tasks.look.showDone', { count: closedCount })}
+              {showDoneWords}
             </Button>
           }
         />

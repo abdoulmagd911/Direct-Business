@@ -115,7 +115,8 @@
       "performance": "المستهدفات",
       "finance": "المالية",
       "work": "العمل",
-      "app": "التطبيق"
+      "app": "التطبيق",
+      "look": "المظهر"
     },
     "settings_home": "الإعدادات",
     "clients": "الشركاء",
@@ -123,7 +124,8 @@
     "files": "الملفات",
     "profile": "ملفي",
     "back": "رجوع",
-    "vision": "لوحة الرؤية"
+    "vision": "لوحة الرؤية",
+    "career": "المسار المهني"
   },
   "top": {
     "search": "ابحث في الشركاء والمهام والفواتير",
@@ -169,13 +171,13 @@
     "colorful": "ملوّن",
     "direct": "دايركت",
     "turquoise": "فيروزي",
-    "system": "النظام"
+    "system": "الجهاز"
   },
   "themePicker": {
     "title": "المظهر",
     "optIn": "اختياري",
     "default": "الافتراضي",
-    "hint": "يغيّر التطبيق كله مرة واحدة ويُحفظ في ملفك. خيار النظام يبدّل بين الفاتح والداكن مع جهازك.",
+    "hint": "يغيّر التطبيق كله مرة واحدة ويُحفظ في ملفك. خيار الجهاز يبدّل بين الفاتح والداكن مع جهازك.",
     "saved": "يُحفظ في ملفك، فيظهر بالشكل نفسه على كل جهاز تدخل منه.",
     "line": {
       "light": "بطاقات بيضاء وإطار أردوازي",
@@ -1211,7 +1213,7 @@
       "load": {
         "title": "عبء عمل الفريق",
         "empty": "لا أحد في إداراتك لديه عمل جارٍ بعد",
-        "open": "{count, plural, one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
+        "open": "مسؤول عن {count, plural, one {مهمة مفتوحة واحدة} two {مهمتين مفتوحتين} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
         "overdue": "{count} متأخرة",
         "items": "{count, plural, one {بند عمل واحد} two {بندا عمل} few {# بنود عمل} many {# بند عمل} other {# بند عمل}}",
         "clients": "{count, plural, one {شريك واحد} two {شريكان} few {# شركاء} many {# شريكًا} other {# شريك}}",
@@ -1311,7 +1313,10 @@
         "steps": "{done} من {total} خطوات",
         "showDone": "إظهار المنجزة ({count})",
         "hideDone": "إخفاء المنجزة",
-        "openTeam": "افتح «الفريق»"
+        "openTeam": "افتح «الفريق»",
+        "cancelled": "{count} ملغاة",
+        "showClosed": "إظهار المنجزة والملغاة ({count})",
+        "narrowed": "{view} بعد التصفية"
       },
       "comments": {
         "mentionNote": "من تشير إليه يُضاف مساعدًا: تظهر المهمة لديه ضمن «أساعد فيها». ولا يتغيّر المسؤول."
@@ -1729,6 +1734,550 @@
       },
       "tabSetup": "الإعداد"
     },
+    "overview": {
+      "view": "العرض",
+      "views": {
+        "team": "الفريق",
+        "me": "أنا"
+      },
+      "periods": "سنة الإدارة {year} · الربع {quarter} · سنة التقييم {appraisal}",
+      "arrange": "ترتيب",
+      "arrangeBlocks": "ترتيب الأقسام",
+      "allHidden": "كل الأقسام مخفية",
+      "menu": "{name}: المزيد",
+      "hide": "إخفاء",
+      "hiddenDone": "أُخفي {name}",
+      "makeFull": "عرض كامل",
+      "makeHalf": "نصف العرض",
+      "saved": "رُتّبت النظرة العامة",
+      "reset": "إعادة الضبط",
+      "resetDone": "أُعيد ضبط النظرة العامة",
+      "appliesTo": "ينطبق على",
+      "onlyMe": "أنا فقط",
+      "everyone": "الجميع",
+      "shown": "الظاهرة",
+      "hidden": "المخفية",
+      "addBlock": "إضافة قسم",
+      "half": "نصف",
+      "full": "كامل",
+      "widthOf": "عرض {name}",
+      "show": "إظهار {name}",
+      "up": "نقل {name} لأعلى",
+      "down": "نقل {name} لأسفل",
+      "editBlock": "تعديل {name}",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "rows": "الصفوف",
+      "rowsRange": "عدد صحيح من 1 إلى {max}",
+      "leaveTitle": "الخروج دون حفظ؟",
+      "leave": "خروج",
+      "stay": "البقاء",
+      "kinds": {
+        "team": {
+          "today": "اليوم",
+          "waits": "بانتظاري",
+          "kpi_pace": "وتيرة مؤشرات الأداء",
+          "team_load": "أعباء الفريق",
+          "projects": "المشاريع",
+          "achievements": "الإنجازات",
+          "finance": "المالية",
+          "figures": "أرقام الإدارة",
+          "reports": "التقارير"
+        },
+        "me": {
+          "today": "اليوم",
+          "my_kpis": "مؤشراتي",
+          "waits": "بانتظاري",
+          "my_pipeline": "فرصي",
+          "projects": "مشاريعي",
+          "achievements": "إنجازاتي",
+          "kpi_pace": "وتيرة مؤشرات الأداء",
+          "reports": "التقارير"
+        }
+      },
+      "openTasks": "فتح المهام",
+      "openKpiPace": "فتح وتيرة مؤشرات الأداء",
+      "openAppraisal": "فتح التقييم",
+      "openPipeline": "فتح الفرص",
+      "openProjects": "فتح المشاريع",
+      "openAchievements": "فتح الإنجازات",
+      "openFinance": "فتح المالية",
+      "departmentYear": "سنة الإدارة · {from} – {to}",
+      "appraisalYear": "سنة التقييم · {from} – {to}",
+      "appraisalYearLabel": "سنة التقييم",
+      "fromTo": "{from} – {to}",
+      "openCards": "{count, plural, zero {لا بطاقات مفتوحة} one {بطاقة مفتوحة واحدة} two {بطاقتان مفتوحتان} few {# بطاقات مفتوحة} many {# بطاقة مفتوحة} other {# بطاقة مفتوحة}}",
+      "myCards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {value} ريال",
+      "openTasksCount": "مسؤول عن {count, plural, one {مهمة مفتوحة واحدة} two {مهمتين مفتوحتين} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
+      "dueToday": "مستحقة اليوم",
+      "overdue": "متأخرة",
+      "doneToday": "أُنجزت اليوم",
+      "open": "مفتوحة",
+      "today": "اليوم",
+      "nothingDue": "لا شيء مستحق اليوم",
+      "nothingWaits": "لا شيء بانتظارك",
+      "noKpis": "لا مؤشر في هذه الفترة",
+      "noStages": "لا مراحل بعد",
+      "noCards": "لا بطاقة مفتوحة",
+      "noProjects": "لا مشروع مفتوح",
+      "noOpenTasks": "لا مهمة مفتوحة",
+      "noAchievements": "لا إنجازات بعد",
+      "waits": {
+        "appraisal_self": "التقييم الذاتي",
+        "appraisal_acknowledge": "تقييم للاطلاع والإقرار",
+        "appraisal_start": "تقييم للبدء",
+        "appraisal_review": "مراجعة تقييم",
+        "appraisal_lock": "تقييم للإقفال",
+        "task_raised": "مهمة تحتاج مساعدة",
+        "question": "سؤال بانتظار إجابتك",
+        "project_start": "مشروع للبدء",
+        "report_issue": "تقرير للإصدار"
+      },
+      "year": "السنة",
+      "quarter": "الربع",
+      "q": "ر{quarter}",
+      "kpi": "المؤشر",
+      "quarterTarget": "مستهدف ر{quarter}",
+      "xOfY": "{x} من {y}",
+      "conversion": "وصلت إلى {stage}",
+      "openValue": "القيمة المفتوحة",
+      "money": {
+        "revenue": "الإيرادات (ريال)",
+        "cost": "التكلفة (ريال)",
+        "profit": "الربح (ريال)"
+      },
+      "figures": {
+        "sign_ups": "عملاء جدد",
+        "onboarded": "عملاء فُعّلوا",
+        "tenders_submitted": "مناقصات مقدّمة",
+        "awarded_value": "قيمة الترسية (ريال)",
+        "partnerships_signed": "شراكات موقّعة",
+        "government_contracts": "عقود حكومية"
+      },
+      "lastYear": "العام الماضي {value}",
+      "openReports": "فتح التقارير"
+    },
+    "numberedReports": {
+      "views": "التقارير",
+      "title": "التقارير المصدرة",
+      "issuedIn": "{count} مصدرة في {year}",
+      "year": "السنة",
+      "editSections": "تعديل الأقسام",
+      "newReport": "تقرير جديد",
+      "number": "الرقم",
+      "noNumber": "بلا رقم",
+      "draft": "مسودة",
+      "issued": "مصدر",
+      "issuedBy": "أصدره",
+      "due": "يستحق {day}",
+      "dueWord": "الاستحقاق",
+      "sectionsCount": "{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}",
+      "sections": "الأقسام",
+      "showMore": "عرض {count} أخرى",
+      "noneFound": "لا يوجد تقرير مطابق",
+      "noneIn": "لا تقارير في {year} بعد",
+      "noneYet": "لا تقارير بعد",
+      "downloadOf": "تنزيل {number}",
+      "downloaded": "تم تنزيل {number}",
+      "formats": {
+        "pdf": "PDF",
+        "pptx": "PowerPoint",
+        "csv": "CSV"
+      },
+      "kindReport": "تقرير {name}",
+      "period": {
+        "year": "{year}",
+        "quarter": "الربع {nth} من {year}",
+        "half": "النصف {nth} من {year}"
+      },
+      "periodWord": "الفترة",
+      "responsible": "المسؤول",
+      "start": "بدء التقرير",
+      "added": "بدأ التقرير",
+      "allTaken": "لكل فترات هذه السنة تقرير",
+      "yearLine": {
+        "department": "سنة القسم {year}",
+        "appraisal": "سنة التقييم {year}"
+      },
+      "types": {
+        "results": "النتائج",
+        "kpi_pace": "وتيرة المؤشرات",
+        "pipeline": "مسار الفرص",
+        "achievements": "الإنجازات",
+        "challenges": "التحديات",
+        "notes": "ملاحظات",
+        "plan_indicators": "مؤشرات الخطة",
+        "finance_summary": "الملخص المالي",
+        "next_targets": {
+          "m1": "الشهر القادم",
+          "m3": "الربع القادم",
+          "m6": "النصف القادم",
+          "m12": "السنة القادمة"
+        }
+      },
+      "sources": {
+        "revenue": "الإيرادات (ر.س)",
+        "cost": "التكلفة (ر.س)",
+        "profit": "الربح (ر.س)",
+        "bookings": "الحجوزات"
+      },
+      "inSar": "{name} (ر.س)",
+      "status": {
+        "on_track": "على المسار",
+        "at_risk": "معرض للخطر",
+        "behind": "متأخر",
+        "not_started": "لم يبدأ",
+        "not_measured": "غير مقاس"
+      },
+      "cols": {
+        "report": "التقرير",
+        "status": "الحالة",
+        "stage": "المرحلة",
+        "cards": "البطاقات",
+        "value": "القيمة (ر.س)",
+        "toNext": "إلى المرحلة التالية",
+        "figure": "الرقم",
+        "thisPeriod": "هذه الفترة",
+        "yearBefore": "قبل سنة",
+        "kpi": "المؤشر",
+        "target": "المستهدف",
+        "actual": "الفعلي",
+        "pace": "الوتيرة",
+        "indicator": "المؤشر",
+        "achievement": "الإنجاز",
+        "number": "الرقم",
+        "date": "التاريخ",
+        "month": "الشهر"
+      },
+      "none": "لا شيء في هذه الفترة",
+      "closed": "غير متاح لك",
+      "open": "مفتوح",
+      "solved": "محلول",
+      "provisional": "مبدئي",
+      "ofRevenue": "{pct} من الإيرادات",
+      "onLastYear": "{change} مقارنة بـ {period}",
+      "xOfY": "{x} من {y}",
+      "issuedOnBy": "صدر {day} بواسطة {name}",
+      "editSection": "تعديل {name}",
+      "line": "السطر {n}",
+      "addLine": "إضافة سطر",
+      "solvedLine": "السطر {n} محلول",
+      "upLine": "نقل السطر {n} لأعلى",
+      "downLine": "نقل السطر {n} لأسفل",
+      "removeLine": "إزالة السطر {n}",
+      "linesSaved": "حُفظ {name}",
+      "figuresSaved": "حُفظت الأرقام",
+      "noTyped": "لا أرقام تُكتب هنا",
+      "notNumber": "أدخل رقمًا",
+      "issue": "إصدار التقرير",
+      "issueTitle": "إصدار {name} برقم {number}؟",
+      "issueBody": "لا يمكن تغيير التقرير بعد إصداره.",
+      "issuedDone": "صدر {name}",
+      "removeTitle": "إزالة {name}؟",
+      "removed": "أُزيل {name}",
+      "change": "تغيير التقرير",
+      "changed": "تم تغيير التقرير",
+      "export": "التصدير",
+      "language": "اللغة",
+      "langs": {
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "editReports": "تعديل التقارير",
+      "addKind": "إضافة تقرير",
+      "nameNeeded": "أعطه اسمًا",
+      "covers": "يغطي",
+      "months": "{count, plural, zero {# شهر} one {شهر واحد} two {شهران} few {# أشهر} many {# شهرًا} other {# شهر}}",
+      "follows": "يتبع",
+      "years": {
+        "department": "سنة القسم، يناير – ديسمبر",
+        "appraisal": "سنة التقييم، أبريل – مارس"
+      },
+      "dueDay": "يوم الاستحقاق من الشهر التالي",
+      "range": "رقم صحيح من {min} إلى {max}",
+      "addSection": "إضافة قسم",
+      "addIndicator": "إضافة مؤشر",
+      "typedName": "رقم يُكتب",
+      "nameOf": "اسم {name}",
+      "percentOf": "{name} نسبة مئوية",
+      "showAllN": "عرض الكل {count}",
+      "prefix": "البادئة",
+      "prefixRule": "من 1 إلى 8 أحرف أو أرقام",
+      "format": "الصيغة",
+      "numberFormats": {
+        "prefix_year_number": "البادئة-السنة-الرقم",
+        "year_number": "السنة-الرقم",
+        "prefix_number": "البادئة-الرقم"
+      },
+      "nextNumber": "الرقم التالي",
+      "numberAfter": "رقم بعد {used}، ست خانات على الأكثر",
+      "restarts": "يبدأ من جديد",
+      "restart": {
+        "year": "كل سنة",
+        "never": "أبدًا"
+      },
+      "offered": "عرض هذا التقرير",
+      "show": "إظهار {name}",
+      "up": "نقل {name} لأعلى",
+      "down": "نقل {name} لأسفل",
+      "removeRow": "إزالة {name}",
+      "setUpSaved": "ضُبطت التقارير"
+    },
+    "pipeline": {
+      "board": "اللوحة",
+      "total": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {amount} ر.س",
+      "sar": "{amount} ر.س",
+      "editStages": "تعديل المراحل",
+      "addCard": "إضافة بطاقة",
+      "moveTo": "نقل إلى",
+      "cardMenu": "إجراءات {title}",
+      "removeCard": "إزالة البطاقة",
+      "removeTitle": "إزالة {title}؟",
+      "removed": "أُزيلت {number}",
+      "any": "الكل",
+      "clear": "مسح التصفية",
+      "names": "الأشخاص وأنواع الملفات",
+      "hidden": "المراحل المخفية: {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}",
+      "hideHidden": "إخفاء المراحل المخفية",
+      "views": {
+        "all": "كل البطاقات",
+        "due_month": "تستحق هذا الشهر",
+        "large": "الصفقات الكبيرة"
+      },
+      "value": {
+        "large": "{amount} ر.س فأكثر",
+        "some": "لها قيمة",
+        "none": "بلا قيمة بعد"
+      },
+      "due": {
+        "overdue": "متأخرة",
+        "month": "هذا الشهر",
+        "none": "بلا تاريخ"
+      },
+      "funnel": {
+        "title": "القمع",
+        "open": "قيمة المفتوح {amount} ر.س",
+        "rate": "من {from} إلى {to} {rate}",
+        "wentOn": "انتقلت إلى المرحلة التالية:"
+      },
+      "move": {
+        "done": "نُقلت {title} إلى {stage}",
+        "title": "نقل {title} إلى {stage}",
+        "save": "نقل",
+        "reason": "السبب",
+        "note": "ملاحظة",
+        "lostReason": "سبب الخسارة",
+        "awarded": "قيمة الترسية (ر.س)",
+        "ticket": "تذكرة دايركت",
+        "choose": "اختر",
+        "needed": "هذا مطلوب"
+      },
+      "card": {
+        "newTitle": "بطاقة جديدة",
+        "title": "العنوان",
+        "stage": "المرحلة",
+        "none": "لا شيء",
+        "choose": "اختر",
+        "inSar": "{name} (ر.س)",
+        "needed": "هذا مطلوب",
+        "notNumber": "اكتب رقمًا",
+        "saved": "حُفظت {number}",
+        "added": "أُضيفت البطاقة",
+        "openPartner": "فتح {name}",
+        "segmentReason": "سبب كون المنافسة خارج القطاع الحكومي",
+        "side": "الجانب",
+        "sides": {
+          "client": "شريك",
+          "supplier_partner": "مورّد"
+        },
+        "type": "النوع",
+        "rest": "المهام والملفات والنشاط",
+        "tasks": "المهام",
+        "addTask": "إضافة مهمة",
+        "taskTitle": "ما المطلوب",
+        "taskDue": "تاريخ الاستحقاق",
+        "taskAdded": "أُضيفت المهمة",
+        "activity": "النشاط"
+      },
+      "edit": {
+        "title": "تعديل اللوحة",
+        "namesIn": "لغة الأسماء",
+        "languages": {
+          "en": "English",
+          "ar": "العربية"
+        },
+        "boardName": "اسم اللوحة",
+        "prefix": "بداية أرقام البطاقات",
+        "stages": "المراحل",
+        "addStage": "إضافة مرحلة",
+        "funnel": "القمع",
+        "funnel_count": "العدد في كل مرحلة",
+        "funnel_value": "القيمة في كل مرحلة",
+        "funnel_conversion": "نسبة الانتقال بين المراحل",
+        "valueFrom": "القيمة من",
+        "wonStage": "تُحسب فوزًا",
+        "fields": "حقول البطاقة",
+        "addField": "إضافة حقل",
+        "cards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}",
+        "new": "جديد",
+        "unnamed": "سطر جديد",
+        "nameOf": "اسم {what}",
+        "show": "إظهار {name}",
+        "up": "نقل {name} لأعلى",
+        "down": "نقل {name} لأسفل",
+        "grip": "سحب {name}",
+        "remove": "إزالة {name}",
+        "option": "الخيار {n}",
+        "addOption": "إضافة خيار",
+        "kinds": {
+          "text": "نص",
+          "number": "رقم",
+          "date": "تاريخ",
+          "person": "شخص",
+          "list": "قائمة",
+          "link": "رابط"
+        },
+        "held": {
+          "cards": "انقل بطاقاتها أولًا",
+          "meaning": "التطبيق يحتاج هذه المرحلة. أخفها أو غيّر اسمها.",
+          "field": "التطبيق يحتاج هذا الحقل. أخفه أو غيّر اسمه.",
+          "board": "أزل بطاقاتها أولًا"
+        },
+        "problems": {
+          "name": "اكتب اسمًا",
+          "prefix": "من حرفين إلى خمسة أحرف إنجليزية",
+          "options": "القائمة تحتاج خيارًا واحدًا على الأقل",
+          "no_stage": "اللوحة تحتاج مرحلة مفتوحة واحدة على الأقل"
+        },
+        "saved": "حُفظت {name}",
+        "added": "أُضيفت {name}",
+        "removed": "أُزيلت {name}",
+        "newBoard": "لوحة جديدة",
+        "name_en": "الاسم بالإنجليزية",
+        "name_ar": "الاسم بالعربية",
+        "removeBoard": "إزالة اللوحة",
+        "removeTitle": "إزالة لوحة {name}؟"
+      }
+    },
+    "projects": {
+      "total": "{count, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}} · {open} مفتوحة",
+      "views": {
+        "all": "الكل",
+        "open": "مفتوحة",
+        "active": "نشطة"
+      },
+      "types": {
+        "client": "لشريك",
+        "internal": "داخلي"
+      },
+      "any": "الكل",
+      "clear": "مسح",
+      "open": "فتح",
+      "names": "الأسماء",
+      "editColumns": "تعديل الأعمدة",
+      "newProject": "مشروع جديد",
+      "empty": "لا توجد مشاريع بعد",
+      "noMatch": "لا يوجد مشروع يطابق هذه التصفية",
+      "doneOf": "{done} من {total}",
+      "doneCount": "أُنجز {done} من {total}",
+      "ofTotal": "من {total}",
+      "tasksDone": "المهام المنجزة",
+      "due": "الاستحقاق",
+      "late": "متأخر",
+      "responsible": "المسؤول",
+      "arrange": "ترتيب",
+      "write": "كتابة",
+      "showAll": "عرض الكل ({count})",
+      "showLess": "عرض أقل",
+      "edit": {
+        "open": "تعديل",
+        "title": "تعديل المشاريع",
+        "saved": "حُفظت المشاريع",
+        "statuses": "الحالات",
+        "columns": "أعمدة القائمة",
+        "sections": "أقسام الصفحة",
+        "projects": "{count, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}",
+        "written": "نص في كل مشروع",
+        "add": {
+          "status": "إضافة حالة",
+          "column": "إضافة عمود",
+          "section": "إضافة قسم"
+        },
+        "countsAs": {
+          "planned": "عمل مخطط",
+          "active": "عمل جارٍ",
+          "on_hold": "عمل متوقف مؤقتًا",
+          "done": "عمل منتهٍ",
+          "cancelled": "عمل ملغى"
+        },
+        "held": {
+          "status": "انقل مشاريعها إلى حالة أخرى أولًا",
+          "column": "يحتاج التطبيق إلى هذا العمود. أخفه أو غيّر اسمه.",
+          "section": "يحتاج التطبيق إلى هذا القسم. أخفه أو غيّر اسمه."
+        },
+        "problems": {
+          "options": "تحتاج القائمة إلى خيار واحد على الأقل",
+          "last_status": "أبقِ حالة للعمل الجاري وحالة للعمل المنتهي",
+          "name_column": "يبقى اسم المشروع في القائمة"
+        }
+      },
+      "form": {
+        "newTitle": "مشروع جديد",
+        "editTitle": "تعديل المشروع",
+        "added": "أُضيف المشروع",
+        "saved": "حُفظ {number}",
+        "start_on": "البداية",
+        "due_on": "النهاية",
+        "card": "بطاقة الفرص",
+        "none": "بدون",
+        "description": "الوصف",
+        "remove": "إزالة المشروع",
+        "removeTitle": "إزالة {name}؟",
+        "reason": "السبب",
+        "removed": "أُزيل {number}",
+        "problems": {
+          "needed": "مطلوب",
+          "number": "اكتب رقمًا",
+          "dates": "النهاية قبل البداية"
+        }
+      },
+      "task": {
+        "add": "إضافة مهمة",
+        "title": "المهمة",
+        "added": "أُضيفت المهمة",
+        "none": "لا توجد مهام بعد",
+        "done": "منجزة: {title}"
+      },
+      "people": {
+        "add": "إضافة شخص",
+        "member": "عضو",
+        "added": "أُضيف {name}",
+        "removed": "أُزيل {name} من المشروع",
+        "remove": "إزالة {name} من المشروع",
+        "left": "شخص غادر الفريق"
+      },
+      "health": {
+        "on_track": "على المسار",
+        "at_risk": "معرّض للخطر",
+        "off_track": "خارج المسار"
+      },
+      "update": {
+        "add": "إضافة مستجد",
+        "added": "أُضيف المستجد",
+        "how": "كيف يسير المشروع",
+        "line": "ما يجب معرفته",
+        "none": "لا توجد مستجدات بعد"
+      },
+      "happened": {
+        "created": "أُنشئ المشروع",
+        "status": "تغيّرت الحالة إلى {what}",
+        "changed": "عُدّل المشروع",
+        "person": "تغيّر الأشخاص: {what}",
+        "update": "مستجد: {what}",
+        "task_done": "أُنجزت {what}",
+        "file": "أُضيف ملف: {what}"
+      }
+    },
     "vision": {
       "title": "لوحة الرؤية",
       "readOnly": "للقراءة فقط",
@@ -1754,6 +2303,39 @@
         "column_appraisal": "فتح التقييم",
         "column_work": "فتح المهام",
         "column_department": "فتح وتيرة المؤشرات"
+      }
+    },
+    "career": {
+      "onRecord": "{count, plural, =0 {لا توجد دورة مسجلة بعد} one {دورة واحدة مسجلة} two {دورتان مسجلتان} few {# دورات مسجلة} many {# دورة مسجلة} other {# دورة مسجلة}}",
+      "private": "خاص",
+      "readersMe": "أنت ومديرك المباشر والمشرفون",
+      "readersOther": "صاحب السجل ومديره المباشر والمشرفون",
+      "change": "تغيير ما يظهر",
+      "person": "الشخص",
+      "cycle": "الدورة",
+      "result": "النتيجة",
+      "grade": "التقدير",
+      "achievements": "الإنجازات",
+      "counted": "محتسبة",
+      "viewThem": "عرضها",
+      "viewThemOf": "عرض إنجازات دورة {cycle}",
+      "noResult": "لا نتيجة بعد",
+      "kpi": "المؤشر",
+      "target": "المستهدف",
+      "actual": "المحقق",
+      "score": "الدرجة",
+      "met": "محقق",
+      "notMet": "غير محقق",
+      "cycleTabs": "دورة مؤشرات الشركة",
+      "noCompanyKpis": "لا يوجد مؤشر للشركة في هذه الدورة",
+      "noStrengths": "لم يبلغ أي بند درجة القوة بعد",
+      "noStrengthsYet": "تظهر نقاط القوة مع أول نتيجة",
+      "nothingShown": "لا يوجد قسم ظاهر في هذه الصفحة",
+      "line": {
+        "of": "{actual} من {target} في {cycle}",
+        "against": "{actual} مقابل مستهدف {target} في {cycle}",
+        "rated": "قيّمه المدير {actual} من {max} في {cycle}",
+        "met": "محقق في {cycle}"
       }
     }
   },
@@ -1868,7 +2450,14 @@
     "item_class": "تصنيف البند",
     "my_carry": "نقل في ختام اليوم",
     "achievement_ref": "مرجع الإنجاز",
-    "merge_rule": "قاعدة دمج"
+    "merge_rule": "قاعدة دمج",
+    "deal": "صفقة",
+    "pipeline_board": "لوحة فرص",
+    "pipeline_field": "حقل بطاقة",
+    "pipeline_card_task": "مهمة بطاقة",
+    "project_column": "عمود في المشاريع",
+    "project_section": "قسم في صفحة المشروع",
+    "project_member": "شخص في مشروع"
   },
   "status": {
     "done": "منجزة",
@@ -1927,6 +2516,12 @@
     },
     "records": {
       "edit_others": "تعديل عمل شخص آخر"
+    },
+    "overview": {
+      "team": "عرض الفريق في النظرة العامة"
+    },
+    "reports": {
+      "write": "كتابة التقارير وإصدارها"
     }
   },
   "setting": {
@@ -1960,7 +2555,8 @@
       "default_density": "الكثافة الافتراضية",
       "default_start_page": "صفحة البداية الافتراضية",
       "export_formats": "صيغ التصدير",
-      "go_live_on": "يوم تشغيل التطبيق"
+      "go_live_on": "يوم تشغيل التطبيق",
+      "look": "الأوضاع والألوان"
     },
     "audit": {
       "undo_window_hours": "ساعات إمكان التراجع عن إجراء",
@@ -2008,8 +2604,22 @@
       "pace_bands": "وتيرة المؤشرات: الحدود بالنسبة المئوية",
       "kpi_responsible_max": "عدد المؤشرات التي يكون الشخص مسؤولاً عنها في السنة"
     },
+    "overview": {
+      "first_year": "أول سنة تعرضها النظرة العامة"
+    },
+    "pipeline": {
+      "member_sees": "ما يراه من مستواه \"الخاص به\" في الفرص",
+      "large_deal_sar": "تبدأ الصفقة الكبيرة من (ر.س)"
+    },
+    "projects": {
+      "member_sees": "ما يراه من له صلاحية على ما يخصه في المشاريع"
+    },
     "vision": {
       "board": "لوحة الرؤية: أعمدتها وأقسامها"
+    },
+    "career": {
+      "view": "المسار المهني: أقسامه",
+      "strength_from_pct": "المسار المهني: نقطة القوة تبدأ من، %"
     },
     "my_day": {
       "rest_view": "يومي: كيف تُفتح «بقية اليوم» لمن لم يختر بنفسه"
@@ -2183,6 +2793,21 @@
       "work_type": "نوع العمل",
       "answer": "الإجابة",
       "target_count": "الهدف",
+      "stage_id": "المرحلة",
+      "value_sar": "القيمة",
+      "field_values": "حقول البطاقة",
+      "won_on": "تاريخ الفوز",
+      "lost_reason_id": "سبب الخسارة",
+      "source_id": "المصدر",
+      "submission_due_on": "موعد التقديم",
+      "awarded_value_sar": "قيمة الترسية",
+      "expected_value_sar": "القيمة المتوقعة",
+      "submitted_on": "تاريخ التقديم",
+      "awarded_on": "تاريخ الترسية",
+      "signed_on": "تاريخ التوقيع",
+      "ticket_ref": "تذكرة دايركت",
+      "prefix": "بداية أرقام البطاقات",
+      "shown": "ظاهر",
       "my_day_view": "يومي: التجميع حسب"
     },
     "moreFields": "{count, plural, one {+حقل واحد آخر} two {+حقلان آخران} few {+# حقول أخرى} many {+# حقلًا آخر} other {+# حقل آخر}}",
@@ -2282,6 +2907,43 @@
       "finance": {
         "deal_type_set": "تحديد نوع التعامل للرقم {number}",
         "commission_set": "تحديد نوع العمولة للرقم {number}"
+      },
+      "overview": {
+        "arranged": "رُتّبت النظرة العامة",
+        "reset": "أُعيد ضبط النظرة العامة"
+      },
+      "report": {
+        "started": "بدأ التقرير",
+        "added": "أُضيف تقرير",
+        "changed": "تغير التقرير",
+        "removed": "أُزيل التقرير",
+        "lines_saved": "حُفظت أسطر التقرير",
+        "figures_saved": "حُفظت أرقام التقرير",
+        "issued": "صدر التقرير {number}",
+        "setup_saved": "ضُبطت التقارير",
+        "kind_removed": "أُزيل نوع التقرير"
+      },
+      "pipeline": {
+        "moved": "نُقلت إلى مرحلة أخرى",
+        "card_added": "أُضيفت البطاقة",
+        "card_changed": "عُدّلت البطاقة",
+        "board_added": "أُضيفت لوحة {name}",
+        "board_changed": "عُدّلت لوحة {name}",
+        "board_removed": "أُزيلت لوحة"
+      },
+      "deal": {
+        "created": "أُضيفت الصفقة",
+        "changed": "عُدّلت الصفقة",
+        "removed": "أُزيلت الصفقة"
+      },
+      "project": {
+        "created": "أُضيف مشروع",
+        "changed": "عُدّل مشروع",
+        "removed": "أُزيل مشروع",
+        "health_set": "أُضيف مستجد إلى مشروع",
+        "person_added": "أُضيف شخص إلى مشروع",
+        "person_removed": "أُزيل شخص من مشروع",
+        "layout_changed": "عُدّلت قائمة المشاريع وصفحتها"
       }
     },
     "loadMore": "عرض الأقدم",
@@ -2638,6 +3300,13 @@
           "reports": "التقارير",
           "appraisal": "تقييم الأداء",
           "activity": "سجل النشاط"
+        },
+        "look": {
+          "may_change": {
+            "mode_and_accent": "الوضع واللون",
+            "mode": "الوضع فقط",
+            "none": "لا شيء"
+          }
         }
       },
       "finance": {
@@ -2646,6 +3315,18 @@
             "revenue": "الإيرادات",
             "profit": "الربح"
           }
+        }
+      },
+      "pipeline": {
+        "member_sees": {
+          "own": "البطاقات المشاركين فيها",
+          "department": "بطاقات إدارتهم"
+        }
+      },
+      "projects": {
+        "member_sees": {
+          "own": "المشاريع التي يشارك فيها",
+          "department": "مشاريع قسمه"
         }
       },
       "vision": {
@@ -2661,6 +3342,15 @@
             "latest_achievements": "قسم: أحدث إنجازاتي",
             "kpi_pace": "قسم: وتيرة المؤشرات",
             "department_year": "قسم: الإدارة هذا العام"
+          }
+        }
+      },
+      "career": {
+        "view": {
+          "type": {
+            "cycles": "قسم: دورات التقييم",
+            "company_kpis": "قسم: مؤشرات الشركة",
+            "strengths": "قسم: نقاط القوة"
           }
         }
       },
@@ -2789,7 +3479,15 @@
       "at_risk": "في خطر من، %",
       "type": "يعرض",
       "rows": "أقصى عدد للأسطر",
-      "shown": "على اللوحة"
+      "shown": "ظاهر",
+      "modes": "الأوضاع",
+      "accents": "الألوان",
+      "key": "المفتاح",
+      "name_en": "الاسم بالإنجليزية",
+      "name_ar": "الاسم بالعربية",
+      "color": "اللون",
+      "default_accent": "لون الجدد",
+      "may_change": "يمكن لكل شخص تغيير"
     },
     "title": "الإعدادات",
     "noAccess": "الإعدادات للمسؤولين فقط",
@@ -2963,6 +3661,34 @@
         "shown": "أُظهر {name}",
         "removed": "أُزيل {name} من المؤشرات"
       }
+    },
+    "look": {
+      "accents": "الألوان",
+      "add": "إضافة لون",
+      "newAccent": "لون جديد",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "colour": "قيمة اللون: {name}",
+      "pick": "اختيار اللون: {name}",
+      "show": "إظهار: {name}",
+      "up": "نقل لأعلى: {name}",
+      "down": "نقل لأسفل: {name}",
+      "remove": "إزالة: {name}",
+      "locked": "{name} هو ما يبدأ به الجدد",
+      "modes": "الأوضاع",
+      "defaultMode": "يبدأ الجدد بوضع",
+      "defaultAccent": "لون الجدد",
+      "mayChange": "يمكن لكل شخص تغيير",
+      "save": "حفظ",
+      "saved": "حُفظ المظهر",
+      "reason": "تغيير من الإعدادات، المظهر",
+      "problem": {
+        "no_name": "اكتب اسمه باللغتين.",
+        "twice": "يوجد لون آخر بهذا الاسم.",
+        "not_a_colour": "اكتب اللون بعلامة # وستة رموز.",
+        "too_light": "فاتح جداً: تصعب قراءة الكلام الأبيض على زر بهذا اللون. اختر لوناً أغمق.",
+        "too_dark": "داكن جداً: تصعب قراءة الكلام بهذا اللون في الوضع الداكن. اختر لوناً أفتح."
+      }
     }
   },
   "errors": {
@@ -3047,8 +3773,11 @@
       "account_in_no_team": "حساب مسؤول النظام وحساب الاختبار بلا فريق وبلا مدير"
     },
     "overview": {
-      "period_invalid": "تنتهي الفترة قبل أن تبدأ",
-      "unknown_period": "اختر من بداية الشهر أو الربع أو السنة، أو حدّد التاريخين"
+      "period_invalid": "لا يمكن عرض هذه الفترة",
+      "unknown_period": "اختر من بداية الشهر أو الربع أو السنة، أو حدّد التاريخين",
+      "unknown_view": "هذا العرض غير موجود",
+      "unknown_scope": "اختر من ينطبق عليه الترتيب",
+      "blocks_invalid": "تعذّرت قراءة الترتيب. افتح الصفحة من جديد."
     },
     "opportunity": {
       "handover_needs_ticket": "التسليم للمنتج يحتاج تذكرة دايركت",
@@ -3077,7 +3806,20 @@
       "same_stage": "هي في هذه المرحلة بالفعل",
       "unknown_stage": "ليست مرحلة في هذه اللوحة: {detail}",
       "unknown_board": "ليست لوحة: {detail}",
-      "source_required": "اختر من أين جاءت"
+      "source_required": "اختر من أين جاءت",
+      "partner_required": "اختر الشريك",
+      "field_value_invalid": "هذه القيمة لا تناسب الحقل: {detail}",
+      "stage_locked": "التطبيق يحتاج المرحلة {detail}. أخفها أو غيّر اسمها.",
+      "stage_has_cards": "انقل البطاقات من {detail} أولًا",
+      "stage_last": "اللوحة تحتاج مرحلة مفتوحة واحدة على الأقل",
+      "field_locked": "التطبيق يحتاج الحقل {detail}. أخفه أو غيّر اسمه.",
+      "value_field_invalid": "يجب أن تأتي القيمة من حقل رقمي",
+      "won_stage_invalid": "اختر مرحلة من هذه اللوحة تُحسب فوزًا",
+      "options_required": "القائمة تحتاج خيارًا واحدًا على الأقل",
+      "name_required": "اكتب اسمًا في كل سطر",
+      "prefix_invalid": "تبدأ أرقام البطاقات بحرفين إلى خمسة أحرف إنجليزية",
+      "board_locked": "التطبيق يحتاج هذه اللوحة",
+      "board_has_cards": "أزل بطاقات اللوحة أولًا"
     },
     "common": {
       "date_in_future": "لا يمكن أن تقع الملاحظة بعد اليوم",
@@ -3238,7 +3980,9 @@
       "invalid": "هذه القيمة غير مسموحة: {detail}",
       "arabic_not_enabled": "العربية لم تُفعَّل بعد",
       "unknown_field": "حقل غير معروف: {detail}",
-      "nothing_to_change": "لا شيء لتغييره"
+      "nothing_to_change": "لا شيء لتغييره",
+      "look_is_set_for_all": "حدّد المسؤول هذا للجميع",
+      "look_not_offered": "لم يعد هذا الخيار متاحاً"
     },
     "setting": {
       "invalid": "هذه القيمة غير مسموحة: {detail}",
@@ -3326,6 +4070,52 @@
       "cycle_started": "بدأ تقييم أشخاص في هذه الدورة، فلم يعد هذا ممكنًا",
       "cycle_has_locked": "أحد تقييمات هذه الدورة مقفل، فلم تعد بنودها تتغير",
       "not_corporate": "هذا البند لا يأخذ رقم الشركة"
+    },
+    "look": {
+      "accent_not_a_colour": "{detail}: اكتب اللون بعلامة # وستة رموز",
+      "accent_too_light": "{detail} فاتح جداً: تصعب قراءة الكلام الأبيض على زر بهذا اللون. اختر لوناً أغمق",
+      "accent_too_dark": "{detail} داكن جداً: تصعب قراءة الكلام بهذا اللون في الوضع الداكن. اختر لوناً أفتح",
+      "accent_no_name": "يحتاج كل لون إلى اسم باللغتين",
+      "accent_twice": "يوجد لونان متطابقان: {detail}",
+      "no_mode": "أبقِ وضعاً واحداً على الأقل",
+      "default_accent_not_offered": "يجب أن يكون لون الجدد من الألوان الظاهرة",
+      "default_mode_not_offered": "يجب أن يكون وضع الجدد من الأوضاع الظاهرة"
+    },
+    "report": {
+      "issued": "لا يمكن تغيير تقرير صدر",
+      "period_invalid": "لا يمكن إعداد تقرير لهذه الفترة",
+      "period_open": "هذه الفترة ما زالت جارية",
+      "exists": "لهذه الفترة تقرير بالفعل",
+      "person_invalid": "اختر شخصًا يكتب التقارير",
+      "kind_invalid": "اختر نوع التقرير",
+      "kind_used": "لهذا النوع تقارير بالفعل",
+      "section_invalid": "لا يمكن استخدام هذا القسم هنا",
+      "lines_invalid": "يحتاج كل سطر إلى نصه، 2,000 حرف على الأكثر",
+      "figures_invalid": "لا يمكن كتابة هذه الأرقام",
+      "setup_invalid": "تعذرت قراءة الإعداد. راجع الأسماء والأرقام.",
+      "number_used": "هذا الرقم مستخدم. اختر رقمًا بعده.",
+      "no_sections": "لا أقسام في هذا التقرير لإصدارها",
+      "needs_page": "يحتاج الإصدار إلى الصفحات التي يقرأ منها التقرير"
+    },
+    "project": {
+      "card_of_other_partner": "هذه البطاقة لشريك آخر",
+      "column_value_invalid": "هذه القيمة لا تناسب العمود: {detail}",
+      "value_invalid": "لا يمكن أن تكون القيمة أقل من صفر",
+      "person_elsewhere": "اختر شخصًا من قسم المشروع",
+      "part_locked": "يحتاج التطبيق إلى {detail}. أخفه أو غيّر اسمه.",
+      "status_has_projects": "انقل المشاريع من {detail} أولًا",
+      "status_last": "أبقِ حالة للعمل الجاري وحالة للعمل المنتهي",
+      "options_required": "تحتاج القائمة إلى خيار واحد على الأقل",
+      "name_column_stays": "يبقى اسم المشروع في القائمة",
+      "part_name_required": "اكتب اسمًا في كل صف",
+      "name_required": "يحتاج المشروع إلى اسم",
+      "client_needs_partner": "اختر الشريك",
+      "due_before_start": "النهاية قبل البداية",
+      "has_tasks": "أزل مهامه أولًا أو انقلها إلى مشروع آخر",
+      "health_invalid": "اختر كيف يسير المشروع",
+      "health_line_required": "اكتب سطرًا واحدًا عنه",
+      "owner_has_no_department": "المسؤول ليس في أي قسم بعد",
+      "partner_fixed": "مهام المشروع لهذا الشريك، فيبقى الشريك"
     }
   },
   "notifications": {
@@ -3387,7 +4177,8 @@
     "unread": "غير مقروء",
     "markAllRead": "تعليم الكل كمقروء",
     "markRead": "تعليم كمقروء",
-    "snooze": "تأجيل"
+    "snooze": "تأجيل",
+    "older": "{count, plural, one {إشعار أقدم غير مقروء ليس في القائمة} two {إشعاران أقدم غير مقروءين ليسا في القائمة} few {# إشعارات أقدم غير مقروءة ليست في القائمة} many {# إشعارًا أقدم غير مقروء ليست في القائمة} other {# إشعار أقدم غير مقروء ليست في القائمة}}"
   },
   "partners": {
     "count": "{count, plural, zero {لا جهات} one {جهة واحدة} two {جهتان} few {# جهات} many {# جهة} other {# جهة}}",
@@ -3549,8 +4340,8 @@
       "hideImported": "إخفاء الصفوف المستوردة",
       "notYetCounted": "لم تُحتسب بعد",
       "allCounted": "كل شيء محسوب",
-      "heldRows": "{count, plural, one {صف واحد مسجَّل ولم يُدفع بعد} two {صفان مسجَّلان ولم يُدفعا بعد} few {# صفوف مسجَّلة ولم تُدفع بعد} many {# صفًّا مسجَّلًا ولم يُدفع بعد} other {# صف مسجَّل ولم يُدفع بعد}}",
-      "excludedRows": "{count, plural, one {صف واحد مستثنى} two {صفان مستثنيان} few {# صفوف مستثناة} many {# صفًّا مستثنًى} other {# صف مستثنى}}",
+      "heldRows": "{count, plural, one {صف واحد لا ينتظر شيئًا: ملغى أو باطل أو بلا مبلغ} two {صفان لا ينتظران شيئًا: ملغى أو باطل أو بلا مبلغ} few {# صفوف لا تنتظر شيئًا: ملغاة أو باطلة أو بلا مبلغ} many {# صفًّا لا تنتظر شيئًا: ملغاة أو باطلة أو بلا مبلغ} other {# صف لا تنتظر شيئًا: ملغاة أو باطلة أو بلا مبلغ}}",
+      "excludedRows": "{count, plural, one {صف آخر مستبعد} two {صفان آخران مستبعدان} few {# صفوف أخرى مستبعدة} many {# صفًّا آخر مستبعدًا} other {# صف آخر مستبعد}}",
       "tenders": "المناقصات",
       "tendersNone": "لا مناقصات على هذه الشركة بعد",
       "tenderAmount": "مبلغ المناقصة",
@@ -3569,7 +4360,7 @@
       "supplierIdsNone": "لا أرقام مورّدين على هذه الشركة بعد",
       "imported": "المستورد",
       "reference": "المرجع",
-      "notCountedRows": "غير محتسب ({count})",
+      "notCountedRows": "مستبعد ({count})",
       "notCountedReason": "السبب",
       "notCountedPill": "غير محتسب",
       "listRule": "مستبعد بقاعدة من القوائم — غيّرها من الإعدادات ← المالية",
@@ -3588,7 +4379,8 @@
       "contractQuarter": "الربع {quarter} · {year}",
       "contractTotal": "المحتسب خلال مدة العقد:",
       "contractNoPayments": "لا توجد فاتورة ضمن مدة هذا العقد بعد.",
-      "contractOpenEnded": "بلا تاريخ انتهاء"
+      "contractOpenEnded": "بلا تاريخ انتهاء",
+      "hiddenImports": "{count, plural, one {صف مستورد واحد مخفي هنا} two {صفان مستوردان مخفيان هنا} few {# صفوف مستوردة مخفية هنا} many {# صفًّا مستوردًا مخفيًا هنا} other {# صف مستورد مخفي هنا}}"
     },
     "archive": {
       "title": "كل الملفات",
@@ -3871,8 +4663,7 @@
       "notCounted": "لم تُحسب بعد",
       "clear": "اضغط مرة أخرى لعرض الكل",
       "all": "الكل",
-      "prospectsChip": "المحتملون",
-      "attention": "تحتاج متابعة"
+      "prospectsChip": "المحتملون"
     },
     "list": {
       "failed": "تعذّر تحميل الجهات.",
@@ -4032,9 +4823,9 @@
     "notImported": "لم يُستورد شيء بعد. تظهر الأرقام هنا بعد أول استيراد من المدفوعات.",
     "periodEmpty": "لا شيء في هذه الفترة ({from} – {to}).",
     "attention": {
-      "checks": "فحوصات فاشلة",
-      "late": "تغييرات متأخرة",
-      "noClient": "بلا عميل",
+      "checks": "فحوصات فواتير فاشلة",
+      "late": "تغييرات متأخرة في أشهر مغلقة",
+      "noClient": "صفوف محتسبة بلا شريك",
       "title": "تحتاج إلى انتباه"
     },
     "close": {
@@ -4104,7 +4895,7 @@
       "saveHint": "الحفظ يحتفظ بهذه المرشحات تحت اسم.",
       "export": "تصدير",
       "totals": "إجماليات هذا العرض",
-      "units": "الوحدات",
+      "units": "الصفوف المحتسبة",
       "revenue": "الإيراد",
       "cost": "التكلفة",
       "profit": "الربح",
@@ -4154,7 +4945,7 @@
       "exclude": "استبعاد",
       "include": "احتساب",
       "byListRule": "مستبعد بقاعدة في القائمة — غيّرها من الإعدادات ← المالية",
-      "notCountedTitle": "غير محتسب ({count})",
+      "notCountedTitle": "مستبعد ({count})",
       "notCountedNote": "محفوظة، وخارج كل الأرقام أعلاه.",
       "notYetCountedTitle": "لم تُحتسب بعد ({count})",
       "notYetCountedNote": "لم تُدفع بالكامل بعد. تظهر هنا، ولا تدخل في أي رقم أعلاه حتى تُدفع.",
@@ -4362,7 +5153,7 @@
       "counted": "محتسب",
       "notCounted": "غير محتسب",
       "excluded": "مستبعد",
-      "notPaid": "غير مدفوع بالكامل",
+      "notPaid": "غير مدفوع بالكامل أو ملغى",
       "promoPool": "رصيد أكواد الخصم",
       "units": "الصفوف",
       "revenue": "الإيراد",
@@ -4435,7 +5226,7 @@
       "failed": "الصفوف المعلّقة",
       "empty": "لا يوجد ما هو معلّق في هذه الفترة.",
       "reason": {
-        "no_organisation": "لم يُطابَق شريك",
+        "no_organisation": "لم يُطابَق شريك، محتسبة أو غير محتسبة",
         "no_client_id": "بلا رقم عميل",
         "same_number": "رقم واحد لدى أكثر من شريك"
       },
@@ -4647,5 +5438,27 @@
     "deleteTarget": "حذف الهدف",
     "targetDeleted": "تم حذف الهدف",
     "deleteConfirm": "حذف هدف {month} لفئة {category}؟ تبقى الإنجازات المسجّلة كما هي."
+  },
+  "look": {
+    "title": "المظهر",
+    "onlyMe": "أنا فقط",
+    "mode": "الوضع",
+    "accent": "اللون",
+    "inUse": "مستخدم",
+    "apply": "تطبيق",
+    "saved": "حُفظ المظهر",
+    "change": "اللون والمعاينة",
+    "setForAll": "حدّد المسؤول مظهراً واحداً للجميع.",
+    "ownColours": "لوضع {mode} ألوانه الخاصة.",
+    "preview": {
+      "title": "معاينة",
+      "hello": "صباح الخير",
+      "one": "إرسال خيارات الفنادق",
+      "two": "تأكيد مواعيد الرحلة الخاصة",
+      "add": "إضافة مهمة",
+      "open": "فتح المهام",
+      "title3": "ثلاث مهام اليوم",
+      "three": "تحديث خطة زيارة الموقع"
+    }
   }
 }

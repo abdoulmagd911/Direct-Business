@@ -134,8 +134,8 @@ export const sabotages = [
     edits: [
       {
         file: TABS,
-        find: 'excluded === 0 && waitingRows.length === 0;',
-        replace: 'excluded === 0;',
+        find: 'excluded === 0 && everyWaiting.length === 0 && everyApart.length === 0;',
+        replace: 'excluded === 0 && everyApart.length === 0;',
       },
     ],
   },

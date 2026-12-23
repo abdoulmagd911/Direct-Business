@@ -86,8 +86,9 @@ export function KpiCards({
 }
 
 /**
- * The phone's three chips (the 13 Nov board): All · Prospects · Needs attention, each with its count. They are the
- * same filters as the cards — Needs attention is the Stale filter (the list read cannot ask for "stale or quiet" in
+ * The phone's three chips (the 13 Nov board): All · Prospects · Stale, each with its count. They are the
+ * same filters as the cards, under the cards' own names (V723: Stale was "Needs attention" here, one number under two
+ * names; the list read cannot ask for "stale or quiet" in
  * one go, so Quiet stays a card of the wider screens and a switch in More filters) — and the same links, so the
  * address carries the choice. 44 px tall; the one that is on is the selection colour and says so.
  */
@@ -104,7 +105,7 @@ export function PhoneChips({ base, filters, counts }: { base: string; filters: L
       count: counts.prospects,
       pressed: on === 'prospects',
     },
-    { key: 'attention', kpi: 'stale', label: t('attention'), count: counts.stale, pressed: on === 'stale' },
+    { key: 'attention', kpi: 'stale', label: t('stale'), count: counts.stale, pressed: on === 'stale' },
   ];
   return (
     <nav className="flex flex-wrap items-center gap-2 sm:hidden" aria-label={t('label')} data-partner-kpi-chips>

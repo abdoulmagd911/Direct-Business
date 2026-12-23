@@ -3,7 +3,7 @@
  * Landing 32 (Finance F-B): the unified-ledger read now also LISTS the rows that do not count. On a partner's Finance
  * tab the cards and the main list are the COUNTED rows only — a row that does not count is never added to a total,
  * with the imported rows shown or hidden — so the tab's totals equal the Finance page's by-organisation totals for
- * that organisation. The rows that do not count are listed apart under "Not counted (N)" with their revenue and the
+ * that organisation. The rows that do not count are listed apart under "Excluded (N)" with their revenue and the
  * reason (and the list-rule words when a list rule catches the row), following the Imported switch like the main
  * list. Cost and profit stay a dash when no counted row has a cost — never 0. A row whose code is not among the codes
  * carries the pill "Code has not been found". The tab offers no Exclude / Include.
@@ -185,9 +185,9 @@ describe("a partner's Finance tab counts only the counted rows", () => {
     expect(document.querySelector('[data-finance-export]')!.closest('div')!.textContent).toContain('Rows2');
   });
 
-  it('lists the rows that do not count apart, under "Not counted (N)", with revenue and the reason', async () => {
+  it('lists the rows that do not count apart, under "Excluded (N)", with revenue and the reason', async () => {
     await draw(LEDGER);
-    expect(apart()!.querySelector('h3')!.textContent).toBe('Not counted (3)');
+    expect(apart()!.querySelector('h3')!.textContent).toBe('Excluded (3)');
     expect(apartRows().length).toBe(3);
     const [byHand, byList, noCode] = apartRows();
     expect(byHand!.textContent).toContain('TX-MADE-7');
@@ -218,7 +218,7 @@ describe("a partner's Finance tab counts only the counted rows", () => {
     await draw(LEDGER);
     await act(async () => theSwitch().click());
     expect(rows().length).toBe(1);
-    expect(apart()!.querySelector('h3')!.textContent).toBe('Not counted (1)');
+    expect(apart()!.querySelector('h3')!.textContent).toBe('Excluded (1)');
     expect(apartRows().map((r) => r.querySelector('bdi')!.textContent)).toEqual(['TX-MADE-7']);
     await act(async () => theSwitch().click());
     expect(apartRows().length).toBe(3);
@@ -287,7 +287,7 @@ describe("a partner's Finance tab counts only the counted rows", () => {
 
   it('reads in Arabic', async () => {
     await draw(LEDGER, { locale: 'ar' });
-    expect(apart()!.querySelector('h3')!.textContent).toBe('غير محتسب (3)');
+    expect(apart()!.querySelector('h3')!.textContent).toBe('مستبعد (3)');
     expect(apartRows()[1]!.querySelector('[data-company-list-rule]')!.textContent).toBe(
       'مستبعد بقاعدة من القوائم — غيّرها من الإعدادات ← المالية',
     );

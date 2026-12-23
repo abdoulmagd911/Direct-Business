@@ -40,7 +40,7 @@ export type LedgerToggle = 'exclude' | 'include';
  * known yet", never 0, and its profit with it; settlement is never shown; there is no VAT anywhere here.
  * No table scrolls sideways: each one fits the card it is in — a column the card has no room for moves under the
  * row's first cell (the report is its own container, so this follows the card's width, not the window's).
- * Landing 32: every row says whether it is counted; a row that is not is listed apart, under "Not counted (N)", with
+ * Landing 32: every row says whether it is counted; a row that is not is listed apart, under "Excluded (N)", with
  * its revenue and the reason typed, and is in no total (the totals are the database's own — nothing is added here).
  * An admin (`canToggle`) may Exclude a counted row or Include one excluded by hand, each with a reason; a row a list
  * rule catches points to Settings → Finance instead. A code text that matched no code, or more than one, is said on
@@ -238,11 +238,6 @@ export function FinanceReport({
   const promoRows = report.promoRows ?? [];
   // the documents not fully paid yet: listed apart, in no figure (Landing 37)
   const waitingRows = report.notYetCounted ?? [];
-  const unconfirmed = total.unconfirmedImportUnits ? (
-    <p className="text-sm text-muted" data-finance-ledger-unconfirmed>
-      {t('finance.ledger.unconfirmed', { count: total.unconfirmedImportUnits })}
-    </p>
-  ) : null;
   if (
     report.rows.length === 0 &&
     report.invoices.length === 0 &&
@@ -253,7 +248,6 @@ export function FinanceReport({
     return (
       <div className="flex flex-col gap-2 border-t border-border px-4 py-4 sm:px-5" data-finance-report data-empty>
         <p className="text-base text-muted">{t('finance.ledger.empty')}</p>
-        {unconfirmed}
       </div>
     );
   }
@@ -317,10 +311,13 @@ export function FinanceReport({
             </span>
           </>
         ) : null}
-        {total.unconfirmedImportUnits ? (
+        {/* V721: the same rows, by the same number, as the block below lists — it was every unpaid import, filter or not */}
+        {waitingRows.length ? (
           <>
             <span aria-hidden="true">·</span>
-            <span>{t('finance.ledger.unconfirmed', { count: total.unconfirmedImportUnits })}</span>
+            <span data-ledger-waiting-count>
+              {t('finance.ledger.notYetCountedTitle', { count: waitingRows.length })}
+            </span>
           </>
         ) : null}
       </p>

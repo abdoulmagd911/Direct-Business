@@ -75,6 +75,9 @@ export function addressOf(base: string, f: ListFilters): string {
   return s ? `${base}?${s}` : base;
 }
 
+/** True when the address narrows the list at all: the search, a chip, a card, a More filter or the archived view. */
+export const narrows = (f: ListFilters): boolean => addressOf('', { ...f, view: '' }) !== '';
+
 const str = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 const many = (v: string) => (v ? v.split(',').filter(Boolean) : []);
 

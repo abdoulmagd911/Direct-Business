@@ -4,10 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { dirOf } from '@/core/prefs';
-import { serverPrefs } from '@/core/prefs/effective';
+import { serverAccent, serverPrefs } from '@/core/prefs/effective';
+import { START_LOOK, accentCss, offered } from '@/core/prefs/look';
 import { getMe } from '@/core/auth/get-me';
 import { getAppSettings } from '@/core/settings/app';
 import { Hydrated } from '@/core/auth/Hydrated';
+import { DirectionProvider } from '@/ui/Direction';
 import { fontClassNames } from '@/ui/fonts';
 import '@/ui/globals.css';
 
@@ -43,12 +45,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       dir={dirOf(prefs)}
       data-theme={prefs.theme}
       data-density={prefs.density}
+      data-accent={serverAccent(me, app, (n) => store.get(n)?.value)}
       className={fontClassNames}
       suppressHydrationWarning
     >
+      <head>
+        {/* the accents an admin offers, worked out for Light and Dark (V675): in the page before its first paint */}
+        <style data-accents dangerouslySetInnerHTML={{ __html: accentCss(offered(app.look ?? START_LOOK)) }} />
+      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Riyadh">
-          {children}
+          <DirectionProvider dir={dirOf(prefs)}>{children}</DirectionProvider>
           <Hydrated />
         </NextIntlClientProvider>
       </body>

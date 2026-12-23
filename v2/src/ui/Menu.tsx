@@ -3,11 +3,15 @@ import * as RM from '@radix-ui/react-dropdown-menu';
 import { Check } from 'lucide-react';
 import { Children, type ReactNode } from 'react';
 import { cn } from './cn';
+import { useDirection } from './Direction';
 
 /** A dropdown menu (the ⋯ menu, the Create menu, the profile menu). Radix handles focus and Escape. The look (V21):
  *  14 px corners, 8 px inside, rows 40 px tall with 10 px corners on the soft fill; it fades in and grows from 97% out
  *  of its button's corner in 160 ms, and leaves in 120 ms. */
-export const Menu = RM.Root;
+export function Menu(props: RM.DropdownMenuProps) {
+  const dir = useDirection();
+  return <RM.Root dir={dir} {...props} />;
+}
 export const MenuTrigger = RM.Trigger;
 
 export function MenuContent({ children, className, align = 'end', ...rest }: RM.DropdownMenuContentProps) {

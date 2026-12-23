@@ -167,7 +167,18 @@ const check = process.argv.includes('--check');
 const snapshot = snapshotOf(modules);
 const before = fs.existsSync(SNAPSHOT) ? (JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')) as unknown) : null;
 
-if (JSON.stringify(before) === JSON.stringify(snapshot)) {
+/**
+ * The newest sync is the one the database is left with: it switches off what it does not list. Two branches that each
+ * synced merge into one registry.json that agrees with the code, while the later branch's sync undoes the other's (V726).
+ */
+const newestSync = fs
+  .readdirSync(MIGRATIONS)
+  .filter((f) => f.endsWith('_core_registry_sync.sql'))
+  .sort()
+  .pop();
+const applied = !!newestSync && fs.readFileSync(path.join(MIGRATIONS, newestSync), 'utf8') === migrationOf(snapshot);
+
+if (applied && JSON.stringify(before) === JSON.stringify(snapshot)) {
   console.log('the registry and the database agree (supabase/registry.json) — nothing to sync');
   process.exit(0);
 }

@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useMaybeMe } from '@/core/auth/me-context';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { CappedNote } from '@/modules/partners/screens/CappedNote';
 import { Button, buttonVariants } from '@/ui/Button';
@@ -50,6 +51,7 @@ export function AchievementList({
   viewingAs?: string | null;
 }) {
   const t = useTranslations('pages.achievements');
+  const seesCareer = (useMaybeMe()?.levels.career ?? 'none') !== 'none';
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
@@ -93,12 +95,27 @@ export function AchievementList({
           ) : undefined
         }
         actions={
-          canLog ? (
-            <Link href="/kpis/achievements/new" className={buttonVariants({ variant: 'primary' })} data-log-achievement>
-              <Plus aria-hidden="true" />
-              {t('log')}
-            </Link>
-          ) : null
+          <>
+            {seesCareer ? (
+              <Link
+                href="/kpis/career"
+                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
+                data-achievements-career
+              >
+                {tc('nav.career')}
+              </Link>
+            ) : null}
+            {canLog ? (
+              <Link
+                href="/kpis/achievements/new"
+                className={buttonVariants({ variant: 'primary' })}
+                data-log-achievement
+              >
+                <Plus aria-hidden="true" />
+                {t('log')}
+              </Link>
+            ) : null}
+          </>
         }
       />
       {/* One line of filters, every control at the same height and top: the month's "Any month" line sits under

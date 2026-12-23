@@ -65,8 +65,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/shell/nav.ts',
-        find: 'const rest = menu.slice(4);',
-        replace: 'const rest = menu.slice(4, -1);',
+        find: 'const rest = menu.filter((e) => !bar.includes(e));',
+        replace: 'const rest = menu.filter((e) => !bar.includes(e)).slice(0, -1);',
       },
     ],
   },
@@ -95,15 +95,11 @@ export const sabotages = [
     ],
   },
   {
-    name: 'menu-shows-unbuilt-pages-on-screen',
+    // it was "menu-shows-unbuilt-pages-on-screen": no main page is unbuilt since Landing 78, so the unit test above holds
+    // that rule on a made-up page, and the browser test holds the order of the whole menu
+    name: 'menu-loses-its-order-on-screen',
     breaks: ['e2e:tests/e2e/employee-view.spec.ts'],
-    expect: '1 · a member: the drawer is every built page their access opens',
-    edits: [
-      {
-        file: 'src/ui/shell/nav.ts',
-        find: "if (p.nav?.group !== 'main' || !p.built) continue;",
-        replace: "if (p.nav?.group !== 'main') continue;",
-      },
-    ],
+    expect: '7 · an admin sees every page',
+    edits: [{ file: 'src/modules/pipeline/module.ts', find: 'order: 40,', replace: 'order: 65,' }],
   },
 ];

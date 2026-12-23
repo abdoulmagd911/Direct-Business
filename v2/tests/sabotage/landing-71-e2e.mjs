@@ -15,8 +15,8 @@ export const sabotages = [
     edits: [
       {
         file: LAYOUT,
-        find: '<AppFlagsProvider arabicEnabled={app.arabic_enabled} weekStartsOn={app.week_starts_on}>',
-        replace: '<AppFlagsProvider arabicEnabled={app.arabic_enabled}>',
+        find: '        weekStartsOn={app.week_starts_on}\n',
+        replace: '',
       },
     ],
   },

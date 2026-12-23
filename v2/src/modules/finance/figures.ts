@@ -76,7 +76,8 @@ export function attention(health: HealthEntry[], late: number | null) {
   const n = (key: string) => health.find((h) => h.key === key)?.count ?? 0;
   return {
     checks: n('checks_failed'),
-    noClient: n('no_organisation') + n('unknown_client_id'),
+    // every counted row with no partner: matched to none, an unknown client ID, or two partners at once (V721)
+    noClient: n('no_organisation') + n('unknown_client_id') + n('match_conflict'),
     late,
   };
 }

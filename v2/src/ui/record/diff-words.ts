@@ -155,6 +155,12 @@ export function settingValueWords(
     const kinds = value.map((k) => (typeof k === 'string' ? wordAt(t, `profile.notify.${k}`) : null) ?? String(k));
     return kinds.join(', ');
   }
+  // the look (Landing 80): the modes by their words, then the accents that show, by name
+  if (key === 'app.look' && value && typeof value === 'object') {
+    const v = value as { modes?: string[]; accents?: { name_en: string; shown: boolean }[] };
+    const accents = (v.accents ?? []).filter((a) => a.shown).map((a) => a.name_en);
+    return [...(v.modes ?? []).map((m) => wordAt(t, `theme.${m}`) ?? m), ...accents].join(', ');
+  }
   if (typeof value === 'string') {
     const vocabulary =
       key === 'app.default_theme'

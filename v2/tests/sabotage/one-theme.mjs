@@ -18,12 +18,14 @@ export const sabotages = [
   {
     name: 'my-profile-pins-the-theme-as-a-choice',
     breaks: [THEME],
-    expect: 'opening My profile does not turn the theme into a choice',
+    // the words of the check itself, not of the test's title: the second edit alone turns another test of this spec red
+    expect: "the other tab's first bytes follow the profile, not this browser",
     edits: [
       {
         file: 'src/modules/org/screens/MyProfile.tsx',
-        find: "setPref('theme', readTheme(me.profile?.theme) ?? PREF_DEFS.theme.default, { cache: true });",
-        replace: "setPref('theme', readTheme(me.profile?.theme) ?? PREF_DEFS.theme.default);",
+        // since Landing 80 the page writes the mode the person wears (their own while the admin offers it)
+        find: "accent: null }, defaultTheme ?? 'light').theme, {\n      cache: true,\n    });",
+        replace: "accent: null }, defaultTheme ?? 'light').theme);",
       },
       {
         file: 'src/core/prefs/effective.ts',

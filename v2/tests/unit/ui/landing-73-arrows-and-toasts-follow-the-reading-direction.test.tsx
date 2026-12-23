@@ -9,6 +9,7 @@
  *     are a week either way.
  *  3. Toasts sit at the end of the foot of the screen: bottom-right in English, bottom-left in Arabic, and read in
  *     the language's own direction.
+ *  4. A choice box and a menu lie the way the page reads: right to left in Arabic, closed and open (V728).
  * The test DOM does not hand the page's direction down to its children as a browser does, so one stylesheet line
  * stands in for the browser's own rule. Every value is made up. Sabotages: tests/sabotage/landing-73.mjs.
  */
@@ -43,6 +44,9 @@ vi.mock('sonner', () => ({
 const { Tabs } = await import('../../../src/ui/Tabs');
 const { DatePicker } = await import('../../../src/ui/DatePicker');
 const { Toaster } = await import('../../../src/ui/Toast');
+const { DirectionProvider } = await import('../../../src/ui/Direction');
+const { Select } = await import('../../../src/ui/Select');
+const { Menu, MenuContent, MenuItem, MenuTrigger } = await import('../../../src/ui/Menu');
 
 beforeAll(() => {
   // what every browser does by itself: the direction of the page reaches each element on it
@@ -62,7 +66,7 @@ function draw(node: ReactNode, locale: 'en' | 'ar') {
   act(() =>
     root!.render(
       <NextIntlClientProvider locale={locale} messages={locale === 'ar' ? ar : en} timeZone="Asia/Riyadh">
-        {node}
+        <DirectionProvider dir={locale === 'ar' ? 'rtl' : 'ltr'}>{node}</DirectionProvider>
       </NextIntlClientProvider>,
     ),
   );
@@ -147,5 +151,34 @@ describe('Landing 73 · arrows and toasts follow the reading direction (R42)', (
     draw(<Toaster />, 'ar');
     expect(toaster.props?.position, "the toasts' corner in Arabic").toBe('bottom-left');
     expect(toaster.props?.dir, 'and they read right to left').toBe('rtl');
+  });
+
+  it('a choice box and a menu lie the way the page reads: right to left in Arabic, left to right in English', () => {
+    const options = [{ value: 'a', label: 'Made-up choice' }];
+    for (const [locale, dir] of [
+      ['ar', 'rtl'],
+      ['en', 'ltr'],
+    ] as const) {
+      draw(<Select value="a" onValueChange={() => {}} options={options} aria-label="Made-up box" />, locale);
+      const box = host!.querySelector('[role="combobox"]')!;
+      expect(box.getAttribute('dir'), `${locale}: the choice box`).toBe(dir);
+      press(box, 'Enter');
+      expect(document.querySelector('[role="listbox"]')?.getAttribute('dir'), `${locale}: its open list`).toBe(dir);
+      act(() => root?.unmount());
+      host?.remove();
+      draw(
+        <Menu open>
+          <MenuTrigger>Made-up menu</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Made-up action</MenuItem>
+          </MenuContent>
+        </Menu>,
+        locale,
+      );
+      expect(document.querySelector('[role="menu"]')?.getAttribute('dir'), `${locale}: the open menu`).toBe(dir);
+      act(() => root?.unmount());
+      host?.remove();
+      document.body.innerHTML = '';
+    }
   });
 });

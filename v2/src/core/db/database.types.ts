@@ -179,6 +179,7 @@ export type Database = {
         Returns: Json;
       };
       can_see: { Args: { p_entity: string; p_id: string }; Returns: boolean };
+      career_view: { Args: { p_person?: string }; Returns: Json };
       client_id_close: { Args: { p_closed_on: string; p_id: string; p_reason: string }; Returns: Json };
       client_id_reopen: { Args: { p_id: string; p_reason: string }; Returns: Json };
       code_terms_add: {
@@ -505,6 +506,7 @@ export type Database = {
         Returns: Json;
       };
       list_usage: { Args: { p_id: string; p_list: string }; Returns: Json };
+      look_save: { Args: { p_default_mode: string; p_look: Json; p_reason: string }; Returns: Json };
       match_decide: {
         Args: { p_decision: string; p_key: string; p_partner?: string; p_reason?: string };
         Returns: Json;
@@ -567,6 +569,20 @@ export type Database = {
       opportunity_save: { Args: { p_id: string; p_values: Json; p_version?: number }; Returns: Json };
       org: { Args: Record<PropertyKey, never>; Returns: Json };
       overview: { Args: { p_from?: string; p_period?: string; p_segment?: string; p_to?: string }; Returns: Json };
+      overview_funnel: { Args: { p_board: string }; Returns: Json };
+      overview_kpi_quarter: { Args: { p_quarter: number; p_year: number }; Returns: Json };
+      overview_layout: { Args: { p_role?: string; p_scope?: string; p_view: string }; Returns: Json };
+      overview_layout_reset: { Args: { p_role?: string; p_scope: string; p_view: string }; Returns: Json };
+      overview_layout_save: {
+        Args: { p_blocks: Json; p_role: string; p_scope: string; p_view: string };
+        Returns: Json;
+      };
+      overview_my_kpis: { Args: { p_year: number }; Returns: Json };
+      overview_my_pipeline: { Args: { p_rows?: number }; Returns: Json };
+      overview_projects: { Args: { p_rows?: number; p_view: string }; Returns: Json };
+      overview_reports: { Args: { p_rows?: number }; Returns: Json };
+      overview_today: { Args: { p_rows?: number; p_view: string }; Returns: Json };
+      overview_waits: { Args: { p_rows?: number }; Returns: Json };
       own_password_set: { Args: { p_auth_user: string; p_keep_session: string }; Returns: Json };
       page_seen: { Args: { p_page: string }; Returns: string };
       partner: { Args: { p_id: string }; Returns: Json };
@@ -644,7 +660,13 @@ export type Database = {
       person_switch: { Args: { p_id: string; p_on: boolean; p_reason: string; p_reassign_to?: string }; Returns: Json };
       person_update: { Args: { p_changes: Json; p_id: string; p_reason?: string; p_version: number }; Returns: Json };
       pipeline_board: { Args: { p_entity: string; p_filter?: Json }; Returns: Json };
+      pipeline_board_remove: { Args: { p_board: string }; Returns: Json };
+      pipeline_board_save: { Args: { p_board: string; p_values: Json; p_version?: number }; Returns: Json };
       pipeline_card: { Args: { p_entity: string; p_id: string }; Returns: Json };
+      pipeline_card_save: {
+        Args: { p_board: string; p_id: string; p_values: Json; p_version?: number };
+        Returns: Json;
+      };
       pipeline_move: {
         Args: {
           p_entity: string;
@@ -657,6 +679,8 @@ export type Database = {
         Returns: Json;
       };
       pipeline_remove: { Args: { p_entity: string; p_ids: string[]; p_reason?: string }; Returns: Json };
+      pipeline_screen: { Args: { p_board?: string }; Returns: Json };
+      pipeline_task_add: { Args: { p_entity: string; p_id: string; p_values: Json }; Returns: Json };
       plan: { Args: { p_id: string }; Returns: Json };
       plan_add: {
         Args: { p_department: string; p_from: string; p_name: string; p_with?: Json; p_year: number };
@@ -669,13 +693,17 @@ export type Database = {
       plans: { Args: { p_department?: string }; Returns: Json };
       profile_update: { Args: { p_changes: Json; p_person_version?: number; p_version?: number }; Returns: Json };
       project: { Args: { p_id: string }; Returns: Json };
+      project_cards: { Args: { p_partner: string }; Returns: Json };
       project_health_set: {
         Args: { p_happened_on?: string; p_health: string; p_line: string; p_project: string };
         Returns: Json;
       };
+      project_layout_save: { Args: { p_values: Json }; Returns: Json };
+      project_member_set: { Args: { p_on: boolean; p_person: string; p_project: string }; Returns: Json };
       project_save: { Args: { p_id: string; p_values: Json; p_version?: number }; Returns: Json };
       projects: { Args: { p_filter?: Json; p_limit?: number; p_offset?: number }; Returns: Json };
       projects_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      projects_screen: { Args: Record<PropertyKey, never>; Returns: Json };
       recently_deleted: { Args: { p_limit?: number }; Returns: Json };
       record_history: { Args: { p_entity: string; p_id: string }; Returns: Json };
       reference_save: {
@@ -686,6 +714,17 @@ export type Database = {
       reminder_move: { Args: { p_at: string; p_id: string }; Returns: Json };
       reminders_due: { Args: Record<PropertyKey, never>; Returns: Json };
       reminders_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      report: { Args: { p_id: string }; Returns: Json };
+      report_add: { Args: { p_kind: string; p_person?: string; p_start: string }; Returns: Json };
+      report_change: { Args: { p_due_on: string; p_id: string; p_person: string; p_version: number }; Returns: Json };
+      report_figures_save: { Args: { p_id: string; p_rows: Json; p_version: number }; Returns: Json };
+      report_issue: { Args: { p_id: string; p_version: number }; Returns: Json };
+      report_kind_remove: { Args: { p_kind: string }; Returns: Json };
+      report_lines_save: { Args: { p_id: string; p_lines: Json; p_section: string; p_version: number }; Returns: Json };
+      report_remove: { Args: { p_id: string; p_version: number }; Returns: Json };
+      report_setup: { Args: Record<PropertyKey, never>; Returns: Json };
+      report_setup_save: { Args: { p_kind: string; p_setup: Json }; Returns: Json };
+      reports: { Args: { p_year?: number }; Returns: Json };
       restore: { Args: { p_entity: string; p_id: string; p_reason?: string }; Returns: Json };
       restore_ticketed: {
         Args: { p_entity: string; p_id: string; p_reason?: string; p_ticket: string };

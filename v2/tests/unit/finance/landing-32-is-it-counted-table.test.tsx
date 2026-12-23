@@ -76,8 +76,9 @@ describe('the "Is it counted?" table', () => {
     expect(cell(jan, 'not-counted')).toContain('Rows 5');
   });
 
-  it('what is not counted is split: Excluded · Not fully paid · Promo pool', () => {
-    for (const heading of ['Excluded', 'Not fully paid', 'Promo pool']) expect(out).toContain(`>${heading}</th>`);
+  it('what is not counted is split: Excluded · Not fully paid, or cancelled · Promo pool', () => {
+    for (const heading of ['Excluded', 'Not fully paid, or cancelled', 'Promo pool'])
+      expect(out).toContain(`>${heading}</th>`);
     const jan = parts(out, 'data-counted-month="2026-01"')[0]!.split('</tr>')[0]!;
     expect(cell(jan, 'excluded')).toContain('132');
     expect(cell(jan, 'excluded')).toContain('Rows 6');

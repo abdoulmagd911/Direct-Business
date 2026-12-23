@@ -90,6 +90,7 @@ const ROUTES = [
   '/finance',
   '/kpis',
   '/reports',
+  '/reports/summary',
   '/appraisal',
   '/activity',
   '/activity?tab=settings',

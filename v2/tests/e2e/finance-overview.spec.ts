@@ -264,15 +264,24 @@ test('phone 390: nothing scrolls sideways, the Provisional part is directly unde
   }
   // the right edge keeps a 72 px gutter (where the floating + stood before option C): the rows stay clear of it
   const clear = await page.evaluate(() => {
+    // How far the row lets its words reach — the inner edge of its padding, whatever the words are today (Landing 81
+    // made them short enough to stay clear without it) — or anything in it that reaches further.
+    const inner = (root: Element) => {
+      const style = getComputedStyle(root);
+      return root.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    };
     const rightmost = (root: Element) =>
       Math.max(
+        inner(root),
         ...[...root.querySelectorAll('*')]
           .filter((el) => el.children.length === 0)
           .map((el) => el.getBoundingClientRect().right),
       );
     return {
       attention: rightmost(document.querySelector('[data-finance-attention]')!),
-      months: Math.max(...[...document.querySelectorAll('[data-finance-month]')].map(rightmost)),
+      months: Math.max(
+        ...[...document.querySelectorAll('[data-finance-month], [data-finance-month-provisional]')].map(rightmost),
+      ),
     };
   });
   expect(clear.attention, 'the Needs attention row stays clear of the + button').toBeLessThanOrEqual(390 - 72);

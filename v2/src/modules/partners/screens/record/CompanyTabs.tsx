@@ -221,7 +221,7 @@ const PILL_FLAGS = ['code_not_found'];
  * Landing 32: the read also lists the rows that do not count. The cards and the main list are the COUNTED rows only
  * — a not-counted row is never added to a total, with the imported rows shown or hidden — so the totals equal the
  * Finance page's by-organisation totals for this organisation. The rows that do not count are listed apart, under
- * "Not counted (N)", with their revenue and the reason; the Ledger and a code's page own Exclude / Include.
+ * "Excluded (N)", with their revenue and the reason; the Ledger and a code's page own Exclude / Include.
  */
 function CompanyFinanceLedger({
   partnerId,
@@ -314,7 +314,17 @@ function CompanyFinanceLedger({
   const nc = notCounted.block.status === 'ready' ? (notCounted.block.data as CompanyNotCounted | null) : null;
   const held = typeof nc?.held_units === 'number' ? nc.held_units : 0;
   const excluded = typeof nc?.excluded_units === 'number' ? nc.excluded_units : 0;
-  const allCounted = unconfirmed === 0 && held === 0 && excluded === 0 && waitingRows.length === 0;
+  // V721: the lists say what they list, and a line below them only what they do not: rows the Imported switch hides,
+  // rows recorded here that wait for nothing (cancelled, void, no amount), and excluded rows in no list. A number is
+  // never said twice, nor beside a list of another length.
+  const everyWaiting = report?.notYetCounted ?? [];
+  const everyApart = (report?.rows ?? []).filter((r) => r.counted === false);
+  const hiddenImports = everyWaiting.length - waitingRows.length + (everyApart.length - apartRows.length);
+  const leftOut = Math.max(0, held - everyWaiting.filter((r) => r.source === 'manual').length);
+  const excludedMore = Math.max(0, excluded - everyApart.length);
+  const unlisted = everyWaiting.length === 0 ? unconfirmed : 0;
+  const allCounted =
+    unconfirmed === 0 && held === 0 && excluded === 0 && everyWaiting.length === 0 && everyApart.length === 0;
   const asOfDate = asOf.block.status === 'ready' ? ((asOf.block.data as PaymentsAsOf | null)?.as_of ?? null) : null;
   const asOfStale =
     asOf.block.status === 'ready' && asOf.block.data
@@ -649,10 +659,14 @@ function CompanyFinanceLedger({
             </div>
           ) : null}
           <div className={cn(CARD, 'flex flex-col gap-2 p-5 max-sm:p-4')} data-partner-finance-not-counted>
-            <h3 className={CARD_TITLE}>{t('partners.companyFinance.notYetCounted')}</h3>
-            {unconfirmed > 0 ? (
+            <h3 className={CARD_TITLE} data-partner-finance-waiting-title>
+              {waitingRows.length
+                ? t('finance.ledger.notYetCountedTitle', { count: waitingRows.length })
+                : t('partners.companyFinance.notYetCounted')}
+            </h3>
+            {unlisted > 0 ? (
               <p className="text-base text-muted" data-partner-finance-unconfirmed>
-                {t('finance.ledger.unconfirmed', { count: unconfirmed })}
+                {t('finance.ledger.unconfirmed', { count: unlisted })}
               </p>
             ) : null}
             {notCounted.block.status === 'loading' ? (
@@ -669,9 +683,9 @@ function CompanyFinanceLedger({
                 retryLabel={t('common.tryAgain')}
               />
             ) : null}
-            {notCounted.block.status === 'ready' && held > 0 ? (
+            {notCounted.block.status === 'ready' && leftOut > 0 ? (
               <p className="text-base text-muted" data-partner-finance-held>
-                {t('partners.companyFinance.heldRows', { count: held })}
+                {t('partners.companyFinance.heldRows', { count: leftOut })}
               </p>
             ) : null}
             {waitingRows.length ? (
@@ -695,9 +709,14 @@ function CompanyFinanceLedger({
                 ))}
               </ul>
             ) : null}
-            {notCounted.block.status === 'ready' && excluded > 0 ? (
+            {notCounted.block.status === 'ready' && excludedMore > 0 ? (
               <p className="text-base text-muted" data-partner-finance-excluded>
-                {t('partners.companyFinance.excludedRows', { count: excluded })}
+                {t('partners.companyFinance.excludedRows', { count: excludedMore })}
+              </p>
+            ) : null}
+            {hiddenImports > 0 ? (
+              <p className="text-base text-muted" data-partner-finance-hidden>
+                {t('partners.companyFinance.hiddenImports', { count: hiddenImports })}
               </p>
             ) : null}
             {notCounted.block.status === 'ready' && allCounted ? (
