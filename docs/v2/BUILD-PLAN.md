@@ -578,7 +578,7 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 | V519 | Two more builders: D (Tasks screens) and E (achievements) | live (rule in force) | Tasks screens and achievements merged (#140, #150, #175) | - |
 | V520 | A contact's sides sort it, never hide it | live (rule in force) | partner_side_access; not separately tested by V-number | - |
 | V521 | An MoU sets the side the logger chose | live | my_turn_into_achievement.sql; V601 (#148) | - |
-| V522 | B2C becomes a banned word | not started | No B2C in banned_words migration or words-check test | - |
+| V522 | B2C becomes a banned word | built, waiting to merge | the words check, `src/core/words/banned.ts` and `core.banned_word` (migration `20261225110000`); WORDS-01 and `plant-forbidden-b2c` | - |
 | V523 | Partnerships and improvements reports are monthly | live (part) | Grid periods are months; Reports module not built (paused) | - |
 | V524 | A note on a record says who can see it | deferred | Stage after go-live (P5-11), by 25 Oct at latest; my_note_about_a_record.sql is data only | - |
 | V525 | Undo on money parked until Finance is redesigned around transactions | deferred | Parked by owner; joint design session later | OWNER ACTION (later): joint Finance design session |

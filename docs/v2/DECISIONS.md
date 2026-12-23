@@ -485,7 +485,7 @@ Operations, Quality, refunds); the internal findings file stays with the oversig
 
 **V521 — An MoU sets the side chosen on the achievement** ACTIVE · 2026-10-01 (owner: Q40; OLD-PRF-030). The person logging an MoU chooses its side: a **client MoU** sets the **Client** side, a **partner MoU** the **Supplier & partner** side, to Prospect — only where that side has no status yet (V461) **[SUPERSEDED in part — V601: once per MoU, as a system act; the past-work paste never sets a status]**; an MoU is **never a new client** (C4). Refines V66, V461. Spec §3.8; plan P5-4 (builder E).
 
-**V522 — "B2C" is a banned word** ACTIVE · 2026-10-01 (owner: Q43 "yes"). Like "B2B" and "B2G", "B2C" never appears in the chrome, the wording, seeds, settings defaults or list values; the segment stays **Individuals**. The forbidden-words check and `core.banned_word` gain it (builder A, the next small PR). Refines V59, V404.
+**V522 — "B2C" is a banned word** ACTIVE · 2026-10-01 (owner: Q43 "yes"). Like "B2B" and "B2G", "B2C" never appears in the chrome, the wording, seeds, settings defaults or list values; the segment stays **Individuals**. The forbidden-words check and `core.banned_word` gain it ~~(builder A, the next small PR)~~ **[BUILT — 24 Dec 2026, with the app's own list for typed values]**. Refines V59, V404.
 
 **V523 — The Partnerships and improvements reports are monthly** ACTIVE · 2026-10-01 (owner: Q45). Their periods in the Past work grid are months, like the BD monthly (#105's assumption confirmed); an undated row takes the month's last day (V504). Refines V506. Spec §3.7, §3.11.
 
