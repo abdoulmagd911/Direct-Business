@@ -23,7 +23,8 @@ Menus: none added. Buttons: three "Change" buttons for an admin, none for anyone
 - On the day a new weekend starts, the screens use today's weekend for the days ahead; the database uses each day's own.
   They can differ only for a change dated in the future, until its day comes.
 - The job behind the weekly reminder now runs every hour and does nothing outside the set day. It ran two days a week.
-- One migration and one registry sync, both to be applied when this is merged: `20261224150200`, `20261224150300`.
+- One migration and one registry sync, both to be applied when this is merged: `20261224150200`, `20261224150300`. Joined with
+  Landing 82, one more sync closes the line: `20261224160200`.
 
 ## How it is proven
 

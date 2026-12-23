@@ -43,6 +43,8 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   Suppliers, Finance and the bell counts is one table in `landings/LANDING-81.md`.
 - **Live polish** (Landing 82, V731 to V734): an achievement figure says whose it is; a closed sub-page names itself and
   leads back; one header for the Appraisal tabs; a record's History opens its lines and names records, as Activity does.
+- **Fixed numbers as settings** (Landing 83, V735 to V739): the weekend, the weekly review day and the sign-in lock are
+  changed in Settings; the list of other fixed numbers is in `landings/LANDING-83.md`.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
