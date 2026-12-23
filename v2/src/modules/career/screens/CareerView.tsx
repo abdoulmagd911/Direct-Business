@@ -374,7 +374,7 @@ function Strengths({ title, rows, of }: { title: string; rows: Strength[]; of: s
                   <span className="min-w-0 break-words">
                     <Link
                       href={`/kpis/achievements/${s.achievement.id}`}
-                      className={cn(LINK, 'font-medium max-md:inline-block max-md:py-3')}
+                      className={cn(LINK, 'font-medium max-md:inline-flex max-md:min-h-11 max-md:items-center')}
                       data-career-proof={s.achievement.number}
                     >
                       {s.achievement.number}

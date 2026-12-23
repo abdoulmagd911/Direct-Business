@@ -1764,8 +1764,8 @@
       "score": "Score",
       "met": "Met",
       "notMet": "Not met",
-      "cycleTabs": "Cycle of the company KPIs",
-      "noCompanyKpis": "This cycle has no company KPI",
+      "cycleTabs": "Cycle of the corporate KPIs",
+      "noCompanyKpis": "This cycle has no corporate KPI",
       "noStrengths": "No item has reached the strength score yet",
       "noStrengthsYet": "Strength points appear with the first result",
       "nothingShown": "No block is shown on this view",
@@ -2872,7 +2872,7 @@
         "view": {
           "type": {
             "cycles": "Block: appraisal cycles",
-            "company_kpis": "Block: company KPIs",
+            "company_kpis": "Block: corporate KPIs",
             "strengths": "Block: strength points"
           }
         }

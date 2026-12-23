@@ -39,7 +39,7 @@ export default defineModule({
         .max(12),
       default: [
         { type: 'cycles', title_en: 'Cycles', title_ar: 'الدورات', rows: 5, shown: true },
-        { type: 'company_kpis', title_en: 'Company KPIs', title_ar: 'مؤشرات الشركة', rows: 10, shown: true },
+        { type: 'company_kpis', title_en: 'Corporate KPIs', title_ar: 'مؤشرات الشركة', rows: 10, shown: true },
         { type: 'strengths', title_en: 'Strength points', title_ar: 'نقاط القوة', rows: 4, shown: true },
       ],
     },
