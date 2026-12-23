@@ -5,11 +5,21 @@ how it is verified, and the decision it comes from. Nothing here holds a key, a 
 keys are pasted by the owner only (V84), people are added in the app (V440), and the list of people lives in the
 owner's private knowledge base. Read `DECISIONS.md` for the rules and `BUILD-PLAN.md` P6-5 and P6-8 for the steps.
 
+**Brought up to date on 24 Dec 2026.** Real people have not started yet; day one is the date the owner gives. The
+order is now: everything open is finished and checked, the backup runs, one full load of the real data is rehearsed on a
+copy, the owner gives the go, then the day of the reset (section 4). Lines about closing pages for the pilot are kept for
+the record: whether Finance, Pipeline, Projects, Overview, Reports and Appraisal open on day one is the owner's word on
+the day, set in Settings → People & access.
+
 ## 0. Before the runbook starts
 
 | Check | Who | Where | Verified by | Rule |
 |---|---|---|---|---|
 | P6-5 Readiness is merged: full sabotage run, performance budget, advisors clean, grants snapshot, the restore drill | builder A | `v2/main` | the P6-5 PR's checks and its compare report | P6-5, V429 |
+| Pull request 445 is merged and live: the backup, the reset, the load of organisations from a file and the Finance fixes. No month is closed in Finance before it | owner (the yes), a builder | GitHub, then the live site | the site serves the merged commit and the database job is green | V540, V560, V562, V580 |
+| Every page used once, signed in, on the live site as admin, manager, member and viewer, on PC and phone | a tester who did not build it | the live site | the findings, each with a fix or an owner | V509 |
+| One real month equals Direct Payments to the riyal on every Finance screen, from the real export files | a tester, on a copy | a copy of the app | the two totals side by side | V610, V622 |
+| The whole load of real data rehearsed once on a copy: organisations and contacts, then the Finance files | a builder | a copy of the app | counts and totals compared with the files | V562, V580 |
 | The owner has given his go for go-live | owner | in words to the oversight | recorded in the go-live PR | owner decision 4, D9 |
 
 ## 1. Vercel — `direct-commercial`
@@ -62,7 +72,7 @@ owner's private knowledge base. Read `DECISIONS.md` for the rules and `BUILD-PLA
 | The reset, on the owner's word only; its steps are under this table | owner, builder | GitHub → Actions → go-live reset | the run's own counts and the checks of step 7 | V533, V562, V566, D9, V400 |
 | Settings typed by an admin: the Supplier & partner types Flight content provider and Accreditation body; the escalation matrix SOP link; the challenge root causes, streams and outside roles; the code channels; the company sizes; a live owner on each seeded task template, then each switched on in Settings › Work (they start off; the Accreditation yearly review pointed at the Accreditation body type first); the strategy team's words for the KPI statuses; profile photos on or off (V493); the importance star, the urgent-within days, the four box names and the starred-share flag (V514) | admin | Settings | each list shows its values; no template without a live owner; the KPI sheet prints the words | V486, V474, V485, V471, V472, V479, V473, V514 |
 | The past-work loop (V491): January 2026 registered by hand the normal way — task, achievement, KPI reading, report draft, generate, compare with the old issued PDF, edit, issue; February to September through the Past work grid **[V506: and all of 2025, from 1 January 2025, from the BD monthly, Partnerships, Commercial quarterly and improvements reports]**; every backfilled item owned or listed under Needs an owner | owner, then the managers | the app; Reports → Compare | the January report issued after its comparison; the Needs an owner filter empty or being worked | V491, V57, P5-2c |
-| The plan typed in (objectives, KPIs, targets, leads); the appraisal templates seeded | admin and the KPI leads | the app | the KPIs page shows the year's plan; no "not measured" tile that should measure | P6-8 |
+| The plan of the year in force, with its objectives, KPIs, targets and a Responsible on each KPI, and **the next year's plan opened before 1 January** (without it every department reads "No plan"); the appraisal templates set by clicks | admin and the KPI leads | the app | the KPIs page shows the year's plan; no "not measured" tile that should measure | P6-8 |
 | The 2026 invoices typed by the team ~~from the pilot on~~ **[SUPERSEDED — V517, V525: Finance is deferred from the pilot; P4 is re-cut after the owner's Finance redesign session and none of it starts before]**; the DPIN uniqueness verified on real Payments data before P4-1 shipped | team; oversight | Finance → New invoice | monthly revenue compared with Payments by the owner and the oversight | owner decision 4, V417 |
 | Every list exports its exact count; a missing cost is empty, never 0; printed parts reconcile to the printed total | the QA session | every list; a monthly report | `export-count` green; OA4 and OA5 checks | V426, V428 |
 
@@ -87,7 +97,10 @@ the Admin account the owner uses (their own person is not an admin, V656, and th
 8. New sign-in details for everyone: Settings → People, add each person with their e-mail, generate a temporary
    password, hand it over in person or by phone. Each one chooses their own at the first sign-in (V431, V441). No old
    password is used again.
-9. Run the nightly backup once more, then load the real data.
+9. Run the nightly backup once more, then load the real data in the order rehearsed: organisations and contacts
+   (Partners › Load from a file), then the Finance files. The reset wipes
+   the typed Finance exclusions, the KPI targets and each KPI's Responsible: type the exclusions before the first Finance
+   file, and the targets and Responsibles before anybody reads KPI pace.
 
 To go back: `restore.mjs` puts the backup of step 2 into a new, empty Supabase project, and the app is pointed there. It
 is never restored over the live one (V561).

@@ -6,7 +6,7 @@ import { findings, fixture } from './helpers';
 
 // Sabotages: tests/sabotage/blind-checks.mjs "blind-forbidden-words" and "blind-seed-words", and
 // "words-lists-drift" (the database's copy of the list), turn this red.
-describe('the words check refuses the names the app never says (V59, V73, V74, V404)', () => {
+describe('the words check refuses the names the app never says (V59, V73, V74, V404, V522)', () => {
   it('refuses each name, however it is spaced or cased, in a catalog and in page text', async () => {
     const root = fixture({
       'messages/en.json': [
@@ -20,7 +20,8 @@ describe('the words check refuses the names the app never says (V59, V73, V74, V
         '  "g": "Continue with Google",',
         '  "h": "Sign in with Zoom",',
         '  "i": "Keep me  signed in on this device",',
-        '  "j": "Sales (GMV)"',
+        '  "j": "Sales (GMV)",',
+        '  "k": "our b-2-C travellers"',
         '}',
         '',
       ].join('\n'),
@@ -38,7 +39,7 @@ describe('the words check refuses the names the app never says (V59, V73, V74, V
         .filter((x) => x.file === f)
         .map((x) => x.line)
         .sort((a, b) => a - b);
-    expect(lines('messages/en.json')).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(lines('messages/en.json')).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(lines('supabase/templates/sign-in-code.html')).toEqual([2]);
     expect(lines('src/app/page.tsx')).toEqual([1, 2, 3]);
   });
@@ -50,7 +51,7 @@ describe('the words check refuses the names the app never says (V59, V73, V74, V
         '{ "app": { "name": "Direct Corporate Workspace", "department": "Commercial", "copy": "© Direct Corporate" } }\n',
       'src/app/page.tsx': [
         `// never "Direct KSA" or B2B in the wording (V59) — a comment is not wording`,
-        `export const A = () => <p>Direct · Commercial · microphone · mimic · b2c · zooming · googly · signed in · sales</p>;`,
+        `export const A = () => <p>Direct · Commercial · microphone · mimic · b2d · zooming · googly · signed in · sales</p>;`,
         `export const host = 'www.directksab2b.com';`,
         '',
       ].join('\n'),
@@ -69,6 +70,7 @@ describe('the words check refuses the names the app never says (V59, V73, V74, V
         "insert into partner.partner (trade_name_en) values ('Direct Corporate travel');",
         "select 'Government', 'it''s fine';",
         "insert into partner.activity_type (key, name_en) values ('video', 'Zoom meeting'), ('drive', 'Google Drive');",
+        "insert into partner.side_type (key, name_en) values ('individuals', 'Individuals (B2C)');",
         '',
       ].join('\n'),
       'supabase/migrations/20260929010000_history.sql': "insert into t (name) values ('Government (B2G)');\n",
@@ -81,6 +83,7 @@ describe('the words check refuses the names the app never says (V59, V73, V74, V
       `${SEEDS_FROM}_seeds.sql:2 "B2G"`,
       `${SEEDS_FROM}_seeds.sql:3 "b-2-b"`,
       `${SEEDS_FROM}_seeds.sql:6 "Direct Corporate"`,
+      `${SEEDS_FROM}_seeds.sql:9 "B2C"`,
       'en.json:1 "b 2 g"',
     ]);
   });
