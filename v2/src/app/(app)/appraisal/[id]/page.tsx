@@ -20,7 +20,15 @@ export default async function AppraisalRecordPage({ params }: { params: Promise<
   const state = (kind: 'no-access' | 'failed') => (
     <Page page="appraisal" title={what}>
       <PageHeader title={what} crumbs={[{ label: what, href: '/appraisal/scoring' }]} />
-      <DataState kind={kind} what={what} message={t(kind === 'failed' ? 'state.failed' : 'state.noAccess', { what })} />
+      <DataState
+        kind={kind}
+        what={what}
+        // this one appraisal is closed to the reader, not Appraisal (V731)
+        message={
+          kind === 'failed' ? t('state.failed', { what }) : t('state.noAccess', { what: t('pages.appraisal.thisOne') })
+        }
+        back={{ href: '/appraisal', label: t('pages.appraisal.backToMine') }}
+      />
     </Page>
   );
   if ((me.levels.appraisal ?? 'none') === 'none' || !APPRAISAL_ID.test(id)) return state('no-access');

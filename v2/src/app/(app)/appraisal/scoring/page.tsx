@@ -45,7 +45,7 @@ export default async function AppraisalScoringPage({
     home.cycles[0];
   return (
     <Page page="appraisal" title={what}>
-      <AppraisalScoring home={home} cycle={cycle?.id ?? ''} />
+      <AppraisalScoring home={home} cycle={cycle?.id ?? ''} me={me.person} />
     </Page>
   );
 }

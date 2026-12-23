@@ -172,7 +172,7 @@ const home = (over: Partial<Home> = {}): Home => ({
 const list = (h: Home, cycle = 'c1') =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Riyadh">
-      <AppraisalScoring home={h} cycle={cycle} />
+      <AppraisalScoring home={h} cycle={cycle} me={{ full_name_en: 'Made-up Reader', full_name_ar: null }} />
     </NextIntlClientProvider>,
   );
 

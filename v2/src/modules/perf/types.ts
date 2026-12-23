@@ -96,7 +96,10 @@ export type AchievementDetail = AchievementRow & {
   participant_roles: { id: string; person_id: string; role: string | null }[];
 };
 
-export type AchievementPage = { rows: AchievementRow[]; total: number; more: boolean };
+/** Whose achievements a total counts (V730): the database's answer, a word under `whose` in the catalogs. */
+export type Whose = 'mine' | 'team' | 'no_team' | 'department' | 'departments' | 'all';
+/** `whose` is null when the filter names one colleague: the filter says who. */
+export type AchievementPage = { rows: AchievementRow[]; total: number; more: boolean; whose?: Whose | null };
 
 export type Category = {
   id: string;

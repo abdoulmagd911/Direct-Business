@@ -60,7 +60,13 @@ export default async function AchievementPage({
             }
           />
         ) : (
-          <DataState kind="no-access" what={what} message={t('state.noAccess', { what })} />
+          // this one achievement is closed to the reader, not Achievements (V731)
+          <DataState
+            kind="no-access"
+            what={what}
+            message={t('state.noAccess', { what: t('pages.achievements.thisOne') })}
+            back={{ href: '/kpis/achievements', label: t('pages.achievements.backTo') }}
+          />
         )}
       </Page>
     );

@@ -797,7 +797,8 @@
         "pastLink": "Tasks → Past work",
         "notByItself": "Finishing a task does not log an achievement by itself.",
         "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
-      }
+      },
+      "thisOne": "this achievement"
     },
     "reports": {
       "summary": "Monthly summary",
@@ -1730,9 +1731,13 @@
           "points": "Points band",
           "rating": "Rating",
           "pass_fail": "Pass or fail"
-        }
+        },
+        "whole": "Appraisal set-up"
       },
-      "tabSetup": "Set-up"
+      "tabSetup": "Set-up",
+      "thisOne": "this appraisal",
+      "thisPersons": "this person's appraisal",
+      "backToMine": "Back to my appraisal"
     },
     "overview": {
       "view": "View",
@@ -2021,7 +2026,8 @@
       "up": "Move {name} up",
       "down": "Move {name} down",
       "removeRow": "Remove {name}",
-      "setUpSaved": "Reports set up"
+      "setUpSaved": "Reports set up",
+      "department": "Department"
     },
     "pipeline": {
       "board": "Board",
@@ -2297,7 +2303,8 @@
         "open": "Open",
         "dueToday": "Due today",
         "doneMonth": "Done this month",
-        "openTasks": "Open tasks"
+        "openTasks": "Open tasks",
+        "achievements": "Achievements this year"
       },
       "open": {
         "column_appraisal": "Open appraisal",
@@ -2336,7 +2343,9 @@
         "against": "{actual} against a target of {target} in {cycle}",
         "rated": "Rated {actual} of {max} by the manager in {cycle}",
         "met": "Met in {cycle}"
-      }
+      },
+      "thisPersons": "this person's career view",
+      "backToMine": "Back to my career view"
     }
   },
   "entity": {
@@ -2364,34 +2373,34 @@
     "person_department": "Department seen",
     "person_email": "Allowed email",
     "person_auth": "Sign-in",
-    "person_level": "Page level",
-    "person_capability": "Capability",
-    "role_level": "Role's page level",
-    "team_level": "Team's page level",
-    "role_capability": "Role's capability",
+    "person_level": "Person's page access",
+    "person_capability": "Person's permission",
+    "role_level": "Role's page access",
+    "team_level": "Team's page access",
+    "role_capability": "Role's permission",
     "page": "Page",
-    "capability": "Capability definition",
-    "entity": "Record type",
+    "capability": "Permission",
+    "entity": "Kind of record",
     "profile": "Profile",
     "setting": "Setting",
-    "setting_def": "Setting definition",
+    "setting_def": "Setting",
     "wording": "Wording",
     "saved_view": "Saved view",
     "credit_limit": "Credit limit",
-    "identifier": "Identifier",
+    "identifier": "ID or code",
     "contact": "Contact",
     "partner_merge": "Partner merge",
     "code_terms": "Code terms",
     "campaign_code": "Campaign code",
     "individual_name": "Individual",
-    "match_pin": "Match pin",
-    "identifier_block": "Blocked value",
+    "match_pin": "Match set by hand",
+    "identifier_block": "Blocked ID or code",
     "contract_term": "Contract term",
     "priority": "Priority",
-    "partner_side": "Side",
-    "side_status": "Side status",
-    "side_owner": "Side owner",
-    "side_field": "Side field",
+    "partner_side": "Client or supplier side",
+    "side_status": "Client or supplier status",
+    "side_owner": "Responsible for a client or supplier",
+    "side_field": "Client or supplier field",
     "side_type": "Side type",
     "side_tier": "Side tier",
     "side_status_reason": "Status reason",
@@ -2408,7 +2417,7 @@
     "note": "Note",
     "mention": "Mention",
     "my_note": "My day note",
-    "my_note_link": "Turned into",
+    "my_note_link": "Made from a note",
     "my_note_mention": "Note mention",
     "reminder": "Reminder",
     "task_status": "Task status",
@@ -2432,7 +2441,7 @@
     "import_record": "Import record",
     "expense_line": "Expense",
     "tax_invoice": "Tax invoice",
-    "credit_split": "Credit split",
+    "credit_split": "Shared credit",
     "month_close": "Closed month",
     "receipt": "Receipt",
     "exclusion_rule": "Exclusion rule",
@@ -2444,11 +2453,11 @@
     "commission_word": "Commission word",
     "channel": "Channel",
     "code_use": "Code use",
-    "code_attribution": "Code attribution",
+    "code_attribution": "Person credited for a code",
     "import_map": "Import column",
     "item_service": "Item service",
     "item_class": "Item class",
-    "my_carry": "Wrap-up move",
+    "my_carry": "Moved at wrap-up",
     "achievement_ref": "Evidence reference",
     "merge_rule": "Merge rule",
     "deal": "Deal",
@@ -2995,7 +3004,7 @@
       "reason": "Reason",
       "level": "Level",
       "page_key": "Page",
-      "capability_key": "Capability",
+      "capability_key": "Permission",
       "granted": "Granted",
       "trade_name_en": "Trade name",
       "trade_name_ar": "Trade name (Arabic)",
@@ -5460,5 +5469,13 @@
       "title3": "Today's three",
       "three": "Update the site visit plan"
     }
+  },
+  "whose": {
+    "mine": "Mine",
+    "team": "My team",
+    "no_team": "Mine, and people in no team",
+    "department": "My department",
+    "departments": "My departments",
+    "all": "All departments"
   }
 }

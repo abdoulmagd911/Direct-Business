@@ -30,6 +30,7 @@ async function readAll(month: string | undefined): Promise<AchievementPage> {
   const filter = { ...(month ? { month } : {}), draft: false };
   const rows: AchievementRow[] = [];
   let total = 0;
+  let whose: AchievementPage['whose'] = null;
   for (let offset = 0; offset < READ_CAP; offset += PAGE) {
     const p = (await serverRpc('achievements', {
       p_filter: filter as never,
@@ -38,9 +39,10 @@ async function readAll(month: string | undefined): Promise<AchievementPage> {
     })) as unknown as AchievementPage;
     rows.push(...p.rows);
     total = p.total;
+    whose = p.whose;
     if (!p.more) break;
   }
-  return { rows, total, more: rows.length < total };
+  return { rows, total, more: rows.length < total, whose };
 }
 
 /**

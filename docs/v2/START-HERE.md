@@ -41,6 +41,8 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   people, files, updates, activity); statuses, list columns and page sections kept by clicks.
 - **Every number is the rows you see** (Landing 81, V720 to V724): what each number on Tasks, Achievements, Clients,
   Suppliers, Finance and the bell counts is one table in `landings/LANDING-81.md`.
+- **Live polish** (Landing 82, V730 to V733): an achievement figure says whose it is; a closed sub-page names itself and
+  leads back; one header for the Appraisal tabs; a record's History opens its lines and names records, as Activity does.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on

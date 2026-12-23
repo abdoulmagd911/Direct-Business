@@ -255,7 +255,7 @@ test('one appraisal runs its six steps on the screens, each side in its place', 
   await hydrated(cp);
   await cp.goto(url);
   await hydrated(cp);
-  await expect(cp.getByText('You do not have access to Appraisal'), 'a colleague is refused').toBeVisible();
+  await expect(cp.getByText('You do not have access to this appraisal'), 'a colleague is refused').toBeVisible();
   await expect(cp.locator('[data-appraisal-tree]')).toHaveCount(0);
   await cp.goto(`/appraisal/scoring?cycle=${cycle}`);
   await hydrated(cp);

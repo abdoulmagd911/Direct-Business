@@ -1284,8 +1284,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/DataState.tsx',
-        find: '{goHome ? (',
-        replace: '{goHome && false ? (',
+        find: '{way ? (',
+        replace: '{way && back ? (',
       },
     ],
   },

@@ -168,6 +168,22 @@ describe('a report leaves (V715, V719)', () => {
     expect(csv).toContain('"3","Next month"\r\n"\'=1+1 & <b> · Test Person · 31 Dec 2026"');
   });
 
+  it('the achievements leave as the department’s, with their number (V730)', () => {
+    const section = {
+      ...report.sections[2]!,
+      type: 'achievements',
+      data: {
+        total: 44,
+        categories: [{ name_en: 'Made-up wins', name_ar: 'فوز تجريبي', count: 44 }],
+        rows: [{ en: 'Made-up win', ar: null, number: 'ACH-1', on: '2026-11-03' }],
+      },
+    } as unknown as Report['sections'][number];
+    expect(csvOf(outlineOf({ ...report, sections: [section] }, 'en', say('en'), who))).toContain(
+      'Department 44 · Made-up wins 44',
+    );
+    expect(csvOf(outlineOf({ ...report, sections: [section] }, 'ar', say('ar'), who))).toContain('الإدارة');
+  });
+
   it('a section closed to the reader leaves as closed, never with its figures', () => {
     const o = outlineOf(report, 'en', say('en'), who);
     expect(o.parts[1]).toEqual({ title: 'Made-up name', tables: [], lines: ['Not open to you'] });

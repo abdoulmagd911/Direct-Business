@@ -59,6 +59,7 @@ import {
   type WaitKind,
   type WaitsAnswer,
 } from '../types';
+import type { Whose } from '@/modules/perf/types';
 import { BlockMenu } from './BlockMenu';
 import { Pills } from './Pills';
 import { pick, useBlockName } from './words';
@@ -172,7 +173,7 @@ export function Overview({
             const name = nameOfBlock(block);
             const Icon = ICON[kind];
             const opens = OPENS[kind];
-            const { sub, count } = headOf(read, today, locale, t);
+            const { sub, count } = headOf(read, today, locale, t, (w) => tc(`whose.${w}`));
             return (
               <section
                 key={block.kind}
@@ -248,7 +249,13 @@ export function Overview({
 type T = ReturnType<typeof useTranslations<'pages.overview'>>;
 
 /** The line under a block's name and the number beside it. */
-function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T): { sub?: string; count?: number } {
+function headOf(
+  read: BlockData | null,
+  today: string,
+  locale: 'en' | 'ar',
+  t: T,
+  whose: (w: Whose) => string,
+): { sub?: string; count?: number } {
   if (!read) return {};
   const day = (d: string) => formatDate(noon(d), locale);
   switch (read.kind) {
@@ -271,7 +278,10 @@ function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T
     case 'team_load':
       return { sub: t('openTasksCount', { count: read.data.reduce((n, p) => n + p.open_tasks, 0) }) };
     case 'achievements':
-      return read.data.total > 0 ? { count: read.data.total } : {};
+      return {
+        ...(read.data.whose ? { sub: whose(read.data.whose) } : {}),
+        ...(read.data.total > 0 ? { count: read.data.total } : {}),
+      };
     case 'finance':
       return { sub: t('fromTo', { from: day(read.data.from), to: day(read.data.to) }) };
     case 'figures':
