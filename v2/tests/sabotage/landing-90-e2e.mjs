@@ -32,7 +32,7 @@ export const sabotages = [
     // the match is a fixed width: it runs off a phone's side
     name: 'l90-e2e-the-match-runs-off-the-phone',
     breaks: [ARABIC],
-    expect: 'toBeLessThanOrEqual',
+    expect: 'nothing past the side of the screen',
     edits: [
       {
         file: SCREEN,

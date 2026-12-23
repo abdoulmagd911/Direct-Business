@@ -34,8 +34,7 @@ export const sabotages = [
     name: 'l90-arabic-headings-need-their-exact-letters',
     breaks: [COLUMNS],
     expect: '> اسم الشركه',
-    edits: [{ file: at('columns'), find: "    .replace(/ة/g, 'ه')
-", replace: '' }],
+    edits: [{ file: at('columns'), find: ".replace(/ة/g, 'ه')", replace: '' }],
   },
   {
     name: 'l90-a-filler-number-is-loaded',

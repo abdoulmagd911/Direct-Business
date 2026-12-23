@@ -5,8 +5,8 @@
 import { expect, test } from '@playwright/test';
 import { readsArabic, withArabicOn } from './support/arabic';
 import { clientId, hydrated, signedInAdmin, tag } from './support/landing-32';
-import { DESKTOP, PHONE, sideways } from './support/landing-34';
-import { chooseFile, outcomes } from './support/landing-90';
+import { DESKTOP, PHONE } from './support/landing-34';
+import { chooseFile, offSide, outcomes } from './support/landing-90';
 
 test('Arabic: a file with Arabic headings, wide and on a phone', async ({ page }) => {
   const { admin } = await signedInAdmin(page);
@@ -31,18 +31,18 @@ test('Arabic: a file with Arabic headings, wide and on a phone', async ({ page }
         'اسم جهة الاتصال',
         'بريد جهة الاتصال',
       ]);
-      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      expect(await offSide(page), 'nothing past the side of the screen').toEqual([]);
       await page.locator('[data-load-preview]').click();
       await expect(page.locator('[data-load-row]')).toHaveCount(2);
       expect(await outcomes(page)).toEqual(['2 new', '3 look']);
       await page.getByRole('combobox', { name: 'النوع إذا لم يذكره الملف' }).click();
       await page.getByRole('option').nth(1).click();
-      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      expect(await offSide(page), 'nothing past the side of the screen').toEqual([]);
       if (process.env.SHOTS)
         await page.screenshot({ path: `${process.env.SHOTS}/ar-${size.width}.png`, fullPage: true });
       await page.locator('[data-load-start]').click();
       await expect(page.locator('[data-load-total="created"]')).toHaveText('1');
-      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      expect(await offSide(page), 'nothing past the side of the screen').toEqual([]);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ar-done-${size.width}.png` });
       await page.locator('[data-load-undo]').click();
       await expect(page.locator('#load-result')).toHaveText('تم التراجع');

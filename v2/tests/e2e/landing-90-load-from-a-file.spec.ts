@@ -75,6 +75,7 @@ test('who may not set identifiers has no button and is told at the address', asy
   const viewer = await personAs('viewer');
   const v = await signedInAs(browser, viewer, '/partners');
   await hydrated(v.page);
+  await expect(v.page.locator('[data-partners-chips]'), 'the list itself is theirs to read').toBeVisible();
   await expect(v.page.locator('[data-partner-load]')).toHaveCount(0);
   await v.page.goto('/partners/load');
   await expect(v.page.locator('[data-state="no-access"]')).toBeVisible();
