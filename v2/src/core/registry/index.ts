@@ -14,6 +14,7 @@ import projects from '../../modules/projects/module';
 import reports from '../../modules/reports/module';
 import settings from '../../modules/settings/module';
 import tasks from '../../modules/tasks/module';
+import vision from '../../modules/vision/module';
 import type { ModuleDef } from './define-module';
 
 export const modules: readonly ModuleDef[] = [
@@ -27,6 +28,7 @@ export const modules: readonly ModuleDef[] = [
   imports,
   perf,
   reports,
+  vision,
   codes,
   appraisal,
   org,

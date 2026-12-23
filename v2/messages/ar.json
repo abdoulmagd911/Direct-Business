@@ -122,7 +122,8 @@
     "suppliers_partners": "الموردون",
     "files": "الملفات",
     "profile": "ملفي",
-    "back": "رجوع"
+    "back": "رجوع",
+    "vision": "لوحة الرؤية"
   },
   "top": {
     "search": "ابحث في الشركاء والمهام والفواتير",
@@ -1713,6 +1714,33 @@
         }
       },
       "tabSetup": "الإعداد"
+    },
+    "vision": {
+      "title": "لوحة الرؤية",
+      "readOnly": "للقراءة فقط",
+      "change": "تغيير المعروض",
+      "columns": "الأعمدة",
+      "nothingShown": "لا يوجد عمود معروض على اللوحة",
+      "appraisalOf": "تقييم الأداء {cycle}",
+      "planOf": "خطة {year}",
+      "noPlan": "لا توجد خطة لعام {year}",
+      "noAppraisal": "لم يبدأ تقييمك بعد",
+      "noPersonalKpis": "لا يوجد بند له هدف في تقييمك",
+      "noAchievements": "لا توجد إنجازات هذا العام بعد",
+      "of": "{actual} من {target}",
+      "evidence": "{counted} محتسبة · {not} غير محتسبة",
+      "thisYearCount": "{count} هذا العام",
+      "tile": {
+        "open": "مفتوحة",
+        "dueToday": "مستحقة اليوم",
+        "doneMonth": "منجزة هذا الشهر",
+        "openTasks": "مهام مفتوحة"
+      },
+      "open": {
+        "column_appraisal": "فتح التقييم",
+        "column_work": "فتح المهام",
+        "column_department": "فتح وتيرة المؤشرات"
+      }
     }
   },
   "entity": {
@@ -1963,6 +1991,9 @@
     "perf": {
       "pace_bands": "وتيرة المؤشرات: الحدود بالنسبة المئوية",
       "kpi_responsible_max": "عدد المؤشرات التي يكون الشخص مسؤولاً عنها في السنة"
+    },
+    "vision": {
+      "board": "لوحة الرؤية: أعمدتها وأقسامها"
     }
   },
   "activity": {
@@ -2396,7 +2427,8 @@
       "invalidTime": "أدخل وقتًا مثل 11:00.",
       "rowAdd": "إضافة صف",
       "rowUp": "تحريك الصف للأعلى",
-      "rowDown": "تحريك الصف للأسفل"
+      "rowDown": "تحريك الصف للأسفل",
+      "rowHidden": "{name} (مخفي)"
     },
     "list": {
       "side": "الجانب",
@@ -2591,6 +2623,22 @@
             "profit": "الربح"
           }
         }
+      },
+      "vision": {
+        "board": {
+          "type": {
+            "column_appraisal": "عمود: تقييمي",
+            "column_work": "عمود: عملي",
+            "column_department": "عمود: إدارتي",
+            "column_plain": "عمود",
+            "personal_kpis": "قسم: المؤشرات الشخصية",
+            "evidence": "قسم: الأدلة المحتسبة",
+            "my_tasks": "قسم: مهامي",
+            "latest_achievements": "قسم: أحدث إنجازاتي",
+            "kpi_pace": "قسم: وتيرة المؤشرات",
+            "department_year": "قسم: الإدارة هذا العام"
+          }
+        }
       }
     },
     "emptyGroup": "لا شيء لإعداده هنا بعد.",
@@ -2708,7 +2756,10 @@
       "from_pct": "من، %",
       "to_pct": "إلى، %",
       "on_track": "على المسار من، %",
-      "at_risk": "في خطر من، %"
+      "at_risk": "في خطر من، %",
+      "type": "يعرض",
+      "rows": "أقصى عدد للأسطر",
+      "shown": "على اللوحة"
     },
     "title": "الإعدادات",
     "noAccess": "الإعدادات للمسؤولين فقط",

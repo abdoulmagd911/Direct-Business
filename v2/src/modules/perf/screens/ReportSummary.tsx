@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useMaybeMe } from '@/core/auth/me-context';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { CappedNote } from '@/modules/partners/screens/CappedNote';
 import { Button, buttonVariants } from '@/ui/Button';
@@ -68,6 +69,7 @@ export function ReportSummary({
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  const seesVision = (useMaybeMe()?.levels.vision ?? 'none') !== 'none';
   const goMonth = (m: string | undefined) => router.push(m ? `/reports?month=${encodeURIComponent(m)}` : '/reports');
   const rows = page?.rows ?? [];
   const categoryName = (r: AchievementRow) => (locale === 'ar' ? r.category_ar : r.category_en);
@@ -138,6 +140,15 @@ export function ReportSummary({
         }
         actions={
           <>
+            {seesVision ? (
+              <Link
+                href="/reports/vision"
+                className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                data-report-vision
+              >
+                {tc('nav.vision')}
+              </Link>
+            ) : null}
             <Link
               href={month ? `/reports/kpi-pace?month=${encodeURIComponent(month)}` : '/reports/kpi-pace'}
               className={buttonVariants({ variant: 'secondary', size: 'sm' })}

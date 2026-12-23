@@ -31,6 +31,13 @@ export function SchemaValue({ settingKey, value, names }: { settingKey: string; 
   return <>{valueText(t, settingKey, value, nameLookup(names, locale), locale)}</>;
 }
 
+/** What a box of a new row starts on: a number is empty, a switch is on, a choice is its first, words are empty. */
+export function blankOf(s: SettingSchema): unknown {
+  if (s.type === 'number' || s.type === 'integer') return null;
+  if (s.type === 'boolean') return true;
+  return s.enum ? s.enum[0] : '';
+}
+
 /** The control for one schema: switch, select, number, text, a checklist for enum arrays, one line each for string arrays. */
 export function SchemaEditor({
   settingKey,
@@ -121,8 +128,7 @@ export function SchemaEditor({
   if (schema.type === 'array' && schema.items?.type === 'object' && schema.items.properties) {
     const rows = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
     const props = Object.entries(schema.items.properties);
-    const blank = () =>
-      Object.fromEntries(props.map(([k, s]) => [k, s.type === 'number' || s.type === 'integer' ? null : '']));
+    const blank = () => Object.fromEntries(props.map(([k, s]) => [k, blankOf(s)]));
     const swap = (i: number, j: number) => {
       // row i and row j change places
       onChange(rows.map((r, k) => (k === i ? rows[j] : k === j ? rows[i] : r)));

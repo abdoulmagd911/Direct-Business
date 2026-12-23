@@ -122,7 +122,8 @@
     "suppliers_partners": "Suppliers",
     "files": "Files",
     "profile": "My profile",
-    "back": "Back"
+    "back": "Back",
+    "vision": "Vision board"
   },
   "top": {
     "search": "Search partners, tasks, invoices",
@@ -1713,6 +1714,33 @@
         }
       },
       "tabSetup": "Set-up"
+    },
+    "vision": {
+      "title": "Vision board",
+      "readOnly": "Read only",
+      "change": "Change what shows",
+      "columns": "Columns",
+      "nothingShown": "No column is shown on the board",
+      "appraisalOf": "Appraisal {cycle}",
+      "planOf": "Plan {year}",
+      "noPlan": "No plan for {year}",
+      "noAppraisal": "Your appraisal has not been started",
+      "noPersonalKpis": "No item of your appraisal has a target",
+      "noAchievements": "No achievements this year yet",
+      "of": "{actual} of {target}",
+      "evidence": "{counted} counted · {not} not counted",
+      "thisYearCount": "{count} this year",
+      "tile": {
+        "open": "Open",
+        "dueToday": "Due today",
+        "doneMonth": "Done this month",
+        "openTasks": "Open tasks"
+      },
+      "open": {
+        "column_appraisal": "Open appraisal",
+        "column_work": "Open tasks",
+        "column_department": "Open KPI pace"
+      }
     }
   },
   "entity": {
@@ -1963,6 +1991,9 @@
     "perf": {
       "pace_bands": "KPI pace: the bands, in percent",
       "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
+    },
+    "vision": {
+      "board": "Vision board: its columns and blocks"
     }
   },
   "levels": {
@@ -2523,7 +2554,8 @@
       "invalidTime": "Enter a time like 11:00.",
       "rowAdd": "Add a row",
       "rowUp": "Move up row",
-      "rowDown": "Move down row"
+      "rowDown": "Move down row",
+      "rowHidden": "{name} (hidden)"
     },
     "list": {
       "add": "Add entry",
@@ -2781,6 +2813,22 @@
             "profit": "Profit"
           }
         }
+      },
+      "vision": {
+        "board": {
+          "type": {
+            "column_appraisal": "Column: my appraisal",
+            "column_work": "Column: my work",
+            "column_department": "Column: my department",
+            "column_plain": "Column",
+            "personal_kpis": "Block: personal KPIs",
+            "evidence": "Block: evidence counted",
+            "my_tasks": "Block: my tasks",
+            "latest_achievements": "Block: my latest achievements",
+            "kpi_pace": "Block: KPI pace",
+            "department_year": "Block: the department this year"
+          }
+        }
       }
     },
     "emptyGroup": "Nothing to set up here yet.",
@@ -2898,7 +2946,10 @@
       "from_pct": "From, %",
       "to_pct": "To, %",
       "on_track": "On track from, %",
-      "at_risk": "At risk from, %"
+      "at_risk": "At risk from, %",
+      "type": "Shows",
+      "rows": "Lines at most",
+      "shown": "On the board"
     },
     "fileTypes": {
       "text": "Text"
