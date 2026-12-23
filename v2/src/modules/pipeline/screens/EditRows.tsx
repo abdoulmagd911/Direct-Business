@@ -131,7 +131,7 @@ export function Rows<T extends Row>({
                   onChange={(e) => set(i, { ...r, [key]: e.target.value })}
                   className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.5rem)]"
                 />
-                <span className="w-16 shrink-0 ps-2 text-sm text-muted max-sm:flex-1">{note(r)}</span>
+                <span className="w-24 shrink-0 ps-2 text-sm text-muted max-sm:flex-1">{note(r)}</span>
                 <Switch
                   checked={r.shown}
                   onCheckedChange={(shown) => set(i, { ...r, shown })}
