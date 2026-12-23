@@ -83,7 +83,10 @@ select set_config('t.T4', api.tender_save(null, jsonb_build_object('title', 'Mad
   current_setting('t.gov'), 'source', 'tender_portal', 'happened_on', '2026-09-01')) ->> 'id', true);
 select api.pipeline_move('tender', current_setting('t.T4')::uuid, 'awarded', '2026-09-15', '{"awarded_value_sar": 20000}');
 select test.as_owner();
+-- an owner switched off before cards counted as open work (V363): the guard that now stops it is stepped past
+set local session_replication_role = replica;
 update core.person set can_sign_in = false where id = current_setting('t.am2')::uuid;
+set local session_replication_role = origin;
 select test.as_person(current_setting('t.head')::uuid);
 select test.eq(api.pipeline_move('tender', current_setting('t.T4')::uuid, 'signed', '2026-09-20') -> 'offers',
   '["log_achievement", "new_project"]'::jsonb, 'an owner switched off: signed, and Log achievement offered');
