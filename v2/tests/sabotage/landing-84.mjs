@@ -187,7 +187,7 @@ export const sabotages = [
     'the-third-band-is-named-before-the-second',
     '> the bands are named in their order, whatever order the database keeps them in',
     'src/modules/settings/words.ts',
-    "const BAND_ORDER = ['first', 'second', 'third'];",
+    "const BAND_ORDER = ['first', 'second', 'third', 'label', 'from_pct', 'to_pct'];",
     'const BAND_ORDER: string[] = [];',
   ),
   one(

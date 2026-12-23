@@ -1403,7 +1403,7 @@
         "not_started": "لم يبدأ",
         "not_measured": "لم يُقَس"
       },
-      "dealValueOf": "{name} — قيمة الصفقات (ر.س)",
+      "dealValueOf": "{name} — قيمة الصفقات (ريال)",
       "initiatives": "المبادرات",
       "initiativeCount": "{name} ({count})",
       "noInitiatives": "لا توجد مبادرات مرتبطة بعد",
@@ -1411,7 +1411,7 @@
       "edit": "تعديل {name}",
       "showOnChart": "عرض {name} في الرسم",
       "chartLabel": "الهدف والمحقق لمؤشر {name} يوماً بيوم",
-      "daysPassed": "انقضى {passed} من {total} يوم عمل · المستحق {share}% من الهدف",
+      "daysPassed": "انقضى {passed} من {total} يوم عمل · المستحق \u2066{share}%\u2069 من الهدف",
       "empty": "لا يوجد مؤشر له هدف لهذا الشهر بعد",
       "setTargets": "تحديد الأهداف",
       "emptyDraft": "لا مؤشر محتسب لهذا الشهر: أهدافه في خطة مسودة ({count})",
@@ -1421,7 +1421,7 @@
     "appraisal": {
       "cycle": "الدورة",
       "person": "الشخص",
-      "cycleOf": "{label} ({from} – {to})",
+      "cycleOf": "\u2068{label}\u2069 ({from} – {to})",
       "title": "الإنجازات في هذه الدورة",
       "counted": "محتسبة",
       "notCounted": "غير محتسبة",
@@ -1560,7 +1560,7 @@
       "managerComment": "تعليق المدير",
       "subtotal": "المجموع الفرعي",
       "ofPoints": "{n} من {max}",
-      "cappedAt": "الحد الأقصى {n}%",
+      "cappedAt": "الحد الأقصى \u2066{n}%\u2069",
       "higherBetter": "الأعلى أفضل",
       "ruleOf": {
         "ratio": "نسبة من المستهدف",
@@ -1591,10 +1591,10 @@
       "all": "الكل",
       "exportLocked": "تصدير التقييمات المقفلة للموارد البشرية",
       "noneLocked": "لا يوجد تقييم مقفل بعد.",
-      "noneYet": "لا يوجد تقييم لدورة {cycle} بعد.",
+      "noneYet": "لا يوجد تقييم لدورة \u2068{cycle}\u2069 بعد.",
       "noneAtStep": "لا يوجد تقييم في هذه المرحلة.",
       "startOne": "بدء",
-      "startAsk": "بدء تقييم {person} لدورة {cycle}؟",
+      "startAsk": "بدء تقييم {person} لدورة \u2068{cycle}\u2069؟",
       "filterStep": "التصفية حسب المرحلة",
       "stepOf": "المرحلة {n} من {total} · {name}",
       "setup": {
@@ -1616,7 +1616,7 @@
           "group": "إضافة مجموعة",
           "item": "إضافة بند"
         },
-        "editNode": "تعديل {name}",
+        "editNode": "تعديل \u2068{name}\u2069",
         "hidden": "مخفي",
         "hide": "إخفاء",
         "show": "إظهار",
@@ -1629,10 +1629,10 @@
         "need": "هذا مطلوب",
         "under": "تحت",
         "unit": "الوحدة",
-        "unitLong": "٢٠ حرفًا على الأكثر",
+        "unitLong": "20 حرفًا على الأكثر",
         "direction": "الاتجاه",
         "cap": "الحد الأعلى، %",
-        "capBad": "رقم، ١٠٠ أو أكثر",
+        "capBad": "رقم، 100 أو أكثر",
         "scoring": "طريقة التقييم",
         "ratingMax": "التقييم من",
         "pointsTable": "جدول النقاط",
@@ -1649,26 +1649,26 @@
         "withSections": "البدء بالأقسام الابتدائية",
         "rename": "إعادة تسمية",
         "copy": "نسخ",
-        "copyOf": "نسخ {name}",
-        "renameOf": "إعادة تسمية {name}",
+        "copyOf": "نسخ \u2068{name}\u2069",
+        "renameOf": "إعادة تسمية \u2068{name}\u2069",
         "sectionsTotal": "مجموع الأقسام",
         "usedByCycles": "{count, plural, =0 {لا تستخدمه أي دورة} one {تستخدمه دورة واحدة} two {تستخدمه دورتان} few {تستخدمه # دورات} many {تستخدمه # دورة} other {تستخدمه # دورة}}",
         "openCycle": "فتح دورة",
-        "editCycle": "تعديل {name}",
+        "editCycle": "تعديل \u2068{name}\u2069",
         "templateFirst": "أضف قالبًا أولًا.",
         "template": "القالب",
         "cycleName": "اسم الدورة",
-        "nameBad": "اسم من ٤٠ حرفًا على الأكثر",
+        "nameBad": "اسم من 40 حرفًا على الأكثر",
         "startsOn": "تبدأ في",
         "endsOn": "تنتهي في",
         "datesBad": "النهاية بعد البداية",
-        "passBad": "رقم من ٠ إلى ١٠٠",
+        "passBad": "رقم من 0 إلى 100",
         "statusWord": "التقييمات الجديدة",
         "status": {
           "open": "مفتوحة",
           "locked": "مغلقة أمام تقييمات جديدة"
         },
-        "fromTemplate": "القالب: {name}",
+        "fromTemplate": "القالب: \u2068{name}\u2069",
         "startedLocked": "{started} بدأت · {locked} مقفلة",
         "refresh": "أخذ القالب من جديد",
         "items": "{count, plural, =0 {لا بنود} one {بند واحد} two {بندان} few {# بنود} many {# بندًا} other {# بند}}",
@@ -1684,13 +1684,13 @@
           "number": "لكل نطاق رقمان",
           "order": "ينتهي النطاق عند بدايته أو فوقها",
           "overlap": "نطاقان يتداخلان",
-          "start": "أدنى نطاق يبدأ من ٠"
+          "start": "أدنى نطاق يبدأ من 0"
         },
         "addPoints": "إضافة جدول نقاط",
-        "editPoints": "تعديل {name}",
+        "editPoints": "تعديل \u2068{name}\u2069",
         "noPoints": "لا يوجد جدول نقاط بعد.",
         "fullMarks": "الدرجة الكاملة",
-        "fullBad": "رقم أكبر من ٠",
+        "fullBad": "رقم أكبر من 0",
         "key": "المفتاح",
         "keyBad": "حروف إنجليزية صغيرة وأرقام و _ فقط، ويبدأ بحرف",
         "points": "النقاط",
@@ -1703,11 +1703,11 @@
         "startSections": "أقسام القالب الجديد",
         "startBands": "نطاقات التقدير إلى أن يحفظ المشرف نطاقاته",
         "ask": {
-          "removeNode": "إزالة {name}؟",
-          "removeTemplate": "إزالة القالب {name}؟",
-          "refreshCycle": "أخذ القالب من جديد للدورة {name}؟",
-          "removeCycle": "إزالة الدورة {name}؟",
-          "removePoints": "إزالة جدول النقاط {name}؟"
+          "removeNode": "إزالة \u2068{name}\u2069؟",
+          "removeTemplate": "إزالة القالب \u2068{name}\u2069؟",
+          "refreshCycle": "أخذ القالب من جديد للدورة \u2068{name}\u2069؟",
+          "removeCycle": "إزالة الدورة \u2068{name}\u2069؟",
+          "removePoints": "إزالة جدول النقاط \u2068{name}\u2069؟"
         },
         "askBody": {
           "removeNode": "يُزال معه كل ما تحته.",
@@ -1921,12 +1921,12 @@
         }
       },
       "sources": {
-        "revenue": "الإيرادات (ر.س)",
-        "cost": "التكلفة (ر.س)",
-        "profit": "الربح (ر.س)",
+        "revenue": "الإيرادات (ريال)",
+        "cost": "التكلفة (ريال)",
+        "profit": "الربح (ريال)",
         "bookings": "الحجوزات"
       },
-      "inSar": "{name} (ر.س)",
+      "inSar": "{name} (ريال)",
       "status": {
         "on_track": "على المسار",
         "at_risk": "معرض للخطر",
@@ -1939,7 +1939,7 @@
         "status": "الحالة",
         "stage": "المرحلة",
         "cards": "البطاقات",
-        "value": "القيمة (ر.س)",
+        "value": "القيمة (ريال)",
         "toNext": "إلى المرحلة التالية",
         "figure": "الرقم",
         "thisPeriod": "هذه الفترة",
@@ -2031,8 +2031,8 @@
     },
     "pipeline": {
       "board": "اللوحة",
-      "total": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {amount} ر.س",
-      "sar": "{amount} ر.س",
+      "total": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {amount} ريال",
+      "sar": "{amount} ريال",
       "editStages": "تعديل المراحل",
       "addCard": "إضافة بطاقة",
       "moveTo": "نقل إلى",
@@ -2051,7 +2051,7 @@
         "large": "الصفقات الكبيرة"
       },
       "value": {
-        "large": "{amount} ر.س فأكثر",
+        "large": "{amount} ريال فأكثر",
         "some": "لها قيمة",
         "none": "بلا قيمة بعد"
       },
@@ -2062,8 +2062,8 @@
       },
       "funnel": {
         "title": "القمع",
-        "open": "قيمة المفتوح {amount} ر.س",
-        "rate": "من {from} إلى {to} {rate}",
+        "open": "قيمة المفتوح {amount} ريال",
+        "rate": "من {from} إلى {to} \u2066{rate}\u2069",
         "wentOn": "انتقلت إلى المرحلة التالية:"
       },
       "move": {
@@ -2073,7 +2073,7 @@
         "reason": "السبب",
         "note": "ملاحظة",
         "lostReason": "سبب الخسارة",
-        "awarded": "قيمة الترسية (ر.س)",
+        "awarded": "قيمة الترسية (ريال)",
         "ticket": "تذكرة دايركت",
         "choose": "اختر",
         "needed": "هذا مطلوب"
@@ -2084,7 +2084,7 @@
         "stage": "المرحلة",
         "none": "لا شيء",
         "choose": "اختر",
-        "inSar": "{name} (ر.س)",
+        "inSar": "{name} (ريال)",
         "needed": "هذا مطلوب",
         "notNumber": "اكتب رقمًا",
         "saved": "حُفظت {number}",
@@ -2290,7 +2290,7 @@
       "change": "تغيير المعروض",
       "columns": "الأعمدة",
       "nothingShown": "لا يوجد عمود معروض على اللوحة",
-      "appraisalOf": "تقييم الأداء {cycle}",
+      "appraisalOf": "تقييم الأداء \u2068{cycle}\u2069",
       "planOf": "خطة {year}",
       "noPlan": "لا توجد خطة لعام {year}",
       "noAppraisal": "لم يبدأ تقييمك بعد",
@@ -2325,7 +2325,7 @@
       "achievements": "الإنجازات",
       "counted": "محتسبة",
       "viewThem": "عرضها",
-      "viewThemOf": "عرض إنجازات دورة {cycle}",
+      "viewThemOf": "عرض إنجازات دورة \u2068{cycle}\u2069",
       "noResult": "لا نتيجة بعد",
       "kpi": "المؤشر",
       "target": "المستهدف",
@@ -2339,10 +2339,10 @@
       "noStrengthsYet": "تظهر نقاط القوة مع أول نتيجة",
       "nothingShown": "لا يوجد قسم ظاهر في هذه الصفحة",
       "line": {
-        "of": "{actual} من {target} في {cycle}",
-        "against": "{actual} مقابل مستهدف {target} في {cycle}",
-        "rated": "قيّمه المدير {actual} من {max} في {cycle}",
-        "met": "محقق في {cycle}"
+        "of": "{actual} من {target} في \u2068{cycle}\u2069",
+        "against": "{actual} مقابل مستهدف {target} في \u2068{cycle}\u2069",
+        "rated": "قيّمه المدير {actual} من {max} في \u2068{cycle}\u2069",
+        "met": "محقق في \u2068{cycle}\u2069"
       },
       "thisPersons": "المسار المهني لهذا الشخص",
       "backToMine": "العودة إلى مساري المهني"
@@ -2634,7 +2634,7 @@
     },
     "pipeline": {
       "member_sees": "ما يراه من مستواه \"الخاص به\" في الفرص",
-      "large_deal_sar": "تبدأ الصفقة الكبيرة من (ر.س)"
+      "large_deal_sar": "تبدأ الصفقة الكبيرة من (ريال)"
     },
     "projects": {
       "member_sees": "ما يراه من له صلاحية على ما يخصه في المشاريع"
@@ -4164,7 +4164,7 @@
       "no_evaluator": "لا مدير مباشر لهذا الشخص، فلا أحد يقيّمه",
       "locked": "هذا التقييم مقفل ولا يمكن تغييره",
       "unscored": "بعض البنود بلا تقييم من المدير بعد. يلزم تقييم كل البنود أولًا",
-      "template_invalid": "يحتاج القالب إلى اسم من ٢٠٠ حرف على الأكثر",
+      "template_invalid": "يحتاج القالب إلى اسم من 200 حرف على الأكثر",
       "node_invalid": "إحدى القيم غير مقبولة. راجع الأرقام والرمز",
       "node_place": "لا يوضع هناك: القسم في الأعلى، والمجموعة تحت قسم، والبند تحت قسم أو مجموعة",
       "node_code_taken": "هذا الرمز مستخدم في هذا القالب",

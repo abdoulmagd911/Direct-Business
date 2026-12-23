@@ -30,7 +30,7 @@ test('Arabic: the Pipeline reads right to left, on a PC and on a phone', async (
     await hydrated(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('h1')).toHaveText(`صفقات تجريبية ${tag}`);
-    await expect(page.locator('[data-board-total]')).toHaveText('بطاقتان · 700,000 ر.س');
+    await expect(page.locator('[data-board-total]')).toHaveText('بطاقتان · 700,000 ريال');
     await expect(page.locator('[data-funnel] h2')).toHaveText('القمع');
     await expect(page.locator('[data-add]')).toHaveText('إضافة بطاقة');
     await expect(page.locator('[data-edit-stages]')).toHaveText('تعديل المراحل');
