@@ -10,29 +10,40 @@ import {
   confirmAll,
   detectSignature,
   normaliseFile,
-  parseCsv,
   planAll,
   routeRows,
   splitByOrganisation,
   totalsOf,
   type Ask,
   type HeldRow,
+  type NormaliseResult,
   type OrganisationPlan,
   type PreviewCounts,
   type Signature,
+  type Suggestion,
   type WholeResult,
 } from '@/modules/imports';
 import { Button } from '@/ui/Button';
+import { Checkbox } from '@/ui/Checkbox';
 import { StatusChip, type Tone } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
+import { EXPORT_FILES, readExport } from '../read-export';
 import { financeWrote } from '../use-reads';
 import { ImportLeavingNote, ImportUndatedNote } from './ImportRuleNotes';
 import { storeImportFile } from './store-import-file';
 
 type Stage = 'pick' | 'preview' | 'confirmed';
-type Read = { signature: Signature; plans: OrganisationPlan[]; unplaced: HeldRow[]; held: HeldRow[] };
+type Read = {
+  signature: Signature;
+  norm: NormaliseResult;
+  answer: unknown;
+  plans: OrganisationPlan[];
+  suggested: Suggestion[];
+  unplaced: HeldRow[];
+  held: HeldRow[];
+};
 
 const ask: Ask = (name, args) => rpc(name as never, args as never) as Promise<unknown>;
 
@@ -60,6 +71,9 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
   const [done, setDone] = useState<number | null>(null);
   const [result, setResult] = useState<WholeResult | null>(null);
   const [fileKept, setFileKept] = useState(true);
+  // the names a person ticked, and the ones already used to place their rows (V598)
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [agreed, setAgreed] = useState<ReadonlySet<string>>(new Set());
   // a Start over, or a newer file, supersedes a read still on its way
   const gen = useRef(0);
   useEffect(
@@ -78,12 +92,51 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
     setDone(null);
     setResult(null);
     setFileKept(true);
+    setTicked(new Set());
+    setAgreed(new Set());
     onStage('pick');
   };
   const startOver = () => {
     if (fileRef.current) fileRef.current.value = '';
     setFile(null);
     clear();
+  };
+
+  /** What each organisation gets, with the names a person said yes to. */
+  const plan = async (
+    signature: Signature,
+    norm: NormaliseResult,
+    answer: unknown,
+    yes: ReadonlySet<string>,
+    mine: number,
+  ) => {
+    const split = splitByOrganisation(norm.records, norm.held, answer, yes);
+    if (split === null) throw new Error('import_route');
+    const plans = await planAll(ask, split);
+    if (mine !== gen.current) return;
+    const { suggested, unplaced, held } = split;
+    setRead({ signature, norm, answer, plans, suggested, unplaced, held });
+    onStage('preview');
+  };
+
+  const placeNames = async () => {
+    if (!read || ticked.size === 0) return;
+    const mine = gen.current;
+    const yes = new Set([...agreed, ...ticked]);
+    setLoading(true);
+    try {
+      await plan(read.signature, read.norm, read.answer, yes, mine);
+      if (mine !== gen.current) return;
+      setAgreed(yes);
+      setTicked(new Set());
+    } catch {
+      if (mine === gen.current) {
+        setRead(null);
+        setFailed(true);
+      }
+    } finally {
+      if (mine === gen.current) setLoading(false);
+    }
   };
 
   const onFile = async (picked: File | null) => {
@@ -93,8 +146,13 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
     const mine = gen.current;
     setLoading(true);
     try {
-      const all = parseCsv(await picked.text());
+      const file = await readExport(picked);
       if (mine !== gen.current) return;
+      if ('problem' in file) {
+        setProblem(t(`partners.load.problem.${file.problem}`));
+        return;
+      }
+      const all = file.rows;
       const found = detectSignature(all[0] ?? []);
       if (!found.recognised) {
         setProblem(all.length < 2 ? t('import.emptyFile') : t('import.unknownSignature'));
@@ -105,16 +163,8 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
         return;
       }
       const norm = normaliseFile(found.signature.key, all[0]!, all.slice(1));
-      const split = splitByOrganisation(
-        norm.records,
-        norm.held,
-        await ask('import_route', { p_rows: routeRows(norm.records, norm.held) }),
-      );
-      if (split === null) throw new Error('import_route');
-      const plans = await planAll(ask, split);
-      if (mine !== gen.current) return;
-      setRead({ signature: found.signature, plans, unplaced: split.unplaced, held: split.held });
-      onStage('preview');
+      const answer = await ask('import_route', { p_rows: routeRows(norm.records, norm.held, norm.emails) });
+      await plan(found.signature, norm, answer, new Set(), mine);
     } catch {
       // nothing is shown by guess: a read that failed is said, with the way to ask again
       if (mine === gen.current) setFailed(true);
@@ -175,6 +225,12 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
       </ul>
     );
   };
+  const tick = (key: string, said: string, on: boolean, set: (yes: boolean) => void) => (
+    <label key={key} className="flex min-h-[var(--control-h)] items-center gap-2 text-base">
+      <Checkbox checked={on} onCheckedChange={set} label={said} disabled={loading || done !== null} />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{said}</span>
+    </label>
+  );
   const totals = read ? totalsOf(read.plans) : null;
   const money =
     read?.signature.key === 'invoice_export' ? 'revenue' : read?.signature.kind === 'expense' ? 'cost' : null;
@@ -188,7 +244,7 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
             id={id}
             ref={fileRef}
             type="file"
-            accept=".csv,text/csv"
+            accept={EXPORT_FILES}
             disabled={done !== null}
             onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
             className="py-1 leading-[calc(var(--control-h)-0.6rem)] file:me-3 file:rounded-pill file:border-0 file:bg-surface file:px-3 file:font-medium file:text-strong"
@@ -222,7 +278,9 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
           <ImportLeavingNote leaving={totals.leaving} />
           <ImportUndatedNote undated={totals.undated} />
           {read.plans.length === 0 ? (
-            <p className="text-base">{t('import.whole.nobody')}</p>
+            read.suggested.length > 0 ? null : (
+              <p className="text-base">{t('import.whole.nobody')}</p>
+            )
           ) : (
             <ul
               className="flex flex-col overflow-hidden rounded-lg border border-border bg-raised"
@@ -258,6 +316,44 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
               ))}
             </ul>
           )}
+          {read.suggested.length > 0 ? (
+            <fieldset
+              className="flex flex-col gap-2 rounded-lg border border-border px-3 py-2.5"
+              disabled={loading || done !== null}
+              data-import-whole-names={read.suggested.length}
+            >
+              <legend className="px-1 text-base font-medium">{t('import.whole.names')}</legend>
+              <p className="text-sm text-muted">{t('import.whole.namesBody')}</p>
+              {tick(
+                'all',
+                t('import.whole.namesAll'),
+                read.suggested.every((s) => ticked.has(s.key)),
+                (yes) => setTicked(new Set(yes ? read.suggested.map((s) => s.key) : [])),
+              )}
+              {read.suggested.map((s) =>
+                tick(
+                  s.key,
+                  t('import.whole.nameIs', {
+                    customer: s.customer || t('import.whole.unnamed'),
+                    organisation: name(s.organisation),
+                    count: s.rows.length,
+                  }),
+                  ticked.has(s.key),
+                  (yes) => setTicked(new Set(yes ? [...ticked, s.key] : [...ticked].filter((k) => k !== s.key))),
+                ),
+              )}
+              <div>
+                <Button
+                  variant="secondary"
+                  disabled={ticked.size === 0}
+                  onClick={() => void placeNames()}
+                  data-import-whole-use-names
+                >
+                  {t('import.whole.useNames')}
+                </Button>
+              </div>
+            </fieldset>
+          ) : null}
           {read.unplaced.length > 0 ? (
             <div
               role="alert"
@@ -289,6 +385,7 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
               <Button
                 variant="primary"
                 loading={done !== null}
+                disabled={loading}
                 onClick={() => void onConfirm()}
                 data-import-whole-confirm
               >

@@ -16,6 +16,7 @@ export const WHY = {
   wallet_only: 'Wallet top-up only, not a sale: not counted',
   no_date: 'No date on this invoice, so it cannot be placed',
   not_paid: 'Not fully paid ({status}): not counted',
+  owed: 'Not paid yet ({status}): shown in Owed, not counted',
   date_from_payment: 'Creation date missing, payment date used instead',
   date_from_generate: 'Creation date missing, generate date used instead',
   // expense export
@@ -49,7 +50,9 @@ export const WHY = {
   // a file of the whole company: a row nobody can be named for (work.import_route, V548)
   org_client_unknown: 'Client number {client} is on no organisation: add it there, then read the file again',
   org_clients: 'The file gives this invoice more than one client number ({client}): held for a person',
-  org_nobody: 'No organisation has this number yet: import the invoice file, then the transaction list, first',
+  org_nobody:
+    'No organisation has this number or this name yet: add the name to its organisation, then read the file again',
+  org_names: 'More than one organisation has the name or email {customer}: held for a person',
   org_several: 'More than one organisation has this number: held for a person',
   org_archived: 'Its organisation is archived: held for a person',
   // the preview
@@ -60,7 +63,6 @@ export const WHY = {
     'Invoice total {total} differs from the stored transaction amount {stored}: transaction amount kept, held for a person',
   shared_invoice:
     'Invoice number {invoice} covers {count} transactions, so no single row owns this code link: held for a person',
-  invoice_elsewhere: 'Invoice number {invoice} is already on another row: held for a person, nothing merged by guess',
   other_code: 'Already linked to another discount code, kept as it was',
   wait_transaction: 'Missing transaction number: fills in when the transaction list arrives',
   wait_invoice: 'Missing invoice number: fills in when the invoice arrives',

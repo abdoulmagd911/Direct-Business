@@ -271,7 +271,10 @@ export function buildPreview(
   // against its first occurrence instead of creating a second record for one key.
   const inFile = new Map<string, ExistingRecord>();
   const clash = (row_no: number, why: Why) => clashes.push({ row_no, reason: whyText(why), why });
+  /** A transaction's own row of the invoice export, stored under the transaction's number (V549). */
+  const ownRow = (txn: string) => existing.find((e) => e.transaction_ref === null && e.invoice_ref === txn);
   const onlyStored = held.filter((h) => h.row && findMatch(h.row, existing) !== null);
+  const onlyIn = new Set(onlyStored.map((h) => h.row));
   const stillHeld = held.filter((h) => !onlyStored.includes(h));
   const leaving = { count: 0, amount: 0 };
   const undated = { count: 0, flips: 0 };
@@ -339,16 +342,6 @@ export function buildPreview(
         clash(rowNo, { code: 'shared_invoice', values: { invoice: row.invoice_ref, count: sharing.length } });
       }
     }
-    // A transaction row filling an invoice number that an invoice-only row already
-    // holds is progress on this row, but the two rows now describe one invoice: say so.
-    if (row.kind === 'transaction' && match?.transaction_ref !== null && row.invoice_ref !== null) {
-      const invoiceOnly = existing.find(
-        (e) => e !== match && e.transaction_ref === null && e.invoice_ref === row.invoice_ref,
-      );
-      if (invoiceOnly) {
-        clash(rowNo, { code: 'invoice_elsewhere', values: { invoice: row.invoice_ref } });
-      }
-    }
     // A promo row never overwrites an attribution already given to another code.
     if (row.kind === 'promo' && match && match.source_promo !== null && match.source_promo !== row.source_promo) {
       const kept: Why = { code: 'other_code' };
@@ -379,16 +372,22 @@ export function buildPreview(
       if (match.fully_paid !== merged.fully_paid) undated.flips += 1;
     }
     // a stored, counted invoice this file says is no longer fully paid: every transaction that carries its number stops
-    // counting, or the invoice's own row when none does (that row does not count beside them)
+    // counting, or the invoice's own row when none does (that row does not count beside them). A transaction whose own
+    // row of the invoice export is fully paid counts by that row, whatever its billing invoice says (V549).
     if (row.kind === 'invoice' && match !== null && !older && !merged.fully_paid) {
       const carriers = existing.filter((e) => e.transaction_ref !== null && e.invoice_ref === row.invoice_ref);
-      const counted = (carriers.length > 0 ? carriers : [match]).filter((e) => e.fully_paid);
+      const counted = (carriers.length > 0 ? carriers : [match]).filter(
+        (e) => e.fully_paid && !(e.transaction_ref !== null && ownRow(e.transaction_ref)?.fully_paid),
+      );
       if (counted.length > 0) {
         const amount = counted.reduce((sum, e) => sum + (e.amount ?? 0) - e.wallet_topup, 0);
         leaving.count += 1;
         leaving.amount += amount;
         say({ code: 'stops_counting', values: { status: row.status_text ?? '', amount } });
       }
+    }
+    if (row.kind === 'invoice' && !older && !merged.fully_paid && !merged.provisional && !onlyIn.has(row)) {
+      say({ code: 'owed', values: { status: row.status_text ?? '' } });
     }
     const changed = fieldsChanged(match, merged);
     inFile.set(key, merged);
@@ -431,6 +430,16 @@ export function buildPreview(
   }
 
   for (const heldRow of stillHeld) {
+    // a stored transaction whose own row arrives cancelled stops counting, though nothing is stored for the row itself
+    const own = heldRow.row?.kind === 'invoice' && heldRow.row.status_at !== null ? heldRow.row : null;
+    const stops =
+      own && /^\s*(cancell?ed|void(ed)?)\s*$/i.test(own.status_text ?? '')
+        ? existing.find((e) => e.transaction_ref !== null && e.transaction_ref === own.invoice_ref && e.fully_paid)
+        : undefined;
+    if (stops) {
+      leaving.count += 1;
+      leaving.amount += (stops.amount ?? 0) - stops.wallet_topup;
+    }
     rows.push({
       row_no: heldRow.row_no,
       row_nos: [heldRow.row_no],

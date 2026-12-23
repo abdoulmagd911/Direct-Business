@@ -16,7 +16,6 @@ import {
   elsewhereRows,
   existingFromImportLedger,
   normaliseFile,
-  parseCsv,
   ruleCheckOf,
   toApplyPayload,
   applySettled,
@@ -36,6 +35,8 @@ import {
   type Why,
 } from '@/modules/imports';
 import { PartnerPicker } from '@/modules/my-day/screens/PartnerPicker';
+import type { FileProblem } from '@/modules/partners/load/read-file';
+import { EXPORT_FILES, readExport } from '../read-export';
 import { financeWrote } from '../use-reads';
 import type { PartnerRef } from '@/modules/my-day/types';
 import { Button, buttonVariants } from '@/ui/Button';
@@ -169,6 +170,8 @@ export function FinanceImportSection() {
   const [detection, setDetection] = useState<Detection | null>(null);
   const [signature, setSignature] = useState<Signature | null>(null);
   const [emptyFile, setEmptyFile] = useState(false);
+  // an Excel file that could not be read at all: locked, too big, the old .xls …
+  const [readProblem, setReadProblem] = useState<FileProblem | null>(null);
   const [parsed, setParsed] = useState<{ header: string[]; rows: string[][] } | null>(null);
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
@@ -215,6 +218,7 @@ export function FinanceImportSection() {
     setDetection(null);
     setSignature(null);
     setEmptyFile(false);
+    setReadProblem(null);
     setParsed(null);
     setCode('');
     setCodeError('');
@@ -377,11 +381,19 @@ export function FinanceImportSection() {
     if (!file || !partner) return;
     // Reset the derived state only (F181): clearing the input element here would wipe the just-picked file out
     // of the control, which would read "No file chosen" although the file was accepted.
+    previewGen.current += 1;
     resetDerived();
     setFileName(file.name);
     setSourceFile(file);
-    const text = await file.text();
-    const all = parseCsv(text);
+    const gen = previewGen.current;
+    const read = await readExport(file);
+    // another file was picked while this one was read
+    if (gen !== previewGen.current) return;
+    if ('problem' in read) {
+      setReadProblem(read.problem);
+      return;
+    }
+    const all = read.rows;
     const header = all[0] ?? [];
     const rows = all.slice(1);
     setParsed({ header, rows });
@@ -695,7 +707,7 @@ export function FinanceImportSection() {
                     id={id}
                     ref={fileRef}
                     type="file"
-                    accept=".csv,text/csv"
+                    accept={EXPORT_FILES}
                     disabled={!partner}
                     onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
                     // the browser's own Choose file button, drawn like the app's, in the middle of the box
@@ -708,6 +720,11 @@ export function FinanceImportSection() {
 
             {loading ? <DataState kind="loading" message={t('state.loading', { what: t('import.title') })} /> : null}
 
+            {readProblem ? (
+              <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-base text-danger">
+                {t(`partners.load.problem.${readProblem}`)}
+              </p>
+            ) : null}
             {stage === 'unknown' && detection && !detection.recognised ? (
               <div className="flex flex-col gap-3" data-import-unknown>
                 <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-base text-danger">

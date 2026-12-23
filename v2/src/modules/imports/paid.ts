@@ -6,6 +6,8 @@
 // Ignored: Draft, Cancelled, Partially (paid or settled), Waiting (including Waiting for
 // Issuing and Issued - Waiting for Settlement), Unpaid, Overdue, Void.
 // "Fully Paid - Unpaid" counts ONLY with a Remaining check of 0.00; without it, ignored.
+// Of the ignored ones, OWED names an invoice that is issued and not paid yet (V597): it is stored, unpaid, so Owed can
+// show it, and it never counts. A part-paid one stays held: the file does not say how much of it is left.
 // A status nobody has named is held: outcome 'unknown', never counted, never silently
 // dropped — the review screen shows it with a plain reason.
 
@@ -15,15 +17,23 @@ export type PaidVerdict = {
   outcome: 'counts' | 'ignored' | 'unknown';
   /** True for Fully Paid (Audit Required): counts, and is flagged for audit. */
   auditRequired: boolean;
+  /** True for an invoice that is issued and not paid yet: stored so that Owed shows it, and not counted (V597). */
+  owed: boolean;
   /** Plain reason, in English words (what is stored); the review screen words `why` in the person's language. */
   reason: string;
   why: Why;
 };
 
 /** A verdict with its reason: the sentence is made from the code (reasons.ts), so the two never differ. */
-const verdict = (outcome: PaidVerdict['outcome'], auditRequired: boolean, why: Why): PaidVerdict => ({
+const verdict = (
+  outcome: PaidVerdict['outcome'],
+  auditRequired: boolean,
+  why: Why,
+  owed: boolean = false,
+): PaidVerdict => ({
   outcome,
   auditRequired,
+  owed,
   reason: whyText(why),
   why,
 });
@@ -44,6 +54,19 @@ const COUNTS = new Set([
   'fully applied',
 ]);
 
+const OWED = new Set([
+  'published - pending payment',
+  'published by system - pending payment',
+  'waiting for settlement',
+  'issued - waiting for settlement',
+  'issued-waiting for settlement',
+  'issued waiting for settlement',
+  'unpaid',
+  'overdue',
+  'pending',
+  'pending payment',
+]);
+
 const IGNORED = new Set([
   'draft',
   'cancelled',
@@ -56,21 +79,14 @@ const IGNORED = new Set([
   'waiting',
   'waiting for issuing',
   'waiting for issuance',
-  'waiting for settlement',
-  'issued - waiting for settlement',
-  'issued-waiting for settlement',
-  'issued waiting for settlement',
-  'unpaid',
-  'overdue',
-  'pending',
-  'pending payment',
 ]);
 
 export function fullyPaidVerdict(status: unknown, remaining: number | null): PaidVerdict {
   const text = normaliseStatus(status);
   if (COUNTS.has(text)) return verdict('counts', text === 'fully paid (audit required)', { code: 'paid' });
-  if (IGNORED.has(text)) {
-    return verdict('ignored', false, { code: 'paid_not', values: { status: String(status ?? '').trim() } });
+  if (IGNORED.has(text) || OWED.has(text)) {
+    const why: Why = { code: 'paid_not', values: { status: String(status ?? '').trim() } };
+    return verdict('ignored', false, why, OWED.has(text));
   }
   if (text === 'fully paid - unpaid') {
     if (remaining === 0) return verdict('counts', false, { code: 'paid_nothing_left' });

@@ -37,7 +37,6 @@ describe('every import reason is worded in both languages', () => {
       { code: 'group_fill', values: { count: '3' } },
       { code: 'total_differs', values: { total: '1500', stored: '1400' } },
       { code: 'shared_invoice', values: { invoice: '9990000001', count: '2' } },
-      { code: 'invoice_elsewhere', values: { invoice: '9990000001' } },
       { code: 'changed', fields: ['transaction number', 'service'] },
       { code: 'changed_incomplete', fields: ['cost'] },
       ...codes.filter((c) => !/\{/.test(WHY[c])).map((code): Why => ({ code })),
