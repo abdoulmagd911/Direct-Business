@@ -76,7 +76,7 @@
       "module": "overview",
       "route": "/overview",
       "nav_group": "main",
-      "nav_order": 50,
+      "nav_order": 15,
       "levels": ["none", "view", "own", "full"]
     },
     {
@@ -194,6 +194,7 @@
     { "key": "finance.credit_control", "page": "clients" },
     { "key": "finance.import", "page": "finance" },
     { "key": "org.sign_out", "page": "settings.org" },
+    { "key": "overview.team", "page": "overview" },
     { "key": "pipeline.assign", "page": "pipeline" },
     { "key": "records.edit_others", "page": "settings.app" },
     { "key": "suppliers_partners.assign", "page": "suppliers_partners" },
@@ -643,6 +644,19 @@
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
       },
       "default": "11:00",
+      "effective_dated": false
+    },
+    {
+      "key": "overview.first_year",
+      "group": "settings.performance",
+      "label": "setting.overview.first_year",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 2015,
+        "maximum": 2100
+      },
+      "default": 2024,
       "effective_dated": false
     },
     {
@@ -1746,6 +1760,18 @@
       "rule_only": false
     },
     {
+      "key": "overview_block",
+      "table": "overview.block",
+      "page": null,
+      "owners": "person_id",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "page",
       "table": "core.page",
       "page": "settings.org",
@@ -2505,7 +2531,7 @@
     { "role": "member", "page": "finance", "level": "own" },
     { "role": "member", "page": "kpis", "level": "own" },
     { "role": "member", "page": "my_day", "level": "own" },
-    { "role": "member", "page": "overview", "level": "none" },
+    { "role": "member", "page": "overview", "level": "own" },
     { "role": "member", "page": "partner_finance", "level": "own" },
     { "role": "member", "page": "pipeline", "level": "own" },
     { "role": "member", "page": "projects", "level": "own" },
@@ -2552,6 +2578,7 @@
     { "role": "admin", "capability": "finance.credit_control", "granted": true },
     { "role": "admin", "capability": "finance.import", "granted": true },
     { "role": "admin", "capability": "org.sign_out", "granted": true },
+    { "role": "admin", "capability": "overview.team", "granted": true },
     { "role": "admin", "capability": "pipeline.assign", "granted": true },
     { "role": "admin", "capability": "records.edit_others", "granted": true },
     { "role": "admin", "capability": "suppliers_partners.assign", "granted": true },
@@ -2569,6 +2596,7 @@
     { "role": "head", "capability": "finance.credit_control", "granted": true },
     { "role": "head", "capability": "finance.import", "granted": true },
     { "role": "head", "capability": "org.sign_out", "granted": false },
+    { "role": "head", "capability": "overview.team", "granted": true },
     { "role": "head", "capability": "pipeline.assign", "granted": true },
     { "role": "head", "capability": "records.edit_others", "granted": false },
     { "role": "head", "capability": "suppliers_partners.assign", "granted": true },
@@ -2586,6 +2614,7 @@
     { "role": "manager", "capability": "finance.credit_control", "granted": false },
     { "role": "manager", "capability": "finance.import", "granted": false },
     { "role": "manager", "capability": "org.sign_out", "granted": false },
+    { "role": "manager", "capability": "overview.team", "granted": true },
     { "role": "manager", "capability": "pipeline.assign", "granted": true },
     { "role": "manager", "capability": "records.edit_others", "granted": false },
     { "role": "manager", "capability": "suppliers_partners.assign", "granted": true },
@@ -2603,6 +2632,7 @@
     { "role": "member", "capability": "finance.credit_control", "granted": false },
     { "role": "member", "capability": "finance.import", "granted": false },
     { "role": "member", "capability": "org.sign_out", "granted": false },
+    { "role": "member", "capability": "overview.team", "granted": false },
     { "role": "member", "capability": "pipeline.assign", "granted": false },
     { "role": "member", "capability": "records.edit_others", "granted": false },
     { "role": "member", "capability": "suppliers_partners.assign", "granted": false },
@@ -2620,6 +2650,7 @@
     { "role": "viewer", "capability": "finance.credit_control", "granted": false },
     { "role": "viewer", "capability": "finance.import", "granted": false },
     { "role": "viewer", "capability": "org.sign_out", "granted": false },
+    { "role": "viewer", "capability": "overview.team", "granted": true },
     { "role": "viewer", "capability": "pipeline.assign", "granted": false },
     { "role": "viewer", "capability": "records.edit_others", "granted": false },
     { "role": "viewer", "capability": "suppliers_partners.assign", "granted": false },

@@ -549,6 +549,18 @@ export type Database = {
       opportunity_save: { Args: { p_id: string; p_values: Json; p_version?: number }; Returns: Json };
       org: { Args: Record<PropertyKey, never>; Returns: Json };
       overview: { Args: { p_from?: string; p_period?: string; p_segment?: string; p_to?: string }; Returns: Json };
+      overview_funnel: { Args: { p_board: string; p_view: string }; Returns: Json };
+      overview_kpi_quarter: { Args: { p_quarter: number; p_year: number }; Returns: Json };
+      overview_layout: { Args: { p_role?: string; p_scope?: string; p_view: string }; Returns: Json };
+      overview_layout_reset: { Args: { p_role?: string; p_scope: string; p_view: string }; Returns: Json };
+      overview_layout_save: {
+        Args: { p_blocks: Json; p_role: string; p_scope: string; p_view: string };
+        Returns: Json;
+      };
+      overview_my_kpis: { Args: { p_year: number }; Returns: Json };
+      overview_projects: { Args: { p_rows?: number; p_view: string }; Returns: Json };
+      overview_today: { Args: { p_rows?: number; p_view: string }; Returns: Json };
+      overview_waits: { Args: { p_rows?: number }; Returns: Json };
       own_password_set: { Args: { p_auth_user: string; p_keep_session: string }; Returns: Json };
       page_seen: { Args: { p_page: string }; Returns: string };
       partner: { Args: { p_id: string }; Returns: Json };
@@ -805,7 +817,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'api'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends

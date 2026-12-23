@@ -227,6 +227,15 @@ function api.opportunity_bulk_assign(p_ids uuid[], p_owner uuid, p_reason text) 
 function api.opportunity_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.org() execute authenticated
 function api.overview(p_period text, p_from date, p_to date, p_segment text) execute authenticated
+function api.overview_funnel(p_board text, p_view text) execute authenticated
+function api.overview_kpi_quarter(p_year integer, p_quarter integer) execute authenticated
+function api.overview_layout(p_view text, p_scope text, p_role uuid) execute authenticated
+function api.overview_layout_reset(p_view text, p_scope text, p_role uuid) execute authenticated
+function api.overview_layout_save(p_view text, p_scope text, p_role uuid, p_blocks jsonb) execute authenticated
+function api.overview_my_kpis(p_year integer) execute authenticated
+function api.overview_projects(p_view text, p_rows integer) execute authenticated
+function api.overview_today(p_view text, p_rows integer) execute authenticated
+function api.overview_waits(p_rows integer) execute authenticated
 function api.own_password_set(p_auth_user uuid, p_keep_session uuid) execute service_role
 function api.page_seen(p_page text) execute authenticated
 function api.partner(p_id uuid) execute authenticated
@@ -582,6 +591,15 @@ function notify.list(p_tab text, p_before timestamp with time zone, p_limit inte
 function notify.mark_read(p_ids uuid[]) execute authenticated
 function notify.snooze(p_ids uuid[], p_until timestamp with time zone) execute authenticated
 function notify.unread_count() execute authenticated
+function overview.funnel(p_board text, p_view text) execute authenticated
+function overview.kpi_quarter(p_year integer, p_quarter integer) execute authenticated
+function overview.layout(p_view text, p_scope text, p_role uuid) execute authenticated
+function overview.layout_reset(p_view text, p_scope text, p_role uuid) execute authenticated
+function overview.layout_save(p_view text, p_scope text, p_role uuid, p_blocks jsonb) execute authenticated
+function overview.my_kpis(p_year integer) execute authenticated
+function overview.projects(p_view text, p_rows integer) execute authenticated
+function overview.today(p_view text, p_rows integer) execute authenticated
+function overview.waits(p_rows integer) execute authenticated
 function partner.activity_log(p_partner uuid, p_type text, p_outcome text, p_happened_on date, p_body text, p_next_step text, p_next_step_on date, p_mentions uuid[], p_ticket_ref text, p_internal text, p_share_team boolean) execute authenticated
 function partner.block_add(p_kind text, p_match text, p_value text, p_reason text) execute authenticated
 function partner.bulk_assign(p_ids uuid[], p_side text, p_owner uuid, p_priority uuid, p_reason text) execute authenticated
@@ -745,6 +763,7 @@ schema core usage service_role
 schema finance usage authenticated
 schema my usage authenticated
 schema notify usage authenticated
+schema overview usage authenticated
 schema partner usage authenticated
 schema perf usage authenticated
 schema pipeline usage authenticated
