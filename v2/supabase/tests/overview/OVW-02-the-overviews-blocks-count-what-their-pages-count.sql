@@ -161,3 +161,8 @@ select test.eq((select jsonb_build_array(r -> 'tasks', r -> 'done', r -> 'pct') 
   where r ->> 'name' = 'Made-up campaign'), '[2, 1, 50]'::jsonb, 'one of two tasks done is half');
 select test.as_person(current_setting('t.a')::uuid);
 select test.eq((api.overview_projects('me') ->> 'total')::int, 0, 'a project someone else owns is not one of mine');
+select test.as_person(current_setting('t.mgr')::uuid);
+select api.project_member_set(current_setting('t.prj')::uuid, current_setting('t.a')::uuid, true);
+select test.as_person(current_setting('t.a')::uuid);
+select test.eq((select jsonb_agg(r ->> 'name') from jsonb_array_elements(api.overview_projects('me') -> 'rows') r), '["Made-up campaign"]'::jsonb,
+  'once added to its people, it is one of mine, as the Projects page lists it (V708, V727)');

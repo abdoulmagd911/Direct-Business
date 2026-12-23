@@ -1808,7 +1808,7 @@
       "fromTo": "{from} – {to}",
       "openCards": "{count, plural, zero {لا بطاقات مفتوحة} one {بطاقة مفتوحة واحدة} two {بطاقتان مفتوحتان} few {# بطاقات مفتوحة} many {# بطاقة مفتوحة} other {# بطاقة مفتوحة}}",
       "myCards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {value} ريال",
-      "openTasksCount": "{count, plural, zero {لا مهام مفتوحة} one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
+      "openTasksCount": "مسؤول عن {count, plural, one {مهمة مفتوحة واحدة} two {مهمتين مفتوحتين} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
       "dueToday": "مستحقة اليوم",
       "overdue": "متأخرة",
       "doneToday": "أُنجزت اليوم",

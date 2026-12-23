@@ -2,7 +2,8 @@
 -- custom period of one day carried the whole month's); and "Is it counted?" says Excluded for the rows the ledger lists as
 -- excluded — an imported row that is excluded and not paid is Not fully paid. Every value is made up.
 -- Sabotages: supabase/tests/sabotage/not-yet-invoiced-counts-the-whole-month.sql,
---            needs-attention-counts-the-whole-month.sql, an-unpaid-import-is-counted-as-excluded.sql.
+--            needs-attention-counts-the-whole-month.sql, an-unpaid-import-is-counted-as-excluded.sql,
+--            the-ledgers-own-table-calls-an-unpaid-import-excluded.sql.
 select set_config('t.head', test.person('Test Finance Head', 'head')::text, true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.m', (pg_catalog.date_trunc('month', core.riyadh_today()) - interval '1 month')::date::text, true);
@@ -54,3 +55,9 @@ select test.eq((pg_temp.month() ->> 'excluded_units')::int,
   'Excluded is as many rows as the ledger lists as excluded');
 select test.eq((pg_temp.month() ->> 'excluded_units')::int, 1, 'the paid one');
 select test.eq((pg_temp.month() ->> 'not_paid_units')::int, 2, 'the unpaid one is not fully paid, beside the day''s draft');
+-- V727: the same table under the Ledger's filters names the same rows
+select test.eq(api.finance_counted_by_month_filtered(current_setting('t.d')::date, current_setting('t.d')::date) -> 'months' -> 0,
+  pg_temp.month(), 'with no filter on, the Ledger''s own table is the same table');
+select test.eq((select jsonb_build_array(m -> 'excluded_units', m -> 'not_paid_units') from (select
+    api.finance_counted_by_month_filtered(current_setting('t.d')::date, current_setting('t.d')::date, current_setting('t.p')::uuid)
+      -> 'months' -> 0 as m) x), '[1, 1]'::jsonb, 'of the partner alone: the paid row is Excluded, the unpaid one Not fully paid');

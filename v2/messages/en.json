@@ -1808,7 +1808,7 @@
       "fromTo": "{from} – {to}",
       "openCards": "{count, plural, one {# open card} other {# open cards}}",
       "myCards": "{count, plural, one {# card} other {# cards}} · {value} SAR",
-      "openTasksCount": "{count, plural, one {# open task} other {# open tasks}}",
+      "openTasksCount": "Responsible for {count, plural, one {# open task} other {# open tasks}}",
       "dueToday": "Due today",
       "overdue": "Overdue",
       "doneToday": "Done today",

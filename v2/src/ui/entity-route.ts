@@ -44,6 +44,8 @@ export function entityRoute(entity: string | null | undefined, id: string | null
     case 'project':
       // Its page takes the id or the PRJ-number (V709).
       return `/projects/${id}`;
+    case 'report':
+      return `/reports/${id}`;
     case 'achievement':
       return `/kpis/achievements/${id}`;
     case 'deal':
