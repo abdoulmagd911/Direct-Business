@@ -78,7 +78,7 @@ const calendar = (weekStartsOn?: WeekStart) =>
       rows={[row({ due_on: '2026-10-05' })]}
       lookups={LOOKUPS}
       today="2026-10-05"
-      filters={{ scope: 'mine', layout: 'calendar', month: '2026-10' }}
+      filters={{ scope: 'my_work', layout: 'calendar', month: '2026-10' }}
     />,
     weekStartsOn,
   );
