@@ -47,7 +47,7 @@ its own page) and V11 (screens carry data and controls, no hint text).
 
 ## Database — forward-only
 
-Migration `20261223090000_activity_search_where_a_change_lives_and_names.sql`:
+Migration `20261224014000_activity_search_where_a_change_lives_and_names.sql`:
 
 - `audit.activity` and `audit.activity_total` (and their doors `api.activity`, `api.activity_total`) take one more
   argument, the search (`p_q`), and each answered request gains `home` and `names`. The old signatures are dropped

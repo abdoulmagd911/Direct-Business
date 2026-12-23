@@ -44,7 +44,7 @@ records a use or an attribution").
 
 ## Database — forward-only
 
-Migration `20261223060000_partner_primary_contact_tier_cleared_code_reasons.sql`:
+Migration `20261224013000_partner_primary_contact_tier_cleared_code_reasons.sql`:
 
 - `partner.contacts_remove` and `partner.side_put`: the statements the database held, word for word, with only the
   marked lines changed.
