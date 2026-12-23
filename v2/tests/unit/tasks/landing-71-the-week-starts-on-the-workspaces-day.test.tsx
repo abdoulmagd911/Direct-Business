@@ -104,11 +104,15 @@ describe('Landing 71 · the week starts on the day the workspace set (R31)', () 
           );
         const inMonth = weeks.flat().filter((d) => d.inMonth);
         const days = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
-        expect(inMonth.map((d) => d.day), `${start} ${month}: every day once`).toEqual(
-          Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`),
-        );
+        expect(
+          inMonth.map((d) => d.day),
+          `${start} ${month}: every day once`,
+        ).toEqual(Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`));
         // a month that begins on the week's first day has no empty week before it
-        expect(weeks[0]!.some((d) => d.inMonth), `${start} ${month}: no empty first week`).toBe(true);
+        expect(
+          weeks[0]!.some((d) => d.inMonth),
+          `${start} ${month}: no empty first week`,
+        ).toBe(true);
       }
     }
   });
@@ -195,7 +199,8 @@ describe('Landing 71 · the week starts on the day the workspace set (R31)', () 
     expect(readWeekStart('monday')).toBe('monday');
     expect(readWeekStart('saturday')).toBe('saturday');
     expect(readWeekStart('sunday')).toBe('sunday');
-    for (const odd of [undefined, null, '', 'wednesday', 1, { day: 'monday' }]) expect(readWeekStart(odd)).toBe('sunday');
+    for (const odd of [undefined, null, '', 'wednesday', 1, { day: 'monday' }])
+      expect(readWeekStart(odd)).toBe('sunday');
     expect(WEEK_STARTS.map(weekStartDay)).toEqual([6, 0, 1]);
   });
 });
