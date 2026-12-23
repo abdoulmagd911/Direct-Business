@@ -68,6 +68,15 @@ test('every achievement figure says whose it is: mine, my team, my department, a
     const figure = year.locator('[data-vision-tile="achievements"]');
     await expect(figure).toContainText('Achievements this year');
     await expect(figure.locator('dd')).toHaveText(String(dept!.n));
+    // the longest word keeps to one line where the column is narrowest
+    await mp.setViewportSize({ width: 1280, height: 800 });
+    const lines = await figure.locator('dt').evaluate((e) => {
+      const word = document.createRange();
+      word.setStart(e.firstChild!, 0);
+      word.setEnd(e.firstChild!, 'Achievements'.length);
+      return word.getClientRects().length;
+    });
+    expect(lines, 'a tile never breaks inside a word').toBe(1);
     await m.context.close();
 
     // ---------------------------------------------------------------- the manager: the Overview and a numbered report

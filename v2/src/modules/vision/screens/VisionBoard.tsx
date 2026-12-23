@@ -401,11 +401,11 @@ function Bar({
 
 function Tiles({ tiles }: { tiles: [key: string, value: string, label: string][] }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
+    <dl className="flex flex-wrap gap-2">
       {tiles.map(([key, value, label]) => (
         <div
           key={key}
-          className="flex min-w-0 flex-col-reverse justify-end rounded-lg bg-surface p-3"
+          className="flex min-w-min flex-1 basis-0 flex-col-reverse justify-end rounded-lg bg-surface p-3"
           data-vision-tile={key}
         >
           <dt className="break-words text-xs text-muted">{label}</dt>
