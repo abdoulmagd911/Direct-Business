@@ -3922,6 +3922,7 @@
       "options_required": "A list needs at least one choice",
       "name_required": "Write a name in each row",
       "prefix_invalid": "Card numbers start with two to five English letters",
+      "prefix_taken": "Cards of another board already start with {detail}",
       "board_locked": "The app needs this board",
       "board_has_cards": "Remove the board's cards first"
     },
