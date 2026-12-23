@@ -1,8 +1,9 @@
 // Turning file rows into records, one signature at a time. Plain rules:
 //
-// - Customer names, emails and phones are never copied into a record: they are read for
-//   detection only. A VAT column is never read at all, and a settlement column is never
-//   read at all — both are dropped at import, by construction, not by filtering later.
+// - A customer's email and phone are never copied into a record. The customer's name, client
+//   number, branch and salesman are kept as the file writes them, and so is each item with its
+//   product (V547). A VAT column is never read at all, and a settlement column is never read at
+//   all — both are dropped at import, by construction, not by filtering later.
 // - Invoice rows come one per line: rows sharing one Invoice Reference # are grouped into
 //   one invoice before anything else, in any order (order never matters).
 // - The record date is the creation date. When a file row has no creation date, the
@@ -73,10 +74,38 @@ export type NormalisedRow = {
   direct_url: string | null;
   /** The Direct reference itself, always kept so a link can be built later. */
   direct_ref: string | null;
+  /** Who and where, as the invoice file writes them (V547). */
+  customer: string | null;
+  client_id: string | null;
+  branch: string | null;
+  salesman: string | null;
+  /** The invoice's own lines (invoice rows only). */
+  items: InvoiceItem[];
 };
 
-/** One Approved expense line: its amount, its approval time as the file wrote it, and its expense type. */
-export type ExpenseLine = { amount: number; approved_at: string; expense_type: string };
+/** One line of an invoice as the file writes it: its product is what places it under a service. */
+export type InvoiceItem = {
+  product: string;
+  name: string;
+  qty: number | null;
+  unit_price: number | null;
+  discount: number | null;
+  total: number;
+};
+
+/** One Approved expense line: its amount, its approval time as the file wrote it, and its expense type, which tell it from
+ * another; and the rest of what the file says of it (V547). */
+export type ExpenseLine = {
+  amount: number;
+  approved_at: string;
+  expense_type: string;
+  supplier?: string;
+  id_reference?: string;
+  submitter?: string;
+  approver?: string;
+  created_at?: string;
+  submitted_at?: string;
+};
 
 /** A reference that is a tax invoice number — DPIN (Direct payment) or TTIN (Techtic) — never a transaction number. */
 export const isTaxInvoiceRef = (ref: string): boolean => /^(DPIN|TTIN)/i.test(ref.trim());
@@ -171,11 +200,31 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     expense_gate: null,
     direct_url: null,
     direct_ref: null,
+    customer: null,
+    client_id: null,
+    branch: null,
+    salesman: null,
+    items: [],
   };
 }
 
 function isWalletLine(product: string, name: string): boolean {
   return product === 'Direct Wallet' || /Wallet Balance|رصيد المحفظة/i.test(name);
+}
+
+/** An invoice a file carries twice, whole, brings each of its lines twice: they are its lines once (V547). */
+function onceOnly(items: InvoiceItem[], copies: number): InvoiceItem[] {
+  if (copies < 2) return items;
+  const seen = new Map<string, number>();
+  for (const i of items) seen.set(JSON.stringify(i), (seen.get(JSON.stringify(i)) ?? 0) + 1);
+  if ([...seen.values()].some((n) => n % copies !== 0)) return items;
+  const left = new Map([...seen].map(([key, n]) => [key, n / copies]));
+  return items.filter((i) => {
+    const key = JSON.stringify(i);
+    const n = left.get(key) ?? 0;
+    left.set(key, n - 1);
+    return n > 0;
+  });
 }
 
 function normaliseInvoices(header: string[], rows: string[][], options: NormaliseOptions): NormaliseResult {
@@ -192,8 +241,14 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     status: string | null;
     statusAt: string | null;
     total: number | null;
-    items: { product: string; name: string; total: number }[];
+    items: InvoiceItem[];
+    customer: string | null;
+    clientId: string | null;
+    branch: string | null;
+    salesman: string | null;
     receiptFullyApplied: boolean;
+    /** How many times the file carries the invoice's own row. */
+    copies: number;
   };
   const groups = new Map<string, Group>();
   const order: string[] = [];
@@ -212,7 +267,12 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         statusAt: null,
         total: null,
         items: [],
+        customer: null,
+        clientId: null,
+        branch: null,
+        salesman: null,
         receiptFullyApplied: false,
+        copies: 0,
       };
       groups.set(ref, group);
       order.push(ref);
@@ -232,6 +292,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     }
     if (type === 'invoice' || type === 'credit_note') {
       const group = groupFor(ref, rowNo);
+      group.copies += 1;
       const statusAt = parseStamp(read.get(row, 'Last Status At'));
       // A repeated copy of one invoice keeps the newer status, whichever comes last.
       if (group.type === null || (statusAt !== null && (group.statusAt === null || statusAt > group.statusAt))) {
@@ -243,6 +304,10 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         group.status = read.get(row, 'Invoice Status') || null;
         group.statusAt = statusAt;
         group.total = parseMoney(read.get(row, 'Invoice Total'));
+        group.customer = read.get(row, 'Customer Name') || group.customer;
+        group.clientId = read.get(row, 'Client ID #') || group.clientId;
+        group.branch = read.get(row, 'Sale Branch') || group.branch;
+        group.salesman = read.get(row, 'Salesman') || group.salesman;
       }
     } else if (type === 'item') {
       const group = groupFor(ref, rowNo);
@@ -250,6 +315,9 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       group.items.push({
         product: read.get(row, 'Product'),
         name: read.get(row, 'Name'),
+        qty: parseMoney(read.get(row, 'Qty', 'Quantity', 'Item Quantity')),
+        unit_price: parseMoney(read.get(row, 'Unit Price', 'Item Unit Price', 'Item Price')),
+        discount: parseMoney(read.get(row, 'Item Discount')),
         total: total ?? 0,
       });
     } else if (type === 'payment_receipt') {
@@ -263,6 +331,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
   const records: NormalisedRow[] = [];
   for (const ref of order) {
     const group = groups.get(ref) as Group;
+    group.items = onceOnly(group.items, group.copies);
     if (group.type === 'credit_note') {
       held.push(hold(group.rowNos[0] ?? 2, { code: 'credit_note' }));
       continue;
@@ -284,6 +353,11 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     record.wallet_topup = wallet;
     record.status_text = statusText;
     record.status_at = group.statusAt;
+    record.customer = group.customer;
+    record.client_id = group.clientId;
+    record.branch = group.branch;
+    record.salesman = group.salesman;
+    record.items = group.items;
     record.direct_ref = ref;
     record.direct_url = directUrl(options.directUrlTemplate, ref);
     if (group.created) {
@@ -377,6 +451,12 @@ function normaliseExpenses(header: string[], rows: string[][]): NormaliseResult 
       amount,
       approved_at: read.get(row, 'Approval/Rejection Date'),
       expense_type: read.get(row, 'Expense Type'),
+      supplier: read.get(row, 'Merchant'),
+      id_reference: read.get(row, 'ID Reference'),
+      submitter: read.get(row, 'Submitter'),
+      approver: read.get(row, 'Approver/Rejector'),
+      created_at: read.get(row, 'Created At'),
+      submitted_at: read.get(row, 'Submission Date'),
     });
     if (group.date === null) group.date = parseDate(read.get(row, 'Created At'));
   });
@@ -480,9 +560,9 @@ function normalisePromo(header: string[], rows: string[][], options: NormaliseOp
 }
 
 /**
- * Normalise one parsed file (header row + data rows, header is row 1). Customer names,
- * emails, phones, VAT and settlement are never copied into a record: no field for them
- * exists on the record, so they cannot leak through.
+ * Normalise one parsed file (header row + data rows, header is row 1). Customer emails,
+ * phones, VAT and settlement are never copied into a record: no field for them exists on
+ * the record, so they cannot leak through.
  */
 export function normaliseFile(
   signatureKey: SignatureKey,

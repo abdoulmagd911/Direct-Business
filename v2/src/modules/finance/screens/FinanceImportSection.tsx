@@ -101,6 +101,21 @@ type PastBatchRow = {
   record_date: string | null;
   amount_sar: number | null;
   status_text: string | null;
+  customer?: string | null;
+  client_id?: string | null;
+  branch?: string | null;
+  salesman?: string | null;
+  lines?: PastLine[] | null;
+};
+
+/** One line of it (V547): an item of the invoice under its product, or an approved expense with its supplier. */
+type PastLine = {
+  kind: string;
+  amount_sar: number;
+  product: string | null;
+  name: string | null;
+  expense_type: string | null;
+  supplier: string | null;
 };
 
 /** The preview's changed-field names, as import.change.* message keys (F182). */
@@ -504,6 +519,16 @@ export function FinanceImportSection() {
     if (MONEY_FIELDS.has(field) && typeof v === 'number') return riyals(v, locale);
     if (DATE_FIELDS.has(field) && typeof v === 'string') return formatStoredDate(v, locale) ?? v;
     return String(v);
+  };
+  // what the file said beside the figures: who and where on one line, then each item and each expense with its amount
+  const said = (row: PastBatchRow): string[] => {
+    const who = [row.customer, row.client_id, row.branch, row.salesman].filter(Boolean).join(' · ');
+    const items = (row.lines ?? []).map((l) =>
+      [l.product ?? l.expense_type, l.name, l.supplier, shown('amount', Number(l.amount_sar))]
+        .filter(Boolean)
+        .join(' · '),
+    );
+    return [who, ...items].filter((s) => s !== '');
   };
   const line = (field: string, v: unknown) => `${changeLabel(field)}: ${shown(field, v)}`;
   // a change reads in the direction of the language: before → after, and in Arabic before ← after
@@ -1035,6 +1060,11 @@ export function FinanceImportSection() {
                                 >
                                   <td className="px-2 py-1 font-data tabular [overflow-wrap:anywhere]">
                                     {row.transaction_ref ?? row.invoice_ref ?? '—'}
+                                    {said(row).map((s, k) => (
+                                      <bdi key={k} className="block font-sans text-xs text-muted" data-import-said>
+                                        {s}
+                                      </bdi>
+                                    ))}
                                   </td>
                                   <td className="whitespace-nowrap px-2 py-1">{shown('date', row.record_date)}</td>
                                   <td className="px-2 py-1 text-end font-data tabular">

@@ -55,6 +55,16 @@ export function toApplyPayload(
       ...(only ? { only_stored: true, reason: only.reason } : {}),
       // Landing 47 (A4): an expense row carries its Approved lines; the database keys each one and counts it once
       ...(record.kind === 'expense' ? { lines: record.lines } : {}),
+      // V547: an invoice carries who and where, and its own lines with their products
+      ...(record.kind === 'invoice'
+        ? {
+            customer: record.customer,
+            client_id: record.client_id,
+            branch: record.branch,
+            salesman: record.salesman,
+            items: record.items,
+          }
+        : {}),
     });
   }
   // One that was never stored goes too when the file says when its status was set: the database stores nothing, holds it with

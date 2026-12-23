@@ -56,13 +56,18 @@ describe('A4 — every Approved line travels; the database counts each expense o
   it('carries each Approved line with its amount, approval time and expense type — repeats included', () => {
     const { records } = file();
     const one = records[0]!;
-    expect(one.lines).toEqual([
+    const keyed = (l: (typeof one.lines)[number]) => ({
+      amount: l.amount,
+      approved_at: l.approved_at,
+      expense_type: l.expense_type,
+    });
+    expect(one.lines.map(keyed)).toEqual([
       { amount: 100, approved_at: '2026-03-01 10:00', expense_type: 'Hotel' },
       { amount: 100, approved_at: '2026-03-01 10:00', expense_type: 'Hotel' },
       { amount: 50, approved_at: '2026-03-02 09:30', expense_type: 'Visa' },
     ]);
     expect(one.expense_lines, 'the line that is not approved is held, never a line').toBe(3);
-    expect(records[1]!.lines, 'a credit is a line with a negative amount').toEqual([
+    expect(records[1]!.lines.map(keyed), 'a credit is a line with a negative amount').toEqual([
       { amount: -25, approved_at: '2026-03-04 10:00', expense_type: 'Hotel' },
     ]);
   });

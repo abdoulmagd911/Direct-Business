@@ -1,11 +1,13 @@
 // Landing 91 (Finance): one document counts once whichever door it comes through (V544), and a status seen before its
-// invoice is remembered (V546). Each sabotage takes back one promise, and the test named must go red for it.
+// invoice is remembered (V546); what a file says of an invoice and an expense is kept (V547). Each sabotage takes back one promise, and the test named must go red for it.
 const APPLY = 'src/modules/imports/apply.ts';
 const ELSEWHERE = 'src/modules/imports/elsewhere.ts';
 const CHECKS = 'src/modules/finance/checks.ts';
 const STATUS = 'unit:tests/unit/imports/landing-87-an-invoice-cancelled-after-it-was-paid-stops-counting.test.ts';
 const ONE = 'unit:tests/unit/imports/landing-87-one-invoice-sits-under-one-organisation.test.ts';
 const AGREES = 'unit:tests/unit/finance/landing-47-finance-agrees-with-itself-what-is-owed-and-what-is-held.test.tsx';
+const NORMALISE = 'src/modules/imports/normalise.ts';
+const KEPT = 'unit:tests/unit/imports/landing-91-the-import-keeps-what-the-file-says.test.ts';
 
 export const sabotages = [
   {
@@ -27,5 +29,23 @@ export const sabotages = [
     breaks: [AGREES],
     expect: 'names a number that counts more than once',
     edits: [{ file: CHECKS, find: "'organisations', 'counted_twice'];", replace: "'organisations'];" }],
+  },
+  {
+    name: 'an-invoice-is-sent-without-its-lines',
+    breaks: [KEPT],
+    expect: 'sends the customer, client number, branch, salesman and every line with its product',
+    edits: [{ file: APPLY, find: 'items: record.items,', replace: 'items: [],' }],
+  },
+  {
+    name: 'an-invoice-read-twice-has-its-lines-twice',
+    breaks: [KEPT],
+    expect: 'reads an invoice the file carries twice as one, with its lines once',
+    edits: [{ file: NORMALISE, find: 'if (copies < 2) return items;', replace: 'if (copies) return items;' }],
+  },
+  {
+    name: 'an-expense-is-sent-without-its-supplier',
+    breaks: [KEPT],
+    expect: 'sends each approved line with its supplier, reference and people',
+    edits: [{ file: NORMALISE, find: "supplier: read.get(row, 'Merchant'),", replace: '' }],
   },
 ];

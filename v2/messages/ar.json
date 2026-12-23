@@ -2879,8 +2879,7 @@
       "import": {
         "started": "بدأ الاستيراد",
         "confirmed": "تم تأكيد الاستيراد",
-        "expense_keys": "تسجيل بنود المصروفات ({count})",
-        "statuses_kept": "تدوين حالات فواتير غير مخزّنة"
+        "expense_keys": "تسجيل بنود المصروفات ({count})"
       },
       "escalation": {
         "raised": "طلب مساعدة",

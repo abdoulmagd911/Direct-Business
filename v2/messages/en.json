@@ -2867,8 +2867,7 @@
       "import": {
         "started": "Import started",
         "confirmed": "Import confirmed",
-        "expense_keys": "Expense lines recorded ({count})",
-        "statuses_kept": "Statuses noted for invoices not stored"
+        "expense_keys": "Expense lines recorded ({count})"
       },
       "alert": {
         "weekly_unlogged": "{count, plural, one {# done task is not yet logged as an achievement} other {# done tasks are not yet logged as achievements}}",

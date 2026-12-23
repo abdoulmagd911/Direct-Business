@@ -1,14 +1,16 @@
 # Landing 91 — Finance: one document counts once, and what the import keeps
 
-23 Dec 2026 · branch `v2/c-finance-follow-ups`, from `v2/c-landing-87-finance-import-fixes` · decisions V543 to V546.
+23 Dec 2026 · branch `v2/c-finance-follow-ups`, from `v2/c-landing-87-finance-import-fixes` · decisions V543 to V548.
 
-| Before                                                                                                      | Now                                                                                       |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| An invoice kept by a closed month under the wrong organisation, then typed for the right one, counted twice | It counts once, and the closed month lists the change (V544)                              |
-| Taking an exclusion back could bring a copy back beside the one that counts                                 | Refused, naming the number and the organisations, until the other copy is excluded (V544) |
-| The self-check said "Agrees" while one number counted twice                                                 | It names the number and the riyals too much (V544)                                        |
-| Undo on a Finance entry had a rule of its own                                                               | It follows the rule of the edit (V545)                                                    |
-| An invoice first seen as cancelled left nothing behind, so an older file brought it in as paid              | Its status is remembered, and the older file is held (V546)                               |
+| Before                                                                                                      | Now                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| An invoice kept by a closed month under the wrong organisation, then typed for the right one, counted twice | It counts once, and the closed month lists the change (V544)                                            |
+| Taking an exclusion back could bring a copy back beside the one that counts                                 | Refused, naming the number and the organisations, until the other copy is excluded (V544)               |
+| The self-check said "Agrees" while one number counted twice                                                 | It names the number and the riyals too much (V544)                                                      |
+| Undo on a Finance entry had a rule of its own                                                               | It follows the rule of the edit (V545)                                                                  |
+| An invoice first seen as cancelled left nothing behind, so an older file brought it in as paid              | Its status is remembered, and the older file is held (V546)                                             |
+| Imported invoices kept only their figures; an expense was one sum                                           | Customer, client number, branch, salesman, each line and each expense with its supplier are kept (V547) |
+| All imported revenue was "Not split by line" in Income by service                                           | It sits under the service of its product (V547)                                                         |
 
 Menus: none added. Buttons: none added.
 

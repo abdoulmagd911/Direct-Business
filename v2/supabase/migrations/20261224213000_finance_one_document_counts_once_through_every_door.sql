@@ -903,6 +903,8 @@ begin
   end if;
   -- one import is confirmed at a time, so two of them can never store one invoice under two organisations (V542)
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('work.import_apply', 0));
+  -- the whole of one Confirm is one change, so its Undo takes all of it back
+  perform audit.begin('ui', 'import.confirmed', pg_catalog.jsonb_build_object('batch', p_batch));
   elsewhere := work.import_elsewhere(batch.partner_id, p_rows);
   settled := work.expense_settle(batch.partner_id,
     coalesce((select pg_catalog.jsonb_agg(x) from pg_catalog.jsonb_array_elements(p_rows) x where x ->> 'kind' = 'expense'), '[]'::jsonb));
@@ -938,7 +940,6 @@ begin
   end loop;
   -- an invoice that does not count and was never stored leaves its number, status and time behind, so an older file read
   -- later does not bring it in as paid (V546)
-  perform audit.begin('ui', 'import.statuses_kept', '{}'::jsonb);
   update work.import_batch b set refused = w.refused
   from (select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('number', pg_catalog.upper(pg_catalog.btrim(x ->> 'invoice_ref')),
                  'status', x ->> 'status_text', 'status_at', x ->> 'status_at')) as refused
@@ -948,7 +949,6 @@ begin
           and not exists (select 1 from work.import_record r where r.partner_id = batch.partner_id and r.deleted_at is null
                           and r.kind <> 'promo' and r.invoice_ref = pg_catalog.btrim(x ->> 'invoice_ref'))) w
   where b.id = p_batch and w.refused is not null;
-  perform audit.end();
   answer := work.import_apply_core(p_batch, out_rows, held, p_decisions);
   if pg_catalog.jsonb_array_length(kept) > 0 then
     perform audit.begin('ui', 'import.expense_keys', pg_catalog.jsonb_build_object('count', added));
@@ -960,6 +960,7 @@ begin
         and x.expense_keys is distinct from array(select pg_catalog.jsonb_array_elements_text(k.s -> 'keys'));
     perform audit.end();
   end if;
+  perform audit.end();
   return answer || pg_catalog.jsonb_build_object('expense_lines',
     pg_catalog.jsonb_build_object('added', added, 'repeated', repeated));
 end
