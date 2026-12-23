@@ -974,7 +974,9 @@
         "what": "Give the selected tasks to one Responsible, set their priority, or both. Either choice may be left unchanged.",
         "unchanged": "No change",
         "ownerDone": "{count} assigned to {name}",
-        "priorityDone": "{count} set to {priority}"
+        "priorityDone": "{count} set to {priority}",
+        "someKept": "{count, plural, one {# of these {total} tasks is a colleague's and keeps its Responsible} other {# of these {total} tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. A new Responsible goes to the rest; a priority goes to all.",
+        "allKept": "{count, plural, one {This task is a colleague's and keeps its Responsible} other {These tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. You can still set the priority."
       },
       "chips": {
         "status": {
