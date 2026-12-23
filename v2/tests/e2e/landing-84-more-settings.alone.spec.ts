@@ -13,7 +13,7 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { readsArabic, withArabicOn } from './support/arabic';
 import { openCapture } from './support/capture';
-import { hydrated, signedInAs } from './support/landing-32';
+import { doorOf, hydrated, rowNo, seedOrg, signedInAdmin, signedInAs } from './support/landing-32';
 import { DESKTOP, PHONE, seedTask, sideways, staffAs } from './support/landing-34';
 import { makePerson, signIn, sql } from './support/stack';
 
@@ -100,10 +100,7 @@ test('wide: how many Today’s Three holds and when a task is urgent are changed
 
     const m = await signedInAs(browser, member, '/my-day');
     await hydrated(m.page);
-    await expect(
-      m.page.locator('[data-three-group="important"] [data-three-more="2"]'),
-      'two are drawn, and two more are said',
-    ).toBeVisible();
+    await expect(m.page.locator('[data-three-group="important"] [data-three-count]'), 'two are drawn').toHaveText('2');
     await expect(m.page.locator('[data-three-source="short"]'), 'and the words say four days').toContainText('4');
     await shot(m.page, 'my-day-1440');
     await m.page.context().close();
@@ -112,7 +109,6 @@ test('wide: how many Today’s Three holds and when a task is urgent are changed
 
 test('wide: the lists and the age bands are changed by clicks; Finance follows', async ({ page }) => {
   test.setTimeout(240_000);
-  const admin = await makePerson({ admin: true });
   const t = Date.now().toString(36);
   const kind = `test_kind_${t}`;
   const type = `test_type_${t}`;
@@ -129,7 +125,9 @@ test('wide: the lists and the age bands are changed by clicks; Finance follows',
   try {
     await putBack(async () => {
       await page.setViewportSize(DESKTOP);
-      await signIn(page, admin.email, '/settings/finance');
+      // an admin, on a Finance that has had its first import
+      await signedInAdmin(page);
+      await page.goto('/settings/finance');
       await hydrated(page);
       const kinds = page.locator('[data-list="commission_kind"]');
       await expect(kinds.locator('[data-list-entry]').first(), 'the kinds it starts with').toBeVisible();
@@ -157,10 +155,28 @@ test('wide: the lists and the age bands are changed by clicks; Finance follows',
         },
         'bands-1440',
       );
-      await page.goto('/finance');
+      const org = await seedOrg(doorOf(page.context()), 'Owing');
+      const pending = rowNo();
+      await doorOf(page.context())('finance_row_add', {
+        p_table: 'invoice',
+        p_fields: {
+          ref: pending,
+          kind: 'transaction',
+          status: 'Pending',
+          created_on: new Date(Date.now() - 15 * 86_400_000).toISOString().slice(0, 10),
+          total_sar: 1000,
+          client_id: org.cid,
+        },
+        p_reason: 'made up e2e',
+      });
+      await page.goto('/finance?tab=owed');
       await expect(page.locator('[data-ageing-total="days_31_60"]'), 'the second band by its days').toContainText(
         /11\D+20/,
       );
+      await expect(
+        page.locator(`[data-ageing-row][data-number="${pending}"]`),
+        'fifteen days old: the second band now',
+      ).toHaveAttribute('data-ageing-row', 'days_31_60');
       await page.locator('[data-ageing-scope]').scrollIntoViewIfNeeded();
       await shot(page, 'ageing-1440');
 
@@ -219,8 +235,8 @@ test('on a phone: the quick times are set in time boxes, and the capture box off
     await m.page.locator('[data-quick-kind="reminder"]').click();
     await m.page.locator('[data-when-chip="pick"]').click();
     const box = m.page.getByRole('dialog');
-    await expect(box.getByRole('button', { name: '16:15' }), 'the new time is offered').toBeVisible();
-    await expect(box.getByRole('button', { name: '08:00' }), 'the old one is not').toHaveCount(0);
+    await expect(box.getByRole('radio', { name: '16:15' }), 'the new time is offered').toBeVisible();
+    await expect(box.getByRole('radio', { name: '08:00' }), 'the old one is not').toHaveCount(0);
     await shot(m.page, 'capture-375');
     await m.page.context().close();
   });
