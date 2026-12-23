@@ -10,7 +10,16 @@ import { Input, Textarea, TimeInput } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import type { SettingSchema } from '../schema';
-import { DAY_PATTERN, TIME_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
+import {
+  DAY_PATTERN,
+  TIME_PATTERN,
+  inReadingOrder,
+  keyWord,
+  nameLookup,
+  valueText,
+  valueWord,
+  type ChoiceNames,
+} from '../words';
 
 /** The settings whose boxes say how low and how high they go, read from the setting's own floor and ceiling. */
 const RANGED = [
@@ -281,7 +290,7 @@ export function SchemaEditor({
     const obj = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        {Object.entries(schema.properties).map(([k, s]) => (
+        {inReadingOrder(Object.entries(schema.properties)).map(([k, s]) => (
           <Field
             key={k}
             label={

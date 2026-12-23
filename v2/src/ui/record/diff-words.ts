@@ -1,3 +1,4 @@
+import { inReadingOrder } from '@/modules/settings/words';
 import { formatStoredDate } from '@/core/i18n/format';
 
 /**
@@ -178,9 +179,16 @@ export function settingValueWords(
   if (own(value)) return own(value)!;
   if (Array.isArray(value) && value.length && value.every(own)) return value.map(own).join(' · ');
   if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const boxes = Object.entries(value).map(([k, v]) => [wordAt(t, `settings.fields.${k}`), v] as const);
-    if (boxes.every(([word, v]) => word && typeof v === 'number'))
-      return boxes.map(([word, v]) => `${word}: ${v}`).join(' · ');
+    const one = (k: string, v: unknown): string =>
+      typeof v === 'number'
+        ? String(v)
+        : Array.isArray(v)
+          ? v.map((x) => one(k, x)).join(', ') || '—'
+          : ((typeof v === 'string' ? wordAt(t, `settings.values.${key}.${k}.${v}`) : null) ?? words(k, v));
+    const boxes = inReadingOrder(Object.entries(value)).map(
+      ([k, v]) => [wordAt(t, `settings.fields.${k}`), one(k, v)] as const,
+    );
+    if (boxes.every(([word]) => word)) return boxes.map(([word, v]) => `${word}: ${v}`).join(' · ');
   }
   return words('value', value);
 }

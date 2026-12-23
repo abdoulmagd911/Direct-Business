@@ -184,6 +184,20 @@ export const sabotages = [
     '',
   ),
   one(
+    'the-third-band-is-named-before-the-second',
+    '> the bands are named in their order, whatever order the database keeps them in',
+    'src/modules/settings/words.ts',
+    "const BAND_ORDER = ['first', 'second', 'third'];",
+    'const BAND_ORDER: string[] = [];',
+  ),
+  one(
+    'the-log-says-the-parts-raw',
+    '> the Settings log names each part of a value, in both languages',
+    'src/ui/record/diff-words.ts',
+    'if (boxes.every(([word]) => word)) return',
+    'if (boxes.every(([word]) => !word)) return',
+  ),
+  one(
     'the-year-ignores-the-start-told',
     YEAR,
     'src/modules/reports/types.ts',

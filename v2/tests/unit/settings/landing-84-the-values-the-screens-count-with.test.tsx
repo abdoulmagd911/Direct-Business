@@ -25,7 +25,7 @@ import { stampOf } from '../../../src/modules/finance/figures';
 import { restByKind, todayBox, todaysThree } from '../../../src/modules/my-day/logic';
 import { snoozeForAWeek, snoozeUntilTomorrow, whenFor } from '../../../src/modules/my-day/when';
 import type { MyNote, TodayTask } from '../../../src/modules/my-day/types';
-import { TIME_PATTERN } from '../../../src/modules/settings/words';
+import { TIME_PATTERN, inReadingOrder, valueText } from '../../../src/modules/settings/words';
 import { achievementStrip } from '../../../src/modules/tasks/rules';
 import { periodsFor } from '../../../src/ui/grid/source';
 
@@ -235,6 +235,33 @@ describe('Landing 84 · 2. the rules follow the values', () => {
 });
 
 describe('Landing 84 · 3. the screens hand them on', () => {
+  it('the bands are named in their order, whatever order the database keeps them in', () => {
+    const kept = { first: 30, third: 90, second: 60 };
+    expect(inReadingOrder(Object.entries(kept)).map(([k]) => k)).toEqual(['first', 'second', 'third']);
+    const t = Object.assign((k: string) => k, { has: () => false });
+    expect(valueText(t as never, 'finance.ageing_days', kept).match(/\d+/g)).toEqual(['30', '60', '90']);
+  });
+
+  it('the Settings log names each part of a value, in both languages', async () => {
+    const { createTranslator } = await import('next-intl');
+    const { settingValueWords } = await import('../../../src/ui/record/diff-words');
+    const say = (locale: 'en' | 'ar', key: string, value: unknown) =>
+      settingValueWords(
+        createTranslator({ locale, messages: (locale === 'en' ? en : ar) as never }) as never,
+        key,
+        value,
+        (f, v) => (f === 'priorities' ? `the name of ${v}` : String(v)),
+      );
+    expect(say('en', 'finance.ageing_days', { first: 10, third: 45, second: 20 })).toBe(
+      'First band ends, in days: 10 · Second band ends, in days: 20 · Third band ends, in days: 45',
+    );
+    expect(say('en', 'notify.snooze', { back_at: '07:30', week_days: 7, longest_days: 30 })).toMatch(
+      /^Comes back at: 07:30 · /,
+    );
+    expect(say('ar', 'notify.snooze', { back_at: '07:30', week_days: 7, longest_days: 30 })).not.toMatch(/[a-z]/i);
+    expect(say('en', 'work.achievement_nudge', { partner: true, priorities: ['high'] })).toContain('the name of high');
+  });
+
   it('the chips under Pick a day', async () => {
     await draw(
       <WhenPicker
