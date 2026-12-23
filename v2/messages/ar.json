@@ -1776,6 +1776,7 @@
       "backToMine": "العودة إلى تقييمي"
     },
     "overview": {
+      "provisional": "مبدئي",
       "view": "العرض",
       "views": {
         "team": "الفريق",
@@ -1995,6 +1996,7 @@
       "open": "مفتوح",
       "solved": "محلول",
       "provisional": "مبدئي",
+      "typedMonths": "أُدخلت نتائج {measured} من {months, plural, one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}",
       "ofRevenue": "{pct} من الإيرادات",
       "onLastYear": "{change} مقارنة بـ {period}",
       "xOfY": "{x} من {y}",

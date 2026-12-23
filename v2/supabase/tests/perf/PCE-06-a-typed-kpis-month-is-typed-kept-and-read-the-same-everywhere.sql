@@ -8,7 +8,7 @@
 -- an-issued-months-result-changes-without-a-reason.sql, a-typed-result-is-due-in-full-at-once.sql,
 -- a-copied-plan-counts-a-typed-kpi.sql, an-achievement-is-logged-under-a-typed-kpi.sql,
 -- a-kpi-with-achievements-becomes-typed.sql, a-latest-quarter-target-is-spread.sql,
--- a-target-goes-from-under-its-result.sql.
+-- a-target-goes-from-under-its-result.sql, a-report-hides-that-a-result-is-provisional.sql.
 select set_config('v2.test_now', '2026-11-18 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.mgr', test.person('Test Manager', 'manager')::text, true);
@@ -124,6 +124,7 @@ select test.eq((pg_temp.quarter('REV') ->> 'actual')::numeric, 1200::numeric, 'r
 select test.eq((pg_temp.quarter('REV') ->> 'target')::numeric, 3000::numeric, 'against the whole quarter''s target');
 select test.eq((pg_temp.quarter('REV') ->> 'pace')::int, 88, 'judged by what its typed months were due: 1,200 of 1,363.64');
 select test.eq(((pg_temp.quarter('REV') ->> 'measured') || ' of ' || (pg_temp.quarter('REV') ->> 'months')), '2 of 3', 'two of three months are typed');
+select test.eq(pg_temp.quarter('REV') -> 'provisional', 'true'::jsonb, 'and the quarter may still change');
 select test.eq((pg_temp.quarter('SAT') ->> 'actual')::numeric, 85::numeric, 'a percentage is averaged, never added');
 select test.eq((pg_temp.quarter('SAT') ->> 'target')::numeric, 90::numeric, 'and so is its target');
 select test.eq((pg_temp.quarter('OPEN') ->> 'actual')::numeric, 4::numeric, 'the latest is the last month typed');
@@ -153,6 +154,9 @@ select test.eq(jsonb_build_array(pg_temp.row('kpi_pace', 'REV') -> 'actual', pg_
   jsonb_build_array(pg_temp.pace('REV', '2026-10-01') -> 'actual', pg_temp.pace('REV', '2026-10-01') -> 'pace', 'sar'), 'a report and KPI pace give one figure');
 select test.eq(jsonb_build_array(pg_temp.row('plan_indicators', 'SAT') -> 'pace', pg_temp.row('plan_indicators', 'SAT') -> 'percent'),
   '[89, true]'::jsonb, 'an indicator reads a typed KPI, as a percentage');
+select test.eq((select jsonb_agg(jsonb_build_array(r -> 'measured', r -> 'months', r -> 'provisional'))
+  from unnest(array[pg_temp.row('kpi_pace', 'REV'), pg_temp.row('plan_indicators', 'SAT')]) r),
+  '[[1, 1, true], [1, 1, true]]'::jsonb, 'a report says how many months are typed and that they may still change');
 select api.report_issue(current_setting('t.oct')::uuid, (api.report(current_setting('t.oct')::uuid) ->> 'version')::int);
 
 select test.as_person(current_setting('t.lead')::uuid);

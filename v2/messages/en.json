@@ -1776,6 +1776,7 @@
       "backToMine": "Back to my appraisal"
     },
     "overview": {
+      "provisional": "Provisional",
       "view": "View",
       "views": {
         "team": "Team",
@@ -1995,6 +1996,7 @@
       "open": "Open",
       "solved": "Solved",
       "provisional": "Provisional",
+      "typedMonths": "{measured} of {months, plural, one {# month} other {# months}} typed",
       "ofRevenue": "{pct} of revenue",
       "onLastYear": "{change} on {period}",
       "xOfY": "{x} of {y}",

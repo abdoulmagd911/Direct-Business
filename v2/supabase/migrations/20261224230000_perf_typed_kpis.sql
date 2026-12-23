@@ -1132,7 +1132,7 @@ begin
   select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
       'id', v.plan_id::text || ':' || v.category_id::text || ':' || v.measure, 'name_en', v.name_en,
       'name_ar', v.name_ar, 'measure', v.measure,
-      'unit', case v.measure when 'typed' then v.kpi_unit end, 'measured', w.measured, 'months', w.months,
+      'unit', case v.measure when 'typed' then v.kpi_unit end, 'measured', w.measured, 'months', w.months, 'provisional', w.provisional,
       'target', case v.measure when 'typed' then w.target else v.target end,
       'actual', case v.measure when 'typed' then w.actual else v.actual end,
       'pace', case v.measure when 'typed' then w.pace else perf.pace_pct(v.actual, v.target, v.share) end,
@@ -1189,7 +1189,7 @@ as $$
   )
   select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
       'code', v.code, 'measure', v.measure, 'name_en', v.name_en, 'name_ar', v.name_ar, 'person_id', v.person_id,
-      'unit', case v.measure when 'typed' then v.kpi_unit end, 'measured', w.measured, 'months', w.months,
+      'unit', case v.measure when 'typed' then v.kpi_unit end, 'measured', w.measured, 'months', w.months, 'provisional', w.provisional,
       'target', case v.measure when 'typed' then w.target else v.target end,
       'actual', case v.measure when 'typed' then w.actual else v.actual end,
       'pace', case v.measure when 'typed' then w.pace else perf.pace_pct(v.actual, v.target, v.share) end,
@@ -1228,7 +1228,8 @@ begin
         'pace', case when v.finance and not money then null else v.pace end,
         'status', case when v.finance and not money then 'not_measured' else v.status end)
         || case when v.kpi ->> 'unit' is null then '{}'::jsonb
-                else pg_catalog.jsonb_build_object('unit', v.kpi ->> 'unit') end order by v.sort, v.id)
+                else pg_catalog.jsonb_build_object('unit', v.kpi -> 'unit', 'measured', v.kpi -> 'measured',
+                       'months', v.kpi -> 'months', 'provisional', v.kpi -> 'provisional') end order by v.sort, v.id)
     from (
       select x.*, case when x.kpi is not null then (x.kpi ->> 'pace')::int else perf.pace_pct(x.actual, x.target, share, x.percent) end as pace,
              case when x.kpi is not null then x.kpi ->> 'status'

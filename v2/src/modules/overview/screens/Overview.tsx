@@ -614,6 +614,11 @@ function KpiQuarter({ a, asked, rows }: { a: KpiQuarterAnswer; asked: Asked; row
                             {tk('typedMonths', { measured: r.measured ?? 0, months: r.months ?? 0 })}
                           </span>
                         ) : null}
+                        {r.provisional ? (
+                          <span className="block text-xs text-muted" data-overview-typed-provisional>
+                            {t('provisional')}
+                          </span>
+                        ) : null}
                       </span>
                       <span className="text-end font-data tabular">
                         <span className="sr-only">{t('quarterTarget', { quarter: a.quarter })} </span>
@@ -869,6 +874,11 @@ function Finance({ a }: { a: FinanceAnswer }) {
   const locale = useLocale() as 'en' | 'ar';
   return (
     <Pad>
+      {Number(a.provisional.units) > 0 ? (
+        <p className="pb-2" data-overview-provisional>
+          <StatusChip tone="warning">{t('provisional')}</StatusChip>
+        </p>
+      ) : null}
       <Tiles
         items={(['revenue', 'cost', 'profit'] as const).map((k) => ({
           key: k,
