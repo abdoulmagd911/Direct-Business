@@ -1,7 +1,7 @@
 'use client';
 import { ChevronDown, Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { formatNumber } from '@/core/i18n/format';
+import { formatMoney, formatNumber } from '@/core/i18n/format';
 import { barFill, STATUS_TONE } from '@/modules/perf/pace';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
@@ -199,7 +199,7 @@ function Body({ s, report, names }: { s: Section; report: Report; names: Record<
                 cells: [
                   pickName(locale, x),
                   formatNumber(x.count, locale),
-                  formatNumber(Number(x.value_sar), locale),
+                  formatMoney(Number(x.value_sar), locale),
                   x.next === null ? '—' : `${x.next}%`,
                 ],
               }))}

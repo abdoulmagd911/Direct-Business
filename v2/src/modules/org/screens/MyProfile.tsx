@@ -241,7 +241,7 @@ export function MyProfile({
       <PageHeader title={t('profile.title')} />
 
       <Section title={t('profile.sections.profile')} data-profile-card="profile">
-        <Avatar person={person} size="2xl" />
+        <Avatar person={personOf({ ...me, person: state.person, profile: state.profile }, locale)} size="2xl" />
         <div className="grid gap-4 sm:grid-cols-2">
           {/* the full name and the nickname are edited by admins on the person's record (V217, cut 6) */}
           <TextField
