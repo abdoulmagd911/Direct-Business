@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { hydrated, personAs, signedInAs, tag } from './support/landing-32';
 import { PHONE, sideways } from './support/landing-34';
 import { seedPace } from './support/landing-54';
+import { api, boardFor } from './support/pipeline';
 import { roleLikeManager, seedTeam, shot } from './support/landing-78';
 import { signIn, sql } from './support/stack';
 import { small } from './support/taps';
@@ -154,6 +155,28 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   await expect(page.getByRole('button', { name: 'Reset' })).toBeDisabled();
   await page.goto('/overview');
   expect(await kinds(page), 'the starting blocks again').toEqual(TEAM);
+});
+
+test('a Pipeline board removed while the arrangement is open takes only its own block with it (V555)', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const admin = await signedInAs(browser, await personAs('admin'), '/overview');
+  const board = await boardFor(admin.context, tag());
+  const manager = await personAs('manager');
+  await signIn(page, manager.email, '/overview/arrange?view=team');
+  await hydrated(page);
+  await expect(row(page, `board:${board}`)).toBeVisible();
+  await api(admin.context, 'pipeline_board_remove', { p_board: board });
+  await admin.context.close();
+  await page.getByRole('button', { name: 'Move Team load up' }).click();
+  await page.locator('section').getByRole('button', { name: 'Save' }).click();
+  await expect(page, 'the save goes through').toHaveURL(/\/overview\?view=team$/);
+  await expect.poll(() => kinds(page)).toEqual(['today', 'waits', 'kpi_pace', 'team_load', 'board:tender', 'reports']);
+  await page.goto('/overview/arrange?view=team');
+  await expect(row(page, 'board:tender')).toBeVisible();
+  await expect(row(page, `board:${board}`)).toHaveCount(0);
 });
 
 test('an admin arranges a role’s Overview; a person’s own arrangement stands before it', async ({ page, browser }) => {
