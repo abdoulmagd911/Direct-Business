@@ -1,6 +1,7 @@
 // Sabotages for the runner's --changed-since (V634 (2), V281): each breaks one rule of which sabotages a change runs,
 // and its test must go red.
 const target = 'unit:tests/unit/checks/the-sabotage-runner-runs-only-what-a-change-touches.test.ts';
+const shards = 'unit:tests/unit/checks/the-sharded-sabotage-jobs-run-every-sabotage-once.test.ts';
 const select = 'scripts/sabotage-select.mjs';
 const runner = 'scripts/sabotage.mjs';
 
@@ -58,5 +59,18 @@ export const sabotages = [
     breaks: [target],
     expect: '> a change to the runner or CI runs every sabotage',
     edits: [{ file: select, find: "  '../.github/workflows/v2.yml',\n", replace: '' }],
+  },
+  // V729: the sharded sabotage jobs run every sabotage exactly once.
+  {
+    name: 'a-sabotage-shard-is-missing-from-the-matrix',
+    breaks: [shards],
+    expect: 'sabotage: one runner for each shard',
+    edits: [{ file: '../.github/workflows/v2.yml', find: '        shard: [1, 2]\n', replace: '        shard: [1]\n' }],
+  },
+  {
+    name: 'the-shards-leave-sabotages-out',
+    breaks: [shards],
+    expect: 'sabotage: together the shards run every sabotage once',
+    edits: [{ file: runner, find: 'i % shards === shard - 1', replace: 'i % (shards + 1) === shard - 1' }],
   },
 ];
