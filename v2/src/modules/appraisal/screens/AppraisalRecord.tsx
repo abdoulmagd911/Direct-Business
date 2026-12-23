@@ -543,7 +543,10 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
                 </span>
                 {m.definition ? <p className="text-sm text-muted [overflow-wrap:anywhere]">{m.definition}</p> : null}
                 {tied ? (
-                  <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted" data-appraisal-counted={tied.code}>
+                  <p
+                    className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted"
+                    data-appraisal-counted={tied.code}
+                  >
                     <bdi>{locale === 'ar' ? tied.name_ar : tied.name_en}</bdi>
                     <span aria-hidden="true">·</span>
                     <span className="font-medium text-strong">{t('countedIn', { count: tied.count })}</span>

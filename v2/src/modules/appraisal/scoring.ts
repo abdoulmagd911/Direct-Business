@@ -281,7 +281,16 @@ export function csvCell(v: string | number | null): string {
  */
 export function hrCsv(
   rows: readonly HrRow[],
-  head: { number: string; name: string; nameAr: string; cycle: string; final: string; grade: string; locked: string; evidence: string },
+  head: {
+    number: string;
+    name: string;
+    nameAr: string;
+    cycle: string;
+    final: string;
+    grade: string;
+    locked: string;
+    evidence: string;
+  },
 ): string {
   const sections: { code: string; title: string }[] = [];
   for (const r of rows)
