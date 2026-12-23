@@ -791,6 +791,36 @@
       "effective_dated": false
     },
     {
+      "key": "perf.kpi_responsible_max",
+      "group": "settings.performance",
+      "label": "setting.perf.kpi_responsible_max",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "default": 3,
+      "effective_dated": false
+    },
+    {
+      "key": "perf.pace_bands",
+      "group": "settings.performance",
+      "label": "setting.perf.pace_bands",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "on_track": { "type": "integer", "minimum": 1, "maximum": 200 },
+          "at_risk": { "type": "integer", "minimum": 0, "maximum": 200 }
+        },
+        "required": ["on_track", "at_risk"],
+        "additionalProperties": false
+      },
+      "default": { "on_track": 90, "at_risk": 70 },
+      "effective_dated": false
+    },
+    {
       "key": "record.header_figures.partner",
       "group": "settings.partners",
       "label": "setting.record.header_figures.partner",

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { requireMe } from '@/core/auth/require-me';
 import { serverRpc } from '@/core/db/server-rpc';
+import { planKpisOf } from '@/modules/perf/kpis';
 import { planTitle, type Category, type PlanRow, type TargetRow } from '@/modules/perf/types';
 import { PlanDetailScreen } from '@/modules/perf/screens/PlanDetailScreen';
 import type { OrgAnswer } from '@/modules/org/screens/OrgAccess';
@@ -41,13 +42,14 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     );
   // every read of the page goes out together, one round after me — the plan, its categories and targets, the
   // organisation, and the reference systems a category may require
-  const [plan, categories, targets, org, refSystems, responsibles] = await Promise.all([
+  const [plan, categories, targets, org, refSystems, responsibles, kpis] = await Promise.all([
     serverRpc('plan', { p_id: id }) as Promise<unknown>,
     serverRpc('achievement_categories', { p_plan: id }) as Promise<unknown>,
     serverRpc('targets', { p_plan: id }) as Promise<unknown>,
     serverRpc('org', {} as never) as Promise<unknown>,
     serverRpc('list', { p_list: 'ref_system' }) as Promise<unknown>,
     (serverRpc('plan_responsibles', { p_plan: id }) as Promise<unknown>).catch(() => []),
+    (serverRpc('plan_kpis', { p_plan: id }) as Promise<unknown>).catch(() => null),
   ]);
   const planRow = plan as PlanRow | null;
   if (!planRow) notFound();
@@ -64,6 +66,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
         categories={categories as Category[]}
         targets={targets as TargetRow[]}
         refSystems={(refSystems as ListEntry[]).filter((r) => r.active)}
+        kpis={planKpisOf(kpis)}
       />
     </SettingsShell>
   );

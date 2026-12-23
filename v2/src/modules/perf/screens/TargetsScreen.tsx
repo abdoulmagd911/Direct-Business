@@ -7,13 +7,23 @@ import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { useWords } from '@/modules/partners/screens/record/words';
 import type { OrgDepartment } from '@/modules/org/types';
+import { nearestPlan } from '@/modules/perf/kpis';
 import { planTitle, type PlanRow } from '@/modules/perf/types';
 import { Button } from '@/ui/Button';
+import { Checkbox } from '@/ui/Checkbox';
+import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
+import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { entityRoute } from '@/ui/entity-route';
+
+const statusTone: Record<string, 'success' | 'neutral' | 'info'> = {
+  active: 'success',
+  draft: 'info',
+  closed: 'neutral',
+};
 
 /** The earliest year a plan may be opened for, and the latest is next year (perf.plan_open). */
 const FIRST_YEAR = 2024;
@@ -37,10 +47,25 @@ export function startingChoice(plans: PlanRow[], live: OrgDepartment[], year: nu
   return { dept: first.id, year: free.length ? String(free.includes(year) ? year : free[0]) : '' };
 }
 
+/** The dialog's two fixed starts, beside "a copy of" each plan: the starting categories, and nothing at all. */
+const START_SEED = 'seed';
+const START_BLANK = 'blank';
+
 /**
- * Settings → Targets: the plans that are open, newest year first, and the one door to open another — a department and a
- * year it has no plan for. A new plan starts from the department's nearest plan (the database copies its categories).
- * Admins only, like all of Settings; the database refuses anyone else.
+ * What a new plan is offered to start from (Landing 62e, V670), the first being the one the dialog opens on: a copy of
+ * the department's own nearest plan when it has one, else the starting categories; then a copy of any other plan the
+ * reader sees; and always blank.
+ */
+export function startsOf(plans: PlanRow[], department: string, year: number): string[] {
+  const near = nearestPlan(plans, department, year);
+  const others = plans.filter((p) => p.id !== near?.id);
+  return [...(near ? [near.id] : [START_SEED]), ...others.map((p) => p.id), START_BLANK];
+}
+
+/**
+ * Settings → Targets: the plans that are open, newest year first, and the one door to open another — a department, a
+ * year it has no plan for, and what the plan starts from: a copy of a plan (its categories; its targets and who is
+ * Responsible when ticked) or blank. Admins only, like all of Settings; the database refuses anyone else.
  */
 export function TargetsScreen({
   plans,
@@ -63,6 +88,10 @@ export function TargetsScreen({
   const [open, setOpen] = useState(false);
   const [dept, setDept] = useState('');
   const [chosenYear, setChosenYear] = useState('');
+  const [from, setFrom] = useState(START_BLANK);
+  const [withTargets, setWithTargets] = useState(false);
+  const [withResponsibles, setWithResponsibles] = useState(false);
+  const [planName, setPlanName] = useState('');
   const [busy, setBusy] = useState(false);
 
   // under a plan's name: what the name does not already say (a plan is named "Department Year" unless it was renamed),
@@ -85,7 +114,21 @@ export function TargetsScreen({
     const first = startingChoice(plans, live, year);
     setDept(first.dept);
     setChosenYear(first.year);
+    setFrom(
+      first.dept && first.year ? (startsOf(plans, first.dept, Number(first.year))[0] ?? START_BLANK) : START_BLANK,
+    );
+    setWithTargets(false);
+    setWithResponsibles(false);
+    setPlanName('');
     setOpen(true);
+  };
+  const starts = dept && chosenYear ? startsOf(plans, dept, Number(chosenYear)) : [];
+  const copying = from !== START_SEED && from !== START_BLANK;
+  const startLabel = (v: string) => {
+    if (v === START_SEED) return t('settings.targets.start.seed');
+    if (v === START_BLANK) return t('settings.targets.start.blank');
+    const p = plans.find((x) => x.id === v);
+    return p ? t('settings.targets.start.copy', { name: title(p) }) : v;
   };
   const years = dept ? freeYears(dept) : [];
   const save = async () => {
@@ -93,10 +136,19 @@ export function TargetsScreen({
     await command(
       words(t('pages.achievements.plan.opened', { year: chosenYear })),
       () =>
-        rpc('plan_open', { p_department: dept, p_year: Number(chosenYear) }) as Promise<{
-          id: string;
-          request_id?: string | null;
-        }>,
+        (from === START_SEED
+          ? rpc('plan_open', {
+              p_department: dept,
+              p_year: Number(chosenYear),
+              ...(planName.trim() ? { p_name: planName.trim() } : {}),
+            })
+          : rpc('plan_add', {
+              p_department: dept,
+              p_year: Number(chosenYear),
+              p_name: (planName.trim() || null) as never,
+              p_from: (copying ? from : null) as never,
+              p_with: (copying ? { targets: withTargets, responsibles: withResponsibles } : {}) as never,
+            })) as Promise<{ id: string; request_id?: string | null }>,
       {
         after: () => {
           setOpen(false);
@@ -125,7 +177,19 @@ export function TargetsScreen({
             <li key={p.id} className="flex flex-col gap-0.5 px-4 py-3 [overflow-wrap:anywhere]" data-plan-row={p.id}>
               {/* FIX-23: a plan row opens its targets screen (the row was dead — no handler, no route). */}
               <Link href={entityRoute('plan', p.id) ?? '/settings/performance'} className="flex flex-col gap-0.5">
-                <span className="font-medium hover:underline">{title(p)}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium hover:underline">{title(p)}</span>
+                  {statusTone[p.status] ? (
+                    <span data-plan-row-status={p.status}>
+                      <StatusChip tone={statusTone[p.status]!}>{t(`settings.targets.status.${p.status}`)}</StatusChip>
+                    </span>
+                  ) : null}
+                  {typeof p.kpis === 'number' ? (
+                    <span className="text-sm text-muted" data-plan-row-kpis={p.kpis}>
+                      {t('settings.targets.kpiCount', { count: p.kpis })}
+                    </span>
+                  ) : null}
+                </span>
                 <span className="text-sm text-muted">
                   {detail(p).map((part, i, all) => (
                     <Fragment key={i}>
@@ -171,7 +235,9 @@ export function TargetsScreen({
                 onValueChange={(v) => {
                   setDept(v);
                   const free = freeYears(v);
-                  setChosenYear(String(free.includes(year) ? year : (free[0] ?? '')));
+                  const y = free.includes(year) ? year : free[0];
+                  setChosenYear(String(y ?? ''));
+                  setFrom(y ? (startsOf(plans, v, y)[0] ?? START_BLANK) : START_BLANK);
                 }}
                 options={live.map((d) => ({ value: d.id, label: name(d) }))}
               />
@@ -182,11 +248,48 @@ export function TargetsScreen({
               <Select
                 {...p}
                 value={chosenYear}
-                onValueChange={setChosenYear}
+                onValueChange={(v) => {
+                  setChosenYear(v);
+                  setFrom(startsOf(plans, dept, Number(v))[0] ?? START_BLANK);
+                }}
                 options={years.map((y) => ({ value: String(y), label: String(y) }))}
               />
             )}
           </Field>
+          {starts.length ? (
+            <>
+              <Field label={t('settings.targets.start.label')}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={from}
+                    onValueChange={setFrom}
+                    options={starts.map((v) => ({ value: v, label: startLabel(v) }))}
+                  />
+                )}
+              </Field>
+              <p className="text-sm text-muted" data-plan-start-says={copying ? 'copy' : from}>
+                {t(`settings.targets.start.says.${copying ? 'copy' : from}`)}
+              </p>
+              {copying ? (
+                <div className="flex flex-col gap-2" data-plan-start-with>
+                  <Checkbox
+                    checked={withTargets}
+                    onCheckedChange={setWithTargets}
+                    label={t('settings.targets.start.withTargets')}
+                  />
+                  <Checkbox
+                    checked={withResponsibles}
+                    onCheckedChange={setWithResponsibles}
+                    label={t('settings.targets.start.withResponsibles')}
+                  />
+                </div>
+              ) : null}
+              <Field label={t('settings.targets.start.name')}>
+                {(p) => <Input {...p} maxLength={200} value={planName} onChange={(e) => setPlanName(e.target.value)} />}
+              </Field>
+            </>
+          ) : null}
           {dept && !years.length ? (
             <p className="text-sm text-muted" data-plan-no-year>
               {t('settings.targets.everyYear')}

@@ -149,6 +149,8 @@ export type PlanRow = {
   name: string;
   status: string;
   categories: number;
+  /** How many KPIs the plan has: its categories with a target, hidden ones left out (Landing 62e). */
+  kpis?: number;
   /** plan_get's row version — the status change names it, so a stale screen is refused. */
   version?: number;
 };
