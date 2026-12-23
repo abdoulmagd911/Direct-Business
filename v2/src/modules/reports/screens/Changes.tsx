@@ -1,4 +1,5 @@
 'use client';
+import { ChevronDown } from 'lucide-react';
 import { changesOf, partlyClosed } from '../export/outline';
 import type { Change, Report } from '../types';
 import { useReportWords } from './words';
@@ -40,9 +41,10 @@ export function ChangedSince({ report, names }: { report: Report; names: Record<
   const { t } = useReportWords();
   if (!report.since?.length) return null;
   return (
-    <details className="mb-4 rounded-xl border border-border bg-raised px-4 shadow-1 sm:px-5" data-report-since>
-      <summary className="flex min-h-14 cursor-pointer items-center font-semibold text-strong focus-visible:outline-2 focus-visible:outline-focus">
+    <details className="group mb-4 rounded-xl border border-border bg-raised px-4 shadow-1 sm:px-5" data-report-since>
+      <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-2 font-semibold text-strong focus-visible:outline-2 focus-visible:outline-focus">
         {t('changes.since', { count: report.since.length })}
+        <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="pb-4">
         <Changes report={report} changes={report.since} names={names} />

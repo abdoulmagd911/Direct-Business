@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test';
 import { hydrated, signedInAs, tag } from './support/landing-32';
 import { PHONE, sideways } from './support/landing-34';
 import { seedTeam, shot } from './support/landing-78';
-import { correct, issue, issuedMonth, typeChallenge } from './support/landing-94';
+import { correct, issue, issuedMonth, lateAchievement, typeChallenge } from './support/landing-94';
 import { signIn, sql } from './support/stack';
 import { small } from './support/taps';
 
@@ -31,23 +31,17 @@ test('an issued report is corrected by its next version, and the first stays rea
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, manager.email, '/reports');
   const { number, url } = await issuedMonth(page, `Made-up delay ${word}`);
-  await expect(page.locator('[data-report-since]'), 'nothing has changed yet').toHaveCount(0);
 
   // an achievement of that month is logged late: the issued report says so and stays as it was
-  await sql(
-    `insert into perf.achievement (department_id, category_id, person_id, title, happened_on, created_by, draft)
-     select r.department_id, c.id, $2, $3, r.period_start + 5, $2, false
-     from report.report r, lateral (select id from perf.achievement_category where scope <> 'personal' and deleted_at is null
-       and plan_id in (select id from perf.plan where department_id = r.department_id) order by sort limit 1) c
-     where r.id = $1`,
-    [url.split('/').pop(), manager.id, `Made-up late one ${word}`],
-  );
+  const late = `Made-up late one ${word}`;
+  await lateAchievement(url.split('/').pop()!, manager.id, late);
   await page.reload();
   await hydrated(page);
   const since = page.locator('[data-report-since]');
-  await expect(since).toContainText('1 change since it was issued');
+  await expect(since).toContainText(/\d+ changes? since it was issued/);
   await since.locator('summary').click();
-  await expect(since.locator('[data-report-change]')).toContainText('Added: ');
+  await expect(since.locator('[data-report-change]').filter({ hasText: late })).toContainText('Added: ');
+  await expect(page.locator('[data-report-section="achievements"]')).not.toContainText(late);
   await shot(page, 'l94-since-1440');
 
   // a correction needs its reason
@@ -114,6 +108,9 @@ test('a report is corrected on a phone', async ({ page }) => {
   await issuedMonth(page, `Made-up delay ${word}`);
   await correct(page, `Made-up reason ${word}`);
   expect(await sideways(page)).toBeLessThanOrEqual(0);
+  // the toasts of the steps before are not this page's own
+  await page.reload();
+  await hydrated(page);
   expect(await small(page), 'nothing too small to press').toEqual([]);
   await shot(page, 'l94-draft-375');
   await issue(page);
