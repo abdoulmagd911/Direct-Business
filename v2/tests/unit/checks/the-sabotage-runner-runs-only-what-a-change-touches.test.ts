@@ -39,7 +39,7 @@ beforeAll(() => {
   git('init', '-q', '-b', 'main');
   git('config', 'user.email', 'demo@example.test');
   git('config', 'user.name', 'Demo');
-  for (const f of ['sabotage.mjs', 'sabotage-select.mjs'])
+  for (const f of ['sabotage.mjs', 'sabotage-select.mjs', 'sabotage-red.mjs'])
     fs.cpSync(path.join(V2, 'scripts', f), path.join(repo, 'v2', 'scripts', f));
   write('v2/tests/e2e/support/demo-stack.ts', 'export const a = 1;\n');
   write('v2/tests/e2e/tasks-demo.spec.ts', "import { a } from './support/demo-stack';\n");

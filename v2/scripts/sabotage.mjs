@@ -4,8 +4,9 @@
 // tests/sabotage/ it
 //   1. runs the targets the sabotage names on the clean tree — each must pass (else the sabotage proves nothing);
 //   2. plants the sabotage — a .patch (git apply) or the declarative edits of a .mjs file;
-//   3. runs the targets again — each must FAIL, and its output must contain the sabotage's `expect` text, so it failed
-//      for the planted reason and not some other one (the old suite's "…but this was sabotage X" guard);
+//   3. runs the targets again — each must FAIL, and what failed must say the sabotage's `expect` text, so it failed
+//      for the planted reason and not some other one (the old suite's "…but this was sabotage X" guard). The names of
+//      the tests that passed do not count (V556, scripts/sabotage-red.mjs);
 //   4. restores the tree and checks that nothing is left behind.
 // A sabotage whose patch or edit no longer applies is itself a failure: the code it broke has moved, so it is updated
 // in the same PR, never deleted to get green (MF3).
@@ -33,6 +34,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { redPart } from './sabotage-red.mjs';
 import { mapping, select } from './sabotage-select.mjs';
 
 const V2 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -430,6 +432,15 @@ if (only.some((n) => !all.some((s) => s.name === n))) {
   process.exit(2);
 }
 
+const RED = 'red, as it must be';
+const UNPROVEN = 'tests/sabotage/unproven.txt';
+/** The breaks not yet proven under V556: one of these whose own test stays green is told, not a failure. */
+const unproven = new Set(
+  (fs.existsSync(path.join(V2, UNPROVEN)) ? fs.readFileSync(path.join(V2, UNPROVEN), 'utf8') : '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#')),
+);
 const statusBefore = git(['status', '--porcelain', '--untracked-files=all', '--', 'v2', 'docs/v2', '.github']);
 /** @type {Map<string, boolean>} */
 const baselineOk = new Map();
@@ -469,11 +480,19 @@ for (const s of chosen) {
       if (r.ok) {
         failures++;
         rows.push([s.name, t, 'FAILED — stayed green under the sabotage']);
-      } else if (!r.output.includes(s.expect)) {
+      } else if (redPart(t, r.output).includes(s.expect)) {
+        rows.push([s.name, t, unproven.has(s.name) ? `red, as it must be — take it off ${UNPROVEN}` : RED]);
+      } else if (r.output.includes(s.expect) && unproven.has(s.name)) {
+        rows.push([
+          s.name,
+          t,
+          `red, but only a test that passed says "${s.expect}" — it proves nothing yet (${UNPROVEN})`,
+        ]);
+      } else {
         failures++;
-        rows.push([s.name, t, `FAILED — went red, but its output never says "${s.expect}"`]);
+        rows.push([s.name, t, `FAILED — went red, but nothing that failed says "${s.expect}"`]);
         console.log(`\n--- ${s.name} / ${t} output:\n${r.output.slice(-3000)}`);
-      } else rows.push([s.name, t, 'red, as it must be']);
+      }
     }
   } finally {
     takeOut();
