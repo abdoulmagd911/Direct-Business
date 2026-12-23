@@ -16,9 +16,10 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { command } from '@/core/commands/command';
-import { readRestView, writeRestView } from '@/core/prefs/rest-view';
+import { rpc } from '@/core/db/rpc';
+import { clearRestView, readRestView, writeRestView } from '@/core/prefs/rest-view';
 import { clip, formatDate } from '@/core/i18n/format';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { StatusChip } from '@/ui/Chip';
@@ -75,7 +76,12 @@ const MIRRORED = new Set(['follow_up']);
  * KIND — Meetings, Calls, Follow-ups … each task under its own type from Settings, a follow-up reminder with the
  * Follow-ups and marked "Only me" — in two columns on a wide screen and one card on a phone. One small switch turns it
  * to BY PRIORITY: the four boxes above, with their saved views and chips, exactly as before (V514 (4): the boxes are a
- * sort a person may choose, never the default). The choice is remembered in this browser.
+ * sort a person may choose, never the default).
+ *
+ * Landing 68 (B2 — "the four boxes do not exist"): they did, one small unlabelled switch away, and the choice lived in
+ * one browser. Now the switch says what it does ("Group by"), the choice is the PERSON's — kept on their profile and
+ * read with My day, the same on a phone and a desk — and what someone who never chose sees is a setting
+ * (`my_day.rest_view`, Settings › Work).
  */
 export function TodayBlock({
   tasks,
@@ -85,9 +91,12 @@ export function TodayBlock({
   pending = [],
   due,
   initialView = 'priority',
+  switchable = false,
 }: {
-  /** How the block opens: My day passes `kind`; on its own it is the four boxes. */
+  /** How the block opens: My day passes the person's own view (`restViewOf`); on its own it is the four boxes. */
   initialView?: RestView;
+  /** My day's "The rest of today": the heading with its count and the Group by switch, whose choice is kept. */
+  switchable?: boolean;
   tasks: TodayTask[];
   day: string;
   statuses: TaskStatus[];
@@ -118,21 +127,35 @@ export function TodayBlock({
   const none = groups.every((x) => !x.rows.length && !x.reminders.length);
   // a block draws 5–7 rows, then "Show all" (V433): the first seven of what the chips leave
   const [all7, setAll7] = useState(false);
-  // by kind or by priority: My day opens by kind; a person's own choice, kept in this browser, wins once read
+  // by kind or by priority: the page opens the way the database says this person reads it (their own choice, else
+  // the setting). The choice is saved on the person's profile; this browser keeps it only until that save is through.
   const [mode, setMode] = useState<RestView>(initialView);
+  const keep = async (v: RestView) => {
+    try {
+      await rpc('my_day_view_set', { p_view: v });
+      clearRestView(v);
+    } catch {
+      // not saved (no connection, a refusal): it stays in this browser and is sent again when My day next opens
+    }
+  };
   useEffect(() => {
-    if (initialView !== 'kind') return;
-    // read after the first paint, as the week door does: the server cannot know this browser's choice
+    if (!switchable) return;
+    // read after the first paint, as the week door does: a choice whose save never finished is still this browser's
     queueMicrotask(() => {
       const kept = readRestView(REST_VIEWS);
-      if (kept) setMode(kept);
+      if (!kept) return;
+      setMode(kept);
+      void keep(kept);
     });
-  }, [initialView]);
+  }, [switchable]);
   const choose = (v: RestView) => {
     setMode(v);
+    if (!switchable || v === mode) return;
     writeRestView(v);
+    void keep(v);
   };
   const byKind = mode === 'kind';
+  const switchName = useId();
   const kinds = restByKind(tasks, [...rem.overdue, ...rem.today]);
   const everything = all.reduce((n, x) => n + x.rows.length + x.reminders.length, 0);
   const kindCut = kinds.some((k) => k.rows.length + k.reminders.length > BLOCK_ROWS);
@@ -260,7 +283,7 @@ export function TodayBlock({
       data-today-block
       data-rest-view={mode}
     >
-      {initialView === 'kind' ? (
+      {switchable ? (
         <div
           className={cn(
             'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border py-3',
@@ -273,10 +296,14 @@ export function TodayBlock({
               ({everything})
             </span>
           </h2>
-          {/* the one switch: by kind (the board) or by priority (the four boxes) */}
+          {/* the one switch: by kind (the board) or by priority (the four boxes). Its name is written beside it
+              (Landing 68): unnamed, it read as decoration and the four boxes were reported as missing */}
+          <span className="shrink-0 text-sm font-medium text-muted" id={switchName} data-rest-switch-name>
+            {t('pages.myDay.today.groupBy')}
+          </span>
           <div
             role="group"
-            aria-label={t('pages.myDay.today.groupBy')}
+            aria-labelledby={switchName}
             className="flex shrink-0 items-center gap-1 rounded-pill bg-surface p-1"
             data-rest-switch
           >

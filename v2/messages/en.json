@@ -600,7 +600,7 @@
       "saved": "Achievement saved",
       "removed": "Achievement removed",
       "moved": "Achievement moved",
-      "assigned": "Owner given",
+      "assigned": "Achievement assigned",
       "refAdded": "Reference added",
       "refRemoved": "Reference removed",
       "participantsSaved": "Participants saved",
@@ -670,7 +670,8 @@
         "number": "Number",
         "repeatOf": "Repeat of",
         "task": "Task",
-        "side": "Signed with"
+        "side": "Signed with",
+        "responsible": "Responsible"
       },
       "tabs": {
         "overview": "Overview",
@@ -684,7 +685,7 @@
         "edit": "Edit",
         "remove": "Remove",
         "move": "Move to an earlier month",
-        "assign": "Give owner",
+        "assign": "Assign",
         "addRef": "Add evidence",
         "save": "Save",
         "cancel": "Cancel",
@@ -697,7 +698,7 @@
         "edit": "Edit achievement",
         "remove": "Remove achievement",
         "move": "Move to an earlier month",
-        "assign": "Give owner",
+        "assign": "Assign achievement",
         "addRef": "Add reference",
         "participants": "Participants",
         "reason": "Reason",
@@ -1038,10 +1039,11 @@
       "noTeam": "You're not in a team yet. Ask an admin to add you to one.",
       "edit": {
         "title": "Edit {number}",
-        "saved": "{number} saved"
+        "saved": "{number} saved",
+        "handOver": "Hand over"
       },
       "people": {
-        "changeOwner": "Change owner",
+        "changeOwner": "Change Responsible",
         "ownerSaved": "{number} is now with {name}",
         "helperAdd": "Add a helper",
         "helperAdded": "{name} now helps on {number}",
@@ -1142,7 +1144,9 @@
           "owner_cannot_see_partner": "That person cannot see this task’s partner, so the task cannot be given to them",
           "deputy_unchanged": "That is already the deputy",
           "deputy_is_responsible": "The Responsible cannot be their own deputy",
-          "deputy_cannot_see": "That person cannot see this task"
+          "deputy_cannot_see": "That person cannot see this task",
+          "not_done": "The task is not done",
+          "no_open_status": "No open status is in use. Add one in Settings."
         },
         "action_item": {
           "text_required": "Write the action item",
@@ -1316,7 +1320,13 @@
         "given": "Given to {to}",
         "by": "by {name}"
       },
-      "allDone": "Every task here is done or cancelled."
+      "allDone": "Every task here is done or cancelled.",
+      "reopen": {
+        "label": "Mark “{title}” not done",
+        "ask": "Not done after all?",
+        "confirm": "Reopen",
+        "done": "{title} ({number}) is open again"
+      }
     },
     "weeklyReview": {
       "title": "Weekly review",
@@ -1325,7 +1335,8 @@
       "done": {
         "title": "Done this week",
         "empty": "Nothing done yet this week",
-        "alreadyLogged": "Already logged"
+        "alreadyLogged": "Already logged",
+        "earlier": "Done before this week, not yet logged"
       },
       "slipped": {
         "title": "Slipped",
@@ -1347,7 +1358,7 @@
       "reviewDay": "Review day",
       "dismiss": "Dismiss",
       "nudge": {
-        "title": "Done this week — not yet logged as an achievement",
+        "title": "Not yet logged as an achievement",
         "count": "{count, plural, one {# task still to log} other {# tasks still to log}}",
         "routineHidden": "Routine tasks are hidden by default",
         "showRoutine": "Show routine tasks",
@@ -1661,6 +1672,9 @@
       "header_figures": {
         "partner": "Figures in an organisation's header"
       }
+    },
+    "my_day": {
+      "rest_view": "My day: how “The rest of today” opens for someone who has not chosen"
     }
   },
   "levels": {
@@ -2077,7 +2091,8 @@
       "use_as_example": "Use as an example",
       "work_type": "Work type",
       "answer": "Answer",
-      "target_count": "Target"
+      "target_count": "Target",
+      "my_day_view": "My day: Group by"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -2475,6 +2490,12 @@
             "revenue": "Revenue",
             "profit": "Profit"
           }
+        }
+      },
+      "my_day": {
+        "rest_view": {
+          "kind": "By kind",
+          "priority": "By priority (the four boxes)"
         }
       }
     },

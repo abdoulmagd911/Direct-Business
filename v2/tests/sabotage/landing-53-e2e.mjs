@@ -20,7 +20,11 @@ export const sabotages = [
     breaks: [BOARDS],
     expect: 'it opens grouped by kind',
     edits: [
-      { file: 'src/modules/my-day/screens/MyDay.tsx', find: 'initialView="kind"', replace: 'initialView="priority"' },
+      {
+        file: 'src/modules/my-day/screens/MyDay.tsx',
+        find: 'initialView={restViewOf(answer.rest_view)}',
+        replace: 'initialView="priority"',
+      },
     ],
   },
   {

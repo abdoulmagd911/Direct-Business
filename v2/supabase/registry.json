@@ -476,6 +476,18 @@
       "effective_dated": true
     },
     {
+      "key": "my_day.rest_view",
+      "group": "settings.work",
+      "label": "setting.my_day.rest_view",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["kind", "priority"]
+      },
+      "default": "kind",
+      "effective_dated": false
+    },
+    {
       "key": "notify.kinds_enabled",
       "group": "settings.app",
       "label": "setting.notify.kinds_enabled",
