@@ -1,6 +1,7 @@
 // The rules the Tasks screens apply (P5-2, first PR; builder D, V270–V275). Pure functions, so each is unit-tested
 // and sabotaged (tests/unit/tasks, tests/sabotage/tasks.mjs). The database decides access and every write rule
 // (#140, V189–V196); these only shape what is asked and how it reads on screen.
+import type { WeekStartDay } from '@/core/settings/week';
 import { monthNumber } from '@/core/i18n/format';
 import { assignablePeople } from '@/modules/org/pickers';
 import type { Meaning, TaskRow, TaskStatus } from './types';
@@ -687,14 +688,16 @@ export function shiftMonth(month: string, by: number): string {
 }
 
 /**
- * The month as whole weeks, Sunday first (Riyadh's working week starts Sunday): each day `YYYY-MM-DD`, and whether it
- * is in the month. Calendar arithmetic only, the same in every time zone.
+ * The month as whole weeks: each day `YYYY-MM-DD`, and whether it is in the month. The first day of a week is the
+ * setting "Week starts on" (work.week_starts_on, Settings › Work) as a weekday number — Sunday (0) unless the
+ * workspace says otherwise (Landing 71, R31: the grid always started on Sunday, whatever the setting said). Calendar
+ * arithmetic only, the same in every time zone.
  */
-export function monthWeeks(month: string): { day: string; inMonth: boolean }[][] {
+export function monthWeeks(month: string, weekStart: WeekStartDay = 0): { day: string; inMonth: boolean }[][] {
   const [y, m] = month.split('-').map(Number) as [number, number];
   const first = new Date(Date.UTC(y, m - 1, 1));
   const start = new Date(first);
-  start.setUTCDate(1 - first.getUTCDay());
+  start.setUTCDate(1 - ((first.getUTCDay() - weekStart + 7) % 7));
   const weeks: { day: string; inMonth: boolean }[][] = [];
   const d = new Date(start);
   do {

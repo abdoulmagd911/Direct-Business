@@ -1,3 +1,4 @@
+import type { WeekStartDay } from '@/core/settings/week';
 import type { ReviewItem, WeeklyReviewAnswer } from './types';
 
 /** Where a row leads: a task to its page, a note to its own page under My day. */
@@ -20,13 +21,14 @@ export const moreThanShown = (list: { total: number; rows: unknown[] }): number 
 export const isReviewDay = (day: string): boolean => new Date(`${day}T12:00:00Z`).getUTCDay() === 4;
 
 /**
- * FIX-29: the Sunday the week of `day` starts on — the WeekDoor's dismiss key. It follows the default
- * work.week_starts_on (Sunday, D20); if an admin moves the week start, the dismissal lifts up to a day early or
- * late — the review page itself always reads the server's week.
+ * FIX-29: the day the week of `day` starts on — the WeekDoor's dismiss key. The first day of the week is the setting
+ * work.week_starts_on as a weekday number (Sunday, 0, unless the workspace says otherwise), the same day the review
+ * page's own week starts on in the database (my.week_start). Landing 71, R31: it was always Sunday, so after an admin
+ * moved the week start the dismissal lifted a day early or late.
  */
-export const weekStartOf = (day: string): string => {
+export const weekStartOf = (day: string, weekStart: WeekStartDay = 0): string => {
   const d = new Date(`${day}T12:00:00Z`);
   const start = new Date(d);
-  start.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  start.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - weekStart + 7) % 7));
   return start.toISOString().slice(0, 10);
 };

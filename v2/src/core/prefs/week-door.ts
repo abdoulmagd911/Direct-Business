@@ -1,7 +1,7 @@
 /**
  * Lives in core/prefs because this is the one place that may touch browser storage (A13). The weekly-review door
- * the person put away from My day, kept in this browser only — no database change. Each is remembered by the Sunday
- * its week starts on, so the door comes back with the next week (FIX-29, D23).
+ * the person put away from My day, kept in this browser only — no database change. Each is remembered by the day
+ * its week starts on (the setting work.week_starts_on), so the door comes back with the next week (FIX-29, D23).
  */
 export const weekDoorKey = (weekStart: string) => `week-door-dismissed:${weekStart}`;
 

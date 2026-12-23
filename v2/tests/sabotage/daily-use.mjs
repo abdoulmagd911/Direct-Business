@@ -119,8 +119,9 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'while (d.getUTCDay() !== 0);',
-        replace: 'while (d.getUTCDay() !== 1);',
+        // Landing 71: the line reads the workspace's week start now; the break is the same, a day late
+        find: 'while (d.getUTCDay() !== weekStart);',
+        replace: 'while (d.getUTCDay() !== (weekStart + 1) % 7);',
       },
     ],
   },

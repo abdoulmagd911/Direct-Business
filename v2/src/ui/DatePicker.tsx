@@ -4,6 +4,7 @@ import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekStart } from '@/core/settings/app-flags';
 import { whenChip } from '@/modules/my-day/screens/WhenPicker';
 import { nextWeek, riyadhNow, tomorrow, tomorrowDayName } from '@/modules/my-day/when';
 import { monthWeeks, parseDueDay, shiftMonth } from '@/modules/tasks/rules';
@@ -148,7 +149,9 @@ export function DatePicker({
   const [shownMonth, setShownMonth] = useState(viewMonth);
   // the popup follows the value while it is closed; while open it stays where the user put it
   if (!open && shownMonth !== viewMonth) setShownMonth(viewMonth);
-  const weeks = monthWeeks(shownMonth);
+  // the popup's week starts on the workspace's day, as the Tasks calendar's does (Landing 71, R31)
+  const weekStart = useWeekStart();
+  const weeks = monthWeeks(shownMonth, weekStart);
   const part = (d: string, opts: Intl.DateTimeFormatOptions) =>
     formatDate(`${d}T12:00:00Z`, locale, { day: undefined, month: undefined, year: undefined, ...opts });
   const monthName = part(`${shownMonth}-01`, { month: 'long', year: 'numeric' });
@@ -193,7 +196,7 @@ export function DatePicker({
               day: tomorrow(now).day,
               label: tomorrowDayName(now, locale) ?? t('pages.myDay.quick.whenChips.tomorrow'),
             },
-            { key: 'next_week', day: nextWeek(now).day, label: t('pages.myDay.quick.whenChips.next_week') },
+            { key: 'next_week', day: nextWeek(now, weekStart).day, label: t('pages.myDay.quick.whenChips.next_week') },
           ]
         : [{ key: 'today', day: riyadhNow(now).day, label: t('common.today') }];
   return (

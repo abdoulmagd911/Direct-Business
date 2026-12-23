@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekStart } from '@/core/settings/app-flags';
 import { cn } from '@/ui/cn';
 import type { TaskLookups } from '../load';
 import { byDueDay, dueState, filtersHref, monthOf, monthWeeks, shiftMonth, type TaskFilters } from '../rules';
@@ -10,7 +11,8 @@ import type { TaskRow } from '../types';
 import { useNames } from './words';
 
 /**
- * The calendar (§8 Tasks): the month's tasks on their due days, Sunday first, with the month before and after one tap
+ * The calendar (§8 Tasks): the month's tasks on their due days, the week starting on the day the workspace set
+ * (Settings › Work, "Week starts on"; Sunday unless changed), with the month before and after one tap
  * away (in the address). Tasks with no due day are listed under the month, never placed on a guessed day. On a desk it
  * is the month's grid; at 390 px the same days stack as a list and the empty ones are left out — never a sideways
  * scroll. It reads the list's rows, so the chips and the view apply here too.
@@ -29,7 +31,7 @@ export function TaskCalendar({
   const t = useTranslations();
   const names = useNames(lookups.org, lookups.partners, lookups.projects);
   const month = monthOf(filters.month, today);
-  const weeks = monthWeeks(month);
+  const weeks = monthWeeks(month, useWeekStart());
   const { days, undated } = byDueDay(rows);
   // one part of a day (its month, weekday or number) — formatDate's day-month-year default is switched off
   const part = (day: string, opts: Intl.DateTimeFormatOptions) =>
