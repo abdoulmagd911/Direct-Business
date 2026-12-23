@@ -146,11 +146,15 @@ begin
           status_at = merged_at, provisional = merged_prov, revenue_sar = merged_revenue, profit_sar = merged_profit,
           missing_transaction = true, missing_invoice = false, cost_pending = old.cost_sar is null,
           needs_linking = true, updated_at = now(), updated_by = me, version = version + 1 where id = old.id;
-        if not changed then counts_unchanged := counts_unchanged + 1;
-        else counts_needs := counts_needs + 1; end if;
-        continue;
+        -- a transaction given this number later carries it too: the status goes on to it below, for that row counts
+        if not exists (select 1 from work.import_record where partner_id = batch.partner_id and deleted_at is null
+                       and transaction_ref is not null and invoice_ref = inv) then
+          if not changed then counts_unchanged := counts_unchanged + 1;
+          else counts_needs := counts_needs + 1; end if;
+          continue;
+        end if;
       end if;
-      -- Else transaction rows already carrying this invoice number (the group case):
+      -- Then the transaction rows already carrying this invoice number (the group case):
       -- fill tax number and status, never overwrite their amounts.
       select pg_catalog.count(*) into group_count from work.import_record
         where partner_id = batch.partner_id and deleted_at is null and transaction_ref is not null and invoice_ref = inv;
@@ -268,19 +272,31 @@ begin
           apply_problems := apply_problems || pg_catalog.jsonb_build_object('row_no', row_no,
             'reason', 'Invoice number is already on another row: held for a person, nothing merged by guess');
         end if;
-        -- newly given an invoice number that other transactions carry: it takes the status their invoice gave them
+        -- Given another invoice number, a transaction takes that invoice's status, from the invoice's own row or from the
+        -- transactions that carry it, and never keeps the old invoice's: a cancelled invoice and the one that replaces it
+        -- end the same in any order of the files. When the new invoice is not stored yet, a paid transaction stays paid
+        -- until a file says otherwise, whatever its time, and a status that does not count is dropped.
         sibling := null;
-        if old.invoice_ref is null and merged_inv is not null and old.status_text is null then
+        if merged_inv is distinct from old.invoice_ref then
           select * into sibling from work.import_record
-            where partner_id = batch.partner_id and deleted_at is null and transaction_ref is not null
+            where partner_id = batch.partner_id and deleted_at is null and work.import_record.kind <> 'promo'
               and invoice_ref = merged_inv and id <> old.id and status_text is not null
             order by status_at desc nulls last, created_at, id limit 1;
+          if sibling.id is not null then
+            old.status_text := sibling.status_text;
+            old.fully_paid := sibling.fully_paid;
+            old.audit_required := sibling.audit_required;
+            old.provisional := sibling.provisional;
+            old.status_at := sibling.status_at;
+            old.tax_no := coalesce(sibling.tax_no, old.tax_no);
+          else
+            old.status_text := case when old.fully_paid then old.status_text end;
+            old.status_at := null;
+          end if;
         end if;
         update work.import_record set kind = 'transaction', amount_sar = merged_amount, invoice_ref = merged_inv,
-          tax_no = coalesce(old.tax_no, sibling.tax_no), status_text = coalesce(old.status_text, sibling.status_text),
-          fully_paid = coalesce(sibling.fully_paid, old.fully_paid), status_at = coalesce(old.status_at, sibling.status_at),
-          audit_required = coalesce(sibling.audit_required, old.audit_required),
-          provisional = coalesce(sibling.provisional, old.provisional),
+          tax_no = old.tax_no, status_text = old.status_text, fully_paid = old.fully_paid, status_at = old.status_at,
+          audit_required = old.audit_required, provisional = old.provisional,
           record_date = merged_date, product = merged_product, expense_gate = merged_gate,
           revenue_sar = merged_revenue, profit_sar = merged_profit, missing_transaction = false,
           missing_invoice = merged_inv is null, cost_pending = old.cost_sar is null,

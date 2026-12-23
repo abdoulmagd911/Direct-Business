@@ -96,6 +96,9 @@ export type Preview = {
   onlyStored: HeldRow[];
   /** The stored, counted invoices this file says are no longer fully paid, and the riyals that stop counting. */
   leaving: { count: number; amount: number };
+  /** Stored invoices whose status time is known, met by a file that does not say its own: the file is taken as the
+   * newest, so the person is warned. `flips` of them start or stop counting. */
+  undated: { count: number; flips: number };
 };
 
 export type PreviewDecisions = Record<number, 'skip' | 'keep'>;
@@ -271,6 +274,7 @@ export function buildPreview(
   const onlyStored = held.filter((h) => h.row && findMatch(h.row, existing) !== null);
   const stillHeld = held.filter((h) => !onlyStored.includes(h));
   const leaving = { count: 0, amount: 0 };
+  const undated = { count: 0, flips: 0 };
 
   for (const row of [...incoming, ...onlyStored.map((h) => h.row as NormalisedRow)]) {
     const rowNo = row.rowNos[0] ?? 2;
@@ -370,14 +374,15 @@ export function buildPreview(
     }
     const older = row.kind === 'invoice' && match !== null && statusOlder(row.status_at, match.status_at);
     if (older) say({ code: 'older_status' });
-    // a stored, counted invoice this file says is no longer fully paid: every row that carries its number stops counting
+    if (row.kind === 'invoice' && row.status_at === null && match !== null && match.status_at !== null) {
+      undated.count += 1;
+      if (match.fully_paid !== merged.fully_paid) undated.flips += 1;
+    }
+    // a stored, counted invoice this file says is no longer fully paid: every transaction that carries its number stops
+    // counting, or the invoice's own row when none does (that row does not count beside them)
     if (row.kind === 'invoice' && match !== null && !older && !merged.fully_paid) {
-      const counted = existing.filter(
-        (e) =>
-          e.fully_paid &&
-          e.invoice_ref === row.invoice_ref &&
-          (match.transaction_ref === null ? e === match : e.transaction_ref !== null),
-      );
+      const carriers = existing.filter((e) => e.transaction_ref !== null && e.invoice_ref === row.invoice_ref);
+      const counted = (carriers.length > 0 ? carriers : [match]).filter((e) => e.fully_paid);
       if (counted.length > 0) {
         const amount = counted.reduce((sum, e) => sum + (e.amount ?? 0) - e.wallet_topup, 0);
         leaving.count += 1;
@@ -446,5 +451,5 @@ export function buildPreview(
     counts.excluded += 1;
   }
   rows.sort((a, b) => a.row_no - b.row_no);
-  return { counts, rows, problems: stillHeld, clashes, onlyStored, leaving };
+  return { counts, rows, problems: stillHeld, clashes, onlyStored, leaving, undated };
 }
