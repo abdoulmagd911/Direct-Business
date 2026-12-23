@@ -12,7 +12,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'day: nextWorkingDay(riyadhNow(now).day)',
+        find: 'day: nextWorkingDay(riyadhNow(now).day, weekend)',
         replace: 'day: new Date(Date.parse(`${riyadhNow(now).day}T12:00:00Z`) + 86400000).toISOString().slice(0, 10)',
       },
     ],
@@ -127,7 +127,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'const d = new Date(`${nextWorkingDay(day)}T12:00:00Z`);',
+        find: 'const d = new Date(`${nextWorkingDay(day, weekend)}T12:00:00Z`);',
         replace: 'const d = new Date(`${day}T12:00:00Z`);',
       },
     ],
@@ -139,7 +139,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'if (tomorrowIsPlain(day)) return null;',
+        find: 'if (tomorrowIsPlain(day, weekend)) return null;',
         replace: 'if (day.length > 0) return null;',
       },
     ],
@@ -151,7 +151,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: '`${nextWorkingDay(riyadhNow(now).day)}T08:00:00+03:00`',
+        find: '`${nextWorkingDay(riyadhNow(now).day, weekend)}T08:00:00+03:00`',
         replace: '`${new Date(Date.parse(riyadhNow(now).day) + 86_400_000).toISOString().slice(0, 10)}T08:00:00+03:00`',
       },
     ],
@@ -163,7 +163,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);\n  return d.toISOString().slice(0, 10);\n}\n\n/** The bell',
+        find: 'while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);\n  return d.toISOString().slice(0, 10);\n}\n\n/** The bell',
         replace: 'return d.toISOString().slice(0, 10);\n}\n\n/** The bell',
       },
     ],

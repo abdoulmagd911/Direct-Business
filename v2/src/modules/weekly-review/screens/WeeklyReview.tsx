@@ -354,7 +354,15 @@ function ItemRow({
  * row (or the full form when there is no category to log inline); the row drops from the list on the automatic
  * re-read after any of the three actions.
  */
-function NudgeItemRow({ item, task, categories }: { item: ReviewItem; task: NudgeTask; categories: Category[] }) {
+export function NudgeItemRow({
+  item,
+  task,
+  categories,
+}: {
+  item: ReviewItem;
+  task: NudgeTask;
+  categories: Category[];
+}) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const partner = partnerName(item, locale);

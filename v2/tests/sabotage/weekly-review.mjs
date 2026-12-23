@@ -47,7 +47,13 @@ sabotages.push(
     name: 'week-door-marks-friday',
     breaks: ['unit:tests/unit/weekly-review/thursday-is-review-day-in-riyadh.test.ts'],
     expect: 'marks Thursday',
-    edits: [{ file: 'src/modules/weekly-review/logic.ts', find: '.getUTCDay() === 4', replace: '.getUTCDay() === 5' }],
+    edits: [
+      {
+        file: 'src/modules/weekly-review/logic.ts',
+        find: 'reviewDay: WeekDay = DEFAULT_REVIEW_DAY): boolean',
+        replace: "reviewDay: WeekDay = 'friday'): boolean",
+      },
+    ],
   },
   {
     name: 'week-door-says-this-week',

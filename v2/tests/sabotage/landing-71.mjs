@@ -102,7 +102,7 @@ export const sabotages = [
     edits: [
       {
         file: WHEN,
-        find: '  while (d.getUTCDay() !== weekStart);\n  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);',
+        find: '  while (d.getUTCDay() !== weekStart);\n  while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);',
         replace: '  while (d.getUTCDay() !== weekStart);',
       },
     ],
@@ -111,7 +111,13 @@ export const sabotages = [
     name: 'l71-the-chip-forgets-the-week-start',
     breaks: [TEST],
     expect: '> Next week is the day the database works out (my.next_week_day), on every day of the week',
-    edits: [{ file: WHEN, find: 'return nextWeek(now, weekStart);', replace: 'return nextWeek(now);' }],
+    edits: [
+      {
+        file: WHEN,
+        find: 'return nextWeek(now, weekStart, weekend);',
+        replace: 'return nextWeek(now, undefined, weekend);',
+      },
+    ],
   },
   {
     name: 'l71-snooze-forgets-the-week-start',
@@ -120,8 +126,8 @@ export const sabotages = [
     edits: [
       {
         file: ALERT,
-        find: 'whenFor(key satisfies WhenKey, now, undefined, weekStart);',
-        replace: 'whenFor(key satisfies WhenKey, now);',
+        find: 'whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend);',
+        replace: 'whenFor(key satisfies WhenKey, now, undefined, undefined, weekend);',
       },
     ],
   },
