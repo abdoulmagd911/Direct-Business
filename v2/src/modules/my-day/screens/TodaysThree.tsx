@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/core/db/rpc';
+import { useRules } from '@/core/settings/app-flags';
 import type { TaskStatus } from '@/modules/tasks/types';
 import { cn } from '@/ui/cn';
 import {
   THREE_GROUPS,
-  URGENT_WITHIN_DAYS,
   readStreak,
   readTeamStreaks,
   threeMore,
@@ -28,7 +28,7 @@ const ask = rpc as unknown as (fn: string, args: Record<string, never>, opts?: {
 
 /**
  * Today's three (Landing 34, item 1; drawn as the boards of Landing 53) — the daily practice at the top of My day:
- * 3 important + 3 short + 3 maintenance from the person's OWN tasks (`todaysThree`, the database's pick). The heading
+ * important, short and maintenance (three of each at the start) from the person's OWN tasks (`todaysThree`, the database's pick). The heading
  * has a small streak line beside it — a flame, the working days in a row (`api.my_streak`, asked from the browser so it
  * never holds the page back; when it cannot be read that part is simply not there), and how far today's rows are
  * worked down ("7 of 9 done today", counted from the rows themselves). Three cards side by side on a wide screen; on a
@@ -40,6 +40,7 @@ const ask = rpc as unknown as (fn: string, args: Record<string, never>, opts?: {
 export function TodaysThree({ three, statuses }: { three: Three; statuses: TaskStatus[] }) {
   const t = useTranslations('pages.myDay.three');
   const [streak, setStreak] = useState<Streak | null>(null);
+  const { urgent_days } = useRules();
   const progress = threeProgress(three);
   // the streak is asked on opening and again whenever my tasks change (a task ticked done counts at once)
   const seen =
@@ -131,7 +132,7 @@ export function TodaysThree({ three, statuses }: { three: Three; statuses: TaskS
         <ul aria-label={t('sourcesLabel')} className="contents" data-three-sources>
           {THREE_GROUPS.map((g) => (
             <li key={g} data-three-source={g}>
-              {t(`sources.${g}`, { days: URGENT_WITHIN_DAYS })}
+              {t(`sources.${g}`, { days: urgent_days })}
             </li>
           ))}
         </ul>

@@ -1,6 +1,7 @@
 // The rules the Tasks screens apply (P5-2, first PR; builder D, V270–V275). Pure functions, so each is unit-tested
 // and sabotaged (tests/unit/tasks, tests/sabotage/tasks.mjs). The database decides access and every write rule
 // (#140, V189–V196); these only shape what is asked and how it reads on screen.
+import { START_RULES, type AchievementNudge } from '@/core/settings/rules';
 import type { WeekStartDay } from '@/core/settings/week';
 import { monthNumber } from '@/core/i18n/format';
 import { assignablePeople } from '@/modules/org/pickers';
@@ -27,22 +28,24 @@ export function addDays(day: string, n: number): string {
   return t.toISOString().slice(0, 10);
 }
 
-/** V514: an item is urgent when overdue or due within this many days (`work.urgent_within_days`, its first value). */
-export const URGENT_WITHIN_DAYS = 2;
-
 export type DueState = 'none' | 'overdue' | 'today' | 'soon' | 'later' | 'closed';
 
 /**
  * How a due day reads today (V400, V491, V514): a closed task's due is history; past work is never overdue; an open
- * task is overdue the day after its due day, "today" on it, "soon" within the urgent window.
+ * task is overdue the day after its due day, "today" on it, "soon" within the urgent days set in Settings
+ * (V514; `work.urgent_within_days`, Landing 84).
  */
-export function dueState(t: Pick<TaskRow, 'due_on' | 'meaning' | 'past_work'>, today: string): DueState {
+export function dueState(
+  t: Pick<TaskRow, 'due_on' | 'meaning' | 'past_work'>,
+  today: string,
+  urgentDays: number = START_RULES.urgent_days,
+): DueState {
   if (!t.due_on) return 'none';
   if (t.meaning === 'done' || t.meaning === 'cancelled') return 'closed';
   if (t.past_work) return 'later';
   if (t.due_on < today) return 'overdue';
   if (t.due_on === today) return 'today';
-  if (t.due_on <= addDays(today, URGENT_WITHIN_DAYS)) return 'soon';
+  if (t.due_on <= addDays(today, urgentDays)) return 'soon';
   return 'later';
 }
 
@@ -611,25 +614,31 @@ export function handOverReason(reason: string): { reason: string } | { error: 'r
 /**
  * The strip never appears on a task closed before this build ships: the Phase 1 migration's timestamp, 12:00 Riyadh
  * on 7 November 2026. A task closed after that, done (a cancelled task is not an achievement), nudge-eligible
- * (linked to a partner, or top priority "High" — "has a KPI" is dropped, no task→KPI link exists), with no
+ * (linked to a partner, or of a priority that counts: Settings › Work, "Done tasks to log", Landing 84 — "has a KPI"
+ * is dropped, no task→KPI link exists), with no
  * achievement linked yet, shows the strip until it is logged or dismissed.
  */
 export const ACHIEVEMENT_STRIP_CUTOVER = '2026-11-07T09:00:00.000Z';
 
 export type AchievementStrip = 'show' | 'dismissed' | 'hide';
 
-export function achievementStrip(task: {
-  meaning: Meaning;
-  closed_at: string | null;
-  partner_id: string | null;
-  priority: string | null;
-  dismissed_from_nudge: boolean;
-  has_achievement: boolean;
-}): AchievementStrip {
+export function achievementStrip(
+  task: {
+    meaning: Meaning;
+    closed_at: string | null;
+    partner_id: string | null;
+    priority: string | null;
+    dismissed_from_nudge: boolean;
+    has_achievement: boolean;
+  },
+  nudge: AchievementNudge = START_RULES.nudge,
+): AchievementStrip {
   if (task.meaning !== 'done') return 'hide';
   if (task.closed_at === null || Number.isNaN(Date.parse(task.closed_at))) return 'hide';
   if (Date.parse(task.closed_at) < Date.parse(ACHIEVEMENT_STRIP_CUTOVER)) return 'hide';
-  if (task.partner_id === null && task.priority !== 'high') return 'hide';
+  const asked =
+    (nudge.partner && task.partner_id !== null) || (task.priority !== null && nudge.priorities.includes(task.priority));
+  if (!asked) return 'hide';
   if (task.has_achievement) return 'hide';
   return task.dismissed_from_nudge ? 'dismissed' : 'show';
 }

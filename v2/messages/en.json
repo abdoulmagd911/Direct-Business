@@ -736,7 +736,7 @@
           "category_not_in_plan": "This category is not in the {detail} plan",
           "move_earlier_only": "Only to an earlier month",
           "owner_required": "An owner is needed",
-          "before_2024": "Dates start 1 Jan 2024",
+          "before_first_year": "Dates start with the first year in Settings › Targets",
           "date_required": "A dated achievement keeps a date",
           "title_required": "Say what was achieved",
           "ref_taken": "That reference is already here",
@@ -1211,7 +1211,7 @@
           "date_unreadable": "The date cannot be read",
           "date_ambiguous": "The date could be two days",
           "date_in_future": "The date is after today",
-          "date_before_start": "Before 1 January 2024, where past work starts",
+          "date_before_start": "Before the first year in Settings › Targets",
           "kind_missing": "No status",
           "kind_unknown": "Unknown status",
           "value_unreadable": "The value is not an amount",
@@ -2466,7 +2466,8 @@
     "pipeline_card_task": "Card task",
     "project_column": "Projects column",
     "project_section": "Project page section",
-    "project_member": "Person on a project"
+    "project_member": "Person on a project",
+    "commission_kind": "Commission kind"
   },
   "status": {
     "done": "Done",
@@ -2544,7 +2545,13 @@
       "late_days": "Days after which an entry is logged late",
       "project_update_days": "Days without a health update before a project's owner is reminded",
       "weekend_days": "Weekend days",
-      "review_day": "Weekly review day"
+      "review_day": "Weekly review day",
+      "todays_three_each": "Today's Three: tasks in each group",
+      "streak_tasks_a_day": "Done tasks that make a streak day",
+      "urgent_within_days": "Days before a due date when a task is urgent",
+      "today_ahead_days": "Days ahead My day looks for due tasks",
+      "achievement_nudge": "Done tasks to log as achievements",
+      "quick_times": "Quick times for reminders"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2553,7 +2560,9 @@
       "quiet_client_days": "Days without a fully paid invoice before a partner counts as quiet",
       "revenue_definition": "What Commercial revenue counts: its basis, services, partner types and whether commissions count",
       "unpaid_alert_days": "Days after issue an invoice may stay unpaid before its account manager is told",
-      "credit_limit": "Credit limit"
+      "credit_limit": "Credit limit",
+      "ageing_days": "Unpaid invoices: where each age band ends",
+      "payments_stale_days": "Days before Payments figures count as not refreshed"
     },
     "auth": {
       "device_idle_days": "Days a device may go unused before it signs in again",
@@ -2579,7 +2588,8 @@
       "allowed_types": "File types that may be uploaded"
     },
     "notify": {
-      "kinds_enabled": "Notifications sent"
+      "kinds_enabled": "Notifications sent",
+      "snooze": "Snoozing a notification"
     },
     "nudge": {
       "weekly_time": "Weekly review nudge time"
@@ -2614,10 +2624,13 @@
     },
     "perf": {
       "pace_bands": "KPI pace: the bands, in percent",
-      "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
+      "kpi_responsible_max": "KPIs one person may be Responsible for in a year",
+      "appraisal_year_start": "Month the appraisal year starts",
+      "repeat_rule": "When a new achievement may be a repeat",
+      "years_back": "Earlier years to look back on"
     },
     "overview": {
-      "first_year": "The earliest year the Overview offers"
+      "first_year": "The first year, for plans, achievements and reports"
     },
     "pipeline": {
       "member_sees": "What someone with their own level sees in the Pipeline",
@@ -3254,7 +3267,9 @@
       "rowUp": "Move up row",
       "rowDown": "Move down row",
       "rowHidden": "{name} (hidden)",
-      "range": "{label} ({min} to {max})"
+      "range": "{label} ({min} to {max})",
+      "timeAdd": "Add a time",
+      "invalidRange": "Enter a whole number from {min} to {max}."
     },
     "list": {
       "add": "Add entry",
@@ -3580,6 +3595,22 @@
           "kind": "By kind",
           "priority": "By priority (the four boxes)"
         }
+      },
+      "perf": {
+        "appraisal_year_start": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
+        }
       }
     },
     "emptyGroup": "Nothing to set up here yet.",
@@ -3711,7 +3742,23 @@
       "may_change": "Each person may change",
       "tries": "Wrong passwords",
       "minutes": "Minutes locked",
-      "checks": "Attempts at most"
+      "checks": "Attempts at most",
+      "partner": "Every partner's task",
+      "priorities": "Tasks of these priorities",
+      "chips": "Times to pick from",
+      "morning": "Morning",
+      "day_ends": "End of the day",
+      "later_hours": "Later today, in hours",
+      "back_at": "Comes back at",
+      "week_days": "Snooze for a week, in days",
+      "longest_days": "Longest snooze, in days",
+      "months": "Months to look back",
+      "likeness": "Titles alike by, %",
+      "kpis": "KPI pace",
+      "appraisal": "Appraisal evidence",
+      "first": "First band ends, in days",
+      "second": "Second band ends, in days",
+      "third": "Third band ends, in days"
     },
     "fileTypes": {
       "text": "Text"
@@ -3853,7 +3900,7 @@
   "errors": {
     "plan": {
       "year_taken": "That department already has a plan for that year",
-      "year_invalid": "A plan can be opened for 2024 up to next year",
+      "year_invalid": "A plan can be opened from the first year in Settings up to next year",
       "status_invalid": "That status change is not allowed for this plan"
     },
     "comment": {
@@ -3874,7 +3921,7 @@
     },
     "backfill": {
       "no_match": "That task and achievement no longer match",
-      "before_2024": "Dates start 1 Jan 2024"
+      "before_first_year": "Dates start with the first year in Settings › Targets"
     },
     "overview": {
       "period_invalid": "That period cannot be shown",
@@ -4003,7 +4050,12 @@
       "invalid": "That value is not allowed: {detail}",
       "unknown": "Unknown setting",
       "reason_required": "A reason is required",
-      "for_everyone": "This setting has one value for everyone."
+      "for_everyone": "This setting has one value for everyone.",
+      "invalid_value": "That value is not allowed for this setting.",
+      "times_in_order": "The morning must come before the end of the day.",
+      "snooze_longest": "The longest snooze must be at least 7 days more than a week's snooze.",
+      "ageing_in_order": "Each band must end later than the one before it.",
+      "not_in_past": "Choose today or a later day"
     },
     "undo": {
       "changed_since": "Someone changed this since; it cannot be undone",
@@ -4296,9 +4348,9 @@
     "commentGroup": "{count, plural, one {# comment} other {# comments}}",
     "markRead": "Mark as read",
     "snooze": "Snooze",
-    "snoozeTomorrow": "Until tomorrow 08:00",
-    "snoozeDay": "Until {day} 08:00",
-    "snoozeWeek": "For a week · {when}",
+    "snoozeTomorrow": "Until tomorrow {time}",
+    "snoozeDay": "Until {day} {time}",
+    "snoozeWeek": "{days, plural, =7 {For a week} one {For # day} other {For # days}} · {when}",
     "snoozeDate": "Until a date…",
     "snoozeUntil": "Snooze until",
     "kinds": {
@@ -5232,13 +5284,6 @@
     "stampStale": "Payments · not refreshed since {date}",
     "stampNewest": "Newest file read {date}",
     "provisionalLeft": "not counting Provisional",
-    "commissionType": {
-      "airlines": "Airlines",
-      "provider": "Provider",
-      "cashback": "Cashback",
-      "study_abroad": "Study abroad",
-      "other": "Other"
-    },
     "reconcile": {
       "title": "Does Finance agree with itself?",
       "source": "The figures above beside the ledger",
@@ -5283,10 +5328,10 @@
       "noDate": "No date",
       "invoices": "{count, plural, one {# invoice} other {# invoices}}",
       "bucket": {
-        "days_0_30": "0–30 days",
-        "days_31_60": "31–60 days",
-        "days_61_90": "61–90 days",
-        "days_over_90": "Over 90 days"
+        "days_0_30": "{from}–{to} days",
+        "days_31_60": "{from}–{to} days",
+        "days_61_90": "{from}–{to} days",
+        "days_over_90": "Over {from} days"
       },
       "truncated": "The list is cut at 500 invoices; the totals count them all."
     },

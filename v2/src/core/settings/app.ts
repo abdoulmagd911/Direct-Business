@@ -14,6 +14,7 @@ import {
   type WeekDay,
   type WeekStart,
 } from './week';
+import { START_RULES, readRules, type Rules } from './rules';
 import { START_LOOK, lookOf, type Look } from '@/core/prefs/look';
 
 /**
@@ -48,6 +49,8 @@ export type AppSettings = {
   sign_in_one_answer: boolean;
   /** The modes and accents offered, and what each person may change (Settings → Look, Landing 80). */
   look?: Look;
+  /** The values the screens count with (Landing 84): the time chips, the snooze, the first year and the rest. */
+  rules?: Rules;
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -61,6 +64,7 @@ export const APP_DEFAULTS: AppSettings = {
   lock_minutes: DEFAULT_LOCK_MINUTES,
   sign_in_one_answer: false,
   look: START_LOOK,
+  rules: START_RULES,
 };
 
 const DENSITIES = new Set(['comfortable', 'compact']);
@@ -91,6 +95,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
       lock_minutes: typeof lock === 'number' && lock > 0 ? lock : DEFAULT_LOCK_MINUTES,
       sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
       look: lookOf(v['app.look']),
+      rules: readRules(v),
     };
   } catch {
     return APP_DEFAULTS;

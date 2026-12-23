@@ -20,11 +20,28 @@ import { SchemaEditor, SchemaValue } from './SchemaEditor';
 export const ARABIC_KEY = 'app.arabic_enabled';
 
 /**
- * Settings that are one value for everyone (Landing 83): the week the team works, and the lock on the door — asked
- * before anyone's department is known. The database refuses a department's own (core.fixed_numbers_check), so the
- * dialog does not offer one.
+ * Settings that are one value for everyone: the week the team works, and the lock on the door — asked before anyone's
+ * department is known (Landing 83) — and the values every screen and function reads as one (Landing 84). The database
+ * refuses a department's own (core.fixed_numbers_check, core.setting_limits_check), so the dialog does not offer one.
  */
-export const FOR_EVERYONE = ['work.weekend_days', 'work.review_day', 'auth.sign_in_lock'];
+export const FOR_EVERYONE = [
+  'work.weekend_days',
+  'work.review_day',
+  'auth.sign_in_lock',
+  'work.todays_three_each',
+  'work.streak_tasks_a_day',
+  'work.urgent_within_days',
+  'work.today_ahead_days',
+  'work.achievement_nudge',
+  'work.quick_times',
+  'notify.snooze',
+  'perf.appraisal_year_start',
+  'perf.repeat_rule',
+  'perf.years_back',
+  'overview.first_year',
+  'finance.ageing_days',
+  'finance.payments_stale_days',
+];
 
 /**
  * The line under a setting's value: "Applies from <date>" for a value someone set, the default's own words otherwise.
@@ -261,11 +278,13 @@ export function SettingCard({
             label={t('settings.setting.newValue')}
             error={
               changed && !valid(def.schema, value)
-                ? t(
-                    def.schema.type === 'string' && def.schema.pattern === TIME_PATTERN
-                      ? 'settings.setting.invalidTime'
-                      : 'settings.setting.invalidValue',
-                  )
+                ? def.schema.type === 'integer' && def.schema.minimum !== undefined && def.schema.maximum !== undefined
+                  ? t('settings.setting.invalidRange', { min: def.schema.minimum, max: def.schema.maximum })
+                  : t(
+                      def.schema.type === 'string' && def.schema.pattern === TIME_PATTERN
+                        ? 'settings.setting.invalidTime'
+                        : 'settings.setting.invalidValue',
+                    )
                 : undefined
             }
           >

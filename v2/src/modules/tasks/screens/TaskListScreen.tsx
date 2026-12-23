@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
+import { useRules } from '@/core/settings/app-flags';
 import { nameOf } from '@/modules/org/types';
 import { BulkBar } from '@/ui/BulkBar';
 import { Button } from '@/ui/Button';
@@ -706,7 +707,7 @@ function TaskLine({
   const t = useTranslations();
   const names = useNames(lookups.org, lookups.partners, lookups.projects);
   const view = pillOf(row);
-  const due = dueState(row, today);
+  const due = dueState(row, today, useRules().urgent_days);
   const priority = row.priority ? ((names.locale === 'ar' ? row.priority_ar : row.priority_en) ?? row.priority) : null;
   return (
     <li

@@ -1,3 +1,4 @@
+import { START_RULES } from '@/core/settings/rules';
 import { DEFAULT_WEEKEND_NUMBERS, type Weekend } from '@/core/settings/week';
 import { TURN_KINDS, type MyDayAnswer, type TodayTask, type MyNote, type NoteLink, type TurnKind } from './types';
 
@@ -123,9 +124,6 @@ export function todayGroups(tasks: TodayTask[], day: string): TodayGroups {
   return out;
 }
 
-/** V661 (V514 (2)): a task is urgent when it is overdue or due within this many days of today. Named here alone (V275). */
-export const URGENT_WITHIN_DAYS = 2;
-
 /** The Today list's four boxes, in the order they are drawn (V661, V514 (4)). */
 export const TODAY_BOXES = ['do_now', 'plan_it', 'quick', 'later'] as const;
 export type TodayBox = (typeof TODAY_BOXES)[number];
@@ -135,9 +133,15 @@ function daysUntil(due: string, day: string): number {
   return Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000);
 }
 
-/** One task's box (V661): starred and urgent = Do now; starred = Plan it; urgent = Quick or hand off; else Later. */
-export function todayBox(t: Pick<TodayTask, 'starred' | 'due_on'>, day: string): TodayBox {
-  const urgent = !!t.due_on && daysUntil(t.due_on, day) <= URGENT_WITHIN_DAYS;
+/**
+ * One task's box (V661). Urgent is overdue, or due within the days set in Settings › Work (V514 (2), Landing 84): starred and urgent = Do now; starred = Plan it; urgent = Quick or hand off; else Later.
+ */
+export function todayBox(
+  t: Pick<TodayTask, 'starred' | 'due_on'>,
+  day: string,
+  urgentDays: number = START_RULES.urgent_days,
+): TodayBox {
+  const urgent = !!t.due_on && daysUntil(t.due_on, day) <= urgentDays;
   if (t.starred) return urgent ? 'do_now' : 'plan_it';
   return urgent ? 'quick' : 'later';
 }
@@ -146,11 +150,15 @@ export function todayBox(t: Pick<TodayTask, 'starred' | 'due_on'>, day: string):
  * The Today list sorted into its four boxes (V661): my own tasks, each box by due day then number. Tasks I only help on
  * are not mine to chase and stay out, as in `todayGroups`.
  */
-export function todayBoxes(tasks: TodayTask[], day: string): Record<TodayBox, TodayTask[]> {
+export function todayBoxes(
+  tasks: TodayTask[],
+  day: string,
+  urgentDays: number = START_RULES.urgent_days,
+): Record<TodayBox, TodayTask[]> {
   const out: Record<TodayBox, TodayTask[]> = { do_now: [], plan_it: [], quick: [], later: [] };
   for (const t of tasks) {
     if (t.role === 'helper' || t.group === 'helping') continue;
-    out[todayBox(t, day)].push(t);
+    out[todayBox(t, day, urgentDays)].push(t);
   }
   for (const b of TODAY_BOXES) out[b].sort(byDueThenNumber);
   return out;
@@ -163,21 +171,24 @@ const byDueThenNumber = (x: TodayTask, y: TodayTask) =>
 /** Today's three (Landing 34): the three groups at the top of My day, in the order they are drawn. */
 export const THREE_GROUPS = ['important', 'short', 'maintenance'] as const;
 export type ThreeGroup = (typeof THREE_GROUPS)[number];
-/** How many tasks each group of Today's three holds at most. */
-export const THREE_EACH = 3;
 export type TodaysThree = Record<ThreeGroup, TodayTask[]> & { rest: TodayTask[]; totals: Record<ThreeGroup, number> };
 
 /**
- * Today's three — the daily practice: 3 important + 3 short + 3 maintenance from the person's OWN open tasks (never the
+ * Today's three — the daily practice: important, short and maintenance (three of each at the start; Settings › Work,
+ * Landing 84) from the person's OWN open tasks (never the
  * ones they only help on, never a system-wide list). Landing 34b: the DATABASE picks them (`api.my_day` → `three`, from
  * my.my_three) out of ALL the person's own open tasks — Important = starred; Short = not starred and due today or
- * within `URGENT_WITHIN_DAYS`; Maintenance = the rest (overdue, later, or with no due day) — in one fixed order, so the
+ * within the urgent days; Maintenance = the rest (overdue, later, or with no due day) — in one fixed order, so the
  * section is the same on every load. The screen picks nothing itself: the Today list it used to pick from only holds
  * this week's tasks, which is why an undated task was in no group and an overdue one counted as Short.
  * `totals` is how many each group holds in all; `rest` is what stays in the Today block below: the tasks of the Today
  * list that were not picked into the three (mine and the ones I help on), drawn once.
  */
-export function todaysThree(three: MyDayAnswer['three'], tasks: TodayTask[]): TodaysThree {
+export function todaysThree(
+  three: MyDayAnswer['three'],
+  tasks: TodayTask[],
+  each: number = START_RULES.three_each,
+): TodaysThree {
   const out: TodaysThree = {
     important: [],
     short: [],
@@ -190,7 +201,7 @@ export function todaysThree(three: MyDayAnswer['three'], tasks: TodayTask[]): To
     const rows = Array.isArray(three?.[g]) ? (three?.[g] ?? []) : [];
     // the database's own order and its limit; a row without an id, or one already drawn in an earlier group, is dropped
     for (const row of rows) {
-      if (!row || typeof row.id !== 'string' || picked.has(row.id) || out[g].length >= THREE_EACH) continue;
+      if (!row || typeof row.id !== 'string' || picked.has(row.id) || out[g].length >= each) continue;
       picked.add(row.id);
       out[g].push(row);
     }
@@ -220,7 +231,7 @@ export function readStreak(raw: unknown): Streak | null {
   const r = raw as Record<string, unknown>;
   if (typeof r.days !== 'number' || !Number.isFinite(r.days) || r.days < 0) return null;
   const done = typeof r.today_done === 'number' && r.today_done > 0 ? Math.floor(r.today_done) : 0;
-  const target = typeof r.target === 'number' && r.target > 0 ? Math.floor(r.target) : THREE_EACH;
+  const target = typeof r.target === 'number' && r.target > 0 ? Math.floor(r.target) : 3;
   return { days: Math.floor(r.days), today_done: done, target };
 }
 
@@ -376,10 +387,10 @@ export function wrapRecover(before: WrapItem[], after: WrapItem[]) {
 /**
  * "The rest of today", grouped by kind (Landing 53, the boards of the design session). A task's kind is its own type
  * from the Settings list; a task with no type sits under Other. A follow-up — a reminder about a record — sits with the
- * Follow-up tasks; a plain reminder has its own group, first. The kinds the boards draw come first, in their order; any
- * other type from Settings follows by name; Other is last. A kind with nothing has no group.
+ * Follow-up tasks; a plain reminder has its own group, first. The kinds stand in the order of the list in Settings
+ * (Landing 84: `kinds` of `api.my_day`); one the list does not name follows by name; Other is last. A kind with nothing
+ * has no group.
  */
-export const KIND_ORDER = ['meeting', 'call', 'follow_up', 'request', 'report', 'document', 'site_visit'] as const;
 /** The kind a follow-up reminder is listed under, and the one a task with no type is listed under. */
 export const FOLLOW_UP_KIND = 'follow_up';
 export const OTHER_KIND = 'other';
@@ -393,7 +404,11 @@ export type KindGroup<R> = {
   rows: TodayTask[];
 };
 
-export function restByKind<R extends { about: unknown }>(tasks: TodayTask[], reminders: R[]): KindGroup<R>[] {
+export function restByKind<R extends { about: unknown }>(
+  tasks: TodayTask[],
+  reminders: R[],
+  order: readonly string[] = [],
+): KindGroup<R>[] {
   const groups = new Map<string, KindGroup<R>>();
   const of = (key: string, en: string | null = null, ar: string | null = null) => {
     let g = groups.get(key);
@@ -410,9 +425,9 @@ export function restByKind<R extends { about: unknown }>(tasks: TodayTask[], rem
   }
   const rank = (g: KindGroup<R>) => {
     if (g.key === 'reminders') return -1;
-    if (g.key === OTHER_KIND) return 999;
-    const at = (KIND_ORDER as readonly string[]).indexOf(g.key);
-    return at < 0 ? 100 : at;
+    if (g.key === OTHER_KIND) return Infinity;
+    const at = order.indexOf(g.key);
+    return at < 0 ? order.length : at;
   };
   return [...groups.values()].sort(
     (a, b) => rank(a) - rank(b) || (a.name_en ?? a.key).localeCompare(b.name_en ?? b.key),

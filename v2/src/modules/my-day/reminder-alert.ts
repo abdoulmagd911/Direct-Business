@@ -1,4 +1,5 @@
 import { DEFAULT_WEEKEND_NUMBERS, type WeekStartDay, type Weekend } from '@/core/settings/week';
+import { START_RULES, type QuickTimes } from '@/core/settings/rules';
 import { inOneHour, instantOf, whenFor, type When, type WhenKey } from './when';
 
 /** One row of api.reminders_due: a reminder whose time has come and whose alert is still open. */
@@ -13,7 +14,7 @@ export type DueAnswer = { due: DueReminder[]; next_at: string | null };
 
 /**
  * The answers Snooze offers (V643 (2)): In 1 hour always, then the When chips — Later today (when enough of the day is
- * left), Tomorrow 09:00 and Next week.
+ * left), Tomorrow in the morning and Next week.
  */
 export const SNOOZE_KEYS = ['one_hour', 'later_today', 'tomorrow', 'next_week'] as const;
 export type SnoozeKey = (typeof SNOOZE_KEYS)[number];
@@ -22,10 +23,11 @@ export function snoozeChoices(
   now: Date,
   weekStart: WeekStartDay = 0,
   weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  times: QuickTimes = START_RULES.times,
 ): { key: SnoozeKey; when: When }[] {
   return SNOOZE_KEYS.flatMap((key) => {
     const when =
-      key === 'one_hour' ? inOneHour(now) : whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend);
+      key === 'one_hour' ? inOneHour(now) : whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend, times);
     return when ? [{ key, when }] : [];
   });
 }

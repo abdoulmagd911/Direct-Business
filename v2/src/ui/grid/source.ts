@@ -1,9 +1,11 @@
 /**
  * The report a paste of past work comes from (V506): one of the department's four reports, and which one — its month,
  * or its quarter for the Commercial quarterly. It stands as the evidence of every row pasted from it, and an undated
- * row takes the report's last day (V504). Past work starts on 1 January 2024 (V506). Calendar arithmetic only, in
+ * row takes the report's last day (V504). Past work starts with the first year set in Settings (V506, V744). Calendar arithmetic only, in
  * whole days — nothing here reads the computer's clock or time zone (PRF-139); the grid passes Riyadh's today (D20).
  */
+import { START_RULES } from '@/core/settings/rules';
+
 export const SOURCE_REPORTS = ['bd_monthly', 'partnerships', 'commercial_quarterly', 'improvements'] as const;
 export type SourceReportKind = (typeof SOURCE_REPORTS)[number];
 
@@ -14,9 +16,6 @@ export const SOURCE_PERIOD: Readonly<Record<SourceReportKind, 'month' | 'quarter
   commercial_quarterly: 'quarter',
   improvements: 'month',
 };
-
-/** The first day past work may carry (V506). */
-export const PAST_WORK_FROM = '2024-01-01';
 
 /** A report: its kind, and its period — `YYYY-MM` for a month, `YYYY-Qn` for a quarter. */
 export interface SourceReport {
@@ -40,15 +39,18 @@ export function periodLastDay(period: string): string | null {
 }
 
 /**
- * The periods a report of this kind may be, oldest first: from the one holding 1 January 2024 to the last one that
+ * The periods a report of this kind may be, oldest first: from the first year set in Settings to the last one that
  * has ended by today (a report is issued once its period is over).
  */
-export function periodsFor(kind: SourceReportKind, today: string): string[] {
+export function periodsFor(
+  kind: SourceReportKind,
+  today: string,
+  firstYear: number = START_RULES.first_year,
+): string[] {
   const out: string[] = [];
   const quarterly = SOURCE_PERIOD[kind] === 'quarter';
-  const [fromYear] = PAST_WORK_FROM.split('-').map(Number);
   const [toYear] = today.split('-').map(Number);
-  for (let y = fromYear!; y <= toYear!; y++)
+  for (let y = firstYear; y <= toYear!; y++)
     for (let n = 1; n <= (quarterly ? 4 : 12); n++) {
       const period = quarterly ? `${y}-Q${n}` : `${y}-${String(n).padStart(2, '0')}`;
       if (periodLastDay(period)! <= today) out.push(period);
@@ -70,6 +72,14 @@ export function reportIsNewer(a: SourceReport, b: SourceReport): boolean {
 }
 
 /** A source the screen may send: a known kind, and a period of its length that has ended by today. */
-export function isSourceReport(source: SourceReport | null | undefined, today: string): source is SourceReport {
-  return !!source && SOURCE_REPORTS.includes(source.kind) && periodsFor(source.kind, today).includes(source.period);
+export function isSourceReport(
+  source: SourceReport | null | undefined,
+  today: string,
+  firstYear: number = START_RULES.first_year,
+): source is SourceReport {
+  return (
+    !!source &&
+    SOURCE_REPORTS.includes(source.kind) &&
+    periodsFor(source.kind, today, firstYear).includes(source.period)
+  );
 }

@@ -5,7 +5,8 @@
  * Sabotage: tests/sabotage/today-boxes.mjs.
  */
 import { describe, expect, it } from 'vitest';
-import { URGENT_WITHIN_DAYS, todayBox, todayBoxes } from '../../../src/modules/my-day/logic';
+import { START_RULES } from '../../../src/core/settings/rules';
+import { todayBox, todayBoxes } from '../../../src/modules/my-day/logic';
 import type { TodayTask } from '../../../src/modules/my-day/types';
 
 const task = (n: string, due_on: string, starred: boolean, extra: Partial<TodayTask> = {}): TodayTask =>
@@ -25,7 +26,7 @@ const day = '2026-11-01';
 
 describe('the Today list sorts my tasks by star and due day', () => {
   it('names 2 days as urgent', () => {
-    expect(URGENT_WITHIN_DAYS).toBe(2);
+    expect(START_RULES.urgent_days).toBe(2);
   });
 
   it('puts a starred task due within 2 days or overdue in Do now, and a starred one due later or undated in Plan it', () => {

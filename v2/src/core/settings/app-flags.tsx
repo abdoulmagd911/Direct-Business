@@ -6,6 +6,7 @@
 // the page is refreshed, the layout answers again, and the screens follow at once, with no reload.
 import { createContext, use, useMemo, type ReactNode } from 'react';
 import { START_LOOK, type Look } from '@/core/prefs/look';
+import { START_RULES, type Rules } from './rules';
 import {
   DEFAULT_REVIEW_DAY,
   DEFAULT_WEEKEND,
@@ -25,6 +26,7 @@ const Flags = createContext<{
   reviewDay: WeekDay;
   look: Look;
   accent: string;
+  rules: Rules;
 }>({
   arabicEnabled: false,
   weekStartsOn: DEFAULT_WEEK_START,
@@ -32,6 +34,7 @@ const Flags = createContext<{
   reviewDay: DEFAULT_REVIEW_DAY,
   look: START_LOOK,
   accent: START_LOOK.default_accent,
+  rules: START_RULES,
 });
 
 export function AppFlagsProvider({
@@ -41,6 +44,7 @@ export function AppFlagsProvider({
   reviewDay = DEFAULT_REVIEW_DAY,
   look = START_LOOK,
   accent = look.default_accent,
+  rules = START_RULES,
   children,
 }: {
   arabicEnabled: boolean;
@@ -50,9 +54,11 @@ export function AppFlagsProvider({
   look?: Look;
   /** The accent the person wears. */
   accent?: string;
+  /** The values the screens count with (Landing 84). */
+  rules?: Rules;
   children: ReactNode;
 }) {
-  return <Flags value={{ arabicEnabled, weekStartsOn, weekendDays, reviewDay, look, accent }}>{children}</Flags>;
+  return <Flags value={{ arabicEnabled, weekStartsOn, weekendDays, reviewDay, look, accent, rules }}>{children}</Flags>;
 }
 
 /** Whether Arabic is on (Settings → App → Arabic): the language choice is offered only then. Off outside the app. */
@@ -88,4 +94,9 @@ export function useLook(): Look {
 /** The accent the person wears now: the small drawings of the modes are drawn in it. */
 export function useWornAccent(): string {
   return use(Flags).accent;
+}
+
+/** The values the screens count with, as Settings holds them (Landing 84): what each starts at outside the app. */
+export function useRules(): Rules {
+  return use(Flags).rules;
 }

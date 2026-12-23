@@ -21,6 +21,7 @@ import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { clearRestView, readRestView, writeRestView } from '@/core/prefs/rest-view';
 import { clip, formatDate } from '@/core/i18n/format';
+import { useRules } from '@/core/settings/app-flags';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
@@ -87,6 +88,7 @@ export function TodayBlock({
   tasks,
   day,
   statuses,
+  kindOrder,
   carried = 0,
   pending = [],
   due,
@@ -100,6 +102,8 @@ export function TodayBlock({
   tasks: TodayTask[];
   day: string;
   statuses: TaskStatus[];
+  /** The kinds in the order of the list in Settings (`api.my_day`). */
+  kindOrder?: readonly string[];
   /** What yesterday's wrap-up carried to today and is still open. */
   carried?: number;
   /** My reminders the job has not sent yet (`api.my_day`). */
@@ -110,7 +114,7 @@ export function TodayBlock({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
-  const boxes = todayBoxes(tasks, day);
+  const boxes = todayBoxes(tasks, day, useRules().urgent_days);
   const rem = todayReminders(pending, due?.due ?? [], day);
   // reminders first (a due note is not a task: no star, no box — WRK-161), then V661's four boxes, then the tasks I only help on
   type Group = { key: TaskGroup; rows: TodayTask[]; reminders: TodayReminder[] };
@@ -156,7 +160,7 @@ export function TodayBlock({
   };
   const byKind = mode === 'kind';
   const switchName = useId();
-  const kinds = restByKind(tasks, [...rem.overdue, ...rem.today]);
+  const kinds = restByKind(tasks, [...rem.overdue, ...rem.today], kindOrder);
   const everything = all.reduce((n, x) => n + x.rows.length + x.reminders.length, 0);
   const kindCut = kinds.some((k) => k.rows.length + k.reminders.length > BLOCK_ROWS);
   const kindName = (k: (typeof kinds)[number]) =>

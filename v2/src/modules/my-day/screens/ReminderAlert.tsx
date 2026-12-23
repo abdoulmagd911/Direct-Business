@@ -11,7 +11,7 @@ import { errorKey } from '@/core/db/words';
 import { clip } from '@/core/i18n/format';
 import { hiddenKey, isHidden, readHidden, writeHidden, type Hidden } from '@/core/prefs/hidden-reminders';
 import { rpc } from '@/core/db/rpc';
-import { useWeekStart, useWeekend } from '@/core/settings/app-flags';
+import { useRules, useWeekStart, useWeekend } from '@/core/settings/app-flags';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { Button } from '@/ui/Button';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
@@ -47,6 +47,7 @@ export function ReminderAlert() {
   const me = useMe();
   const weekStart = useWeekStart();
   const weekend = useWeekend();
+  const { times } = useRules();
   const words = useWords();
   const [due, setDue] = useState<DueReminder[]>([]);
   const [nextAt, setNextAt] = useState<string | null>(null);
@@ -150,7 +151,7 @@ export function ReminderAlert() {
     );
     setBusy(false);
   };
-  const choices = snoozeChoices(new Date(), weekStart, weekend);
+  const choices = snoozeChoices(new Date(), weekStart, weekend, times);
 
   return (
     <div

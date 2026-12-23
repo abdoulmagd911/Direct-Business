@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { command } from '@/core/commands/command';
 import { withRefusal } from '@/core/commands/refusal';
 import { formatDate } from '@/core/i18n/format';
-import { useWeekend } from '@/core/settings/app-flags';
+import { useRules, useWeekend } from '@/core/settings/app-flags';
 import type { Weekend } from '@/core/settings/week';
 import { nameOf, tradeName, type ListEntry } from '@/modules/partners/types';
 import { today, useWords } from '@/modules/partners/screens/record/words';
@@ -20,6 +20,7 @@ import { Select } from '@/ui/Select';
 import { rpc } from '@/core/db/rpc';
 import { liveKinds, noteText, noteTitle, TURN_READY } from '../logic';
 import type { MyNote, TurnKind } from '../types';
+import type { QuickTimes } from '@/core/settings/rules';
 import { tomorrow } from '../when';
 import { PartnerPicker } from './PartnerPicker';
 import { TaskPicker, type TaskRef } from './TaskPicker';
@@ -217,10 +218,10 @@ export function LogFromNoteDialog({
 }
 
 /**
- * The reminder's first answer: the next working day at nine, Riyadh time — Tomorrow as the When chips, Snooze and Wrap up
+ * The reminder's first answer: the next working day in the morning, Riyadh time — Tomorrow as the When chips, Snooze and Wrap up
  * mean it (over the weekend the workspace set). It was the calendar's next day, so on a Thursday it fell on the weekend.
  */
-const tomorrowAtNine = (weekend: Weekend) => tomorrow(new Date(), weekend);
+const tomorrowMorning = (weekend: Weekend, times: QuickTimes) => tomorrow(new Date(), weekend, times);
 
 /** A reminder from a note (V455: the five-minute job sends it once at its time, Riyadh's clock). */
 export function ReminderDialog({
@@ -236,7 +237,8 @@ export function ReminderDialog({
   const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
   const weekend = useWeekend();
-  const fresh = () => ({ ...tomorrowAtNine(weekend), text: noteTitle(note) });
+  const { times } = useRules();
+  const fresh = () => ({ ...tomorrowMorning(weekend, times), text: noteTitle(note) });
   const [f, setF] = useState(fresh);
   // the form is prefilled from the note as it stands when the dialog opens, not as it stood when the page mounted
   // (the dialog stays mounted while the note is edited — the same mount-time prefill as F059).

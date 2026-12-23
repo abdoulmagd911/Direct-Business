@@ -2,20 +2,11 @@
 import { useId } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatDate } from '@/core/i18n/format';
-import { useWeekStart, useWeekend } from '@/core/settings/app-flags';
+import { useRules, useWeekStart, useWeekend } from '@/core/settings/app-flags';
 import { cn } from '@/ui/cn';
 import { DatePicker } from '@/ui/DatePicker';
 import { TimeInput } from '@/ui/Input';
-import {
-  hasPassed,
-  laterToday,
-  TIME_CHIPS,
-  tomorrowDayName,
-  WHEN_KEYS,
-  whenFor,
-  type When,
-  type WhenKey,
-} from '../when';
+import { hasPassed, laterToday, tomorrowDayName, WHEN_KEYS, whenFor, type When, type WhenKey } from '../when';
 
 /** The When chips' look, shared with the task form's Due chips (V286). */
 export const whenChip = (on: boolean) =>
@@ -39,7 +30,7 @@ export function whenLine(w: When, locale: 'en' | 'ar'): string {
 
 /**
  * When (productivity stage 2): Later today · Tomorrow · Next week · Pick a day, and always one line saying the result.
- * Pick a day opens a Day field, a Time field and five time chips. Later today is not drawn when too little of the day is
+ * Pick a day opens a Day field, a Time field and the time chips set in Settings. Later today is not drawn when too little of the day is
  * left.
  */
 export function WhenPicker({
@@ -58,9 +49,10 @@ export function WhenPicker({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const dayId = useId();
-  const keys = WHEN_KEYS.filter((k) => k !== 'later_today' || laterToday(now));
+  const { times } = useRules();
+  const keys = WHEN_KEYS.filter((k) => k !== 'later_today' || laterToday(now, times));
   const weekend = useWeekend();
-  const chosen = whenFor(value, now, pick, useWeekStart(), weekend);
+  const chosen = whenFor(value, now, pick, useWeekStart(), weekend, times);
   return (
     <div className="flex flex-col gap-2" data-when>
       <span className="text-sm font-medium">{t('pages.myDay.quick.when')}</span>
@@ -100,7 +92,7 @@ export function WhenPicker({
             </label>
           </div>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('pages.myDay.quick.time')}>
-            {TIME_CHIPS.map((c) => (
+            {times.chips.map((c) => (
               <button
                 key={c}
                 type="button"

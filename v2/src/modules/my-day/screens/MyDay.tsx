@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
+import { useRules } from '@/core/settings/app-flags';
 import { clip, formatDate } from '@/core/i18n/format';
 import { nameOf as personName, type OrgPerson } from '@/modules/org/types';
 import { useWords } from '@/modules/partners/screens/record/words';
@@ -104,10 +105,11 @@ export function MyDay({ data }: { data: MyDayData }) {
   // my starred tasks, from the Today list (Phase 5): the star already carries undated tasks there. Mine only — a task I
   // only help on carries its owner's star, which is not mine to set or to chase (it stays in Today's Helping group)
   const starred = (answer.tasks ?? []).filter((task) => task.starred && task.role === 'owner');
-  // Today's three (Landing 34): 3 important + 3 short + 3 maintenance of my own tasks sit at the top; the Today block
+  // Today's three (Landing 34): important, short and maintenance, out of my own tasks, sit at the top; the Today block
   // below keeps the rest of mine, grouped as before, and the tasks I only help on
   // Landing 34b: the database picks the three from all my own open tasks; what it did not pick stays below, once
-  const three = todaysThree(answer.three, answer.tasks ?? []);
+  const { three_each } = useRules();
+  const three = todaysThree(answer.three, answer.tasks ?? [], three_each);
   const belowThree = three.rest;
   const authorOf = (id: string) => {
     const p = people.get(id);
@@ -177,6 +179,7 @@ export function MyDay({ data }: { data: MyDayData }) {
           tasks={belowThree}
           day={answer.day}
           statuses={data.statuses}
+          kindOrder={answer.kinds}
           carried={answer.carried_over?.length ?? 0}
           pending={answer.reminders}
           due={data.due}

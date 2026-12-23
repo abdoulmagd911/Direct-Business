@@ -36,6 +36,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {/* whether Arabic is on, for the language choice (the profile menu, Settings → App) — Landing 34 */}
       {/* and the first day of the week, for the calendars and the weekly review's door — Landing 71 */}
       {/* and the weekend, the review day and how long a locked e-mail waits — Landing 83 */}
+      {/* and the values the screens count with: the time chips, the snooze, the first year — Landing 84 */}
       {/* and the look: the modes and accents offered, and the accent this person wears — Landing 80 */}
       <AppFlagsProvider
         arabicEnabled={app.arabic_enabled}
@@ -44,6 +45,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         reviewDay={app.review_day}
         look={app.look ?? START_LOOK}
         accent={accent}
+        rules={app.rules}
       >
         <PrefsSync {...prefs} accent={accent} />
         <LockMinutesProvider minutes={app.lock_minutes}>

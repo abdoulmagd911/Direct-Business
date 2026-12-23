@@ -6,14 +6,21 @@ import { Checkbox } from '@/ui/Checkbox';
 import { DatePicker } from '@/ui/DatePicker';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
-import { Input, Textarea } from '@/ui/Input';
+import { Input, Textarea, TimeInput } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import type { SettingSchema } from '../schema';
-import { DAY_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
+import { DAY_PATTERN, TIME_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
 
 /** The settings whose boxes say how low and how high they go, read from the setting's own floor and ceiling. */
-const RANGED = ['auth.sign_in_lock'];
+const RANGED = [
+  'auth.sign_in_lock',
+  'work.quick_times',
+  'notify.snooze',
+  'perf.repeat_rule',
+  'perf.years_back',
+  'finance.ageing_days',
+];
 
 /** A key in plain words (see keyWord). */
 export function useKeyWords() {
@@ -136,6 +143,47 @@ export function SchemaEditor({
       </ul>
     );
   }
+  // a list of times of day (the time chips, Landing 84): each in its own box, added and removed by clicks
+  if (schema.type === 'array' && schema.items?.pattern === TIME_PATTERN) {
+    const list = Array.isArray(value) ? (value as string[]) : [];
+    const full = schema.maxItems !== undefined && list.length >= schema.maxItems;
+    return (
+      <div className="flex flex-col gap-3" role="group" aria-label={label} data-setting-times={settingKey}>
+        <ul className="flex flex-wrap gap-3">
+          {list.map((at, i) => (
+            <li key={i} className="flex items-center gap-1">
+              <TimeInput
+                value={at}
+                onChange={(v) => onChange(list.map((x, j) => (j === i ? v : x)))}
+                aria-label={`${label} ${i + 1}`}
+                className="w-28"
+              />
+              <IconButton
+                size="sm"
+                className="max-sm:size-11"
+                label={`${t('common.remove')} ${at || i + 1}`}
+                icon={<Trash2 aria-hidden="true" />}
+                disabled={list.length <= (schema.minItems ?? 0)}
+                onClick={() => onChange(list.filter((_, j) => j !== i))}
+              />
+            </li>
+          ))}
+        </ul>
+        <div>
+          <Button
+            size="sm"
+            className="max-sm:h-11"
+            disabled={full}
+            onClick={() => onChange([...list, ''])}
+            data-setting-time-add
+          >
+            <Plus aria-hidden="true" />
+            {t('settings.setting.timeAdd')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
   // a list of rows, each with the same boxes (the appraisal's starting sections and grade bands, Landing 62d): a row
   // is added, removed and moved by clicks; each box is drawn by its own schema
   if (schema.type === 'array' && schema.items?.type === 'object' && schema.items.properties) {
@@ -237,7 +285,7 @@ export function SchemaEditor({
           <Field
             key={k}
             label={
-              RANGED.includes(settingKey)
+              RANGED.includes(settingKey) && s.minimum !== undefined
                 ? t('settings.setting.range', { label: keyWords(k), min: s.minimum ?? '', max: s.maximum ?? '' })
                 : keyWords(k)
             }
@@ -258,6 +306,16 @@ export function SchemaEditor({
       </div>
     );
   }
+  if (schema.type === 'string' && schema.pattern === TIME_PATTERN)
+    return (
+      <TimeInput
+        id={id}
+        value={typeof value === 'string' ? value : ''}
+        onChange={onChange}
+        aria-label={label}
+        className="max-w-40"
+      />
+    );
   // a day (the day the app went live) is chosen in the date box, never typed as 2026-10-27
   if (schema.type === 'string' && schema.pattern === DAY_PATTERN)
     return (

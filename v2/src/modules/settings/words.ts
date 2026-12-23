@@ -50,6 +50,8 @@ export const valueWordKeys = (settingKey: string, v: string): string[] => [
 export const LIST_VALUES: Record<string, string> = {
   'finance.revenue_definition.services': 'service',
   'finance.revenue_definition.client_types': 'side_type',
+  // Landing 84: the priorities whose done tasks are asked to be logged
+  'work.achievement_nudge.priorities': 'priority',
 };
 
 /** The entries of the lists named in LIST_VALUES, by the field's path. */
