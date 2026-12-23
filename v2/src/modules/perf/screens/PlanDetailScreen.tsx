@@ -24,6 +24,7 @@ import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { useMediaQuery } from '@/ui/useMediaQuery';
 import type { PlanKpis as PlanKpisRead } from '../kpis';
+import { kpiFigure } from '../pace';
 import type { Category, PlanRow, TargetRow } from '../types';
 import { PlanKpis } from './PlanKpis';
 
@@ -115,6 +116,9 @@ export function PlanDetailScreen({
   const name = (x: { name_en: string; name_ar: string | null }) =>
     locale === 'ar' ? (x.name_ar ?? x.name_en) : x.name_en;
   const catName = (c: Category) => name(c);
+  const isTyped = (c: Category) => c.kpi_source === 'typed';
+  const typedFigure = (c: Category, v: number | null | undefined) =>
+    kpiFigure(v ?? null, { measure: 'typed', unit: c.kpi_unit }, locale);
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const dept = departments.find((d) => d.id === plan.department_id);
   const monthOptions = useMemo(() => monthOptionsOf(plan.year, locale), [plan.year, locale]);
@@ -127,11 +131,14 @@ export function PlanDetailScreen({
   const [targetCount, setTargetCount] = useState('');
   const [targetValue, setTargetValue] = useState('');
   const chosenTargetCategory = categories.find((c) => c.id === targetCat);
+  // a typed KPI's month has one target, its value; a counted one's has a count, and a deal value where it carries one
+  const typedTarget = !!chosenTargetCategory && isTyped(chosenTargetCategory);
+  const targetTakesValue = typedTarget || !!chosenTargetCategory?.has_deal_value;
   const targetOk =
     targetCat !== '' &&
     targetMonth !== '' &&
-    /^\d+$/.test(targetCount) &&
-    (!chosenTargetCategory?.has_deal_value || targetValue === '' || /^\d+(\.\d{1,2})?$/.test(targetValue));
+    (typedTarget || /^\d+$/.test(targetCount)) &&
+    (!targetTakesValue || (targetValue === '' && !typedTarget) || /^\d+(\.\d{1,2})?$/.test(targetValue));
   const startTargetAdd = () => {
     setEditingTarget(null);
     setTargetCat('');
@@ -155,13 +162,14 @@ export function PlanDetailScreen({
     if (editingTarget === null) {
       values.category = targetCat;
       values.month = targetMonth;
-      values.target_count = Number(targetCount);
-      values.target_value = chosenTargetCategory?.has_deal_value && targetValue !== '' ? targetValue : null;
+      if (!typedTarget) values.target_count = Number(targetCount);
+      values.target_value = targetTakesValue && targetValue !== '' ? targetValue : null;
     } else {
       if (targetCat !== editingTarget.category_id) values.category = targetCat;
       if (targetMonth !== editingTarget.month) values.month = targetMonth;
-      if (Number(targetCount) !== editingTarget.target_count) values.target_count = Number(targetCount);
-      if (chosenTargetCategory?.has_deal_value) {
+      const count = typedTarget ? 0 : Number(targetCount);
+      if (count !== editingTarget.target_count) values.target_count = count;
+      if (targetTakesValue) {
         const v = targetValue === '' ? null : Number(targetValue);
         if (v !== editingTarget.target_value) values.target_value = targetValue === '' ? null : targetValue;
       } else if (editingTarget.target_value !== null) {
@@ -546,10 +554,19 @@ export function PlanDetailScreen({
                       {/* the count expected, then what was achieved — its number said with it (the line read
                           "Count: 3 · Achieved" with no number on a phone) */}
                       <span className="text-sm text-muted">
-                        {t('settings.targets.targetCount')}: {formatNumber(row.target_count, locale)} ·{' '}
-                        {t('settings.targets.achievedCount', { count: formatNumber(row.achieved_count, locale) })}
+                        {cat && isTyped(cat) ? (
+                          <>
+                            {t('settings.targets.targetTyped')}: {typedFigure(cat, row.target_value)} ·{' '}
+                            {t('pages.kpiPace.actual')}: {typedFigure(cat, row.typed_value)}
+                          </>
+                        ) : (
+                          <>
+                            {t('settings.targets.targetCount')}: {formatNumber(row.target_count, locale)} ·{' '}
+                            {t('settings.targets.achievedCount', { count: formatNumber(row.achieved_count, locale) })}
+                          </>
+                        )}
                       </span>
-                      {cat?.has_deal_value ? (
+                      {cat?.has_deal_value && !isTyped(cat) ? (
                         <span className="text-sm text-muted">
                           {t('settings.targets.targetValue')}:{' '}
                           {row.target_value === null ? '—' : formatMoney(row.target_value, locale, 2)} ·{' '}
@@ -620,13 +637,25 @@ export function PlanDetailScreen({
                     >
                       <td className="px-3 py-2.5 align-top">{monthLabel(row.month, locale)}</td>
                       <td className="px-3 py-2.5 align-top">{cat ? catName(cat) : row.category_code}</td>
-                      <td className="px-3 py-2.5 align-top font-data">{formatNumber(row.target_count, locale)}</td>
-                      <td className="px-3 py-2.5 align-top font-data">{formatNumber(row.achieved_count, locale)}</td>
                       <td className="px-3 py-2.5 align-top font-data">
-                        {row.target_value === null ? '—' : formatMoney(row.target_value, locale, 2)}
+                        {cat && isTyped(cat) ? '—' : formatNumber(row.target_count, locale)}
                       </td>
                       <td className="px-3 py-2.5 align-top font-data">
-                        {cat?.has_deal_value ? formatMoney(row.achieved_value, locale, 2) : '—'}
+                        {cat && isTyped(cat) ? '—' : formatNumber(row.achieved_count, locale)}
+                      </td>
+                      <td className="px-3 py-2.5 align-top font-data">
+                        {cat && isTyped(cat)
+                          ? typedFigure(cat, row.target_value)
+                          : row.target_value === null
+                            ? '—'
+                            : formatMoney(row.target_value, locale, 2)}
+                      </td>
+                      <td className="px-3 py-2.5 align-top font-data">
+                        {cat && isTyped(cat)
+                          ? typedFigure(cat, row.typed_value)
+                          : cat?.has_deal_value
+                            ? formatMoney(row.achieved_value, locale, 2)
+                            : '—'}
                       </td>
                       <td className="px-3 py-2.5 align-top text-end">
                         <Button
@@ -848,7 +877,7 @@ export function PlanDetailScreen({
         open={targetOpen}
         onOpenChange={setTargetOpen}
         title={editingTarget === null ? t('settings.targets.addTarget') : t('settings.targets.editTarget')}
-        dirty={targetCat !== '' || targetCount !== ''}
+        dirty={targetCat !== '' || targetCount !== '' || targetValue !== ''}
         closeLabel={t('common.cancel')}
         footer={
           <>
@@ -884,21 +913,23 @@ export function PlanDetailScreen({
               />
             )}
           </Field>
-          <Field label={t('pages.achievements.fields.count')}>
-            {(p) => (
-              <Input
-                {...p}
-                type="number"
-                min={0}
-                step={1}
-                inputMode="numeric"
-                value={targetCount}
-                onChange={(e) => setTargetCount(e.target.value)}
-              />
-            )}
-          </Field>
-          {chosenTargetCategory?.has_deal_value ? (
-            <Field label={t('settings.targets.targetValue')}>
+          {!typedTarget ? (
+            <Field label={t('pages.achievements.fields.count')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={targetCount}
+                  onChange={(e) => setTargetCount(e.target.value)}
+                />
+              )}
+            </Field>
+          ) : null}
+          {targetTakesValue ? (
+            <Field label={t(typedTarget ? 'settings.targets.targetTyped' : 'settings.targets.targetValue')}>
               {(p) => (
                 <Input
                   {...p}

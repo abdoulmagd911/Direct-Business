@@ -2,7 +2,7 @@
 import { ChevronDown, Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { formatNumber } from '@/core/i18n/format';
-import { barFill, STATUS_TONE } from '@/modules/perf/pace';
+import { barFill, kpiFigure, STATUS_TONE } from '@/modules/perf/pace';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
 import { IconButton } from '@/ui/IconButton';
@@ -343,6 +343,8 @@ function Bar({ status, pace, label }: { status: KpiRow['status']; pace: number |
 
 function Kpis({ rows, names }: { rows: KpiRow[]; names: Record<string, string> }) {
   const { t, locale } = useReportWords();
+  const shown = (r: KpiRow, v: number | null) =>
+    r.measure === 'typed' ? kpiFigure(v, r, locale) : formatNumber(Number(v), locale);
   return (
     <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
       {rows.map((r) => {
@@ -357,9 +359,7 @@ function Kpis({ rows, names }: { rows: KpiRow[]; names: Record<string, string> }
               </span>
             </span>
             <Bar status={r.status} pace={r.pace} label={name} />
-            <span className="text-xs text-muted">
-              {t('xOfY', { x: formatNumber(Number(r.actual), locale), y: formatNumber(Number(r.target), locale) })}
-            </span>
+            <span className="text-xs text-muted">{t('xOfY', { x: shown(r, r.actual), y: shown(r, r.target) })}</span>
           </li>
         );
       })}

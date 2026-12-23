@@ -65,13 +65,19 @@ export function sectionName(
 
 /** What a KPI or an indicator is measured in: a value in SAR says so beside its name. */
 export function measureName(
-  r: { name_en: string | null; name_ar: string | null; source?: IndicatorSource; measure?: KpiRow['measure'] },
+  r: {
+    name_en: string | null;
+    name_ar: string | null;
+    source?: IndicatorSource;
+    measure?: KpiRow['measure'];
+    unit?: KpiRow['unit'];
+  },
   locale: string,
   t: Speak,
 ): string {
   const own = pickName(locale, r);
   if (r.source && ['revenue', 'cost', 'profit', 'bookings'].includes(r.source)) return own || t(`sources.${r.source}`);
-  return r.measure === 'value' || r.source === 'kpi_value' ? t('inSar', { name: own }) : own;
+  return r.measure === 'value' || r.source === 'kpi_value' || r.unit === 'sar' ? t('inSar', { name: own }) : own;
 }
 
 export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id: string | null) => string): Outline {
@@ -118,8 +124,8 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
                   rows: s.data.rows.map((k) => [
                     w(measureName(k, locale, t)),
                     w(person(k.person_id)),
-                    n(k.target),
-                    n(k.actual),
+                    n(k.target, k.unit === 'percent' ? '%' : ''),
+                    n(k.actual, k.unit === 'percent' ? '%' : ''),
                     pct(k.pace),
                   ]),
                 },

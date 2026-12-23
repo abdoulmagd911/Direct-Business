@@ -746,7 +746,8 @@
           "side_required": "Choose who signed",
           "repeat_invalid": "That earlier one does not match",
           "task_not_yours": "Only the task's own people can log an achievement from it",
-          "number_fixed": "The number never changes"
+          "number_fixed": "The number never changes",
+          "category_typed": "This KPI is typed each month"
         },
         "common": {
           "reason_required": "Say why"
@@ -1416,7 +1417,42 @@
       "setTargets": "Set targets",
       "emptyDraft": "No KPI is counted for this month: its targets are in a draft plan ({count})",
       "draftHidden": "Not counted yet, in a draft plan: {count}",
-      "activatePlans": "Activate the plan"
+      "activatePlans": "Activate the plan",
+      "inSar": "{name} (SAR)",
+      "typedMonths": "{measured} of {months} months typed",
+      "result": {
+        "entity": "KPI result",
+        "type": "Type the result",
+        "typeOf": "Type the result of {name}",
+        "correct": "Correct the result",
+        "correctOf": "Correct the result of {name}",
+        "title": "{name}: result for {month}",
+        "value": {
+          "number": "Result",
+          "sar": "Result, SAR",
+          "percent": "Result, %"
+        },
+        "asOf": "As of",
+        "asOfDay": "As of {day}",
+        "makeFinal": "This figure is final",
+        "final": "Final",
+        "provisional": "Provisional",
+        "note": "Note",
+        "better": {
+          "higher": "Higher is better",
+          "lower": "Lower is better"
+        },
+        "issued": "This month is in an issued report. The report keeps the figure it was issued with.",
+        "problem": {
+          "value": "Type a number",
+          "asOf": "Choose a day from the start of the month to today",
+          "reason": "A reason is needed"
+        },
+        "saved": "Result of {name} saved",
+        "removed": "Result of {name} removed",
+        "removeTitle": "Remove the result of {name}?",
+        "removeBody": "{month} will show as not measured."
+      }
     },
     "appraisal": {
       "cycle": "Cycle",
@@ -3717,7 +3753,8 @@
         "withResponsibles": "Copy who is Responsible too",
         "name": "Plan name, if not the usual one"
       },
-      "kpiCount": "{count, plural, =0 {No KPI} one {# KPI} other {# KPIs}}"
+      "kpiCount": "{count, plural, =0 {No KPI} one {# KPI} other {# KPIs}}",
+      "targetTyped": "Target"
     },
     "fields": {
       "width": "Digits",
@@ -3836,7 +3873,7 @@
     },
     "kpis": {
       "title": "KPIs for {year}, by quarter",
-      "help": "Each KPI is a category with a target. A quarter and the year are the sum of their months.",
+      "help": "Each KPI is a category with a target. Its result is counted from achievements, or typed each month.",
       "add": "Add a KPI",
       "addNone": "Every category in use is already a KPI. Add a category below to add another.",
       "none": "No KPI yet. Add one from a category.",
@@ -3880,7 +3917,40 @@
         "hidden": "{name} hidden",
         "shown": "{name} shown",
         "removed": "{name} removed from the KPIs"
-      }
+      },
+      "how": {
+        "label": "How it is measured",
+        "source": {
+          "counted": "Counted from achievements",
+          "typed": "Typed each month"
+        },
+        "fixed": {
+          "achievements": "It stays counted: achievements are logged under it.",
+          "results": "It stays typed: results are typed for it.",
+          "app": "It stays counted: signed tenders are logged under it."
+        },
+        "unitLabel": "Unit",
+        "unit": {
+          "number": "Number",
+          "sar": "SAR",
+          "percent": "Percentage"
+        },
+        "directionLabel": "Better when",
+        "direction": {
+          "higher": "Higher is better",
+          "lower": "Lower is better"
+        },
+        "combineLabel": "A quarter is",
+        "combine": {
+          "sum": "The months added up",
+          "average": "The average of its months",
+          "latest": "The latest month"
+        }
+      },
+      "typedOf": "{period}: target",
+      "perQuarterSame": "Each month of the quarter has this same target.",
+      "perYearSame": "Every month of the year has this same target. It replaces what the quarters hold.",
+      "removeBodyTyped": "Its targets and typed results are taken off and nobody is Responsible for it any more. The category stays."
     },
     "look": {
       "accents": "Accents",
@@ -4262,7 +4332,8 @@
     },
     "achievement": {
       "category_retired": "That category is retired",
-      "no_deal_value": "That category does not carry a deal value"
+      "no_deal_value": "That category does not carry a deal value",
+      "category_typed": "That KPI is typed each month, so nothing is logged under it"
     },
     "achievement_category": {
       "code_fixed": "A code never changes",
@@ -4279,7 +4350,20 @@
     },
     "kpi": {
       "responsible_limit": "A person is Responsible for at most {detail} KPIs in a year",
-      "responsible_invalid": "Choose a person from the team"
+      "responsible_invalid": "Choose a person from the team",
+      "not_typed": "This KPI is counted from achievements",
+      "measure_invalid": "A percentage cannot be added up. Choose the average or the latest month",
+      "achievements_held": "Achievements are logged under this KPI, so it stays counted",
+      "results_held": "Results are typed for this KPI, so it stays typed",
+      "logged_by_app": "Signed tenders are logged under this KPI, so it stays counted",
+      "result_not_yours": "Only the person Responsible or a manager types this result",
+      "plan_draft": "Activate the plan first",
+      "no_target": "This month has no target for this KPI",
+      "month_not_started": "This month has not started yet",
+      "result_taken": "Someone has just typed this month. Reload the page to see it",
+      "value_invalid": "Type a number",
+      "as_of_invalid": "Choose a day from the start of the month to today",
+      "note_long": "The note is too long"
     },
     "appraisal": {
       "step_invalid": "This step does not allow that change",

@@ -1,7 +1,7 @@
 // What the Overview reads (Landing 78) and the plain rules of its address and its arrangement. Every figure is the
 // database's; nothing here counts anything again.
 import type { Whose } from '@/modules/perf/types';
-import type { PaceStatus } from '@/modules/perf/pace';
+import type { Measure, PaceStatus, TypedUnit } from '@/modules/perf/pace';
 
 export type View = 'team' | 'me';
 export type Width = 'half' | 'full';
@@ -108,9 +108,13 @@ export type KpiQuarterAnswer = {
   counts: { on_track: number; at_risk: number; behind: number };
   rows: (Named & {
     id: string;
-    measure: 'count' | 'value';
+    measure: Measure;
+    unit?: TypedUnit | null;
+    /** For a typed KPI: how many of the quarter's months have a result. */
+    measured?: number | null;
+    months?: number | null;
     target: number;
-    actual: number;
+    actual: number | null;
     pace: number | null;
     status: PaceStatus;
   })[];

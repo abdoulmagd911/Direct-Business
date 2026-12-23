@@ -1,6 +1,6 @@
 // What the numbered reports read (Landing 79) and the plain rules of their periods. Every figure is the database's.
 import { appraisalLabel, type FunnelAnswer } from '@/modules/overview/types';
-import type { PaceStatus } from '@/modules/perf/pace';
+import type { Measure, PaceStatus, TypedUnit } from '@/modules/perf/pace';
 
 type Named = { name_en: string | null; name_ar: string | null };
 
@@ -63,10 +63,12 @@ export type Money = {
 };
 export type KpiRow = Named & {
   code: string;
-  measure: 'count' | 'value';
+  measure: Measure;
+  /** A typed KPI's unit (Landing 62f); a report issued before it has none. */
+  unit?: TypedUnit | null;
   person_id: string | null;
   target: number;
-  actual: number;
+  actual: number | null;
   pace: number | null;
   status: PaceStatus;
 };
@@ -75,6 +77,7 @@ export type IndicatorRow = Named & {
   id: string;
   source: IndicatorSource;
   percent: boolean;
+  unit?: TypedUnit | null;
   finance: boolean;
   /** Its figures come from a page closed to this reader. */
   hidden: boolean;
