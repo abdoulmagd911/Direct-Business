@@ -101,4 +101,23 @@ export const sabotages = [
       { file: runner, find: 'if (failed.length) console.log', replace: 'if (failed.length > rows.length) console.log' },
     ],
   },
+  // V556: only what failed proves a sabotage, and every sabotage runs in some job.
+  {
+    name: 'the-runner-reads-the-names-of-passing-tests',
+    breaks: ['unit:tests/unit/checks/the-sabotage-runner-reads-only-what-failed.test.ts'],
+    expect: 'a sabotage that proves nothing is a failure',
+    edits: [{ file: runner, find: 'redPart(t, r.output).includes(s.expect)', replace: 'r.output.includes(s.expect)' }],
+  },
+  {
+    name: 'a-sabotage-with-a-test-in-two-jobs',
+    breaks: [shards],
+    expect: 'the sabotages no job runs',
+    edits: [
+      {
+        file: 'tests/sabotage/log-activity.mjs',
+        find: "breaks: [UNIT],\n    expect: 'the line",
+        replace: "breaks: [UNIT, 'e2e:tests/e2e/log-activity.spec.ts'],\n    expect: 'the line",
+      },
+    ],
+  },
 ];
