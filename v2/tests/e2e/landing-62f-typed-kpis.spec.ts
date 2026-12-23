@@ -6,12 +6,13 @@
  * Sabotage: tests/sabotage/landing-62f-e2e.mjs.
  */
 import { expect, test } from '@playwright/test';
-import { DESKTOP, hydrated, PHONE, sideways } from './support/landing-34';
-import { adminOfNewDepartment, planInForce, shot } from './support/landing-62f';
-import { callAs, signIn } from './support/stack';
+import { DESKTOP, hydrated, PHONE, sideways, signedInAs } from './support/landing-34';
+import { adminOfNewDepartment, cardOf, planInForce, shot } from './support/landing-62f';
+import { makePerson, signIn, sql } from './support/stack';
 
-test('a KPI is typed each month: set up, typed, corrected, undone, final, removed', async ({ page }) => {
+test('a KPI is typed each month: set up, typed, corrected, undone, final, removed', async ({ page, browser }) => {
   test.setTimeout(300_000);
+  page.setDefaultTimeout(20_000);
   const { admin, deptId } = await adminOfNewDepartment();
   await page.setViewportSize(DESKTOP);
   await signIn(page, admin.email, '/settings/performance');
@@ -31,7 +32,7 @@ test('a KPI is typed each month: set up, typed, corrected, undone, final, remove
   // ------------------------------------------------------------------ the two KPIs are set up
   await page.locator('[data-kpi-add]').click();
   await dialog().getByLabel('Category').click();
-  await page.getByRole('option', { name: 'Problem solved', exact: true }).click();
+  await page.getByRole('option', { name: 'Problem solving', exact: true }).click();
   await pick('How it is measured', 'Typed each month');
   await pick('Unit', 'Percentage');
   await dialog().getByLabel('A quarter is', { exact: true }).click();
@@ -48,28 +49,32 @@ test('a KPI is typed each month: set up, typed, corrected, undone, final, remove
   await dialog().getByLabel('Year: target').fill('90');
   await shot(page, 'en-1440-setup');
   await dialog().locator('[data-kpi-save]').click();
-  await said('Targets of Problem solved saved');
+  await said('Targets of Problem solving saved');
   await expect(figure('PROBLEM', 'year'), 'the year is the average, not a sum').toHaveText('90%');
   await expect(figure('PROBLEM', 'q1')).toHaveText('90%');
   await page.locator('[data-kpi-add]').click();
   await dialog().getByLabel('Category').click();
-  await page.getByRole('option', { name: 'Campaign', exact: true }).click();
+  await page.getByRole('option', { name: 'Awards', exact: true }).click();
   await pick('How it is measured', 'Typed each month');
   await pick('Unit', 'SAR');
   await pick('Target for', 'The whole year');
   await dialog().getByLabel('Year: target').fill('1200000');
   await dialog().locator('[data-kpi-save]').click();
-  await said('Targets of Campaign saved');
-  await expect(figure('CAMPAIGN', 'q1'), 'a figure that adds up is shared by the months').toHaveText('300,000');
+  await said('Targets of Awards saved');
+  await expect(figure('AWARD', 'q1'), 'a figure that adds up is shared by the months').toHaveText('300,000');
+  await expect(page.locator('[data-target-row]').first(), 'a month row shows the target in its unit').toContainText(
+    '90%',
+  );
   await shot(page, 'en-1440-plan');
 
   // ------------------------------------------------------------------ not measured until it is typed
   await page.goto('/reports/kpi-pace');
   await hydrated(page);
-  const card = page.locator('[data-pace-kpi="PROBLEM"]');
+  const card = cardOf(page, planId, 'PROBLEM');
+  const revenue = cardOf(page, planId, 'AWARD');
   await expect(card.locator('[data-pace-status]')).toHaveText('Not measured');
   await expect(card.locator('[data-pace-actual]'), 'nothing typed is a dash, never 0').toHaveText('—');
-  await expect(page.locator('[data-pace-kpi="CAMPAIGN"] h3')).toHaveText('Campaign (SAR)');
+  await expect(revenue.locator('h3')).toHaveText('Awards (SAR)');
   await card.locator('[data-result-type]').click();
   await dialog().locator('[data-result-save]').click();
   await expect(dialog().getByText('Type a number'), 'an empty result is refused in words').toBeVisible();
@@ -77,15 +82,15 @@ test('a KPI is typed each month: set up, typed, corrected, undone, final, remove
   await dialog().getByLabel('Note').fill('Made-up survey of twelve clients');
   await shot(page, 'en-1440-form');
   await dialog().locator('[data-result-save]').click();
-  await said('Result of Problem solved saved');
+  await said('Result of Problem solving saved');
   await expect(card.locator('[data-pace-actual]')).toHaveText('45%');
   await expect(card.locator('[data-pace-pct]')).toHaveText('50%');
   await expect(card.locator('[data-pace-status]')).toHaveText('Behind');
   await expect(card.locator('[data-pace-typed]')).toContainText('Provisional');
-  await page.locator('[data-pace-kpi="CAMPAIGN"] [data-result-type]').click();
+  await revenue.locator('[data-result-type]').click();
   await dialog().getByLabel('Result, SAR').fill('100,000');
   await dialog().locator('[data-result-save]').click();
-  await expect(page.locator('[data-pace-kpi="CAMPAIGN"] [data-pace-actual]')).toHaveText('100,000');
+  await expect(revenue.locator('[data-pace-actual]')).toHaveText('100,000');
 
   // ------------------------------------------------------------------ corrected, and undone
   await card.locator('[data-result-type]').click();
@@ -109,15 +114,20 @@ test('a KPI is typed each month: set up, typed, corrected, undone, final, remove
   await expect(card.locator('[data-pace-actual]')).toHaveText('81%');
   await shot(page, 'en-1440-pace');
 
-  // ------------------------------------------------------------------ the Overview reads the same; the change log says so
-  const quarter = (await callAs(page.context(), 'overview_kpi_quarter', {})).body as {
-    rows: { name_en: string; actual: number | null; unit: string | null }[];
-  };
-  expect(quarter.rows.find((r) => r.name_en === 'Problem solved')).toMatchObject({ actual: 81, unit: 'percent' });
-  await page.goto('/overview');
-  await hydrated(page);
-  await expect(page.locator('[data-overview-kpi]', { hasText: 'Problem solved' })).toContainText('81%');
-  await shot(page, 'en-1440-overview');
+  // ------------------------------------------------------------------ the Overview reads the same
+  // read by the department's own manager, whose Overview lists that department alone
+  const reader = await makePerson();
+  await sql(
+    `update core.person set department_id = $1, role_id = (select id from core.role where key = 'manager') where id = $2`,
+    [deptId, reader.id],
+  );
+  const seen = await signedInAs(browser, reader, '/overview');
+  await hydrated(seen.page);
+  const onOverview = seen.page.locator('[data-overview-kpi]', { hasText: 'Problem solving' });
+  await expect(onOverview).toContainText('81%');
+  await expect(onOverview.locator('[data-overview-typed-months]')).toContainText('1 of 3 months typed');
+  await shot(seen.page, 'en-1440-overview');
+  await seen.context.close();
 
   // ------------------------------------------------------------------ a phone
   await page.setViewportSize(PHONE);
@@ -142,7 +152,7 @@ test('a KPI is typed each month: set up, typed, corrected, undone, final, remove
   await expect(kpi('PROBLEM')).toBeVisible();
   expect(await sideways(page), 'nor the plan').toBeLessThanOrEqual(0);
   await shot(page, 'en-375-plan');
-  await kpi('CAMPAIGN').locator('[data-kpi-act="edit"]').click();
+  await kpi('AWARD').locator('[data-kpi-act="edit"]').click();
   await expect(dialog().locator('[data-kpi-how-fixed="results"]'), 'one with results stays typed').toBeVisible();
   expect(await sideways(page), 'nor its form').toBeLessThanOrEqual(0);
   await shot(page, 'en-375-setup');

@@ -6,11 +6,12 @@
 import { expect, test } from '@playwright/test';
 import { readsArabic, withArabicOn } from './support/arabic';
 import { DESKTOP, hydrated, PHONE, sideways } from './support/landing-34';
-import { adminOfNewDepartment, planInForce, riyadhToday, shot } from './support/landing-62f';
+import { adminOfNewDepartment, cardOf, planInForce, riyadhToday, shot } from './support/landing-62f';
 import { callAs, signIn } from './support/stack';
 
 test('Arabic: a typed KPI reads right to left, wide and on a phone', async ({ page }) => {
   test.setTimeout(300_000);
+  page.setDefaultTimeout(20_000);
   const { admin, deptId } = await adminOfNewDepartment();
   await page.setViewportSize(DESKTOP);
   await signIn(page, admin.email, '/settings/performance');
@@ -37,7 +38,7 @@ test('Arabic: a typed KPI reads right to left, wide and on a phone', async ({ pa
       await page.goto('/reports/kpi-pace');
       await hydrated(page);
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-      const card = page.locator('[data-pace-kpi="PROBLEM"]');
+      const card = cardOf(page, planId, 'PROBLEM');
       await expect(card.locator('[data-pace-actual]')).toHaveText('10%');
       await expect(card.locator('[data-pace-pct]'), 'twice what it should be is half as good').toHaveText('50%');
       await expect(card.locator('[data-pace-typed]')).toContainText('الأقل أفضل');

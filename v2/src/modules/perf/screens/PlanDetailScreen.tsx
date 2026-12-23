@@ -117,6 +117,8 @@ export function PlanDetailScreen({
     locale === 'ar' ? (x.name_ar ?? x.name_en) : x.name_en;
   const catName = (c: Category) => name(c);
   const isTyped = (c: Category) => c.kpi_source === 'typed';
+  // with a typed KPI in the plan, the first two figures are not all numbers of achievements, so they are named plainly
+  const anyTyped = categories.some((c) => isTyped(c) && targets.some((x) => x.category_id === c.id));
   const typedFigure = (c: Category, v: number | null | undefined) =>
     kpiFigure(v ?? null, { measure: 'typed', unit: c.kpi_unit }, locale);
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -612,10 +614,10 @@ export function PlanDetailScreen({
                     {t('settings.targets.targetCategory')}
                   </th>
                   <th className="border-b border-border px-3 py-2 text-start font-medium">
-                    {t('settings.targets.targetCount')}
+                    {t(anyTyped ? 'settings.targets.targetTyped' : 'settings.targets.targetCount')}
                   </th>
                   <th className="border-b border-border px-3 py-2 text-start font-medium">
-                    {t('settings.targets.achieved')}
+                    {t(anyTyped ? 'pages.kpiPace.actual' : 'settings.targets.achieved')}
                   </th>
                   <th className="border-b border-border px-3 py-2 text-start font-medium">
                     {t('settings.targets.targetValue')}
@@ -638,24 +640,22 @@ export function PlanDetailScreen({
                       <td className="px-3 py-2.5 align-top">{monthLabel(row.month, locale)}</td>
                       <td className="px-3 py-2.5 align-top">{cat ? catName(cat) : row.category_code}</td>
                       <td className="px-3 py-2.5 align-top font-data">
-                        {cat && isTyped(cat) ? '—' : formatNumber(row.target_count, locale)}
-                      </td>
-                      <td className="px-3 py-2.5 align-top font-data">
-                        {cat && isTyped(cat) ? '—' : formatNumber(row.achieved_count, locale)}
-                      </td>
-                      <td className="px-3 py-2.5 align-top font-data">
                         {cat && isTyped(cat)
                           ? typedFigure(cat, row.target_value)
-                          : row.target_value === null
-                            ? '—'
-                            : formatMoney(row.target_value, locale, 2)}
+                          : formatNumber(row.target_count, locale)}
                       </td>
                       <td className="px-3 py-2.5 align-top font-data">
                         {cat && isTyped(cat)
                           ? typedFigure(cat, row.typed_value)
-                          : cat?.has_deal_value
-                            ? formatMoney(row.achieved_value, locale, 2)
-                            : '—'}
+                          : formatNumber(row.achieved_count, locale)}
+                      </td>
+                      <td className="px-3 py-2.5 align-top font-data">
+                        {(cat && isTyped(cat)) || row.target_value === null
+                          ? '—'
+                          : formatMoney(row.target_value, locale, 2)}
+                      </td>
+                      <td className="px-3 py-2.5 align-top font-data">
+                        {cat?.has_deal_value && !isTyped(cat) ? formatMoney(row.achieved_value, locale, 2) : '—'}
                       </td>
                       <td className="px-3 py-2.5 align-top text-end">
                         <Button

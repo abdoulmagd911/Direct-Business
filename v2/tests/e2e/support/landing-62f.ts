@@ -40,3 +40,9 @@ export async function planInForce(page: Page, deptId: string): Promise<string> {
   expect(on.status).toBe(200);
   return id;
 }
+
+/** One KPI's card on KPI pace: an admin sees every department's, so it is told apart by the plan its pencil leads to. */
+export const cardOf = (page: Page, planId: string, code: string) =>
+  page
+    .locator(`[data-pace-kpi="${code}"]`)
+    .filter({ has: page.locator(`[data-pace-edit][href="/settings/performance/${planId}"]`) });
