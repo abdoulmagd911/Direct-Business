@@ -12,9 +12,13 @@ describe('quick add: title, owner, due, partner or project (V464, V466, V194)', 
     expect(quickAddValues({ title: ' Call the hotel ' }, ME)).toEqual({ values: { title: 'Call the hotel' } });
   });
 
-  it('the owner is sent only when it is someone else — left out, the database names it (V464)', () => {
-    expect(quickAddValues({ title: 'A', ownerId: ME }, ME)).toEqual({ values: { title: 'A' } });
+  it('the Responsible picked is the one sent, myself included — only Default leaves it to the database (B7, V464)', () => {
+    // Landing 64 (B7): picking myself used to be dropped, so the database named the partner's account manager instead
+    expect(quickAddValues({ title: 'A', ownerId: ME, partnerId: P }, ME)).toEqual({
+      values: { title: 'A', owner_id: ME, partner_id: P },
+    });
     expect(quickAddValues({ title: 'A', ownerId: OTHER }, ME)).toEqual({ values: { title: 'A', owner_id: OTHER } });
+    expect(quickAddValues({ title: 'A' }, ME)).toEqual({ values: { title: 'A' } });
   });
 
   it('a project wins over a partner: the task takes the project’s organisation (V194)', () => {

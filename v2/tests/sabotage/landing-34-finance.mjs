@@ -107,7 +107,7 @@ export const sabotages = [
   {
     name: 'income-by-company-loses-its-name',
     breaks: [PAGE],
-    expect: 'the ledger’s table by partner is named Income by company',
+    expect: 'the ledger’s table by partner is named Income by partner',
     edits: [
       { file: REPORT, find: "title={t('finance.ledger.byCompany')}", replace: "title={t('finance.ledger.byPartner')}" },
     ],
@@ -121,12 +121,12 @@ export const sabotages = [
   {
     name: 'screen-words-lets-any-company-through',
     breaks: [PAGE],
-    expect: 'the screen-words check lets that one label through, and still refuses the word anywhere else',
+    expect: 'the screen-words check lets no label through: the word is refused in that label too',
     edits: [
       {
         file: WORDS_CHECK,
-        find: 'const OWNER_LABELS = [\'"byCompany": "Income by company"\'];',
-        replace: "const OWNER_LABELS = ['Income by company'];",
+        find: 'const OWNER_LABELS = [];',
+        replace: 'const OWNER_LABELS = [\'"byCompany": "Income by company"\'];',
       },
     ],
   },

@@ -274,8 +274,8 @@ export function FinanceAgeingView({
         <span className="flex min-w-0 flex-col" data-ageing-total="outstanding">
           <span className="text-sm leading-[18px] text-muted">{t('finance.ageing.outstanding')}</span>
           <span className="font-display text-xl font-semibold leading-7 text-strong tabular">
-            {formatMoney(data.outstanding, locale)}
-            <small className="ms-1 font-ui text-sm font-medium text-muted">{t('finance.sar')}</small>
+            {formatMoney(data.outstanding, locale)}{' '}
+            <small className="font-ui text-sm font-medium text-muted">{t('finance.sar')}</small>
           </span>
         </span>
         {AGE_BUCKETS.map((b) => (

@@ -86,6 +86,8 @@ export function LogAchievement({
   const [title, setTitle] = useState(initialTitle);
   const [day, setDay] = useState(riyadhToday());
   const [partner, setPartner] = useState<PartnerRef | null>(null);
+  /** Landing 64 (F-16): a partner's name is typed in the box and none is picked — the form is not saved meanwhile. */
+  const [orgUnpicked, setOrgUnpicked] = useState(false);
   const [value, setValue] = useState('');
   const [notes, setNotes] = useState('');
   const [owner, setOwner] = useState(meId);
@@ -239,7 +241,8 @@ export function LogAchievement({
   const valueLabel = cat
     ? `${t('fields.valueLabel')} (${locale === 'ar' ? cat.name_ar : cat.name_en}) · ${t('notRevenue')}`
     : t('fields.valueLabel');
-  const ready = !!code && !!title.trim() && (!needsRef || !!ref.trim()) && (!needsSide || !!side) && !valueBad;
+  const ready =
+    !!code && !!title.trim() && (!needsRef || !!ref.trim()) && (!needsSide || !!side) && !valueBad && !orgUnpicked;
   return (
     <form
       className="flex max-w-xl flex-col gap-4"
@@ -300,7 +303,7 @@ export function LogAchievement({
         )}
       </Field>
       <Field label={t('fields.organisation')}>
-        {(p) => <PartnerPicker id={p.id} value={partner} onChange={setPartner} />}
+        {(p) => <PartnerPicker id={p.id} value={partner} onChange={setPartner} onUnpicked={setOrgUnpicked} />}
       </Field>
       {needsSide ? (
         <Field label={t('fields.side')} required={required}>

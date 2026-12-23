@@ -11,7 +11,32 @@ export type ListFilters = {
   quiet: boolean;
   archived: boolean;
   view: string;
+  /** The table's order (Landing 66, F-01): a column, or a column and `.desc`; empty is the list's own order. */
+  sort: string;
 };
+
+/** The columns the table sorts by — the only ones an address may name. */
+export const SORT_COLUMNS = ['trade_name_en', 'type', 'status', 'owner_id', 'last_activity_on', 'flags'] as const;
+
+/** One step of the table's order, as the table itself keeps it. */
+export type SortStep = { id: string; desc: boolean };
+
+/**
+ * The order as the address holds it: `owner_id` (A to Z), `owner_id.desc` (Z to A), or nothing. The address keeps one
+ * column — the table sorts by one at a time — and a column it does not know is no order at all, never an error.
+ */
+export function sortText(sorting: SortStep[]): string {
+  const first = sorting[0];
+  if (!first || !(SORT_COLUMNS as readonly string[]).includes(first.id)) return '';
+  return first.desc ? `${first.id}.desc` : first.id;
+}
+
+/** The table's order from the address: the reverse of `sortText`. */
+export function sortingOf(text: string): SortStep[] {
+  const desc = text.endsWith('.desc');
+  const id = desc ? text.slice(0, -'.desc'.length) : text;
+  return (SORT_COLUMNS as readonly string[]).includes(id) ? [{ id, desc }] : [];
+}
 
 /** No filter at all: the whole list of the side. */
 export function emptyFilters(): ListFilters {
@@ -27,6 +52,7 @@ export function emptyFilters(): ListFilters {
     quiet: false,
     archived: false,
     view: '',
+    sort: '',
   };
 }
 
@@ -44,6 +70,7 @@ export function addressOf(base: string, f: ListFilters): string {
   if (f.quiet) q.set('quiet', '1');
   if (f.archived) q.set('archived', '1');
   if (f.view) q.set('view', f.view);
+  if (f.sort) q.set('sort', f.sort);
   const s = q.toString();
   return s ? `${base}?${s}` : base;
 }
@@ -65,6 +92,8 @@ export function filtersOf(q: Record<string, string | string[] | undefined>): Lis
     quiet: str(q.quiet) === '1',
     archived: str(q.archived) === '1',
     view: str(q.view),
+    // only an order the table knows: anything else in the address is dropped, not passed on
+    sort: sortText(sortingOf(str(q.sort))),
   };
 }
 

@@ -11,6 +11,7 @@ import { personAs, rowNo, seedImported, seedOrg, tag, type Door, type RoleKey } 
 import { sql, type SavedLanguage, type TestPerson } from './stack';
 
 export {
+  clientId,
   doorOf,
   hydrated,
   num,

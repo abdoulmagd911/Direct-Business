@@ -12,6 +12,7 @@ import { Field } from '@/ui/Field';
 import { Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { SIDE_PAGE, STATUSES, nameOf, type ListEntry, type Side, type SideFull, type Status } from '../../types';
+import { NO_TIER } from '../../tier-choice';
 import { today, useWords } from './words';
 
 /** Switch a side on (V149: type and owner required) or change its type, tier or start. */
@@ -124,10 +125,14 @@ export function SideDialog({
             {(p) => (
               <Select
                 {...p}
-                value={f.tier}
-                onValueChange={(v) => setF({ ...f, tier: v })}
-                placeholder={t('common.none')}
-                options={tiers.map((x) => ({ value: x.key, label: nameOf(x, locale) }))}
+                // Landing 66 (F-06): "None" is a choice of its own, so a tier once chosen can be taken off again
+                // (the box offered the tiers only: a side given a tier kept one for ever)
+                value={f.tier || NO_TIER}
+                onValueChange={(v) => setF({ ...f, tier: v === NO_TIER ? '' : v })}
+                options={[
+                  { value: NO_TIER, label: t('common.none') },
+                  ...tiers.map((x) => ({ value: x.key, label: nameOf(x, locale) })),
+                ]}
               />
             )}
           </Field>

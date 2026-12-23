@@ -1,7 +1,7 @@
 'use client';
 import { Building2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { rpc } from '@/core/db/rpc';
 import { IconButton } from '@/ui/IconButton';
 import { cn } from '@/ui/cn';
@@ -12,17 +12,25 @@ const nameOf = (p: PartnerRef, locale: string) =>
   locale === 'ar' && p.trade_name_ar ? p.trade_name_ar : p.trade_name_en;
 
 /**
- * An organisation by name or number (api.search's organisations, two letters or more — the same search as Ctrl K). The
- * chosen one shows as a chip with a clear button; nothing is picked for the person.
+ * A partner by name or number (api.search's partners, two letters or more — the same search as Ctrl K). The chosen one
+ * shows as a chip with a clear button; nothing is picked for the person.
+ *
+ * Landing 64 (F-16): words typed in the box are not a choice. Before, a form saved with a name typed and nothing
+ * picked simply dropped the name ("Contract signed with —"). Now, while words sit in the box with no partner picked,
+ * the box is not valid: a form it sits in is not sent (the browser's own check, with these words), `onUnpicked`
+ * tells a form that saves by a button, and once the box is left the line under it says what to do.
  */
 export function PartnerPicker({
   value,
   onChange,
   id,
+  onUnpicked,
 }: {
   value: PartnerRef | null;
   onChange: (p: PartnerRef | null) => void;
   id?: string;
+  /** Told when words are typed and no partner is picked, and again when that ends: the form must not save meanwhile. */
+  onUnpicked?: (unpicked: boolean) => void;
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -31,6 +39,18 @@ export function PartnerPicker({
   const [active, setActive] = useState(0);
   const [found, setFound] = useState<{ term: string; hits: PartnerRef[] }>({ term: '', hits: [] });
   const term = q.trim();
+  const box = useRef<HTMLInputElement>(null);
+  // the box was left with words in it: only then is the line shown — never while the person is still typing
+  const [left, setLeft] = useState(false);
+  const unpicked = !value && term.length > 0;
+  const tell = useRef(onUnpicked);
+  useEffect(() => {
+    tell.current = onUnpicked;
+  });
+  useEffect(() => {
+    tell.current?.(unpicked);
+    box.current?.setCustomValidity(unpicked ? t('pages.myDay.turn.pickFromList') : '');
+  }, [unpicked, t]);
   useEffect(() => {
     if (value || term.length < 2) return;
     let live = true;
@@ -80,12 +100,16 @@ export function PartnerPicker({
   return (
     <div className="flex flex-col gap-1">
       <Input
+        ref={box}
         id={id}
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
           setActive(0);
+          setLeft(false);
         }}
+        onBlur={() => setLeft(true)}
+        aria-invalid={unpicked && left ? true : undefined}
         // the keyboard: arrows move the highlight, Enter picks the highlighted row (the first one at the start)
         onKeyDown={(e) => {
           if (!hits.length) return;
@@ -156,6 +180,11 @@ export function PartnerPicker({
             <li className="px-2.5 py-2 text-sm text-muted">{t('pages.myDay.turn.noOrg')}</li>
           )}
         </ul>
+      ) : null}
+      {unpicked && left ? (
+        <p role="alert" className="text-sm leading-[18px] text-danger" data-partner-unpicked>
+          {t('pages.myDay.turn.pickFromList')}
+        </p>
       ) : null}
     </div>
   );

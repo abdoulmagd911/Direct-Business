@@ -3,7 +3,7 @@
  * with a client ID, imported money rows, a far-past month that is one test's alone, and the clean-up of the lists.
  * Every value is made up.
  */
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { callAs, makePerson, signIn, sql, type SavedLanguage, type TestPerson } from './stack';
 
@@ -11,8 +11,12 @@ export const hydrated = (page: Page) =>
   page.waitForFunction(() => !!document.querySelector('[data-hydrated]'), null, { timeout: 30_000 });
 export const tag = () => Math.random().toString(36).slice(2, 8);
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
-/** A made-up client ID: 9903 and five more digits. */
-export const clientId = () => `9903${Math.floor(Math.random() * 90000 + 10000)}`;
+/**
+ * A made-up client ID: the spec's own prefix and eight more digits. A client ID belongs to one partner, and every test of
+ * a shard writes to the same database: with five digits (90,000 numbers) two tests now and then drew the same one, the
+ * second partner's was refused, and an unrelated check went red (PR #409 on 26 Nov, PR #427 on 23 Dec).
+ */
+export const clientId = (prefix = '9903') => `${prefix}${randomInt(10_000_000, 100_000_000)}`;
 /** A made-up row number. */
 export const rowNo = () => `9932${Math.floor(Math.random() * 900000 + 100000)}`;
 /** The number written in a figure ("1,350 SAR" → 1350). */

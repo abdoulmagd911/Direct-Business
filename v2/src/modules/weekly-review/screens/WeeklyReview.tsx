@@ -180,8 +180,11 @@ function DoneSection({
           }
         : null,
   }));
+  // Landing 68 (B3): tasks finished BEFORE this week and still not logged are not "done this week". They were
+  // drawn in the same list under that heading; now they sit under their own, below the week's.
+  const earlier: typeof rows = [];
   for (const u of older)
-    rows.push({
+    (u.this_week ? rows : earlier).push({
       key: `task:${u.task_id}`,
       item: {
         kind: 'task',
@@ -207,7 +210,7 @@ function DoneSection({
   // which the unlogged total already includes). When the unlogged read failed, the nudge actions are gone and
   // the actionable count is unknowable, so the total falls back to the done rows shown.
   const total = unlogged === null ? list.total : unlogged.total;
-  const shownActionable = rows.filter((r) => r.nudge !== null).length;
+  const shownActionable = [...rows, ...earlier].filter((r) => r.nudge !== null).length;
   return (
     <SectionFrame name="done" title={t('pages.weeklyReview.done.title')} total={total}>
       {(unlogged?.total ?? 0) > 0 ? (
@@ -236,7 +239,7 @@ function DoneSection({
           {t('pages.weeklyReview.done.empty')}
         </p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border" data-done-this-week>
           {rows.map((r) =>
             r.nudge ? (
               <NudgeItemRow key={r.key} item={r.item} task={r.nudge} categories={categories} />
@@ -251,6 +254,21 @@ function DoneSection({
           )}
         </ul>
       )}
+      {earlier.length ? (
+        <>
+          <h3 className="border-t border-border pt-3 text-sm font-semibold text-muted" data-done-earlier-title>
+            {t('pages.weeklyReview.done.earlier')}{' '}
+            <span className="ms-1 font-data" data-done-earlier-count>
+              {earlier.length}
+            </span>
+          </h3>
+          <ul className="divide-y divide-border" data-done-earlier>
+            {earlier.map((r) => (
+              <NudgeItemRow key={r.key} item={r.item} task={r.nudge!} categories={categories} />
+            ))}
+          </ul>
+        </>
+      ) : null}
       <More
         count={
           // the rows not shown: the actionable ones still to log when the nudge read landed, else the done rows
@@ -510,7 +528,19 @@ function QuickLogForm({ task, categories, onClose }: { task: NudgeTask; categori
           label={t('pages.weeklyReview.nudge.number')}
           error={numberBad || numberInvalid ? t('pages.achievements.valueNotNumber') : undefined}
         >
-          {(p) => <Input {...p} inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={number}
+              // Landing 68 (B4): a number that was refused on Save is judged again as soon as it is changed — before,
+              // "Enter a number" stayed under a valid 500 until the form was closed
+              onChange={(e) => {
+                setNumber(e.target.value);
+                setNumberBad(false);
+              }}
+            />
+          )}
         </Field>
         <Field label={t('pages.achievements.fields.date')}>
           {(p) => (

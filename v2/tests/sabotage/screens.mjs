@@ -1506,8 +1506,10 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/tasks/screens/StatusControl.tsx',
-        find: 'inline-grid size-11 shrink-0 place-items-center rounded-full focus-visible',
-        replace: 'inline-grid size-6 shrink-0 place-items-center rounded-full focus-visible',
+        // Landing 68: the untick of a done task is a button of the same size; this is the Done tick's own line
+        find: 'data-done-tick\n        className="group relative z-10 -mx-2.5 -mb-2.5 -mt-2 inline-grid size-11 shrink-0',
+        replace:
+          'data-done-tick\n        className="group relative z-10 -mx-2.5 -mb-2.5 -mt-2 inline-grid size-6 shrink-0',
       },
       // the shared phone rule (V630, V643) now holds these sizes too, so it is taken away with the per-control fix
       { file: 'src/ui/globals.css', find: '      min-height: var(--hit);', replace: '      min-height: 0;' },
@@ -1779,8 +1781,9 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/tasks/screens/StatusControl.tsx',
-        find: 'group relative z-10 -mx-2.5',
-        replace: 'group relative -mx-2.5',
+        // Landing 68: the untick of a done task sits above the row's link too; this is the Done tick's own line
+        find: 'data-done-tick\n        className="group relative z-10 -mx-2.5',
+        replace: 'data-done-tick\n        className="group relative -mx-2.5',
       },
     ],
   },

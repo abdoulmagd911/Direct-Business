@@ -209,9 +209,9 @@ export const sabotages = [
     edits: [
       {
         file: NEW_SCREEN,
-        find: "          title={t('finance.new.title')}\n        />",
+        find: "          title={editing ? t('finance.edit.title', { ref: editing.ref }) : t('finance.new.title')}\n        />",
         replace:
-          '          title={t(\'finance.new.title\')}\n          actions={\n            <Button variant="primary" type="submit" disabled={busy} data-save>\n              {t(\'common.save\')}\n            </Button>\n          }\n        />',
+          "          title={editing ? t('finance.edit.title', { ref: editing.ref }) : t('finance.new.title')}\n          actions={\n            <Button variant=\"primary\" type=\"submit\" disabled={busy} data-save>\n              {t('common.save')}\n            </Button>\n          }\n        />",
       },
     ],
   },

@@ -111,5 +111,16 @@ export function useSavedViews(page: string, words: CommandWords) {
     version: 0,
     builtIn: true,
   }));
-  return { views: views === null ? null : [...builtIn, ...views], failed, reload: load, save, setDefault, remove };
+  // Landing 68 (B5): the page's own views (Starred, Need help, Mine on Tasks) come with the page — they are drawn at
+  // once and stay when the read of the saved ones is slow or fails. Before, they waited for that read, so on a slow
+  // or failed read the bar showed "All" alone. `read` says whether the saved ones have been read yet.
+  return {
+    views: [...builtIn, ...(views ?? [])],
+    read: views !== null,
+    failed,
+    reload: load,
+    save,
+    setDefault,
+    remove,
+  };
 }

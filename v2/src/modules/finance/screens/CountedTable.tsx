@@ -3,7 +3,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
-import type { CountedByMonth, CountedFigures, CountedMonth } from '../types';
+import { ledgerIsFiltered, ledgerReadArgs } from '../ledger';
+import type { CountedByMonth, CountedFigures, CountedMonth, LedgerFilter } from '../types';
 import { useFinanceRead } from '../use-reads';
 import { FinanceCard, NUM, TD, TH } from './parts';
 
@@ -52,16 +53,39 @@ export function countedByMonthOf(answer: unknown): CountedByMonth | null {
  * "Is it counted?" (Landing 32, A2) for the ledger's own period: one read, in the page's read queue, as a card of
  * its own under the ledger.
  */
-export function CountedTable({ from, to, ready }: { from: string; to: string; ready: boolean }) {
-  const read = useFinanceRead<unknown, 'finance_counted_by_month'>(
+export function CountedTable({
+  from,
+  to,
+  ready,
+  filter = {},
+}: {
+  from: string;
+  to: string;
+  ready: boolean;
+  /** The ledger's own filters (A7, Landing 67): the table is for the same view as the ledger above it. */
+  filter?: LedgerFilter;
+}) {
+  // With no filter it is the read it always was; under a filter, the same table for the ledger's own view — one read
+  // or the other, never both (the one not asked is held).
+  const filtered = ledgerIsFiltered(filter);
+  const args = ledgerReadArgs(filter, from, to);
+  const whole = useFinanceRead<unknown, 'finance_counted_by_month'>(
     'finance_counted_by_month',
     { p_from: from, p_to: to },
     `counted|${from}|${to}`,
-    ready,
+    ready && !filtered,
   );
+  const view = useFinanceRead<unknown, 'finance_counted_by_month_filtered'>(
+    'finance_counted_by_month_filtered',
+    args,
+    `counted-view|${JSON.stringify(args)}`,
+    ready && filtered,
+  );
+  const read = filtered ? view : whole;
   const data = read.block.status === 'ready' ? countedByMonthOf(read.block.data) : null;
   return (
     <CountedTableView
+      filtered={filtered}
       data={data}
       loading={read.block.status === 'loading'}
       // an answer that is not the table's shape is a failed read, said so — never an empty table
@@ -81,7 +105,10 @@ export function CountedTableView({
   loading,
   failed,
   onRetry,
+  filtered = false,
 }: {
+  /** True when the table is for the ledger's filtered view: the card says so beside its title. */
+  filtered?: boolean;
   data: CountedByMonth | null;
   loading: boolean;
   failed: boolean;
@@ -93,8 +120,9 @@ export function CountedTableView({
     <FinanceCard
       id="finance-counted"
       title={t('finance.counted.title')}
-      source={t('finance.unified')}
+      source={filtered ? t('finance.counted.filtered') : t('finance.unified')}
       data-counted-table
+      data-counted-filtered={filtered ? '' : undefined}
     >
       {children}
     </FinanceCard>

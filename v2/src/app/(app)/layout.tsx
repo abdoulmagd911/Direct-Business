@@ -31,7 +31,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <MeProvider me={me}>
       {/* whether Arabic is on, for the language choice (the profile menu, Settings → App) — Landing 34 */}
-      <AppFlagsProvider arabicEnabled={app.arabic_enabled}>
+      {/* and the first day of the week, for the calendars and the weekly review's door — Landing 71 */}
+      <AppFlagsProvider arabicEnabled={app.arabic_enabled} weekStartsOn={app.week_starts_on}>
         <PrefsSync {...prefs} />
         <AppShell>{children}</AppShell>
       </AppFlagsProvider>

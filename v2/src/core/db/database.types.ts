@@ -81,6 +81,7 @@ export type Database = {
           p_entities?: string[];
           p_entity?: string;
           p_limit?: number;
+          p_q?: string;
           p_since?: string;
         };
         Returns: Json;
@@ -102,7 +103,7 @@ export type Database = {
         Returns: Json;
       };
       activity_total: {
-        Args: { p_actor?: string; p_entities?: string[]; p_entity?: string; p_since?: string };
+        Args: { p_actor?: string; p_entities?: string[]; p_entity?: string; p_q?: string; p_since?: string };
         Returns: number;
       };
       all_files: {
@@ -212,6 +213,7 @@ export type Database = {
       codes_by_company: { Args: Record<PropertyKey, never>; Returns: Json };
       codes_detail: { Args: { p_code: string }; Returns: Json };
       codes_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      codes_reasons: { Args: { p_code: string }; Returns: Json };
       comment_add: {
         Args: {
           p_asked_to?: string;
@@ -302,6 +304,17 @@ export type Database = {
       finance_company_not_counted: { Args: { p_from: string; p_partner: string; p_to: string }; Returns: Json };
       finance_contract_payments: { Args: { p_contract: string; p_grain?: string }; Returns: Json };
       finance_counted_by_month: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_counted_by_month_filtered: {
+        Args: {
+          p_client_id?: string;
+          p_code?: string;
+          p_from: string;
+          p_kind?: string;
+          p_partner?: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
       finance_credit_limit: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_credit_limit_set: { Args: { p_amount: number; p_reason: string }; Returns: Json };
       finance_days_to_pay: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
@@ -336,6 +349,7 @@ export type Database = {
           version: number;
         }[];
       };
+      finance_entry_rules: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_exclusion_rule_remove: { Args: { p_id: string; p_reason: string }; Returns: Json };
       finance_exclusion_rule_save: {
         Args: { p_fields: Json; p_id: string; p_reason?: string; p_version?: number };
@@ -359,6 +373,8 @@ export type Database = {
       finance_import_recognise: { Args: { p_headers: string[]; p_source: string }; Returns: Json };
       finance_import_rule_check: { Args: { p_partner: string; p_source_promo?: string }; Returns: Json };
       finance_income_by_service: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_invoice_card: { Args: { p_invoice: string }; Returns: Json };
+      finance_invoice_partner_pick: { Args: { p_invoice: string; p_partner: string; p_reason: string }; Returns: Json };
       finance_last_saved: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_ledger: {
         Args: {
@@ -385,6 +401,7 @@ export type Database = {
         Returns: Json;
       };
       finance_not_invoiced: { Args: { p_from?: string; p_to?: string }; Returns: Json };
+      finance_partner_client_ids: { Args: { p_partner: string }; Returns: Json };
       finance_partner_credit: { Args: { p_partner: string }; Returns: Json };
       finance_partner_months: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
       finance_payments_as_of: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -500,6 +517,7 @@ export type Database = {
       match_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       me: { Args: Record<PropertyKey, never>; Returns: Json };
       my_day: { Args: { p_limit?: number; p_offset?: number; p_scope?: string; p_since?: string }; Returns: Json };
+      my_day_view_set: { Args: { p_view: string }; Returns: Json };
       my_devices: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -738,6 +756,7 @@ export type Database = {
       task_nudge_later: { Args: { p_id: string }; Returns: Json };
       task_ref_add: { Args: { p_system: string; p_task: string; p_value: string }; Returns: Json };
       task_refs_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      task_reopen: { Args: { p_id: string }; Returns: Json };
       task_star: { Args: { p_id: string; p_starred: boolean }; Returns: Json };
       task_status_set: {
         Args: { p_close_items?: boolean; p_happened_on?: string; p_id: string; p_reason?: string; p_status: string };

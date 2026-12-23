@@ -16,7 +16,14 @@ export const sabotages = [
     name: 'done-box-focuses-cancel',
     breaks: [E2E],
     expect: 'Done has focus, so Enter confirms',
-    edits: [{ file: TICK, find: 'focus="confirm"', replace: 'focus="cancel"' }],
+    // Landing 68: the untick asks in a box of its own that also holds focus="confirm"; this is the Done box's line
+    edits: [
+      {
+        file: TICK,
+        find: 'focus="confirm"\n        busy={move.busy}',
+        replace: 'focus="cancel"\n        busy={move.busy}',
+      },
+    ],
   },
   {
     // the confirming button does not say Done

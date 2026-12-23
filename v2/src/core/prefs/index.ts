@@ -5,6 +5,8 @@
  * no flash of the wrong theme. Once "My profile" lands (P3-5) the person's profile is the source of truth
  * and these cookies are its cache.
  */
+import { cookieAttributes, isHttps } from '@/core/http/cookie-flags';
+
 /**
  * The themes a person can pick (Landing 31, the V21 boards): Light (the default), Dark, Direct, Turquoise (opt-in,
  * never a default) and System, which follows the device's light or dark setting and switches live with it.
@@ -115,8 +117,10 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K], opts: { 
   const synced = syncedFrom(readCookie);
   if (opts.cache) synced.add(key);
   else synced.delete(key);
-  document.cookie = `${SYNCED_COOKIE}=${[...synced].join(',')}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
-  document.cookie = `${def.cookie}=${encodeURIComponent(value)}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+  // Landing 72 (R8): Secure on https, SameSite=Lax — the same flags as the session cookie (core/http/cookie-flags.ts)
+  const flags = `max-age=${ONE_YEAR}; ${cookieAttributes(isHttps(window.location.protocol))}`;
+  document.cookie = `${SYNCED_COOKIE}=${[...synced].join(',')}; ${flags}`;
+  document.cookie = `${def.cookie}=${encodeURIComponent(value)}; ${flags}`;
   applyPrefsToDocument(readPrefs());
   window.dispatchEvent(new CustomEvent('v2:prefs', { detail: readPrefs() }));
 }

@@ -3,13 +3,16 @@ import { cache } from 'react';
 import { readTwice } from '@/core/db/retry';
 import { serviceDb } from '@/core/db/service';
 import { readTheme, type Theme } from '@/core/prefs';
+import { DEFAULT_WEEK_START, readWeekStart, type WeekStart } from './week';
 
 /**
  * The app-wide settings every page needs before it knows who is asking (ACC-090/091, ACC-129/139): the admin's default
  * theme and density (a person without their own choice gets them), the default start page, and whether Arabic is on
  * (V122 — the switch shows only then, and a locale cookie saying Arabic is ignored while it is off).
  *
- * They come from `api.app_settings()` (V182, QA-207): the four keys as they stand today, the same for everyone. The server
+ * The first day of the week rides with them (Landing 71, R31): the calendars and the weekly review's door read it here.
+ *
+ * They come from `api.app_settings()` (V182, QA-207): the keys as they stand today, the same for everyone. The server
  * reads them with its own key, so the sign-in page knows whether Arabic is on before anyone has signed in — someone not
  * signed in reaches nothing in the database (M87). When it cannot be reached the registry's defaults apply, so nothing
  * is invented and the screens behave as before. One read per request (React's cache).
@@ -19,6 +22,14 @@ export type AppSettings = {
   default_theme: Theme;
   default_density: 'comfortable' | 'compact';
   default_start_page: string | null;
+  /** Settings › Work, "Week starts on" (work.week_starts_on), as it stands today. */
+  week_starts_on: WeekStart;
+  /**
+   * Settings › People & access (auth.sign_in_one_answer, Landing 72): the door answers an e-mail that is not
+   * listed or is switched off exactly as it answers a wrong password. Off when the database cannot be reached: the
+   * door then reads as it was drawn.
+   */
+  sign_in_one_answer: boolean;
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -26,6 +37,8 @@ export const APP_DEFAULTS: AppSettings = {
   default_theme: 'light',
   default_density: 'comfortable',
   default_start_page: null,
+  week_starts_on: DEFAULT_WEEK_START,
+  sign_in_one_answer: false,
 };
 
 const DENSITIES = new Set(['comfortable', 'compact']);
@@ -49,6 +62,8 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
           ? (density as AppSettings['default_density'])
           : 'comfortable',
       default_start_page: typeof start === 'string' && start ? start : null,
+      week_starts_on: readWeekStart(v['work.week_starts_on']),
+      sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
     };
   } catch {
     return APP_DEFAULTS;

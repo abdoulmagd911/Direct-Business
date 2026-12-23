@@ -6,6 +6,7 @@ import { requireMe } from '@/core/auth/require-me';
 import { failureRef, readAgain } from '@/core/db/read-again';
 import { serverRpc } from '@/core/db/server-rpc';
 import type { OrgAnswer } from '@/modules/org/types';
+import { searchAsked, searchWords, sinceInstant } from '@/modules/settings/activity-filters';
 import { parseDueDay } from '@/modules/tasks/rules';
 import { ActivityScreen, type DeletedRow, type SignInRow } from '@/modules/settings/screens/ActivityScreen';
 import { buttonVariants } from '@/ui/button-variants';
@@ -31,7 +32,14 @@ export default async function ActivityPage({
   const [q, me] = await Promise.all([searchParams, requireMe()]);
   const t = await getTranslations();
   const tab = str(q.tab) || 'changes';
-  const filters = { actor: str(q.actor), entity: str(q.entity), since: str(q.since), person: str(q.person) };
+  const filters = {
+    actor: str(q.actor),
+    entity: str(q.entity),
+    since: str(q.since),
+    person: str(q.person),
+    // Landing 69 (F-18): the search rides the address like the other filters, so a searched log can be shared
+    q: searchWords(str(q.q)),
+  };
   if ((me.levels['activity'] ?? 'none') === 'none')
     return (
       <Page>
@@ -91,8 +99,11 @@ export default async function ActivityPage({
     // A half-typed Since ("2026-1", "20 Oct") is not a date yet: new Date() on it throws on toISOString()
     // and the whole page falls — only a full YYYY-MM-DD reaches the read, and the box keeps its text so the
     // half-typed date is not lost.
-    const since = parseDueDay(filters.since);
-    const sinceIso = since ? new Date(`${since}T12:00:00+03:00`).toISOString() : undefined;
+    // Landing 69 (F-19): from the first moment of that day in Riyadh — it was the day's noon, so "Since 2 Dec" hid
+    // what was done on 2 Dec before twelve.
+    const sinceIso = sinceInstant(parseDueDay(filters.since));
+    // Landing 69 (F-18): the typed words, asked of the database (it searches the whole log, not the rows on screen)
+    const asked = searchAsked(filters.q);
     // The What filter names a word, not a record type (F-B1-07): one option can stand for several entity keys,
     // joined with "," — the read takes them all at once, and the total counts them all.
     const entityFilter: { p_entity?: string; p_entities?: string[] } =
@@ -111,6 +122,7 @@ export default async function ActivityPage({
         p_actor: filters.actor || undefined,
         ...entityFilter,
         p_since: sinceIso,
+        p_q: asked,
         // "Show all" shows all entries (FIX-18, F192): the read takes the function's whole cap (500), so
         // the Since filter reaches older entries instead of the 100 newest cutting them off. Older pages load
         // on "Show earlier" in the screen, by (at, id) from the oldest row read (F-B4-04).
@@ -121,6 +133,7 @@ export default async function ActivityPage({
         p_actor: filters.actor || undefined,
         ...entityFilter,
         p_since: sinceIso,
+        p_q: asked,
       }),
     ]);
     return { rows: rows ?? [], total, sinceIso };

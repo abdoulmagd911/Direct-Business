@@ -427,6 +427,14 @@
       "effective_dated": false
     },
     {
+      "key": "auth.sign_in_one_answer",
+      "group": "settings.org",
+      "label": "setting.auth.sign_in_one_answer",
+      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "default": false,
+      "effective_dated": false
+    },
+    {
       "key": "core.file_download_display_name",
       "group": "settings.app",
       "label": "setting.core.file_download_display_name",
@@ -516,6 +524,14 @@
       "effective_dated": false
     },
     {
+      "key": "finance.entry_negative_amounts",
+      "group": "settings.finance",
+      "label": "setting.finance.entry_negative_amounts",
+      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "default": false,
+      "effective_dated": true
+    },
+    {
       "key": "finance.quiet_client_days",
       "group": "settings.finance",
       "label": "setting.finance.quiet_client_days",
@@ -567,6 +583,18 @@
       },
       "default": 45,
       "effective_dated": true
+    },
+    {
+      "key": "my_day.rest_view",
+      "group": "settings.work",
+      "label": "setting.my_day.rest_view",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["kind", "priority"]
+      },
+      "default": "kind",
+      "effective_dated": false
     },
     {
       "key": "notify.kinds_enabled",

@@ -1,6 +1,7 @@
 // The rules the Tasks screens apply (P5-2, first PR; builder D, V270–V275). Pure functions, so each is unit-tested
 // and sabotaged (tests/unit/tasks, tests/sabotage/tasks.mjs). The database decides access and every write rule
 // (#140, V189–V196); these only shape what is asked and how it reads on screen.
+import type { WeekStartDay } from '@/core/settings/week';
 import { monthNumber } from '@/core/i18n/format';
 import { assignablePeople } from '@/modules/org/pickers';
 import type { Meaning, TaskRow, TaskStatus } from './types';
@@ -503,9 +504,12 @@ export function parseDueDay(typed: string): string | null {
 
 /**
  * The values quick add sends api.task_create: the title, a due day, a partner or a project, a priority and notes.
- * The owner is sent only when it is someone else — left out, the database names it (V464: the project's owner, else
- * the client's account manager, else me). A project wins over a partner: the task takes the project's organisation
- * (V194). With `ownerRequired` (no Default, V277) an owner must be picked.
+ * The Responsible is sent whenever a person is PICKED — the person adding the task included (Landing 64, B7). Before,
+ * picking myself was treated as "Default" and left out, so on a partner's or a project's task the database named
+ * someone else (V464: the project's owner, else the partner's account manager) and the task was saved with a
+ * Responsible nobody chose. Only "Default" — nobody picked — leaves the choice to the database. A project wins over
+ * a partner: the task takes the project's organisation (V194). With `ownerRequired` (no Default, V277) an owner
+ * must be picked.
  */
 export function quickAddValues(
   input: QuickAddInput,
@@ -517,7 +521,9 @@ export function quickAddValues(
   if (title.length > TITLE_MAX) return { error: 'title_too_long' };
   if (opts.ownerRequired && !input.ownerId) return { error: 'owner_required' };
   const values: Record<string, unknown> = { title };
-  if (input.ownerId && input.ownerId !== me) values.owner_id = input.ownerId;
+  // `me` stays in the signature (every caller passes it): since Landing 64 the pick is sent whoever it is
+  void me;
+  if (input.ownerId) values.owner_id = input.ownerId;
   if (input.due) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.due)) return { error: 'due_invalid' };
     values.due_on = input.due;
@@ -528,6 +534,27 @@ export function quickAddValues(
   const notes = input.notes?.trim();
   if (notes) values.notes = notes;
   return { values };
+}
+
+// ---------------------------------------------------------------- Edit: where the task belongs (Landing 68, B8)
+
+/**
+ * What Edit sends api.task_update when the partner or the project was changed ('' is none). Only what changed is
+ * sent. A project brings its own partner, so the partner is then left to the database (V194); a partner picked by
+ * hand takes the task off its project; and the kind of work follows — work with a partner or a project is client
+ * work, work with neither is internal (the table's own rule, so the database never has to refuse the save).
+ */
+export function whereChanges(
+  stored: { partner: string; project: string },
+  now: { partner: string; project: string },
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (now.project !== stored.project) out.project_id = now.project;
+  // a project names the partner itself; without one the partner box is what counts
+  if (!now.project && now.partner !== stored.partner) out.partner_id = now.partner;
+  if (!now.project && stored.project && now.partner === stored.partner && !now.partner) out.partner_id = '';
+  if (Object.keys(out).length) out.work_type = now.project || now.partner ? 'client' : 'internal';
+  return out;
 }
 
 // ---------------------------------------------------------------- Escalate (V401)
@@ -661,14 +688,16 @@ export function shiftMonth(month: string, by: number): string {
 }
 
 /**
- * The month as whole weeks, Sunday first (Riyadh's working week starts Sunday): each day `YYYY-MM-DD`, and whether it
- * is in the month. Calendar arithmetic only, the same in every time zone.
+ * The month as whole weeks: each day `YYYY-MM-DD`, and whether it is in the month. The first day of a week is the
+ * setting "Week starts on" (work.week_starts_on, Settings › Work) as a weekday number — Sunday (0) unless the
+ * workspace says otherwise (Landing 71, R31: the grid always started on Sunday, whatever the setting said). Calendar
+ * arithmetic only, the same in every time zone.
  */
-export function monthWeeks(month: string): { day: string; inMonth: boolean }[][] {
+export function monthWeeks(month: string, weekStart: WeekStartDay = 0): { day: string; inMonth: boolean }[][] {
   const [y, m] = month.split('-').map(Number) as [number, number];
   const first = new Date(Date.UTC(y, m - 1, 1));
   const start = new Date(first);
-  start.setUTCDate(1 - first.getUTCDay());
+  start.setUTCDate(1 - ((first.getUTCDay() - weekStart + 7) % 7));
   const weeks: { day: string; inMonth: boolean }[][] = [];
   const d = new Date(start);
   do {

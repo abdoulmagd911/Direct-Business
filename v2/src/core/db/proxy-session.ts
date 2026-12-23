@@ -8,6 +8,7 @@
 // The gate still calls api.me() before anything is drawn; this is the fast path, not the authority.
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isHttps, sessionCookieOptions } from '@/core/http/cookie-flags';
 import type { Database } from './database.types';
 import { publishableKey, supabaseUrl } from './env';
 
@@ -42,6 +43,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   const supabase = createServerClient<Database, 'api'>(supabaseUrl(), publishableKey(), {
     db: { schema: 'api' },
+    // Landing 72 (R8): a refreshed session is written Secure on https, SameSite=Lax (core/http/cookie-flags.ts)
+    cookieOptions: sessionCookieOptions(isHttps(request.nextUrl.protocol)),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list, headers) {
@@ -90,9 +93,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       if (state === 'ok') {
         response.cookies.set(TOUCH_COOKIE, String(Date.now()), {
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          secure: request.nextUrl.protocol === 'https:',
+          ...sessionCookieOptions(isHttps(request.nextUrl.protocol)),
         });
       }
     }
