@@ -60,9 +60,12 @@ test('wide: an admin changes the weekend and the review day by clicks; another p
   test.setTimeout(240_000);
   const admin = await makePerson({ admin: true });
   const member = await makePerson();
-  // the two days after today are made the weekend, and today the review day, whatever day this runs on
-  const off = [DAYS[riyadhWeekday(1)]!, DAYS[riyadhWeekday(2)]!];
-  const today = DAYS[riyadhWeekday()]!;
+  // The days after today are made the weekend, and today the review day. On a Thursday that is what already stands (Save
+  // stays shut on it), so the weekend is made a day longer and the review day is moved off today instead.
+  const thursday = riyadhWeekday() === 4;
+  const daysOff = thursday ? 3 : 2;
+  const off = Array.from({ length: daysOff }, (_, i) => DAYS[riyadhWeekday(i + 1)]!);
+  const review = NAMES[riyadhWeekday(thursday ? 1 : 0)]!;
   await putBack(async () => {
     await page.setViewportSize(DESKTOP);
     await signIn(page, admin.email, '/settings/work');
@@ -83,23 +86,23 @@ test('wide: an admin changes the weekend and the review day by clicks; another p
 
     await card(page, KEYS[1]!).locator('[data-setting-change]').click();
     await dialog(page).getByRole('combobox').first().click();
-    await page.getByRole('option', { name: NAMES[riyadhWeekday()]!, exact: true }).click();
+    await page.getByRole('option', { name: review, exact: true }).click();
     await dialog(page).getByLabel('Reason').fill('made up: the review moves');
     await dialog(page).locator('[data-setting-save]').click();
     await expect(dialog(page)).toHaveCount(0);
-    await expect(card(page, KEYS[1]!).locator('[data-setting-value]')).toHaveText(NAMES[riyadhWeekday()]!);
+    await expect(card(page, KEYS[1]!).locator('[data-setting-value]')).toHaveText(review);
     await shot(page, 'work-settings-1440');
 
     const m = await signedInAs(browser, member, '/my-day');
     await hydrated(m.page);
-    await expect(m.page.locator('[data-week-door]').first(), `${today} is the review day`).toHaveAttribute(
+    await expect(m.page.locator('[data-week-door]').first(), `${review} is the review day`).toHaveAttribute(
       'data-week-door-thursday',
-      'true',
+      thursday ? 'false' : 'true',
     );
     await openCapture(m.page);
     await m.page.locator('[data-quick-kind="reminder"]').click();
     await expect(m.page.locator('[data-when-chip="tomorrow"]'), 'the first day after the new weekend').toHaveText(
-      NAMES[riyadhWeekday(3)]!,
+      NAMES[riyadhWeekday(daysOff + 1)]!,
     );
     await shot(m.page, 'capture-1440');
     await m.page.context().close();

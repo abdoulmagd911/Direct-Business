@@ -8,7 +8,8 @@
 select set_config('t.head', test.person('Test Finance Head', 'head')::text, true);
 select set_config('t.m', (pg_catalog.date_trunc('month', core.riyadh_today()) - interval '1 month')::date::text, true);
 select set_config('t.d', (current_setting('t.m')::date + 9)::text, true);
-select set_config('t.d2', (current_setting('t.m')::date + interval '1 month' + interval '4 days')::date::text, true);
+-- the first of this month, never a day still to come: an invoice of a day ahead is not counted yet
+select set_config('t.d2', (current_setting('t.m')::date + interval '1 month')::date::text, true);
 select set_config('t.d3', (current_setting('t.m')::date - interval '1 month' + interval '4 days')::date::text, true);
 
 select test.as_person(current_setting('t.head')::uuid);
