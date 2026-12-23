@@ -733,6 +733,7 @@ export type Database = {
       reminders_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
       report: { Args: { p_id: string }; Returns: Json };
       report_add: { Args: { p_kind: string; p_person?: string; p_start: string }; Returns: Json };
+      report_correct: { Args: { p_id: string; p_reason: string }; Returns: Json };
       report_change: { Args: { p_due_on: string; p_id: string; p_person: string; p_version: number }; Returns: Json };
       report_figures_save: { Args: { p_id: string; p_rows: Json; p_version: number }; Returns: Json };
       report_issue: { Args: { p_id: string; p_version: number }; Returns: Json };

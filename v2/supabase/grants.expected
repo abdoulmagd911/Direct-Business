@@ -329,6 +329,7 @@ function api.reminders_remove(p_ids uuid[], p_reason text) execute authenticated
 function api.report(p_id uuid) execute authenticated
 function api.report_add(p_kind uuid, p_start date, p_person uuid) execute authenticated
 function api.report_change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function api.report_correct(p_id uuid, p_reason text) execute authenticated
 function api.report_figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
 function api.report_issue(p_id uuid, p_version integer) execute authenticated
 function api.report_kind_remove(p_kind uuid) execute authenticated
@@ -753,6 +754,7 @@ function pipeline.task_add(p_entity text, p_id uuid, p_values jsonb) execute aut
 function pipeline.tender_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function report.add(p_kind uuid, p_start date, p_person uuid) execute authenticated
 function report.change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function report.correct(p_id uuid, p_reason text) execute authenticated
 function report.figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
 function report.get(p_id uuid) execute authenticated
 function report.issue(p_id uuid, p_version integer) execute authenticated
