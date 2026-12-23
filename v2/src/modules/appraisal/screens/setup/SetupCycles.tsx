@@ -226,6 +226,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
                     ) : null}
                     <SetupTree
                       nodes={c.nodes}
+                      categories={setup.categories}
                       busy={busy}
                       label={c.name}
                       acts={{
@@ -233,11 +234,15 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
                           c.locked === 0
                             ? (n) => setNodeAsk({ cycle: c, ask: { node: n, kind: n.kind, parent: null } })
                             : undefined,
-                        corporate: (n) =>
-                          setCorp({
-                            node: n,
-                            value: n.actual === null || n.actual === undefined ? '' : String(n.actual),
-                          }),
+                        // V752: a locked appraisal was scored with the corporate figures as they stood
+                        corporate:
+                          c.locked === 0
+                            ? (n) =>
+                                setCorp({
+                                  node: n,
+                                  value: n.actual === null || n.actual === undefined ? '' : String(n.actual),
+                                })
+                            : undefined,
                       }}
                     />
                   </div>
@@ -372,6 +377,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
           ask={nodeAsk.ask}
           nodes={nodeAsk.cycle.nodes}
           tables={setup.points_tables}
+          categories={setup.categories}
           cap={setup.starting.item_cap_pct}
           fixed
           busy={busy}

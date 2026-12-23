@@ -90,7 +90,12 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
                 <span className="font-data font-normal text-muted">· {formatNumber(s.counted, locale)}</span>
               </h3>
               {s.categories.map((c) => (
-                <div key={c.id} className="flex flex-col gap-1" data-appraisal-category={c.code}>
+                <div
+                  key={c.id}
+                  id={`category-${c.code}`}
+                  className="flex scroll-mt-20 flex-col gap-1"
+                  data-appraisal-category={c.code}
+                >
                   <h4 className="text-sm font-medium text-muted">
                     {locale === 'ar' ? c.name_ar : c.name_en} · {t('count', { count: c.rows.length })}
                   </h4>

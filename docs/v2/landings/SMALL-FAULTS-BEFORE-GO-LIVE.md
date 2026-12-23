@@ -1,4 +1,4 @@
-# Landing 93 — Small faults fixed before go-live
+# Small faults fixed before go-live
 
 24 Dec 2026 · branch `v2/c-small-faults-before-go-live`, from the head of pull request 445 · decisions V595 and V596.
 
@@ -21,7 +21,7 @@ Menus: none added. Buttons: none added.
 
 ## Good to know
 
-- Four migrations, `20261225110000` to `20261225110300`. No new table and no new setting.
+- Four migrations, `20261225110010` to `20261225110300`. No new table and no new setting.
 - The block list moved from what the go-live reset wipes to what it keeps (`scripts/ops/reset-scope.json`).
 - A role or team taken back by Undo stays in the database, switched off, under a code of its own. A team shows as retired.
 

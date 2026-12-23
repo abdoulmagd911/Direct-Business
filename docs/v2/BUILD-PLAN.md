@@ -571,7 +571,7 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 | V512 | Access comes from role and team, never job title | live (rule in force) | Access screens (OrgAccess.tsx) | - |
 | V513 | Every module behind one on/off switch in Settings | not started | No core.module_switch in migrations; planned P3-17 | - |
 | V514 | One importance star and a due date; urgency derived | not started | No star field found; planned in P3-14 | - |
-| V515 | Direct HR joins the never-duplicate systems; appraisal exports to HR | live (part) | the HR file is made from a locked appraisal (Landing 62c); the HR number is not in it yet | - |
+| V515 | Direct HR joins the never-duplicate systems; appraisal exports to HR | live (part) | the HR file is made from a locked appraisal (Landing 62c) and starts with the HR number (V750, Landing 93) | - |
 | V516 | Direct theme copies the real brand (orange, header) | live | tokens.css uses brand orange; icon.svg | - |
 | V517 | Pilot cut: four modules first, the rest deferred | live (rule in force) | Clients, My day, Tasks, Past work on production | - |
 | V518 | Fast lane for small edits after go-live | deferred | Applies after go-live; not yet in use | - |

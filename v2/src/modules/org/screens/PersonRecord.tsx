@@ -242,6 +242,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     department_id: person.department_id,
     team_id: person.team_id ?? '',
     manager_id: person.manager_id ?? '',
+    hr_number: row?.hr_number ?? '',
     joined_on: row?.joined_on ?? '',
     left_on: row?.left_on ?? '',
   };
@@ -266,6 +267,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
       'nickname_ar',
       'job_title_en',
       'job_title_ar',
+      'hr_number',
     ];
     const norm = (k: keyof typeof stored) => (TEXT.includes(k) ? f[k].trim() : f[k]);
     for (const k of Object.keys(stored) as (keyof typeof stored)[]) {
@@ -337,6 +339,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         read: row.manager_id,
         show: (v) => (v ? nameOfPerson(v) : t('settings.people.noManager')),
       },
+      { key: 'hr_number', label: t('settings.people.hrNumber'), mine: changes.hr_number, read: row.hr_number },
       {
         key: 'joined_on',
         label: t('settings.people.joinedOn'),
@@ -650,6 +653,25 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         )}
         {row ? (
           <>
+            <RailField
+              label={t('settings.people.hrNumber')}
+              empty={!row.hr_number}
+              add={
+                admin ? (
+                  <Button size="xs" variant="ghost" onClick={openEdit}>
+                    {t('common.addNew')}
+                  </Button>
+                ) : (
+                  <span>—</span>
+                )
+              }
+            >
+              {row.hr_number ? (
+                <bdi className="font-data" data-person-hr-number>
+                  {row.hr_number}
+                </bdi>
+              ) : null}
+            </RailField>
             <RailField
               label={t('settings.people.joinedOn')}
               empty={!row.joined_on}
@@ -1239,6 +1261,19 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
                 </Field>
               </>
             )}
+            <Field label={t('settings.people.hrNumber')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  mono
+                  autoComplete="off"
+                  dir="ltr"
+                  maxLength={30}
+                  value={f.hr_number}
+                  onChange={(e) => setF({ ...f, hr_number: e.target.value })}
+                />
+              )}
+            </Field>
             <Field label={t('settings.people.joinedOn')}>
               {(p) => (
                 <DatePicker

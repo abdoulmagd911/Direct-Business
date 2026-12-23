@@ -70,6 +70,8 @@ export type PersonRow = {
   team_id: string | null;
   manager_id: string | null;
   joined_on: string | null;
+  /** The person's number in Direct HR (V750): in this list only, never in the directory everyone reads. */
+  hr_number?: string | null;
   left_on: string | null;
   can_sign_in: boolean;
   active: boolean;

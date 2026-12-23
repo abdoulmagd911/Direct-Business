@@ -117,6 +117,7 @@ const setup = (over: Partial<Setup> = {}): Setup => ({
     },
     { id: 'p2', key: 'spare', name_en: 'Made-up spare', name_ar: 'احتياط', full_marks: 5, bands: [], used: 0 },
   ],
+  categories: [{ code: 'MADE_UP', name_en: 'Made-up wins', name_ar: 'إنجازات تجريبية' }],
   templates: [{ id: 't1', name: 'Made-up template', notes: null, cycles: 1, nodes: NODES }],
   cycles: [cycle()],
   next_cycle: { name: '2027-28', starts_on: '2027-04-01', ends_on: '2028-03-31' },
@@ -261,6 +262,7 @@ describe('the arithmetic of the set-up', () => {
       target: null,
       direction: 'higher',
       cap_pct: 120,
+      category: '',
       source: 'manual',
       scoring: 'ratio',
       points_table: '',
@@ -290,6 +292,7 @@ describe('the arithmetic of the set-up', () => {
       target: 200,
       direction: 'higher',
       cap_pct: 150,
+      category: '',
     });
     // its code and its scoring rule are not asked there, so they are not checked either
     expect(nodeProblems({ ...f, code: '', scoring: 'rating', rating_max: '' }, true)).toEqual([]);

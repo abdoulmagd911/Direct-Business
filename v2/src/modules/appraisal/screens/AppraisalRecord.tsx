@@ -516,6 +516,7 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
             );
           const m = a.meta[n.id];
           if (!m) return null;
+          const tied = a.evidence?.[n.id];
           const managerComment = stored(n, 'manager_comment');
           return (
             <div
@@ -541,6 +542,28 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
                   {t(`ruleOf.${m.scoring}`, { max: num(m.rating_max) })}
                 </span>
                 {m.definition ? <p className="text-sm text-muted [overflow-wrap:anywhere]">{m.definition}</p> : null}
+                {tied ? (
+                  <p
+                    className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted"
+                    data-appraisal-counted={tied.code}
+                  >
+                    <bdi>{locale === 'ar' ? tied.name_ar : tied.name_en}</bdi>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-medium text-strong">{t('countedIn', { count: tied.count })}</span>
+                    {tied.count > 0 ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <Link
+                          href={`/appraisal?person=${a.person_id}&cycle=${a.cycle.starts_on}#category-${tied.code}`}
+                          className="text-link hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+                          aria-label={`${t('viewThem')}: ${locale === 'ar' ? tied.name_ar : tied.name_en}`}
+                        >
+                          {t('viewThem')}
+                        </Link>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
                 {m.source === 'corporate' ? (
                   <p className="text-sm text-muted">
                     <span className="font-medium text-strong">{t('corporate')}</span> · {t('corporateNote')}
