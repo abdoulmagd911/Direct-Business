@@ -62,9 +62,11 @@ export function PartnerPicker({
           <span className="min-w-0 [overflow-wrap:anywhere]" data-partner-picked-name>
             {nameOf(value, locale)}
           </span>
-          <span className="font-data text-sm whitespace-nowrap text-muted" data-partner-picked-number>
-            {value.number}
-          </span>
+          {value.number ? (
+            <span className="font-data text-sm whitespace-nowrap text-muted" data-partner-picked-number>
+              {value.number}
+            </span>
+          ) : null}
         </span>
         {/* the × says what it takes away and is a full 44 px tap on a phone (32 px on a wide screen) */}
         <IconButton

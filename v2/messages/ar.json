@@ -1716,6 +1716,142 @@
       },
       "tabSetup": "الإعداد"
     },
+    "pipeline": {
+      "board": "اللوحة",
+      "total": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {amount} ر.س",
+      "sar": "{amount} ر.س",
+      "editStages": "تعديل المراحل",
+      "addCard": "إضافة بطاقة",
+      "moveTo": "نقل إلى",
+      "cardMenu": "إجراءات {title}",
+      "removeCard": "إزالة البطاقة",
+      "removeTitle": "إزالة {title}؟",
+      "removed": "أُزيلت {number}",
+      "any": "الكل",
+      "clear": "مسح التصفية",
+      "names": "الأشخاص وأنواع الملفات",
+      "hidden": "المراحل المخفية: {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}",
+      "hideHidden": "إخفاء المراحل المخفية",
+      "views": {
+        "all": "كل البطاقات",
+        "due_month": "تستحق هذا الشهر",
+        "large": "الصفقات الكبيرة"
+      },
+      "value": {
+        "large": "{amount} ر.س فأكثر",
+        "some": "لها قيمة",
+        "none": "بلا قيمة بعد"
+      },
+      "due": {
+        "overdue": "متأخرة",
+        "month": "هذا الشهر",
+        "none": "بلا تاريخ"
+      },
+      "funnel": {
+        "title": "القمع",
+        "open": "قيمة المفتوح {amount} ر.س",
+        "rate": "من {from} إلى {to} {rate}",
+        "wentOn": "انتقلت إلى المرحلة التالية:"
+      },
+      "move": {
+        "done": "نُقلت {title} إلى {stage}",
+        "title": "نقل {title} إلى {stage}",
+        "save": "نقل",
+        "reason": "السبب",
+        "note": "ملاحظة",
+        "lostReason": "سبب الخسارة",
+        "awarded": "قيمة الترسية (ر.س)",
+        "ticket": "تذكرة دايركت",
+        "choose": "اختر",
+        "needed": "هذا مطلوب"
+      },
+      "card": {
+        "newTitle": "بطاقة جديدة",
+        "title": "العنوان",
+        "stage": "المرحلة",
+        "none": "لا شيء",
+        "choose": "اختر",
+        "inSar": "{name} (ر.س)",
+        "needed": "هذا مطلوب",
+        "notNumber": "اكتب رقمًا",
+        "saved": "حُفظت {number}",
+        "added": "أُضيفت البطاقة",
+        "openPartner": "فتح {name}",
+        "segmentReason": "سبب كون المنافسة خارج القطاع الحكومي",
+        "side": "الجانب",
+        "sides": {
+          "client": "شريك",
+          "supplier_partner": "مورّد"
+        },
+        "type": "النوع",
+        "rest": "المهام والملفات والنشاط",
+        "tasks": "المهام",
+        "addTask": "إضافة مهمة",
+        "taskTitle": "ما المطلوب",
+        "taskDue": "تاريخ الاستحقاق",
+        "taskAdded": "أُضيفت المهمة",
+        "activity": "النشاط"
+      },
+      "edit": {
+        "title": "تعديل اللوحة",
+        "namesIn": "لغة الأسماء",
+        "languages": {
+          "en": "English",
+          "ar": "العربية"
+        },
+        "boardName": "اسم اللوحة",
+        "prefix": "بداية أرقام البطاقات",
+        "stages": "المراحل",
+        "addStage": "إضافة مرحلة",
+        "funnel": "القمع",
+        "funnel_count": "العدد في كل مرحلة",
+        "funnel_value": "القيمة في كل مرحلة",
+        "funnel_conversion": "نسبة الانتقال بين المراحل",
+        "valueFrom": "القيمة من",
+        "wonStage": "تُحسب فوزًا",
+        "fields": "حقول البطاقة",
+        "addField": "إضافة حقل",
+        "cards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}",
+        "new": "جديد",
+        "unnamed": "سطر جديد",
+        "nameOf": "اسم {what}",
+        "show": "إظهار {name}",
+        "up": "نقل {name} لأعلى",
+        "down": "نقل {name} لأسفل",
+        "grip": "سحب {name}",
+        "remove": "إزالة {name}",
+        "option": "الخيار {n}",
+        "addOption": "إضافة خيار",
+        "kinds": {
+          "text": "نص",
+          "number": "رقم",
+          "date": "تاريخ",
+          "person": "شخص",
+          "list": "قائمة",
+          "link": "رابط"
+        },
+        "held": {
+          "cards": "انقل بطاقاتها أولًا",
+          "meaning": "التطبيق يحتاج هذه المرحلة. أخفها أو غيّر اسمها.",
+          "field": "التطبيق يحتاج هذا الحقل. أخفه أو غيّر اسمه.",
+          "board": "أزل بطاقاتها أولًا"
+        },
+        "problems": {
+          "name": "اكتب اسمًا",
+          "prefix": "من حرفين إلى خمسة أحرف إنجليزية",
+          "options": "القائمة تحتاج خيارًا واحدًا على الأقل",
+          "no_stage": "اللوحة تحتاج مرحلة مفتوحة واحدة على الأقل"
+        },
+        "saved": "حُفظت {name}",
+        "added": "أُضيفت {name}",
+        "removed": "أُزيلت {name}",
+        "newBoard": "لوحة جديدة",
+        "name_en": "الاسم بالإنجليزية",
+        "name_ar": "الاسم بالعربية",
+        "removeBoard": "إزالة اللوحة",
+        "removeTitle": "إزالة لوحة {name}؟"
+      }
+    },
     "vision": {
       "title": "لوحة الرؤية",
       "readOnly": "للقراءة فقط",
@@ -1888,7 +2024,11 @@
     "item_class": "تصنيف البند",
     "my_carry": "نقل في ختام اليوم",
     "achievement_ref": "مرجع الإنجاز",
-    "merge_rule": "قاعدة دمج"
+    "merge_rule": "قاعدة دمج",
+    "deal": "صفقة",
+    "pipeline_board": "لوحة فرص",
+    "pipeline_field": "حقل بطاقة",
+    "pipeline_card_task": "مهمة بطاقة"
   },
   "status": {
     "done": "منجزة",
@@ -2025,6 +2165,10 @@
     "perf": {
       "pace_bands": "وتيرة المؤشرات: الحدود بالنسبة المئوية",
       "kpi_responsible_max": "عدد المؤشرات التي يكون الشخص مسؤولاً عنها في السنة"
+    },
+    "pipeline": {
+      "member_sees": "ما يراه من مستواه \"الخاص به\" في الفرص",
+      "large_deal_sar": "تبدأ الصفقة الكبيرة من (ر.س)"
     },
     "vision": {
       "board": "لوحة الرؤية: أعمدتها وأقسامها"
@@ -2201,7 +2345,22 @@
       "use_as_example": "يُستخدم كمثال",
       "work_type": "نوع العمل",
       "answer": "الإجابة",
-      "target_count": "الهدف"
+      "target_count": "الهدف",
+      "stage_id": "المرحلة",
+      "value_sar": "القيمة",
+      "field_values": "حقول البطاقة",
+      "won_on": "تاريخ الفوز",
+      "lost_reason_id": "سبب الخسارة",
+      "source_id": "المصدر",
+      "submission_due_on": "موعد التقديم",
+      "awarded_value_sar": "قيمة الترسية",
+      "expected_value_sar": "القيمة المتوقعة",
+      "submitted_on": "تاريخ التقديم",
+      "awarded_on": "تاريخ الترسية",
+      "signed_on": "تاريخ التوقيع",
+      "ticket_ref": "تذكرة دايركت",
+      "prefix": "بداية أرقام البطاقات",
+      "shown": "ظاهر"
     },
     "moreFields": "{count, plural, one {+حقل واحد آخر} two {+حقلان آخران} few {+# حقول أخرى} many {+# حقلًا آخر} other {+# حقل آخر}}",
     "fieldsCount": "{count, plural, one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}",
@@ -2297,6 +2456,19 @@
       "finance": {
         "deal_type_set": "تحديد نوع التعامل للرقم {number}",
         "commission_set": "تحديد نوع العمولة للرقم {number}"
+      },
+      "pipeline": {
+        "moved": "نُقلت إلى مرحلة أخرى",
+        "card_added": "أُضيفت البطاقة",
+        "card_changed": "عُدّلت البطاقة",
+        "board_added": "أُضيفت لوحة {name}",
+        "board_changed": "عُدّلت لوحة {name}",
+        "board_removed": "أُزيلت لوحة"
+      },
+      "deal": {
+        "created": "أُضيفت الصفقة",
+        "changed": "عُدّلت الصفقة",
+        "removed": "أُزيلت الصفقة"
       }
     },
     "loadMore": "عرض الأقدم",
@@ -2660,6 +2832,12 @@
             "revenue": "الإيرادات",
             "profit": "الربح"
           }
+        }
+      },
+      "pipeline": {
+        "member_sees": {
+          "own": "البطاقات المشاركين فيها",
+          "department": "بطاقات إدارتهم"
         }
       },
       "vision": {
@@ -3094,7 +3272,20 @@
       "same_stage": "هي في هذه المرحلة بالفعل",
       "unknown_stage": "ليست مرحلة في هذه اللوحة: {detail}",
       "unknown_board": "ليست لوحة: {detail}",
-      "source_required": "اختر من أين جاءت"
+      "source_required": "اختر من أين جاءت",
+      "partner_required": "اختر الشريك",
+      "field_value_invalid": "هذه القيمة لا تناسب الحقل: {detail}",
+      "stage_locked": "التطبيق يحتاج المرحلة {detail}. أخفها أو غيّر اسمها.",
+      "stage_has_cards": "انقل البطاقات من {detail} أولًا",
+      "stage_last": "اللوحة تحتاج مرحلة مفتوحة واحدة على الأقل",
+      "field_locked": "التطبيق يحتاج الحقل {detail}. أخفه أو غيّر اسمه.",
+      "value_field_invalid": "يجب أن تأتي القيمة من حقل رقمي",
+      "won_stage_invalid": "اختر مرحلة من هذه اللوحة تُحسب فوزًا",
+      "options_required": "القائمة تحتاج خيارًا واحدًا على الأقل",
+      "name_required": "اكتب اسمًا في كل سطر",
+      "prefix_invalid": "تبدأ أرقام البطاقات بحرفين إلى خمسة أحرف إنجليزية",
+      "board_locked": "التطبيق يحتاج هذه اللوحة",
+      "board_has_cards": "أزل بطاقات اللوحة أولًا"
     },
     "common": {
       "date_in_future": "لا يمكن أن تقع الملاحظة بعد اليوم",

@@ -148,8 +148,9 @@ export function menuFor(me: Me): NavEntry[] {
  */
 export function barFor(me: Me): { bar: NavEntry[]; rest: NavEntry[]; more: boolean } {
   const menu = menuFor(me);
-  const bar = menu.slice(0, 4);
-  const rest = menu.slice(4);
+  // Pipeline stands under More on a phone (board 31, V705): the bar keeps the four it had, Finance among them
+  const bar = menu.filter((e) => e.page !== 'pipeline').slice(0, 4);
+  const rest = menu.filter((e) => !bar.includes(e));
   return { bar, rest, more: rest.length > 0 || me.person.role?.key !== 'viewer' };
 }
 
