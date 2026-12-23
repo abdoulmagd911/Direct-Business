@@ -1,10 +1,10 @@
 -- FND-09 — two distinct real documents that share one number both count (the finding-9 check, Landing 32).
 -- The L18 guard collapses a document that came through both doors into one row (UNI-03). It must never
 -- collapse two different documents that only share a number: (a) the same number at two different
--- organisations; (b) at one organisation, a transaction and a standalone invoice with the same number, both
--- imported; (c) at one organisation, a transaction recorded by hand and an imported standalone invoice with
--- the same number. Each is two documents: the Ledger and the Overview count two, and agree. Every value is
--- made up.
+-- organisations; (c) at one organisation, a transaction recorded by hand and an imported standalone invoice with
+-- the same number. Each is two documents: the Ledger and the Overview count two, and agree. But (b), at one
+-- organisation, an imported transaction and an imported invoice with its number are one sale: real files showed the
+-- invoice export carries each transaction as a row of its own (V549). Every value is made up.
 select set_config('t.head', test.person('Test Finance Head', 'head')::text, true);
 select set_config('t.d', (core.riyadh_today() - 5)::text, true);
 select test.as_person(current_setting('t.head')::uuid);
@@ -29,7 +29,7 @@ values
   -- (a) one invoice number at two organisations
   (current_setting('t.p1')::uuid, current_setting('t.b1')::uuid, 'invoice', null, 'FND-9A', current_setting('t.d')::date, 100, 100, 10, 90, true, current_setting('t.head')::uuid),
   (current_setting('t.p2')::uuid, current_setting('t.b2')::uuid, 'invoice', null, 'FND-9A', current_setting('t.d')::date, 200, 200, 20, 180, true, current_setting('t.head')::uuid),
-  -- (b) at one organisation: a transaction and a standalone invoice sharing the number FND-9B
+  -- (b) at one organisation: a transaction and its own row of the invoice export, FND-9B; the row's amount stands
   (current_setting('t.p2')::uuid, current_setting('t.b2')::uuid, 'transaction', 'FND-9B', 'FND-9B-INV', current_setting('t.d')::date, 400, 400, 40, 360, true, current_setting('t.head')::uuid),
   (current_setting('t.p2')::uuid, current_setting('t.b2')::uuid, 'invoice', null, 'FND-9B', current_setting('t.d')::date, 800, 800, 80, 720, true, current_setting('t.head')::uuid),
   -- (c) an imported standalone invoice sharing the manual transaction's number FND-9C
@@ -39,20 +39,20 @@ select test.done();
 select test.as_person(current_setting('t.head')::uuid);
 select set_config('t.ov', api.finance_period('2026-01-01'::date, '2026-12-31'::date)::text, true);
 select set_config('t.ul', api.finance_unified_ledger('2026-01-01'::date, '2026-12-31'::date)::text, true);
--- six documents: 100 + 200 + 400 + 800 + 1000 + 2000 = 4500
-select test.eq((current_setting('t.ul')::jsonb -> 'totals' ->> 'units')::int, 6, 'the Ledger counts all six documents');
-select test.eq((current_setting('t.ul')::jsonb -> 'totals' ->> 'revenue')::numeric, 4500.00, 'the Ledger revenue is every document, once each');
-select test.eq((current_setting('t.ov')::jsonb ->> 'units')::int, 6, 'the Overview counts all six documents');
-select test.eq((current_setting('t.ov')::jsonb ->> 'revenue')::numeric, 4500.00, 'the Overview revenue is every document, once each');
+-- five documents: 100 + 200 + 800 + 1000 + 2000 = 4100
+select test.eq((current_setting('t.ul')::jsonb -> 'totals' ->> 'units')::int, 5, 'the Ledger counts all five documents');
+select test.eq((current_setting('t.ul')::jsonb -> 'totals' ->> 'revenue')::numeric, 4100.00, 'the Ledger revenue is every document, once each');
+select test.eq((current_setting('t.ov')::jsonb ->> 'units')::int, 5, 'the Overview counts all five documents');
+select test.eq((current_setting('t.ov')::jsonb ->> 'revenue')::numeric, 4100.00, 'the Overview revenue is every document, once each');
 select test.eq((select (api.finance_income_by_service('2026-01-01'::date, '2026-12-31'::date) ->> 'revenue')::numeric),
-  4500.00, 'By service agrees');
+  4100.00, 'By service agrees');
 -- each shared number is listed twice in the Ledger, never once
 select test.eq((select count(*)::int from pg_catalog.jsonb_array_elements(current_setting('t.ul')::jsonb -> 'rows') r
                 where coalesce(r ->> 'transaction_number', r ->> 'invoice_number') = 'FND-9A'), 2,
   '(a) the same number at two organisations is two rows');
 select test.eq((select count(*)::int from pg_catalog.jsonb_array_elements(current_setting('t.ul')::jsonb -> 'rows') r
-                where coalesce(r ->> 'transaction_number', r ->> 'invoice_number') = 'FND-9B'), 2,
-  '(b) a transaction and a standalone invoice sharing a number are two rows');
+                where coalesce(r ->> 'transaction_number', r ->> 'invoice_number') = 'FND-9B'), 1,
+  '(b) a transaction and its own row of the invoice export are one row');
 select test.eq((select count(*)::int from pg_catalog.jsonb_array_elements(current_setting('t.ul')::jsonb -> 'rows') r
                 where coalesce(r ->> 'transaction_number', r ->> 'invoice_number') = 'FND-9C'), 2,
   '(c) a manual transaction and an imported standalone invoice sharing a number are two rows');
