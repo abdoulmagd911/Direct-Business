@@ -179,8 +179,8 @@ test('an unknown address is Not found; an unbuilt page says it is not ready yet;
   await expect(page.locator('[data-not-found-home]')).toHaveText('Go to My day');
   // an unbuilt page says it is not ready yet, and points at Tasks or Achievements (V217, cut 9)
   // Tasks is built (builder D, #147, V270), KPIs opens on Achievements (V605) and Finance has its Overview (P4-5, V231),
-  // so they left this list; Pipeline did with Landing 76
-  for (const route of ['/projects']) {
+  // so they left this list; Pipeline did with Landing 76 and Projects with 77
+  for (const route of ['/overview']) {
     await page.goto(route);
     await hydrated(page);
     await expect(page.locator('[data-state="empty"]'), `${route} says it is not ready yet`).toContainText(

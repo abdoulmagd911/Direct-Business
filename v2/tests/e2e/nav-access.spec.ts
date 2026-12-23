@@ -108,11 +108,11 @@ async function phonePages(page: Page) {
   return [...bar, ...more];
 }
 
-/** The phone's order (V705): the menu's own, but Pipeline is the first page under More, never one of the bar's four. */
+/** The phone's order (V705, V709): the menu's own, but Pipeline and Projects open More, never one of the bar's four. */
 function phoneOrder(menu: string[]): string[] {
-  if (!menu.includes('Pipeline')) return menu;
-  const rest = menu.filter((l) => l !== 'Pipeline');
-  return [...rest.slice(0, 4), 'Pipeline', ...rest.slice(4)];
+  const under = ['Pipeline', 'Projects'].filter((l) => menu.includes(l));
+  const rest = menu.filter((l) => !under.includes(l));
+  return [...rest.slice(0, 4), ...under, ...rest.slice(4)];
 }
 
 for (const who of ['admin', 'Commercial member'] as const) {

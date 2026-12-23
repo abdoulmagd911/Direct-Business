@@ -7,7 +7,7 @@ export function PipelineBanner({
   sub,
   children,
 }: {
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: string;
   sub: string;
   children: ReactNode;

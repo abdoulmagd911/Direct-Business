@@ -909,6 +909,18 @@
       "effective_dated": false
     },
     {
+      "key": "projects.member_sees",
+      "group": "settings.work",
+      "label": "setting.projects.member_sees",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["own", "department"]
+      },
+      "default": "own",
+      "effective_dated": false
+    },
+    {
       "key": "record.header_figures.partner",
       "group": "settings.partners",
       "label": "setting.record.header_figures.partner",
@@ -2182,6 +2194,18 @@
       "rule_only": false
     },
     {
+      "key": "project_column",
+      "table": "work.project_column",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "project_health",
       "table": "work.project_health",
       "page": "projects",
@@ -2191,6 +2215,30 @@
       "visible": null,
       "level": "work.row_level",
       "history": true,
+      "rule_only": false
+    },
+    {
+      "key": "project_member",
+      "table": "work.project_member",
+      "page": "projects",
+      "owners": "work.project_member_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "work.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "project_section",
+      "table": "work.project_section",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
       "rule_only": false
     },
     {

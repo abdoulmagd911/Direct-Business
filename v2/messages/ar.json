@@ -1852,6 +1852,125 @@
         "removeTitle": "إزالة لوحة {name}؟"
       }
     },
+    "projects": {
+      "total": "{count, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}} · {open} مفتوحة",
+      "views": {
+        "all": "الكل",
+        "open": "مفتوحة",
+        "active": "نشطة"
+      },
+      "types": {
+        "client": "لشريك",
+        "internal": "داخلي"
+      },
+      "any": "الكل",
+      "clear": "مسح",
+      "open": "فتح",
+      "names": "الأسماء",
+      "editColumns": "تعديل الأعمدة",
+      "newProject": "مشروع جديد",
+      "empty": "لا توجد مشاريع بعد",
+      "noMatch": "لا يوجد مشروع يطابق هذه التصفية",
+      "doneOf": "{done} من {total}",
+      "doneCount": "أُنجز {done} من {total}",
+      "ofTotal": "من {total}",
+      "tasksDone": "المهام المنجزة",
+      "due": "الاستحقاق",
+      "late": "متأخر",
+      "responsible": "المسؤول",
+      "arrange": "ترتيب",
+      "write": "كتابة",
+      "showAll": "عرض الكل ({count})",
+      "showLess": "عرض أقل",
+      "edit": {
+        "open": "تعديل",
+        "title": "تعديل المشاريع",
+        "saved": "حُفظت المشاريع",
+        "statuses": "الحالات",
+        "columns": "أعمدة القائمة",
+        "sections": "أقسام الصفحة",
+        "projects": "{count, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}",
+        "written": "نص في كل مشروع",
+        "add": {
+          "status": "إضافة حالة",
+          "column": "إضافة عمود",
+          "section": "إضافة قسم"
+        },
+        "countsAs": {
+          "planned": "عمل مخطط",
+          "active": "عمل جارٍ",
+          "on_hold": "عمل متوقف مؤقتًا",
+          "done": "عمل منتهٍ",
+          "cancelled": "عمل ملغى"
+        },
+        "held": {
+          "status": "انقل مشاريعها إلى حالة أخرى أولًا",
+          "column": "يحتاج التطبيق إلى هذا العمود. أخفه أو غيّر اسمه.",
+          "section": "يحتاج التطبيق إلى هذا القسم. أخفه أو غيّر اسمه."
+        },
+        "problems": {
+          "options": "تحتاج القائمة إلى خيار واحد على الأقل",
+          "last_status": "أبقِ حالة للعمل الجاري وحالة للعمل المنتهي",
+          "name_column": "يبقى اسم المشروع في القائمة"
+        }
+      },
+      "form": {
+        "newTitle": "مشروع جديد",
+        "editTitle": "تعديل المشروع",
+        "added": "أُضيف المشروع",
+        "saved": "حُفظ {number}",
+        "start_on": "البداية",
+        "due_on": "النهاية",
+        "card": "بطاقة الفرص",
+        "none": "بدون",
+        "description": "الوصف",
+        "remove": "إزالة المشروع",
+        "removeTitle": "إزالة {name}؟",
+        "reason": "السبب",
+        "removed": "أُزيل {number}",
+        "problems": {
+          "needed": "مطلوب",
+          "number": "اكتب رقمًا",
+          "dates": "النهاية قبل البداية"
+        }
+      },
+      "task": {
+        "add": "إضافة مهمة",
+        "title": "المهمة",
+        "added": "أُضيفت المهمة",
+        "none": "لا توجد مهام بعد",
+        "done": "منجزة: {title}"
+      },
+      "people": {
+        "add": "إضافة شخص",
+        "member": "عضو",
+        "added": "أُضيف {name}",
+        "removed": "أُزيل {name} من المشروع",
+        "remove": "إزالة {name} من المشروع",
+        "left": "شخص غادر الفريق"
+      },
+      "health": {
+        "on_track": "على المسار",
+        "at_risk": "معرّض للخطر",
+        "off_track": "خارج المسار"
+      },
+      "update": {
+        "add": "إضافة مستجد",
+        "added": "أُضيف المستجد",
+        "how": "كيف يسير المشروع",
+        "line": "ما يجب معرفته",
+        "none": "لا توجد مستجدات بعد"
+      },
+      "happened": {
+        "created": "أُنشئ المشروع",
+        "status": "تغيّرت الحالة إلى {what}",
+        "changed": "عُدّل المشروع",
+        "person": "تغيّر الأشخاص: {what}",
+        "update": "مستجد: {what}",
+        "task_done": "أُنجزت {what}",
+        "file": "أُضيف ملف: {what}"
+      }
+    },
     "vision": {
       "title": "لوحة الرؤية",
       "readOnly": "للقراءة فقط",
@@ -2028,7 +2147,10 @@
     "deal": "صفقة",
     "pipeline_board": "لوحة فرص",
     "pipeline_field": "حقل بطاقة",
-    "pipeline_card_task": "مهمة بطاقة"
+    "pipeline_card_task": "مهمة بطاقة",
+    "project_column": "عمود في المشاريع",
+    "project_section": "قسم في صفحة المشروع",
+    "project_member": "شخص في مشروع"
   },
   "status": {
     "done": "منجزة",
@@ -2169,6 +2291,9 @@
     "pipeline": {
       "member_sees": "ما يراه من مستواه \"الخاص به\" في الفرص",
       "large_deal_sar": "تبدأ الصفقة الكبيرة من (ر.س)"
+    },
+    "projects": {
+      "member_sees": "ما يراه من له صلاحية على ما يخصه في المشاريع"
     },
     "vision": {
       "board": "لوحة الرؤية: أعمدتها وأقسامها"
@@ -2469,6 +2594,15 @@
         "created": "أُضيفت الصفقة",
         "changed": "عُدّلت الصفقة",
         "removed": "أُزيلت الصفقة"
+      },
+      "project": {
+        "created": "أُضيف مشروع",
+        "changed": "عُدّل مشروع",
+        "removed": "أُزيل مشروع",
+        "health_set": "أُضيف مستجد إلى مشروع",
+        "person_added": "أُضيف شخص إلى مشروع",
+        "person_removed": "أُزيل شخص من مشروع",
+        "layout_changed": "عُدّلت قائمة المشاريع وصفحتها"
       }
     },
     "loadMore": "عرض الأقدم",
@@ -2838,6 +2972,12 @@
         "member_sees": {
           "own": "البطاقات المشاركين فيها",
           "department": "بطاقات إدارتهم"
+        }
+      },
+      "projects": {
+        "member_sees": {
+          "own": "المشاريع التي يشارك فيها",
+          "department": "مشاريع قسمه"
         }
       },
       "vision": {
@@ -3530,6 +3670,26 @@
       "cycle_started": "بدأ تقييم أشخاص في هذه الدورة، فلم يعد هذا ممكنًا",
       "cycle_has_locked": "أحد تقييمات هذه الدورة مقفل، فلم تعد بنودها تتغير",
       "not_corporate": "هذا البند لا يأخذ رقم الشركة"
+    },
+    "project": {
+      "card_of_other_partner": "هذه البطاقة لشريك آخر",
+      "column_value_invalid": "هذه القيمة لا تناسب العمود: {detail}",
+      "value_invalid": "لا يمكن أن تكون القيمة أقل من صفر",
+      "person_elsewhere": "اختر شخصًا من قسم المشروع",
+      "part_locked": "يحتاج التطبيق إلى {detail}. أخفه أو غيّر اسمه.",
+      "status_has_projects": "انقل المشاريع من {detail} أولًا",
+      "status_last": "أبقِ حالة للعمل الجاري وحالة للعمل المنتهي",
+      "options_required": "تحتاج القائمة إلى خيار واحد على الأقل",
+      "name_column_stays": "يبقى اسم المشروع في القائمة",
+      "part_name_required": "اكتب اسمًا في كل صف",
+      "name_required": "يحتاج المشروع إلى اسم",
+      "client_needs_partner": "اختر الشريك",
+      "due_before_start": "النهاية قبل البداية",
+      "has_tasks": "أزل مهامه أولًا أو انقلها إلى مشروع آخر",
+      "health_invalid": "اختر كيف يسير المشروع",
+      "health_line_required": "اكتب سطرًا واحدًا عنه",
+      "owner_has_no_department": "المسؤول ليس في أي قسم بعد",
+      "partner_fixed": "مهام المشروع لهذا الشريك، فيبقى الشريك"
     }
   },
   "notifications": {

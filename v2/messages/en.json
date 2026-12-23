@@ -1852,6 +1852,125 @@
         "removeTitle": "Remove the board {name}?"
       }
     },
+    "projects": {
+      "total": "{count, plural, one {1 project} other {# projects}} · {open} open",
+      "views": {
+        "all": "All",
+        "open": "Open",
+        "active": "Active"
+      },
+      "types": {
+        "client": "For a partner",
+        "internal": "Internal"
+      },
+      "any": "Any",
+      "clear": "Clear",
+      "open": "Open",
+      "names": "The names",
+      "editColumns": "Edit columns",
+      "newProject": "New project",
+      "empty": "No projects yet",
+      "noMatch": "No project matches these filters",
+      "doneOf": "{done} of {total}",
+      "doneCount": "{done} of {total} done",
+      "ofTotal": "of {total}",
+      "tasksDone": "Tasks done",
+      "due": "Due",
+      "late": "Overdue",
+      "responsible": "Responsible",
+      "arrange": "Arrange",
+      "write": "Write",
+      "showAll": "Show all ({count})",
+      "showLess": "Show less",
+      "edit": {
+        "open": "Edit",
+        "title": "Edit projects",
+        "saved": "Projects saved",
+        "statuses": "Statuses",
+        "columns": "List columns",
+        "sections": "Page sections",
+        "projects": "{count, plural, one {1 project} other {# projects}}",
+        "written": "Text on each project",
+        "add": {
+          "status": "Add status",
+          "column": "Add column",
+          "section": "Add section"
+        },
+        "countsAs": {
+          "planned": "Planned work",
+          "active": "Work under way",
+          "on_hold": "Work on hold",
+          "done": "Finished work",
+          "cancelled": "Cancelled work"
+        },
+        "held": {
+          "status": "Move its projects to another status first",
+          "column": "The app needs this column. Hide it or rename it.",
+          "section": "The app needs this section. Hide it or rename it."
+        },
+        "problems": {
+          "options": "A list needs at least one choice",
+          "last_status": "Keep one status for work under way and one for finished work",
+          "name_column": "The project's name stays in the list"
+        }
+      },
+      "form": {
+        "newTitle": "New project",
+        "editTitle": "Edit project",
+        "added": "Project added",
+        "saved": "{number} saved",
+        "start_on": "Start",
+        "due_on": "End",
+        "card": "Pipeline card",
+        "none": "None",
+        "description": "Description",
+        "remove": "Remove project",
+        "removeTitle": "Remove {name}?",
+        "reason": "Reason",
+        "removed": "{number} removed",
+        "problems": {
+          "needed": "Needed",
+          "number": "Write a number",
+          "dates": "The end is before the start"
+        }
+      },
+      "task": {
+        "add": "Add task",
+        "title": "Task",
+        "added": "Task added",
+        "none": "No tasks yet",
+        "done": "Done: {title}"
+      },
+      "people": {
+        "add": "Add a person",
+        "member": "Member",
+        "added": "{name} added",
+        "removed": "{name} taken off",
+        "remove": "Take {name} off",
+        "left": "Someone who left"
+      },
+      "health": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "off_track": "Off track"
+      },
+      "update": {
+        "add": "Add an update",
+        "added": "Update added",
+        "how": "How it is going",
+        "line": "What to know",
+        "none": "No updates yet"
+      },
+      "happened": {
+        "created": "Project created",
+        "status": "Status changed to {what}",
+        "changed": "Project edited",
+        "person": "People changed: {what}",
+        "update": "Update: {what}",
+        "task_done": "{what} done",
+        "file": "File added: {what}"
+      }
+    },
     "vision": {
       "title": "Vision board",
       "readOnly": "Read only",
@@ -2028,7 +2147,10 @@
     "deal": "Deal",
     "pipeline_board": "Pipeline board",
     "pipeline_field": "Card field",
-    "pipeline_card_task": "Card task"
+    "pipeline_card_task": "Card task",
+    "project_column": "Projects column",
+    "project_section": "Project page section",
+    "project_member": "Person on a project"
   },
   "status": {
     "done": "Done",
@@ -2169,6 +2291,9 @@
     "pipeline": {
       "member_sees": "What someone with their own level sees in the Pipeline",
       "large_deal_sar": "A large deal starts at (SAR)"
+    },
+    "projects": {
+      "member_sees": "What someone with their own level sees in Projects"
     },
     "vision": {
       "board": "Vision board: its columns and blocks"
@@ -2424,6 +2549,15 @@
         "created": "Deal added",
         "changed": "Deal changed",
         "removed": "Deal removed"
+      },
+      "project": {
+        "created": "Project added",
+        "changed": "Project changed",
+        "removed": "Project removed",
+        "health_set": "Update added to a project",
+        "person_added": "Person added to a project",
+        "person_removed": "Person taken off a project",
+        "layout_changed": "Projects list and page changed"
       }
     },
     "signIn": {
@@ -3028,6 +3162,12 @@
         "member_sees": {
           "own": "The cards they are on",
           "department": "Their department's cards"
+        }
+      },
+      "projects": {
+        "member_sees": {
+          "own": "The projects they are on",
+          "department": "Their department's projects"
         }
       },
       "vision": {
@@ -3655,6 +3795,26 @@
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
       "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
       "not_corporate": "This item does not take a corporate figure"
+    },
+    "project": {
+      "card_of_other_partner": "That card belongs to another partner",
+      "column_value_invalid": "That value does not fit the column: {detail}",
+      "value_invalid": "A value cannot be below zero",
+      "person_elsewhere": "Choose someone from the project's department",
+      "part_locked": "The app needs {detail}. Hide it or rename it.",
+      "status_has_projects": "Move the projects out of {detail} first",
+      "status_last": "Keep one status for work under way and one for finished work",
+      "options_required": "A list needs at least one choice",
+      "name_column_stays": "The project's name stays in the list",
+      "part_name_required": "Write a name in each row",
+      "name_required": "A project needs a name",
+      "client_needs_partner": "Choose the partner",
+      "due_before_start": "The end is before the start",
+      "has_tasks": "Remove its tasks first, or move them to another project",
+      "health_invalid": "Choose how it is going",
+      "health_line_required": "Write one line about it",
+      "owner_has_no_department": "The responsible person is in no department yet",
+      "partner_fixed": "Its tasks are for this partner, so the partner stays"
     }
   },
   "notifications": {

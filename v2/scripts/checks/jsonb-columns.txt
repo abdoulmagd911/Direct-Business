@@ -32,3 +32,6 @@ pipeline.field.options — a list field's options, each {key, en, ar}, as partne
 pipeline.deal.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
 pipeline.tender.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
 pipeline.opportunity.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
+work.project_column.options — a list column's options, each {key, en, ar}, as pipeline.field.options (V706)
+work.project.column_values — a project's values for the columns an admin added (V706)
+work.project.section_texts — what is written in the page sections an admin added (V706)

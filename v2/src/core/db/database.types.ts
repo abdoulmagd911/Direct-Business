@@ -660,13 +660,17 @@ export type Database = {
       plans: { Args: { p_department?: string }; Returns: Json };
       profile_update: { Args: { p_changes: Json; p_person_version?: number; p_version?: number }; Returns: Json };
       project: { Args: { p_id: string }; Returns: Json };
+      project_cards: { Args: { p_partner: string }; Returns: Json };
       project_health_set: {
         Args: { p_happened_on?: string; p_health: string; p_line: string; p_project: string };
         Returns: Json;
       };
+      project_layout_save: { Args: { p_values: Json }; Returns: Json };
+      project_member_set: { Args: { p_on: boolean; p_person: string; p_project: string }; Returns: Json };
       project_save: { Args: { p_id: string; p_values: Json; p_version?: number }; Returns: Json };
       projects: { Args: { p_filter?: Json; p_limit?: number; p_offset?: number }; Returns: Json };
       projects_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      projects_screen: { Args: Record<PropertyKey, never>; Returns: Json };
       recently_deleted: { Args: { p_limit?: number }; Returns: Json };
       record_history: { Args: { p_entity: string; p_id: string }; Returns: Json };
       reference_save: {

@@ -97,7 +97,8 @@ export const sabotages = [
   {
     name: 'menu-shows-unbuilt-pages-on-screen',
     breaks: ['e2e:tests/e2e/employee-view.spec.ts'],
-    expect: '1 · a member: the drawer is every built page their access opens',
+    // Overview is the one page left unbuilt, and it opens for a head and an admin (Projects is built since Landing 77)
+    expect: '4 · a head has Activity',
     edits: [
       {
         file: 'src/ui/shell/nav.ts',
