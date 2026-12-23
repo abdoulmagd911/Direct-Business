@@ -69,9 +69,9 @@ export const sabotages = [
     expect: 'the bar, More and Ctrl K are cut from the same list',
     edits: [
       {
-        file: 'src/ui/shell/nav.ts',
-        find: "!['pipeline', 'projects'].includes(e.page)",
-        replace: "!['pipeline'].includes(e.page)",
+        file: 'src/modules/projects/module.ts',
+        find: "tier: 'manage', barSkip: true }",
+        replace: "tier: 'manage' }",
       },
     ],
   },

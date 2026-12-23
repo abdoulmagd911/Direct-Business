@@ -1716,6 +1716,127 @@
       },
       "tabSetup": "Set-up"
     },
+    "overview": {
+      "view": "View",
+      "views": {
+        "team": "Team",
+        "me": "Me"
+      },
+      "periods": "Department year {year} · Q{quarter} · Appraisal year {appraisal}",
+      "arrange": "Arrange",
+      "arrangeBlocks": "Arrange blocks",
+      "allHidden": "Every block is hidden",
+      "menu": "{name}: more",
+      "hide": "Hide",
+      "hiddenDone": "{name} hidden",
+      "makeFull": "Full width",
+      "makeHalf": "Half width",
+      "saved": "Overview arranged",
+      "reset": "Reset",
+      "resetDone": "Overview reset",
+      "appliesTo": "Applies to",
+      "onlyMe": "Only me",
+      "everyone": "Everyone",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "addBlock": "Add block",
+      "half": "Half",
+      "full": "Full",
+      "widthOf": "Width of {name}",
+      "show": "Show {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "editBlock": "Edit {name}",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "rows": "Rows",
+      "rowsRange": "A whole number from 1 to {max}",
+      "leaveTitle": "Leave without saving?",
+      "leave": "Leave",
+      "stay": "Stay",
+      "kinds": {
+        "team": {
+          "today": "Today",
+          "waits": "Waits on me",
+          "kpi_pace": "KPI pace",
+          "tenders": "Tenders",
+          "team_load": "Team load",
+          "partnerships": "Partnerships",
+          "projects": "Projects",
+          "achievements": "Achievements",
+          "finance": "Finance",
+          "figures": "Department figures"
+        },
+        "me": {
+          "today": "Today",
+          "my_kpis": "My KPIs",
+          "waits": "Waits on me",
+          "my_pipeline": "My pipeline",
+          "projects": "My projects",
+          "achievements": "My achievements",
+          "kpi_pace": "KPI pace"
+        }
+      },
+      "openTasks": "Open tasks",
+      "openKpiPace": "Open KPI pace",
+      "openAppraisal": "Open appraisal",
+      "openPipeline": "Open pipeline",
+      "openProjects": "Open projects",
+      "openAchievements": "Open achievements",
+      "openFinance": "Open finance",
+      "departmentYear": "Department year · {from} – {to}",
+      "appraisalYear": "Appraisal year · {from} – {to}",
+      "appraisalYearLabel": "Appraisal year",
+      "fromTo": "{from} – {to}",
+      "openCards": "{count, plural, one {# open card} other {# open cards}}",
+      "myCards": "{count, plural, one {# card} other {# cards}} · {value} SAR",
+      "openTasksCount": "{count, plural, one {# open task} other {# open tasks}}",
+      "dueToday": "Due today",
+      "overdue": "Overdue",
+      "doneToday": "Done today",
+      "open": "Open",
+      "today": "Today",
+      "nothingDue": "Nothing is due today",
+      "nothingWaits": "Nothing waits on you",
+      "noKpis": "No KPI in this period",
+      "noStages": "No stage yet",
+      "noCards": "No open card",
+      "noProjects": "No open project",
+      "noOpenTasks": "No open task",
+      "noAchievements": "No achievement yet",
+      "waits": {
+        "appraisal_self": "Self appraisal",
+        "appraisal_acknowledge": "Appraisal to acknowledge",
+        "appraisal_start": "Appraisal to start",
+        "appraisal_review": "Appraisal review",
+        "appraisal_lock": "Appraisal to lock",
+        "task_raised": "Task needing help",
+        "question": "Question to answer",
+        "project_start": "Project to start"
+      },
+      "year": "Year",
+      "quarter": "Quarter",
+      "q": "Q{quarter}",
+      "kpi": "KPI",
+      "quarterTarget": "Q{quarter} target",
+      "xOfY": "{x} of {y}",
+      "conversion": "Reached {stage}",
+      "openValue": "Open value",
+      "money": {
+        "revenue": "Revenue (SAR)",
+        "cost": "Cost (SAR)",
+        "profit": "Profit (SAR)"
+      },
+      "figures": {
+        "sign_ups": "New clients",
+        "onboarded": "Clients onboarded",
+        "tenders_submitted": "Tenders submitted",
+        "awarded_value": "Awarded value (SAR)",
+        "partnerships_signed": "Partnerships signed",
+        "government_contracts": "Government contracts"
+      },
+      "lastYear": "last year {value}"
+    },
     "pipeline": {
       "board": "Board",
       "total": "{count, plural, one {# card} other {# cards}} · {amount} SAR",
@@ -2209,6 +2330,9 @@
     },
     "records": {
       "edit_others": "Edit someone else's work"
+    },
+    "overview": {
+      "team": "See the Overview's Team view"
     }
   },
   "setting": {
@@ -2287,6 +2411,9 @@
     "perf": {
       "pace_bands": "KPI pace: the bands, in percent",
       "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
+    },
+    "overview": {
+      "first_year": "The earliest year the Overview offers"
     },
     "pipeline": {
       "member_sees": "What someone with their own level sees in the Pipeline",
@@ -2536,6 +2663,10 @@
       "finance": {
         "deal_type_set": "Deal type set on {number}",
         "commission_set": "Commission named on {number}"
+      },
+      "overview": {
+        "arranged": "Overview arranged",
+        "reset": "Overview reset"
       },
       "pipeline": {
         "moved": "Moved to another stage",
@@ -3452,8 +3583,11 @@
       "before_2024": "Dates start 1 Jan 2024"
     },
     "overview": {
-      "period_invalid": "The period ends before it starts",
-      "unknown_period": "Choose month, quarter or year to date, or your own dates"
+      "period_invalid": "That period cannot be shown",
+      "unknown_period": "Choose month, quarter or year to date, or your own dates",
+      "unknown_view": "That view does not exist",
+      "unknown_scope": "Choose who the arrangement applies to",
+      "blocks_invalid": "The arrangement could not be read. Open the page again."
     },
     "opportunity": {
       "handover_needs_ticket": "Handed to Product needs the Direct ticket",

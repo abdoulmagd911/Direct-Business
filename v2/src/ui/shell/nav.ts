@@ -41,6 +41,8 @@ export type NavEntry = {
   icon: LucideIcon;
   /** The main page this one is a tab of (Suppliers → Partners); never in the menu itself. */
   tabOf: string | null;
+  /** Kept out of the phone bar's four places while other pages can fill them. */
+  barSkip?: boolean;
 };
 
 /** Icon names the modules use (lucide names) → components. An unknown name draws a plain circle, never nothing. */
@@ -65,11 +67,15 @@ const ICONS: Record<string, LucideIcon> = {
 
 const iconOf = (name?: string) => (name && ICONS[name]) || Circle;
 
-const menuOf = (nav: NonNullable<PageDef['nav']>) => ({ tabOf: nav.tabOf ?? null });
+const menuOf = (nav: NonNullable<PageDef['nav']>) => ({
+  tabOf: nav.tabOf ?? null,
+  ...(nav.barSkip ? { barSkip: true } : {}),
+});
 
-function build(): NavEntry[] {
+/** The main entries some modules declare, in drawer order; a page whose screen is not built has none (QA3-002). */
+export function entriesOf(from: readonly Pick<(typeof modules)[number], 'pages'>[]): NavEntry[] {
   const out: { order: number; entry: NavEntry }[] = [];
-  for (const m of modules)
+  for (const m of from)
     for (const p of m.pages ?? []) {
       if (p.nav?.group !== 'main' || !p.built) continue;
       const entries = p.nav.entries?.length
@@ -103,7 +109,7 @@ function build(): NavEntry[] {
 }
 
 /** Every main entry the registry declares, in drawer order. */
-export const NAV_ENTRIES: readonly NavEntry[] = build();
+export const NAV_ENTRIES: readonly NavEntry[] = entriesOf(modules);
 
 export const SETTINGS_ENTRY: NavEntry = {
   key: 'settings',
@@ -143,13 +149,14 @@ export function menuFor(me: Me): NavEntry[] {
 }
 
 /**
- * The phone bar (V217): the menu's first four, then More — which holds the rest, My profile and Sign out. A Viewer
+ * The phone bar (V217): the menu's first four — a page that keeps out of the bar (`barSkip`: the Overview, Pipeline and Projects; V705, V709, V710) only
+ * when there is room — then More — which holds the rest, My profile and Sign out. A Viewer
  * whose four fill the bar with nothing left has no More; the profile is on the avatar (brief B).
  */
 export function barFor(me: Me): { bar: NavEntry[]; rest: NavEntry[]; more: boolean } {
   const menu = menuFor(me);
-  // Pipeline and Projects stand under More on a phone (boards 31 and 38, V705, V709): the bar keeps the four it had
-  const bar = menu.filter((e) => !['pipeline', 'projects'].includes(e.page)).slice(0, 4);
+  const first = [...menu.filter((e) => !e.barSkip), ...menu.filter((e) => e.barSkip)].slice(0, 4);
+  const bar = menu.filter((e) => first.includes(e));
   const rest = menu.filter((e) => !bar.includes(e));
   return { bar, rest, more: rest.length > 0 || me.person.role?.key !== 'viewer' };
 }

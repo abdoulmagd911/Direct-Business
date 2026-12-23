@@ -35,7 +35,7 @@ select test.eq(authz.level_of(current_setting('t.am1')::uuid, 'tasks'), 'own'::c
   'a team member starts at Own on Tasks');
 select test.eq(authz.level_of(current_setting('t.am1')::uuid, 'finance'), 'view'::core.level,
   'the person''s override wins over the role');
-select test.eq(authz.level_of(current_setting('t.am1')::uuid, 'overview'), 'none'::core.level,
+select test.eq(authz.level_of(current_setting('t.am1')::uuid, 'activity'), 'none'::core.level,
   'no starting level: none');
 select test.eq(authz.level_of(current_setting('t.am1')::uuid, 'no.such.page'), 'none'::core.level, 'an unknown page: none');
 select test.eq(authz.level_of(current_setting('t.off')::uuid, 'finance'), 'none'::core.level,

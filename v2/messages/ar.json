@@ -1716,6 +1716,127 @@
       },
       "tabSetup": "الإعداد"
     },
+    "overview": {
+      "view": "العرض",
+      "views": {
+        "team": "الفريق",
+        "me": "أنا"
+      },
+      "periods": "سنة الإدارة {year} · الربع {quarter} · سنة التقييم {appraisal}",
+      "arrange": "ترتيب",
+      "arrangeBlocks": "ترتيب الأقسام",
+      "allHidden": "كل الأقسام مخفية",
+      "menu": "{name}: المزيد",
+      "hide": "إخفاء",
+      "hiddenDone": "أُخفي {name}",
+      "makeFull": "عرض كامل",
+      "makeHalf": "نصف العرض",
+      "saved": "رُتّبت النظرة العامة",
+      "reset": "إعادة الضبط",
+      "resetDone": "أُعيد ضبط النظرة العامة",
+      "appliesTo": "ينطبق على",
+      "onlyMe": "أنا فقط",
+      "everyone": "الجميع",
+      "shown": "الظاهرة",
+      "hidden": "المخفية",
+      "addBlock": "إضافة قسم",
+      "half": "نصف",
+      "full": "كامل",
+      "widthOf": "عرض {name}",
+      "show": "إظهار {name}",
+      "up": "نقل {name} لأعلى",
+      "down": "نقل {name} لأسفل",
+      "editBlock": "تعديل {name}",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "rows": "الصفوف",
+      "rowsRange": "عدد صحيح من 1 إلى {max}",
+      "leaveTitle": "الخروج دون حفظ؟",
+      "leave": "خروج",
+      "stay": "البقاء",
+      "kinds": {
+        "team": {
+          "today": "اليوم",
+          "waits": "بانتظاري",
+          "kpi_pace": "وتيرة مؤشرات الأداء",
+          "tenders": "المناقصات",
+          "team_load": "أعباء الفريق",
+          "partnerships": "الشراكات",
+          "projects": "المشاريع",
+          "achievements": "الإنجازات",
+          "finance": "المالية",
+          "figures": "أرقام الإدارة"
+        },
+        "me": {
+          "today": "اليوم",
+          "my_kpis": "مؤشراتي",
+          "waits": "بانتظاري",
+          "my_pipeline": "فرصي",
+          "projects": "مشاريعي",
+          "achievements": "إنجازاتي",
+          "kpi_pace": "وتيرة مؤشرات الأداء"
+        }
+      },
+      "openTasks": "فتح المهام",
+      "openKpiPace": "فتح وتيرة مؤشرات الأداء",
+      "openAppraisal": "فتح التقييم",
+      "openPipeline": "فتح الفرص",
+      "openProjects": "فتح المشاريع",
+      "openAchievements": "فتح الإنجازات",
+      "openFinance": "فتح المالية",
+      "departmentYear": "سنة الإدارة · {from} – {to}",
+      "appraisalYear": "سنة التقييم · {from} – {to}",
+      "appraisalYearLabel": "سنة التقييم",
+      "fromTo": "{from} – {to}",
+      "openCards": "{count, plural, zero {لا بطاقات مفتوحة} one {بطاقة مفتوحة واحدة} two {بطاقتان مفتوحتان} few {# بطاقات مفتوحة} many {# بطاقة مفتوحة} other {# بطاقة مفتوحة}}",
+      "myCards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {value} ريال",
+      "openTasksCount": "{count, plural, zero {لا مهام مفتوحة} one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
+      "dueToday": "مستحقة اليوم",
+      "overdue": "متأخرة",
+      "doneToday": "أُنجزت اليوم",
+      "open": "مفتوحة",
+      "today": "اليوم",
+      "nothingDue": "لا شيء مستحق اليوم",
+      "nothingWaits": "لا شيء بانتظارك",
+      "noKpis": "لا مؤشر في هذه الفترة",
+      "noStages": "لا مراحل بعد",
+      "noCards": "لا بطاقة مفتوحة",
+      "noProjects": "لا مشروع مفتوح",
+      "noOpenTasks": "لا مهمة مفتوحة",
+      "noAchievements": "لا إنجازات بعد",
+      "waits": {
+        "appraisal_self": "التقييم الذاتي",
+        "appraisal_acknowledge": "تقييم للاطلاع والإقرار",
+        "appraisal_start": "تقييم للبدء",
+        "appraisal_review": "مراجعة تقييم",
+        "appraisal_lock": "تقييم للإقفال",
+        "task_raised": "مهمة تحتاج مساعدة",
+        "question": "سؤال بانتظار إجابتك",
+        "project_start": "مشروع للبدء"
+      },
+      "year": "السنة",
+      "quarter": "الربع",
+      "q": "ر{quarter}",
+      "kpi": "المؤشر",
+      "quarterTarget": "مستهدف ر{quarter}",
+      "xOfY": "{x} من {y}",
+      "conversion": "وصلت إلى {stage}",
+      "openValue": "القيمة المفتوحة",
+      "money": {
+        "revenue": "الإيرادات (ريال)",
+        "cost": "التكلفة (ريال)",
+        "profit": "الربح (ريال)"
+      },
+      "figures": {
+        "sign_ups": "عملاء جدد",
+        "onboarded": "عملاء فُعّلوا",
+        "tenders_submitted": "مناقصات مقدّمة",
+        "awarded_value": "قيمة الترسية (ريال)",
+        "partnerships_signed": "شراكات موقّعة",
+        "government_contracts": "عقود حكومية"
+      },
+      "lastYear": "العام الماضي {value}"
+    },
     "pipeline": {
       "board": "اللوحة",
       "total": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {amount} ر.س",
@@ -2209,6 +2330,9 @@
     },
     "records": {
       "edit_others": "تعديل عمل شخص آخر"
+    },
+    "overview": {
+      "team": "عرض الفريق في النظرة العامة"
     }
   },
   "setting": {
@@ -2287,6 +2411,9 @@
     "perf": {
       "pace_bands": "وتيرة المؤشرات: الحدود بالنسبة المئوية",
       "kpi_responsible_max": "عدد المؤشرات التي يكون الشخص مسؤولاً عنها في السنة"
+    },
+    "overview": {
+      "first_year": "أول سنة تعرضها النظرة العامة"
     },
     "pipeline": {
       "member_sees": "ما يراه من مستواه \"الخاص به\" في الفرص",
@@ -2581,6 +2708,10 @@
       "finance": {
         "deal_type_set": "تحديد نوع التعامل للرقم {number}",
         "commission_set": "تحديد نوع العمولة للرقم {number}"
+      },
+      "overview": {
+        "arranged": "رُتّبت النظرة العامة",
+        "reset": "أُعيد ضبط النظرة العامة"
       },
       "pipeline": {
         "moved": "نُقلت إلى مرحلة أخرى",
@@ -3382,8 +3513,11 @@
       "account_in_no_team": "حساب مسؤول النظام وحساب الاختبار بلا فريق وبلا مدير"
     },
     "overview": {
-      "period_invalid": "تنتهي الفترة قبل أن تبدأ",
-      "unknown_period": "اختر من بداية الشهر أو الربع أو السنة، أو حدّد التاريخين"
+      "period_invalid": "لا يمكن عرض هذه الفترة",
+      "unknown_period": "اختر من بداية الشهر أو الربع أو السنة، أو حدّد التاريخين",
+      "unknown_view": "هذا العرض غير موجود",
+      "unknown_scope": "اختر من ينطبق عليه الترتيب",
+      "blocks_invalid": "تعذّرت قراءة الترتيب. افتح الصفحة من جديد."
     },
     "opportunity": {
       "handover_needs_ticket": "التسليم للمنتج يحتاج تذكرة دايركت",
