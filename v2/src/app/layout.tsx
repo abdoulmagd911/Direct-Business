@@ -9,6 +9,7 @@ import { START_LOOK, accentCss, offered } from '@/core/prefs/look';
 import { getMe } from '@/core/auth/get-me';
 import { getAppSettings } from '@/core/settings/app';
 import { Hydrated } from '@/core/auth/Hydrated';
+import { DirectionProvider } from '@/ui/Direction';
 import { fontClassNames } from '@/ui/fonts';
 import '@/ui/globals.css';
 
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Riyadh">
-          {children}
+          <DirectionProvider dir={dirOf(prefs)}>{children}</DirectionProvider>
           <Hydrated />
         </NextIntlClientProvider>
       </body>

@@ -2,6 +2,7 @@
 import * as RS from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from './cn';
+import { useDirection } from './Direction';
 import { inputClass } from './Input';
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
@@ -31,8 +32,9 @@ export function Select({
   'aria-invalid'?: boolean | 'true' | 'false';
   'aria-describedby'?: string;
 }) {
+  const dir = useDirection();
   return (
-    <RS.Root value={value} onValueChange={onValueChange} disabled={disabled}>
+    <RS.Root value={value} onValueChange={onValueChange} disabled={disabled} dir={dir}>
       <RS.Trigger
         id={id}
         aria-label={ariaLabel}
