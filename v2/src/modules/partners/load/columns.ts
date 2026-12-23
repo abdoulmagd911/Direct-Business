@@ -89,12 +89,9 @@ export function headingKey(raw: string): string {
     .replace(/([a-z])([A-Z])/g, '$1 $2') // tradeNameEn
     .normalize('NFKD')
     .toLowerCase()
-    .replace(/[\p{M}\u{0640}\p{Cf}]/gu, '')
-    .replace(/[أإآٱ]/g, 'ا') // check-allow: one-copy — a column heading is matched before anything is sent; names are folded by norm.*
+    .replace(/[\p{M}\u{0640}\p{Cf}]/gu, '') // the vowel signs, and the hamza on أ إ ؤ ئ
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
-    .replace(/ؤ/g, 'و')
-    .replace(/ئ/g, 'ي')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }

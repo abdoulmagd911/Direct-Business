@@ -297,8 +297,8 @@ $$;
 comment on function partner.import_plan(text, jsonb) is 'Landing 90 (V580 to V583): what each row of a file would do — the one answer both the preview and the load use. Writes nothing.';
 
 -- ================================================================ the load (V583, V584)
--- p_request: { side, file, type (for a row that names none), owner_id, status ('active' | 'prospect' | none), part, parts,
---   rows (as above) }. One call is one request and one Undo. A row the plan does not pass is left out and named.
+-- p_request: { side, file, type (for a row that names none), owner_id, status ('active' | 'prospect' | none),
+--   key (this part's own, so its answer can be asked for again: the same key without rows), rows (as above) }. One call is one request and one Undo. A row the plan does not pass is left out and named.
 create function partner.import_rows(p_request jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = ''
 as $$
@@ -308,6 +308,7 @@ declare
   rws jsonb := p_request -> 'rows';
   why text := 'From the file ' || coalesce(nullif(pg_catalog.left(pg_catalog.btrim(p_request ->> 'file'), 200), ''), 'without a name');
   st text := nullif(p_request ->> 'status', '');
+  part_key text := nullif(p_request ->> 'key', '');
   plan jsonb;
   req uuid;
   g record;
@@ -328,6 +329,18 @@ begin
   if me is null then
     raise exception using errcode = '42501', message = 'auth.no_active_person';
   end if;
+  -- a part whose answer never reached the browser is asked for again by its key: it is answered, not loaded twice, so
+  -- the one Undo of the load still knows it (V584)
+  if part_key is not null then
+    select pg_catalog.jsonb_build_object('left', '[]'::jsonb, 'request_id',
+             case when q.label_args - 'key' <> '{"created": 0, "updated": 0, "contacts": 0, "client_ids": 0}' then q.id end) || (q.label_args - 'key') into plan
+    from audit.request q
+    where q.actor_id = me and q.label_key = 'partner.imported' and q.at > pg_catalog.now() - interval '1 day'
+      and q.label_args ->> 'key' = part_key and q.undone_at is null
+    limit 1;
+    if plan is not null then return plan; end if;
+    if rws is null then return null; end if;
+  end if;
   plan := partner.import_plan(sd, rws);              -- asks for the page and the power to identify
   if pg_catalog.jsonb_array_length(rws) > 500 then
     raise exception using errcode = 'P0001', message = 'partner.import_too_many', detail = '500';
@@ -336,7 +349,7 @@ begin
     raise exception using errcode = 'P0001', message = 'partner.unknown_field', detail = 'status';
   end if;
   req := audit.begin('ui', 'partner.imported', pg_catalog.jsonb_build_object(
-    'part', coalesce((p_request ->> 'part')::int, 1), 'parts', coalesce((p_request ->> 'parts')::int, 1)), why);
+    'key', part_key, 'created', 0, 'updated', 0, 'contacts', 0, 'client_ids', 0), why);
 
   for g in
     select (s.v ->> 'org')::int as org, pg_catalog.min(s.i) as first, pg_catalog.array_agg(s.i order by s.i) as members,
@@ -444,6 +457,8 @@ begin
   delete from notify.notification a using notify.notification b
   where a.request_id = req and b.request_id = req and a.kind = 'assigned' and b.kind = 'assigned'
     and a.person_id = b.person_id and a.id > b.id;
+  update audit.request set label_args = label_args || pg_catalog.jsonb_build_object('created', made, 'updated', filled,
+    'contacts', contacts, 'client_ids', numbers) where id = req;
   perform audit.end();
   return pg_catalog.jsonb_build_object('request_id', case when changed then req end, 'created', made, 'updated', filled,
     'contacts', contacts, 'client_ids', numbers,

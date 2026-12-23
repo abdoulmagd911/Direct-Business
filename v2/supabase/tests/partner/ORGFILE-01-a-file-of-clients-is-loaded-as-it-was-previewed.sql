@@ -74,8 +74,16 @@ select test.eq((select count(*)::int from partner.identifier where kind = 'name'
 select test.eq((select count(*)::int from notify.notification where person_id = current_setting('t.am')::uuid and kind = 'assigned'), 1,
   'the new owner is told once, not once for each organisation');
 
--- again: nothing
+-- a part whose answer was lost is answered again, not loaded again
 select test.as_person(current_setting('t.head')::uuid);
+select test.eq(api.partner_import('{"side": "client", "key": "k-1"}'), null, 'a part that never arrived has no answer');
+select set_config('t.k', api.partner_import('{"side": "client", "type": "corporate", "key": "k-1", "rows": [{"row": 2, "trade_name_en": "TEST Keyed"}]}')::text, true);
+select test.eq(api.partner_import('{"side": "client", "key": "k-1"}'), current_setting('t.k')::jsonb, 'a part that did is answered as it was');
+select test.eq(api.partner_import('{"side": "client", "type": "corporate", "key": "k-1", "rows": [{"row": 3, "trade_name_en": "TEST Not again"}]}'),
+  current_setting('t.k')::jsonb, 'and a key loads once');
+select api.undo((current_setting('t.k')::jsonb ->> 'request_id')::uuid);
+
+-- again: nothing
 select set_config('t.again', api.partner_import(jsonb_build_object('side', 'client', 'file', 'made-up.xlsx', 'type', 'corporate',
   'rows', (select jsonb_agg(x) from jsonb_array_elements(current_setting('t.rows')::jsonb) x where (x ->> 'row')::int <> 7)))::text, true);
 select test.eq((current_setting('t.again')::jsonb - 'request_id' - 'left')::text,

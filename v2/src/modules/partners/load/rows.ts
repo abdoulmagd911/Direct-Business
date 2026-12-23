@@ -206,7 +206,11 @@ export function buildRows(
       if (en) out[enCol] = en;
       if (ar) out[arCol] = ar;
     }
-    if (NAMES.some((n) => out[n] && TOTAL.has(headingKey(out[n]!)))) {
+    const first = cells.map(clean).find(Boolean) ?? '';
+    if (
+      NAMES.some((n) => out[n] && TOTAL.has(headingKey(out[n]!))) ||
+      (!NAMES.some((n) => out[n]) && TOTAL.has(headingKey(first)))
+    ) {
       totals++;
       return;
     }

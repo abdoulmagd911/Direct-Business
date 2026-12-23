@@ -1,5 +1,5 @@
 'use client';
-import { FileSpreadsheet, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,11 +7,13 @@ import { commandFinished, commandStarted, refetchAll } from '@/core/commands/ref
 import { undoRequest } from '@/core/commands/undo';
 import { DbError } from '@/core/db/errors';
 import { rpc } from '@/core/db/rpc';
+import { formatNumber } from '@/core/i18n/format';
 import { errorKey } from '@/core/db/words';
 import { nameOf as personName, type OrgPerson } from '@/modules/org/types';
 import { Button } from '@/ui/Button';
 import { buttonVariants } from '@/ui/button-variants';
 import { StatusChip, type Tone } from '@/ui/Chip';
+import { Checkbox } from '@/ui/Checkbox';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { Field } from '@/ui/Field';
@@ -19,7 +21,7 @@ import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { toast } from '@/ui/Toast';
 import { markPartnersChanged } from '../list/freshness';
-import { MANY, guessColumns, headingRow, targetsOf, type Target } from '../load/columns';
+import { MANY, guessColumns, headingRow, readHeading, targetsOf, type Target } from '../load/columns';
 import {
   groupsOf,
   loadParts,
@@ -38,7 +40,7 @@ const MAX_ROWS = 5000;
 const NONE = 'none';
 const PAGE = 100;
 
-type View = 'all' | 'new' | 'add' | 'look' | 'held' | 'bad' | 'notes';
+type View = 'all' | 'look' | 'like' | 'new' | 'add' | 'held' | 'bad' | 'notes';
 const TONE: Record<Outcome, Tone> = {
   new: 'success',
   join: 'success',
@@ -77,6 +79,7 @@ export function LoadFromFile({
   const [problem, setProblem] = useState<FileProblem | null>(null);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [sheet, setSheet] = useState(0);
+  const [bare, setBare] = useState(false);
   const [columns, setColumns] = useState<(Target | null)[]>([]);
   const [type, setType] = useState('');
   const [owner, setOwner] = useState(meId);
@@ -113,12 +116,17 @@ export function LoadFromFile({
   const targets = useMemo(() => targetsOf(side).filter((x) => x !== 'owner' || mayAssign), [side, mayAssign]);
 
   const rows = sheets[sheet]?.rows;
-  const top = useMemo(() => (rows ? headingRow(rows) : 0), [rows]);
+  const headed = useMemo(() => (rows ? headingRow(rows) : 0), [rows]);
+  /** No heading was recognised: the first row may be an organisation itself, which only the person can say. */
+  const unsure = useMemo(() => !!rows && !(rows[headed] ?? []).some((c) => readHeading(c)), [rows, headed]);
+  const top = bare && unsure ? headed - 1 : headed;
   const headings = useMemo(() => {
     if (!rows) return [];
     const width = rows.reduce((n, r) => Math.max(n, r.length), 0);
-    return Array.from({ length: width }, (_, i) => (rows[top]?.[i] ?? '').replace(/\s+/g, ' ').trim());
-  }, [rows, top]);
+    return Array.from({ length: width }, (_, i) =>
+      (top < headed ? '' : (rows[top]?.[i] ?? '')).replace(/\s+/g, ' ').trim(),
+    );
+  }, [rows, top, headed]);
   const body = useMemo(() => rows?.slice(top + 1) ?? [], [rows, top]);
   const samples = useMemo(
     () =>
@@ -153,6 +161,7 @@ export function LoadFromFile({
   const openSheet = (list: Sheet[], n: number) => {
     clearPreview();
     setSheet(n);
+    setBare(false);
     const all = list[n]!.rows;
     const at = headingRow(all);
     const width = all.reduce((m, r) => Math.max(m, r.length), 0);
@@ -191,8 +200,6 @@ export function LoadFromFile({
       setSheets(answer.sheets);
       openSheet(answer.sheets, 0);
     }
-    // the same file, changed and chosen again, is read again
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   const named = columns.some(
@@ -244,7 +251,7 @@ export function LoadFromFile({
     try {
       const end = await loadParts(
         from,
-        async (part) =>
+        async (key, part) =>
           (await rpc('partner_import', {
             p_request: {
               side,
@@ -252,9 +259,10 @@ export function LoadFromFile({
               type,
               ...(mayAssign ? { owner_id: owner } : {}),
               ...(status !== NONE ? { status } : {}),
-              rows: part,
+              key,
+              ...(part ? { rows: part } : {}),
             } as never,
-          })) as unknown as PartAnswer,
+          })) as unknown as PartAnswer | null,
         {
           step: setProgress,
           refusal: (e) => e instanceof DbError && e.kind !== 'Unavailable' && e.kind !== 'PermissionDenied',
@@ -303,20 +311,19 @@ export function LoadFromFile({
   const facts = useMemo(() => {
     const byRow = new Map(built.rows.map((r) => [r.row, r]));
     const orgs = new Set<number>();
-    const counts: Record<View, number> = { all: 0, new: 0, add: 0, look: 0, held: 0, bad: 0, notes: 0 };
-    let waiting = 0;
+    const counts: Record<View, number> = { all: 0, look: 0, like: 0, new: 0, add: 0, held: 0, bad: 0, notes: 0 };
     for (const p of plan ?? []) {
       counts.all++;
       if (p.outcome === 'new') counts.new++;
       if (p.outcome === 'add') counts.add++;
       if (p.outcome === 'held') counts.held++;
       if (p.outcome === 'bad') counts.bad++;
-      if (p.outcome === 'look') waiting++;
-      if (asks(p, choices)) counts.look++;
+      if (clashes(p)) counts.look++;
+      else if (alike(p, choices)) counts.like++;
       if (built.notes.has(p.row)) counts.notes++;
       if (p.outcome === 'new' || p.outcome === 'add' || p.outcome === 'join') orgs.add(p.org);
     }
-    return { byRow, counts, waiting, orgs: orgs.size };
+    return { byRow, counts, orgs: orgs.size };
   }, [plan, built, choices]);
   const listed = useMemo(
     () =>
@@ -324,18 +331,24 @@ export function LoadFromFile({
         view === 'all'
           ? true
           : view === 'look'
-            ? asks(p, choices)
-            : view === 'notes'
-              ? built.notes.has(p.row)
-              : view === 'new'
-                ? p.outcome === 'new' || p.outcome === 'join'
-                : p.outcome === view,
+            ? clashes(p)
+            : view === 'like'
+              ? !clashes(p) && alike(p, choices)
+              : view === 'notes'
+                ? built.notes.has(p.row)
+                : view === 'new'
+                  ? p.outcome === 'new' || p.outcome === 'join'
+                  : p.outcome === view,
       ),
     [plan, view, choices, built],
   );
 
   const targetWord = (x: Target) =>
     x === 'owner' && side !== 'client' ? t('partners.relationshipOwner') : t(`partners.load.target.${x}`);
+  /** Rows the plan itself leaves out: still to decide, cannot load, or left out by a person. */
+  const leftOut = (plan ?? []).filter(
+    (p) => p.outcome === 'look' || p.outcome === 'bad' || p.outcome === 'skip',
+  ).length;
   const locked = running || undoing;
 
   return (
@@ -349,19 +362,19 @@ export function LoadFromFile({
               type="file"
               accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               disabled={locked}
+              // the same file, changed and chosen again, is read again
+              onClick={(e) => {
+                e.currentTarget.value = '';
+              }}
               onChange={(e) => void onFile(e.target.files?.[0])}
               className="py-1 leading-[calc(var(--control-h)-0.6rem)] file:me-3 file:rounded-pill file:border-0 file:bg-surface file:px-3 file:font-medium file:text-strong"
               data-load-file
             />
           )}
         </Field>
-        {fileName && !reading ? (
-          <p className="flex flex-wrap items-center gap-x-2 text-base" data-load-file-name>
-            <FileSpreadsheet className="size-4 shrink-0 text-muted" aria-hidden="true" />
-            <bdi className="[overflow-wrap:anywhere]">{fileName}</bdi>
-            {sheets.length ? (
-              <span className="text-muted">{t('partners.load.rows', { count: built.rows.length })}</span>
-            ) : null}
+        {sheets.length && !reading ? (
+          <p className="text-base text-muted" data-load-count>
+            {t('partners.load.rows', { count: built.rows.length })}
           </p>
         ) : null}
         {reading ? <DataState kind="loading" message={t('common.loading')} /> : null}
@@ -386,15 +399,30 @@ export function LoadFromFile({
           <h2 id="load-columns" className="text-lg font-semibold text-strong">
             {t('partners.load.columns')}
           </h2>
+          {unsure ? (
+            <label className="flex min-h-11 items-center gap-2 text-base" data-load-no-headings>
+              <Checkbox
+                checked={bare}
+                onCheckedChange={(v) => {
+                  clearPreview();
+                  setBare(v);
+                }}
+                label={t('partners.load.noHeadings')}
+              />
+              {t('partners.load.noHeadings')}
+            </label>
+          ) : null}
           <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2" data-load-columns>
             {headings.map((h, i) =>
               h || samples[i] ? (
-                <li key={i} className="grid grid-cols-2 items-center gap-3">
+                <li key={i} className="grid items-center gap-x-3 gap-y-1.5 sm:grid-cols-2">
                   <span className="min-w-0">
-                    <bdi className="block font-medium text-strong [overflow-wrap:anywhere]">
-                      {h || t('partners.load.noHeading', { number: i + 1 })}
-                    </bdi>
-                    <bdi className="block truncate text-sm text-muted">{samples[i]}</bdi>
+                    <span className="block font-medium text-strong [overflow-wrap:anywhere]">
+                      <bdi>{h || t('partners.load.noHeading', { number: i + 1 })}</bdi>
+                    </span>
+                    <span className="block truncate text-sm text-muted">
+                      <bdi>{samples[i]}</bdi>
+                    </span>
                   </span>
                   <Select
                     aria-label={t('partners.load.fieldFor', { heading: h || String(i + 1) })}
@@ -496,7 +524,7 @@ export function LoadFromFile({
             </Wrong>
           ) : null}
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('common.filter')} data-load-views>
-            {(['all', 'new', 'add', 'look', 'held', 'bad', 'notes'] as const).map((v) =>
+            {(['all', 'look', 'like', 'new', 'add', 'held', 'bad', 'notes'] as const).map((v) =>
               v === 'all' || facts.counts[v] ? (
                 <button
                   key={v}
@@ -512,7 +540,8 @@ export function LoadFromFile({
                     view === v ? 'border-sel bg-surface text-strong' : 'border-border-strong bg-raised text-text',
                   )}
                 >
-                  {t(`partners.load.view.${v}`)} <span className="font-data">{facts.counts[v]}</span>
+                  {t(`partners.load.view.${v}`)}{' '}
+                  <span className="font-data">{formatNumber(facts.counts[v], locale)}</span>
                 </button>
               ) : null,
             )}
@@ -527,9 +556,7 @@ export function LoadFromFile({
                   disabled={checking}
                   onClick={() =>
                     choose(
-                      listed
-                        .filter((p) => p.clash?.length || p.drop?.some((d) => !d.blocked) || choices[p.row])
-                        .map((p) => p.row),
+                      listed.map((p) => p.row),
                       c,
                     )
                   }
@@ -589,13 +616,16 @@ export function LoadFromFile({
           ) : null}
           {error ? <Wrong>{error}</Wrong> : null}
           {!undone ? (
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-load-totals>
-              {(['created', 'updated', 'contacts', 'client_ids'] as const).map((k) =>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5" data-load-totals>
+              {(['created', 'updated', 'contacts', 'client_ids', 'rows_left'] as const).map((k) =>
                 k === 'client_ids' && side !== 'client' ? null : (
                   <div key={k}>
                     <dt className="text-sm text-muted">{t(`partners.load.total.${k}`)}</dt>
                     <dd className="font-data text-xl text-strong" data-load-total={k}>
-                      {progress[k]}
+                      {formatNumber(
+                        k === 'rows_left' ? leftOut + progress.left.length + progress.refused.length : progress[k],
+                        locale,
+                      )}
                     </dd>
                   </div>
                 ),
@@ -646,8 +676,10 @@ export function LoadFromFile({
   );
 }
 
-/** Whether a row is one a person is asked about (or has just answered: it stays where it was, so it can be changed). */
-const asks = (p: PlanRow, choices: Record<number, Choice>) => p.outcome === 'look' || !!p.like || !!choices[p.row];
+/** A number in the row is held under another name: a person chooses (the answer given stays here, to be changed). */
+const clashes = (p: PlanRow) => !!p.clash?.length;
+/** The row's name looks like another's, or a person has just said what to do about that. */
+const alike = (p: PlanRow, choices: Record<number, Choice>) => !!p.like || !!choices[p.row];
 
 function Wrong({ children }: { children: React.ReactNode }) {
   return (
@@ -684,7 +716,7 @@ function PlanLine({
       <bdi>{r.name}</bdi> <span className="font-data">({r.number})</span>
     </Link>
   );
-  const clashing = !!p.clash?.length;
+  const clashing = clashes(p);
   const lines: React.ReactNode[] = [];
   if (p.why) lines.push(t(`partners.load.why.${p.why}`));
   if (p.partner) lines.push(t.rich('partners.load.inApp', { name: () => ref(p.partner!) }));

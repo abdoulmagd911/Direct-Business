@@ -48,9 +48,16 @@ describe('names', () => {
   });
 
   it('a total line and a blank line are not organisations', () => {
-    const b = build(['trade_name_en', 'client_id'], ['TEST One', '1'], ['', ''], ['Total', '55'], ['الإجمالي', '']);
+    const b = build(
+      ['trade_name_en', 'client_id'],
+      ['TEST One', '1'],
+      ['', ''],
+      ['Total', '55'],
+      ['الإجمالي', ''],
+      ['', 'Total'],
+    );
     expect(b.rows.map((r) => r.row)).toEqual([2]);
-    expect([b.blank, b.totals]).toEqual([1, 2]);
+    expect([b.blank, b.totals]).toEqual([1, 3]);
   });
 });
 

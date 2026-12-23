@@ -60,6 +60,8 @@ export type Progress = {
   /** Organisations the database refused on their own, with its reason. */
   refused: { row: number; error: unknown }[];
   size: number;
+  /** A part that was sent and never answered: its key, and how many of `rest` it held. */
+  lost?: { key: string; n: number };
 };
 
 export const startOf = (groups: LoadRow[][]): Progress => ({
@@ -85,33 +87,56 @@ function cut(rest: LoadRow[][], size: number): number {
   return n;
 }
 
+/** What follows a part of `n` organisations: one with more rows than a part holds goes on, and is found by its name. */
+function after(rest: LoadRow[][], n: number): LoadRow[][] {
+  const rows = rest.slice(0, n).flat();
+  return [...(rows.length > MOST_ROWS ? [rows.slice(MOST_ROWS)] : []), ...rest.slice(n)];
+}
+
 /**
  * Sends the parts one after another until none is left. A part the database refuses is halved until the one
  * organisation it refuses is found: that one is left out and named, the others go in. When the server does not answer,
- * it stops and throws with everything saved so far kept in `step` — going on from there loads nothing twice, because
- * what is already in the app is found there.
+ * it stops and throws with everything saved so far kept in `step`. Going on from there first asks what became of the part
+ * that was not answered: saved, it is counted and can be undone with the others; not saved, it is sent again.
  */
 export async function loadParts(
   from: Progress,
-  send: (rows: LoadRow[]) => Promise<PartAnswer>,
-  opts: { step: (p: Progress) => void; refusal: (e: unknown) => boolean; now?: () => number },
+  send: (key: string, rows: LoadRow[] | null) => Promise<PartAnswer | null>,
+  opts: { step: (p: Progress) => void; refusal: (e: unknown) => boolean; now?: () => number; key?: () => string },
 ): Promise<Progress> {
   const now = opts.now ?? (() => performance.now());
+  const newKey = opts.key ?? (() => crypto.randomUUID());
   let p = from;
+  const add = (a: PartAnswer, rest: LoadRow[][], size: number): Progress => ({
+    rest,
+    requests: a.request_id ? [...p.requests, a.request_id] : p.requests,
+    created: p.created + a.created,
+    updated: p.updated + a.updated,
+    contacts: p.contacts + a.contacts,
+    client_ids: p.client_ids + a.client_ids,
+    left: [...p.left, ...a.left],
+    refused: p.refused,
+    size,
+  });
+  if (p.lost) {
+    const { key, n } = p.lost;
+    const a = await send(key, null);
+    p = a ? add(a, after(p.rest, n), p.size) : { ...p, lost: undefined };
+    opts.step(p);
+  }
   while (p.rest.length) {
     const n = cut(p.rest, p.size);
     const part = p.rest.slice(0, n);
-    // more rows of one organisation than a part holds: the rest of them follow and find it by its name
-    const rows = part.flat();
-    const over = rows.length > MOST_ROWS ? [rows.slice(MOST_ROWS)] : [];
+    const key = newKey();
     const began = now();
-    let a: PartAnswer;
+    let a: PartAnswer | null;
     try {
-      a = await send(rows.slice(0, MOST_ROWS));
+      a = await send(key, part.flat().slice(0, MOST_ROWS));
+      if (!a) throw new Error('no answer');
     } catch (e) {
       // ten refused with nothing saved is not one bad organisation: stop, rather than ask thousands of times
       if (!opts.refusal(e) || (n === 1 && !p.requests.length && p.refused.length >= 9)) {
-        opts.step({ ...p, size: Math.max(5, Math.floor(n / 2)) });
+        opts.step({ ...p, size: Math.max(5, Math.floor(n / 2)), lost: { key, n } });
         throw e;
       }
       p =
@@ -122,18 +147,8 @@ export async function loadParts(
       continue;
     }
     const each = Math.max(1, now() - began) / n;
-    p = {
-      rest: [...over, ...p.rest.slice(n)],
-      requests: a.request_id ? [...p.requests, a.request_id] : p.requests,
-      created: p.created + a.created,
-      updated: p.updated + a.updated,
-      contacts: p.contacts + a.contacts,
-      client_ids: p.client_ids + a.client_ids,
-      left: [...p.left, ...a.left],
-      refused: p.refused,
-      // grow or shrink towards a part of a few seconds, at most double at a time
-      size: Math.max(1, Math.min(100, p.size * 2, Math.round(AIM_MS / each))),
-    };
+    // grow or shrink towards a part of a few seconds, at most double at a time
+    p = add(a, after(p.rest, n), Math.max(1, Math.min(100, p.size * 2, Math.round(AIM_MS / each))));
     opts.step(p);
   }
   return p;

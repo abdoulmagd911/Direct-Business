@@ -63,6 +63,7 @@ describe('a heading', () => {
   it.each([
     ['اسم الشركة', 'trade_name_en'],
     ['الإسم التجاري', 'trade_name_en'],
+    ['اسم الشركه', 'trade_name_en'],
     ['رقم العميل', 'client_id'],
     ['الرقم الضريبي', 'vat'],
     ['السجل التجاري', 'cr'],

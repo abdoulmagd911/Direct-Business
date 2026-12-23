@@ -4964,7 +4964,7 @@
       "preview": "Preview",
       "previewTitle": "What will happen",
       "start": "{count, plural, one {Load # organisation} other {Load # organisations}}",
-      "chooseAll": "All rows with a number held by another organisation:",
+      "chooseAll": "All of these rows:",
       "choiceFor": "What to do with row {row}",
       "more": "Show more",
       "showing": "{shown} of {total}",
@@ -5003,7 +5003,7 @@
         "official_name_en": "Official name",
         "official_name_ar": "Official name (Arabic)",
         "client_id": "Client ID",
-        "client_kind": "Prepaid, postpaid or tender",
+        "client_kind": "Payment kind",
         "vat": "VAT number",
         "cr": "CR number",
         "type": "Type",
@@ -5027,7 +5027,8 @@
         "look": "To decide",
         "held": "Nothing new",
         "bad": "Cannot load",
-        "notes": "Cells left out"
+        "notes": "Cells left out",
+        "like": "Looks alike"
       },
       "outcome": {
         "new": "New",
@@ -5078,8 +5079,10 @@
         "created": "Organisations added",
         "updated": "Organisations updated",
         "contacts": "Contacts added",
-        "client_ids": "Client IDs added"
-      }
+        "client_ids": "Client IDs added",
+        "rows_left": "Rows not loaded"
+      },
+      "noHeadings": "The first row is an organisation, not headings"
     }
   },
   "recentlyDeleted": {
