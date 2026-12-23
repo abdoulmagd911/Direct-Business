@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { requireMe } from '@/core/auth/require-me';
 import { serverRpc } from '@/core/db/server-rpc';
 import { NotePage } from '@/modules/my-day/screens/NotePage';
@@ -6,6 +7,8 @@ import { activityOutcomes, activityTypes, myNote } from '@/modules/my-day/server
 import { nameOf as personName, avatarOf, type OrgAnswer } from '@/modules/org/types';
 import { loadLookups } from '@/modules/tasks/load';
 import { noTeamToWorkIn } from '@/modules/tasks/rules';
+import { buttonVariants } from '@/ui/button-variants';
+import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { PageHeader } from '@/ui/PageHeader';
 import { historyRows, type RecordChange } from '@/ui/record/history';
@@ -27,7 +30,22 @@ export default async function NoteRoute({ params }: { params: Promise<{ id: stri
     return (
       <Page page="my_day" title={t('nav.my_day')}>
         <PageHeader crumbs={[{ label: t('nav.my_day'), href: '/my-day' }]} title={t('pages.myDay.note.untitled')} />
-        <DataState kind="empty" message={t('pages.myDay.note.notFound')} />
+        {/* Landing 64 (B16): a note its author removed reads as not there — and it is in Recently deleted, one press
+            away, where it can be restored. The link is offered to everyone (the page never says whether the note
+            exists, V454); Recently deleted lists each person only what they may see. */}
+        <DataState
+          kind="empty"
+          message={t('pages.myDay.note.notFound')}
+          action={
+            <Link
+              href="/recently-deleted"
+              className={cn(buttonVariants({ size: 'sm' }), 'ms-auto')}
+              data-note-recently-deleted
+            >
+              {t('pages.myDay.note.inRecentlyDeleted')}
+            </Link>
+          }
+        />
       </Page>
     );
   const me = await requireMe();

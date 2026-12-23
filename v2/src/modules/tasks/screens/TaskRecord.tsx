@@ -199,7 +199,14 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
         rpc('test_tasks_remove', { p_ids: [task.id], p_reason: why }) as Promise<{
           request_id?: string | null;
         }>,
-      { after: () => void (navStartedTo('/tasks') && router.push('/tasks')) },
+      {
+        // Landing 64 (B12's family): the list is read again once the move has been asked for — the refresh the
+        // command asks before this step belongs to the page being left and is dropped by the move
+        after: () => {
+          if (navStartedTo('/tasks')) router.push('/tasks');
+          router.refresh();
+        },
+      },
     );
   };
   // Dismiss the task from the achievement nudge, or bring it back (Phase 1): one request, Undo offered.

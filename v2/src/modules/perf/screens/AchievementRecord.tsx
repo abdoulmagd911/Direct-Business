@@ -130,6 +130,8 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
   const snapshot = () => ({ ...stored, version: a.version });
   const [base, setBase] = useState(snapshot);
   const [f, setF] = useState(stored);
+  /** Landing 64 (F-16): a partner's name is typed in the box and none is picked — the edit is not saved meanwhile. */
+  const [orgUnpicked, setOrgUnpicked] = useState(false);
   const [reason, setReason] = useState('');
   const openEdit = () => {
     const s = snapshot();
@@ -542,6 +544,7 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
                 !f.title.trim() ||
                 dateCleared ||
                 (editNeedsSide && !f.side) ||
+                orgUnpicked ||
                 (reasonNeeded && !reason.trim()) ||
                 (editWithValue && f.deal_value.trim() !== '' && readDealValue(f.deal_value) === null)
               }
@@ -594,7 +597,14 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
           </Field>
           {partnerKnown ? (
             <Field label={t('fields.organisation')}>
-              {(p) => <PartnerPicker id={p.id} value={f.partner} onChange={(partner) => setF({ ...f, partner })} />}
+              {(p) => (
+                <PartnerPicker
+                  id={p.id}
+                  value={f.partner}
+                  onChange={(partner) => setF({ ...f, partner })}
+                  onUnpicked={setOrgUnpicked}
+                />
+              )}
             </Field>
           ) : null}
           {editNeedsSide ? (
@@ -706,7 +716,15 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
             words(t('removed')),
             () =>
               rpc('achievements_remove', { p_ids: [a.id], p_reason: why }) as Promise<{ request_id?: string | null }>,
-            { after: () => router.push('/kpis/achievements') },
+            {
+              // Landing 64 (B12): the list is read again once the move has been asked for. The refresh the command
+              // asks before this step belongs to the page being left and is dropped by the move, so the list could
+              // be drawn from what the browser already held — with the achievement just removed still on it.
+              after: () => {
+                router.push('/kpis/achievements');
+                router.refresh();
+              },
+            },
           );
         }}
       />

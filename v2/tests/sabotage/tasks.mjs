@@ -65,10 +65,17 @@ export const sabotages = [
   },
   // ---- quick add (V464, V194)
   {
-    name: 'tasks-owner-always-sent',
+    name: 'tasks-my-own-pick-is-dropped',
     breaks: [unit('quick-add-leaves-the-owner-to-the-default')],
-    expect: 'the owner is sent only when it is someone else',
-    edits: [{ file: RULES, find: 'if (input.ownerId && input.ownerId !== me)', replace: 'if (input.ownerId)' }],
+    // Landing 64 (B7): the rule turned round — a picked Responsible is sent even when it is the person adding the task
+    expect: 'the Responsible picked is the one sent, myself included',
+    edits: [
+      {
+        file: RULES,
+        find: 'if (input.ownerId) values.owner_id',
+        replace: 'if (input.ownerId && input.ownerId !== me) values.owner_id',
+      },
+    ],
   },
   // ---- past work for someone in no team needs a named owner (V605)
   {
