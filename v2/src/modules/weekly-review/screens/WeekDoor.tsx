@@ -7,6 +7,7 @@ import { StatusChip } from '@/ui/Chip';
 import { IconButton } from '@/ui/IconButton';
 import { cn } from '@/ui/cn';
 import { readWeekDoorDismissed, weekDoorKey, writeWeekDoorDismissed } from '@/core/prefs/week-door';
+import { useWeekStart } from '@/core/settings/app-flags';
 import { isReviewDay, weekStartOf } from '../logic';
 
 /**
@@ -21,7 +22,7 @@ export function WeekDoor({ day, unloggedCount }: { day: string; unloggedCount?: 
   const t = useTranslations();
   const thursday = isReviewDay(day);
   const count = unloggedCount ?? 0;
-  const key = weekDoorKey(weekStartOf(day));
+  const key = weekDoorKey(weekStartOf(day, useWeekStart()));
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     queueMicrotask(() => setDismissed(readWeekDoorDismissed(key)));

@@ -2,6 +2,7 @@
 import { useId } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekStart } from '@/core/settings/app-flags';
 import { cn } from '@/ui/cn';
 import { DatePicker } from '@/ui/DatePicker';
 import { TimeInput } from '@/ui/Input';
@@ -58,7 +59,7 @@ export function WhenPicker({
   const locale = useLocale() as 'en' | 'ar';
   const dayId = useId();
   const keys = WHEN_KEYS.filter((k) => k !== 'later_today' || laterToday(now));
-  const chosen = whenFor(value, now, pick);
+  const chosen = whenFor(value, now, pick, useWeekStart());
   return (
     <div className="flex flex-col gap-2" data-when>
       <span className="text-sm font-medium">{t('pages.myDay.quick.when')}</span>
