@@ -95,7 +95,18 @@ or reworded, two keys added: `pages.myDay.turn.pickFromList`, `pages.myDay.note.
 
 ## Verification (the builder's machine — a cloud container, plain Postgres 16, made-up data)
 
-See the table at the end of this note's commit series; the figures are filled in by the last commit of the landing.
+| Check | Result |
+| --- | --- |
+| Base is `v2/main` (`04055fa`) | yes |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
+| Unit tests (`pnpm test`) | 2,034 passed, 0 failed (268 files; 6 of the tests are new) |
+| SQL suite, a database built from zero (323 migrations), plain Postgres 16 | 406 passed, 0 failed (`v2/main`'s 403 + `DEL-06`, `DEL-07`, `ASK-04`) |
+| Sabotage — SQL: the 6 new ones | all red as they must be |
+| Sabotage — unit: the 7 new ones and the one turned round (`tasks-my-own-pick-is-dropped`) | all red as they must be |
+| Sabotage — unit, check and lint: every older one this change could have broken | run on Landing 68's head, which holds this landing: 424 sabotages, 427 target runs, all red as they must be |
+| Browser test and its 2 sabotages | **written, not run here** — they need the Supabase stack. The automatic checks on GitHub run them. |
+| The SQL suite on the Supabase stack, Supabase's advisors, the whole browser suite | **not run here** — GitHub runs them. |
+| Seen on a screen | **no** — no browser was run here. B12, F-03 and the "never" of B16 need the live site (see the table above). |
 
 ## Live checks, after it is live — for Rocky (TEST users and TEST data only)
 
