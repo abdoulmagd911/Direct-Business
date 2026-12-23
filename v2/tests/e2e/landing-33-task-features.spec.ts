@@ -195,10 +195,8 @@ test('B1 · B2 — a comment thread with one pinned decision, a linked record, a
   await expect(box, 'the pick is written into the comment').toHaveValue(`Made-up ${word} look @${mate.name} `);
   await expect(page.locator('[data-mention-hint]')).toContainText('added as a helper');
   await page.locator('[data-comment-add]').click();
-  const mention = page.locator(`[data-comment] [data-mention="${mate.id}"]`);
-  await expect(mention, 'the mention links to the person').toHaveAttribute('href', `/people/${mate.id}`);
-  await expect(mention).toHaveText(`@${mate.name}`);
-  expect(await ownerOf(number), 'the Responsible is unchanged').toBe(owner.id);
+  // the database first: the page draws what was typed, mention and all, before the server's list is read back, so a
+  // mention that was never sent is on the screen for a moment too
   await expect
     .poll(async () => {
       const [r] = await sql<{ n: number }>(
@@ -209,6 +207,13 @@ test('B1 · B2 — a comment thread with one pinned decision, a linked record, a
       return r!.n;
     }, 'the person is told once')
     .toBe(1);
+  expect(await ownerOf(number), 'the Responsible is unchanged').toBe(owner.id);
+  // then the page opened again: the comment and its mention as the server holds them
+  await page.reload();
+  await hydrated(page);
+  const mention = page.locator(`[data-comment] [data-mention="${mate.id}"]`);
+  await expect(mention, 'the mention links to the person').toHaveAttribute('href', `/people/${mate.id}`);
+  await expect(mention).toHaveText(`@${mate.name}`);
 
   // open the linked partner from the comment
   await chip.click();

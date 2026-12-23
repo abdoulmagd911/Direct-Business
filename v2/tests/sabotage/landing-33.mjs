@@ -87,6 +87,12 @@ export const sabotages = [
     ],
   },
   {
+    name: 'l33-a-mention-links-to-nobody',
+    breaks: [THREAD],
+    expect: '> is a link to the person, the longest name first',
+    edits: [{ file: EXTRAS, find: 'href={`/people/${p.id}`} className', replace: 'href="/people" className' }],
+  },
+  {
     name: 'l33-an-at-sign-inside-a-word-opens-the-picker',
     breaks: [THREAD],
     expect: '> and not inside a word, across a line, or past 40 characters',
@@ -196,7 +202,7 @@ export const sabotages = [
   {
     name: 'e2e-l33-a-mention-is-not-sent',
     breaks: [BROWSER],
-    expect: 'the mention links to the person',
+    expect: 'the person is told once',
     edits: [
       {
         file: COMMENTS,
