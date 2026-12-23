@@ -16,7 +16,7 @@
 --
 -- (2) R6 — the door said which e-mails exist: "not on the team list" and "switched off" before any password was
 --     checked, "that email and password don't match" only for a listed one. A new setting, auth.sign_in_one_answer
---     (Settings › Organization & access; off, so the door reads as it was drawn, V213), makes the server answer all
+--     (Settings › People & access; off, so the door reads as it was drawn, V213), makes the server answer all
 --     three alike. For that answer to be the same in every way that can be counted, an e-mail that is not listed or is
 --     switched off is then locked after five tries like any other (it was only stopped at twenty). The real reason is
 --     still written in the sign-in log, where an admin reads it. The setting rides to the server on

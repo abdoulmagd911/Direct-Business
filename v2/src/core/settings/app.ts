@@ -25,7 +25,7 @@ export type AppSettings = {
   /** Settings › Work, "Week starts on" (work.week_starts_on), as it stands today. */
   week_starts_on: WeekStart;
   /**
-   * Settings › Organization & access (auth.sign_in_one_answer, Landing 72): the door answers an e-mail that is not
+   * Settings › People & access (auth.sign_in_one_answer, Landing 72): the door answers an e-mail that is not
    * listed or is switched off exactly as it answers a wrong password. Off when the database cannot be reached: the
    * door then reads as it was drawn.
    */

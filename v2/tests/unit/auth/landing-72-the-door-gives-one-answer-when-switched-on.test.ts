@@ -2,7 +2,7 @@
  * Landing 72 — sign-in hardening (the November review, R6). The door said which e-mails exist: "not on the team list"
  * and "switched off" before any password was checked, "that email and password don't match" only for a listed one.
  *  1. As drawn (the setting off, V213) nothing changes: the door says why.
- *  2. With "one answer" switched on (Settings › Organization & access) an e-mail that is not listed or is switched
+ *  2. With "one answer" switched on (Settings › People & access) an e-mail that is not listed or is switched
  *     off hears what a wrong password hears — and "too many attempts" once it is locked — and no password is checked.
  *  3. A wrong password, a locked e-mail and a server that cannot be reached read as they did, either way.
  *  4. The emailed-code door, with one answer on, says "sent" to every e-mail and sends nothing to one it refused.

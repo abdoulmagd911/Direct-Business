@@ -1,6 +1,6 @@
 -- LOCK-03 — the door can give one answer, and then locks every e-mail alike (Landing 72; the November review, R6).
 -- As it was drawn (V213) the door says why it refuses: an e-mail that is not listed or is switched off is told so, and
--- is only stopped at twenty checks. With auth.sign_in_one_answer switched on (Settings › Organization & access) the
+-- is only stopped at twenty checks. With auth.sign_in_one_answer switched on (Settings › People & access) the
 -- server answers them as it answers a wrong password; so that the answer is the same on every try, such an e-mail is
 -- then locked on its fifth try, as a listed one is on its fifth wrong password. The sign-in log keeps the real reason.
 -- The server reads the switch before anyone has signed in; only an admin sets it. Made up.
