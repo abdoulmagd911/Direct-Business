@@ -62,11 +62,12 @@ test('an admin sees every area page (empty until its step lands), not a refusal'
     await page.goto(route);
     await hydrated(page);
     // /kpis opens the Achievements list until the KPIs page is built (V605 (2))
+    // Reports is headed by its first view (Landing 79)
     // the Overview is headed by the day (Landing 78); its blocks are its content
     if (route === '/overview') await expect(page.locator('[data-overview-blocks]')).toBeVisible();
     else
       await expect(
-        page.getByRole('heading', { level: 1, name: route === '/kpis' ? 'Achievements' : area }),
+        page.getByRole('heading', { level: 1, name: route === '/reports' ? 'Issued reports' : area }),
       ).toBeVisible();
     await expect(page.locator('[data-state="no-access"]')).toHaveCount(0);
   }

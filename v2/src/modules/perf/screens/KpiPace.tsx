@@ -11,6 +11,7 @@ import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { IconButton } from '@/ui/IconButton';
+import { ReportsTabs } from '@/modules/reports/screens/ReportsTabs';
 import { PageHeader } from '@/ui/PageHeader';
 import {
   barFill,
@@ -69,6 +70,7 @@ export function KpiPace({ answer, month }: { answer: PaceAnswer | null; month: s
           </span>
         }
       />
+      <ReportsTabs value="pace" month={month} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div className="flex items-center gap-2" role="group" aria-label={t('year')} data-pace-years>
           <span className="text-sm text-muted">{t('year')}</span>

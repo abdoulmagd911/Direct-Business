@@ -198,3 +198,18 @@ export function numberSample(n: Numbering): string {
   if (n.format === 'prefix_number') return `${n.prefix}-${seq}`;
   return n.format === 'year_number' ? `${n.year}-${seq}` : `${n.prefix}-${n.year}-${seq}`;
 }
+
+// ---------------------------------------------------------------- the list's address
+
+export type ListAsked = {
+  kind: string | null;
+  status: 'draft' | 'issued' | null;
+  by: string | null;
+  view: string | null;
+};
+
+export function listHref(year: number, a: Partial<ListAsked>): string {
+  const q = new URLSearchParams({ year: String(year) });
+  for (const [k, v] of Object.entries(a)) if (v) q.set(k, v);
+  return `/reports?${q}`;
+}

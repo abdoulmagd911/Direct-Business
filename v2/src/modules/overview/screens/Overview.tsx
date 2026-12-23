@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CircleHelp,
   ClipboardCheck,
+  FileText,
   FolderKanban,
   GitBranch,
   Handshake,
@@ -24,6 +25,9 @@ import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { dayHeading } from '@/modules/my-day/my-work';
 import { DayBanner } from '@/modules/my-day/screens/DayBanner';
 import { barFill, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
+import { periodName, reportName } from '@/modules/reports/export/outline';
+import { StatusPill } from '@/modules/reports/screens/StatusPill';
+import { useReportWords } from '@/modules/reports/screens/words';
 import { buttonVariants } from '@/ui/button-variants';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
@@ -47,6 +51,8 @@ import {
   type MyKpisAnswer,
   type MyPipelineAnswer,
   type ProjectsAnswer,
+  type ReportHead,
+  type ReportsBlockAnswer,
   type TodayAnswer,
   type AchievementsAnswer,
   type WaitKind,
@@ -71,6 +77,7 @@ const ICON: Record<BlockData['kind'], LucideIcon> = {
   achievements: Trophy,
   finance: Wallet,
   figures: ChartNoAxesColumn,
+  reports: FileText,
 };
 
 /** The page each block opens. The link shows once that page is built (the menu's own rule), never before. */
@@ -85,6 +92,7 @@ const OPENS: Partial<Record<BlockData['kind'], { page: string; href: string; wor
   team_load: { page: 'tasks', href: '/tasks', word: 'openTasks' },
   achievements: { page: 'kpis', href: '/kpis', word: 'openAchievements' },
   finance: { page: 'finance', href: '/finance', word: 'openFinance' },
+  reports: { page: 'reports', href: '/reports', word: 'openReports' },
 };
 const built = (page: string) => NAV_ENTRIES.some((e) => e.page === page);
 
@@ -269,6 +277,8 @@ function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T
       return { sub: t('fromTo', { from: day(read.data.from), to: day(read.data.to) }) };
     case 'figures':
       return { sub: t('fromTo', { from: day(read.data.period.from), to: day(read.data.period.to) }) };
+    case 'reports':
+      return {};
   }
 }
 
@@ -297,6 +307,8 @@ function Body({ read, block, asked, today }: { read: BlockData; block: Block; as
       return <Finance a={read.data} />;
     case 'figures':
       return <Figures a={read.data} />;
+    case 'reports':
+      return <Reports a={read.data} />;
   }
 }
 
@@ -439,21 +451,59 @@ const WAIT_ICON: Record<WaitKind, LucideIcon> = {
   appraisal_lock: ClipboardCheck,
   task_raised: Inbox,
   question: CircleHelp,
+  report_issue: FileText,
   project_start: FolderKanban,
 };
+
+/** `Monthly report · Nov 2026`. */
+function useReportName(): (r: ReportHead) => string {
+  const { t, locale } = useReportWords();
+  return (r) =>
+    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true)}`;
+}
+
+/** The last report issued of each kind, then the drafts. */
+function Reports({ a }: { a: ReportsBlockAnswer }) {
+  const { t, locale } = useReportWords();
+  const nameOfReport = useReportName();
+  if (a.rows.length === 0) return <Quiet>{t('noneYet')}</Quiet>;
+  return (
+    <ul data-overview-reports>
+      {a.rows.map((r) => (
+        <Row
+          key={r.id}
+          icon={FileText}
+          title={nameOfReport(r)}
+          sub={
+            <>
+              <bdi>{r.number ?? t('noNumber')}</bdi> ·{' '}
+              {r.issued_on
+                ? formatDate(noon(r.issued_on), locale)
+                : t('due', { day: formatDate(noon(r.due_on), locale) })}
+            </>
+          }
+          end={<StatusPill status={r.status} />}
+          href={`/reports/${r.id}`}
+        />
+      ))}
+    </ul>
+  );
+}
 
 function Waits({ a }: { a: WaitsAnswer }) {
   const t = useTranslations('pages.overview');
   const locale = useLocale() as 'en' | 'ar';
+  const nameOfReport = useReportName();
   if (a.rows.length === 0) return <Quiet>{t('nothingWaits')}</Quiet>;
   return (
     <ul data-overview-waits>
       {a.rows.map((r) => {
         const who = pick(locale, r.who_en, r.who_ar);
         const appraisal = r.kind.startsWith('appraisal_');
-        const parts = appraisal ? [who || r.title] : [r.title, who];
-        const href =
-          r.kind === 'project_start'
+        const parts = r.report ? [nameOfReport(r.report)] : appraisal ? [who || r.title] : [r.title, who];
+        const href = r.report
+          ? `/reports/${r.id}`
+          : r.kind === 'project_start'
             ? built('projects')
               ? '/projects'
               : null

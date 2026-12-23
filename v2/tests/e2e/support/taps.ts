@@ -63,6 +63,7 @@ export async function walk(page: Page, me: { id: string }, clientId: string, num
     '/people',
     `/people/${me.id}`,
     '/reports',
+    '/reports/summary',
     '/achievements',
     '/projects',
     '/kpis',

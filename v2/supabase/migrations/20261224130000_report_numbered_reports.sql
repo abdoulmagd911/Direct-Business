@@ -919,7 +919,9 @@ begin
           detail = pg_catalog.jsonb_build_object('field', 'numbering', 'version', n.version, 'by', n.updated_by)::text;
       end if;
       update report.numbering x set prefix = m ->> 'prefix', format = m ->> 'format', digits = (m ->> 'digits')::int,
-        restarts = m ->> 'restarts', next_number = (m ->> 'next')::int, next_year = y;
+        restarts = m ->> 'restarts', next_number = (m ->> 'next')::int, next_year = y
+    -- one row; said out loud, because the API's connection refuses an update that names no rows
+    where true;
       -- a number already given is never given again
       if (m ->> 'next')::int <= report.used_number(y) then
         raise exception using errcode = 'P0001', message = 'report.number_used';

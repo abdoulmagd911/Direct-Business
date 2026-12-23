@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { CappedNote } from '@/modules/partners/screens/CappedNote';
+import { ReportsTabs } from '@/modules/reports/screens/ReportsTabs';
 import { Button, buttonVariants } from '@/ui/Button';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
@@ -68,7 +69,8 @@ export function ReportSummary({
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
-  const goMonth = (m: string | undefined) => router.push(m ? `/reports?month=${encodeURIComponent(m)}` : '/reports');
+  const goMonth = (m: string | undefined) =>
+    router.push(m ? `/reports/summary?month=${encodeURIComponent(m)}` : '/reports/summary');
   const rows = page?.rows ?? [];
   const categoryName = (r: AchievementRow) => (locale === 'ar' ? r.category_ar : r.category_en);
   const ownerName = (r: AchievementRow) => (r.owner_id ? (people[r.owner_id] ?? t('unknownOwner')) : t('unknownOwner'));
@@ -138,13 +140,6 @@ export function ReportSummary({
         }
         actions={
           <>
-            <Link
-              href={month ? `/reports/kpi-pace?month=${encodeURIComponent(month)}` : '/reports/kpi-pace'}
-              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-              data-report-kpi-pace
-            >
-              {tc('pages.kpiPace.title')}
-            </Link>
             <Button size="sm" variant="secondary" onClick={download} disabled={!page || rows.length === 0}>
               <Download aria-hidden="true" />
               {t('download')}
@@ -152,6 +147,7 @@ export function ReportSummary({
           </>
         }
       />
+      <ReportsTabs value="summary" month={month} />
       <h2 className="text-lg font-semibold">{t('summary')}</h2>
       {/* The month row aligns on the boxes' tops, its label beside the box (as the Achievements filters): aligned on
           the bottom, the chosen month's name under the box pushed the link below the box. */}

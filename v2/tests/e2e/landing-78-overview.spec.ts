@@ -17,7 +17,7 @@ const block = (page: Page, kind: string) => page.locator(`[data-overview-block="
 const kinds = (page: Page) =>
   page.locator('[data-overview-block]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.overviewBlock));
 const row = (page: Page, kind: string) => page.locator(`[data-arrange-block="${kind}"]`);
-const TEAM = ['today', 'waits', 'kpi_pace', 'tenders', 'team_load'];
+const TEAM = ['today', 'waits', 'kpi_pace', 'tenders', 'team_load', 'reports'];
 const ME = ['today', 'my_kpis', 'waits', 'my_pipeline', 'projects'];
 
 test('a manager opens on the Team view, whose figures are the team’s, and can turn to their own', async ({
@@ -130,7 +130,7 @@ test('a person arranges their own blocks: order, name, rows, hidden, and back to
   await page.getByRole('button', { name: 'Stay' }).click();
   await page.locator('section').getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/overview\?view=team$/);
-  const mine = ['today', 'waits', 'team_load', 'kpi_pace', 'partnerships'];
+  const mine = ['today', 'waits', 'team_load', 'kpi_pace', 'reports', 'partnerships'];
   await expect.poll(() => kinds(page)).toEqual(mine);
   await expect(block(page, 'today').getByRole('heading', { name: 'Made-up day' })).toBeVisible();
   await expect(block(page, 'today').locator('[data-overview-tasks] li')).toHaveCount(1);

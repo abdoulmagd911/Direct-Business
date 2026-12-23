@@ -1,0 +1,229 @@
+// A report as plain titles, tables and lines in one language: what the CSV and the PowerPoint are both made of, so the
+// two never say different figures. The words come from the caller's translator, in the language of the export.
+import { formatDate, formatNumber } from '@/core/i18n/format';
+import type { FunnelAnswer } from '@/modules/overview/types';
+import { csvCell } from '@/modules/perf/screens/ReportSummary';
+import {
+  pickName,
+  placeOf,
+  type IndicatorSource,
+  type Kind,
+  type KpiRow,
+  type Money,
+  type Report,
+  type Section,
+} from '../types';
+
+export type Cell = { text: string; n?: number };
+export type Part = { title: string; tables: { name?: string; head: string[]; rows: Cell[][] }[]; lines: string[] };
+export type Outline = {
+  rtl: boolean;
+  number: string;
+  /** The kind of report. */
+  title: string;
+  period: string;
+  facts: [string, string][];
+  parts: Part[];
+};
+/** A translator of `pages.numberedReports`, in whatever language the caller speaks. */
+export type Speak = (key: string, values?: Record<string, string | number>) => string;
+
+const noon = (day: string) => `${day}T12:00:00+03:00`;
+export const day = (d: string | null, locale: 'en' | 'ar') => (d ? formatDate(noon(d), locale) : '—');
+
+/** `November 2026`, `Q3 2026`, `H1 2026`, `2026`; an appraisal period names its appraisal year. */
+export function periodName(
+  kind: Pick<Kind, 'months' | 'follows'>,
+  from: string,
+  locale: 'en' | 'ar',
+  t: Speak,
+  short = false,
+): string {
+  if (kind.months === 1)
+    return formatDate(noon(from), locale, { day: undefined, month: short ? 'short' : 'long', year: 'numeric' });
+  const { year, nth } = placeOf(kind, from);
+  return kind.months === 12
+    ? t('period.year', { year })
+    : t(kind.months === 3 ? 'period.quarter' : 'period.half', { nth, year });
+}
+
+/** A kind's name: `Monthly report`. */
+export const reportName = (kind: Pick<Kind, 'name_en' | 'name_ar'>, locale: string, t: Speak) =>
+  t('kindReport', { name: pickName(locale, kind) });
+
+/** A section's own name, else its type's word — "Next month", "Next quarter" by the months the report covers. */
+export function sectionName(
+  s: Pick<Section, 'type' | 'name_en' | 'name_ar'>,
+  months: number,
+  locale: string,
+  t: Speak,
+): string {
+  return pickName(locale, s) || t(s.type === 'next_targets' ? `types.next_targets.m${months}` : `types.${s.type}`);
+}
+
+/** What a KPI or an indicator is measured in: a value in SAR says so beside its name. */
+export function measureName(
+  r: { name_en: string | null; name_ar: string | null; source?: IndicatorSource; measure?: KpiRow['measure'] },
+  locale: string,
+  t: Speak,
+): string {
+  const own = pickName(locale, r);
+  if (r.source && ['revenue', 'cost', 'profit', 'bookings'].includes(r.source)) return own || t(`sources.${r.source}`);
+  return r.measure === 'value' || r.source === 'kpi_value' ? t('inSar', { name: own }) : own;
+}
+
+export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id: string | null) => string): Outline {
+  const n = (v: number | null, after = ''): Cell =>
+    v === null
+      ? { text: '—' }
+      : { text: `${formatNumber(Number(v), locale, { maximumFractionDigits: 2 })}${after}`, n: Number(v) };
+  const pct = (v: number | null): Cell => (v === null ? { text: '—' } : { text: `${v}%`, n: v });
+  const w = (text: string): Cell => ({ text });
+  const day_ = (d: string | null) => day(d, locale);
+  const money = (key: 'revenue' | 'cost' | 'profit' | 'units', now: Money, before: Money): Cell[] => [
+    w(t(key === 'units' ? 'sources.bookings' : `sources.${key}`)),
+    n(now[key]),
+    n(before[key]),
+  ];
+  const funnel = (name: string, f: FunnelAnswer) => ({
+    name,
+    head: [t('cols.stage'), t('cols.cards'), t('cols.value'), t('cols.toNext')],
+    rows: f.stages.map((s) => [w(pickName(locale, s)), n(s.count), n(s.value_sar), pct(s.conversion)]),
+  });
+  const partOf = (s: Section): Omit<Part, 'title'> => {
+    if (s.closed || !s.data) return { tables: [], lines: [t('closed')] };
+    switch (s.type) {
+      case 'results':
+        return {
+          lines: [],
+          tables: [
+            {
+              head: [t('cols.figure'), t('cols.thisPeriod'), t('cols.yearBefore')],
+              rows: (['revenue', 'cost', 'profit', 'units'] as const).map((k) => money(k, s.data!.now, s.data!.before)),
+            },
+          ],
+        };
+      case 'kpi_pace':
+        return {
+          lines: s.data.rows.length ? [] : [t('none')],
+          tables: s.data.rows.length
+            ? [
+                {
+                  head: [t('cols.kpi'), t('responsible'), t('cols.target'), t('cols.actual'), t('cols.pace')],
+                  rows: s.data.rows.map((k) => [
+                    w(measureName(k, locale, t)),
+                    w(person(k.person_id)),
+                    n(k.target),
+                    n(k.actual),
+                    pct(k.pace),
+                  ]),
+                },
+              ]
+            : [],
+        };
+      case 'pipeline':
+        return {
+          lines: [],
+          tables: [funnel(t('tenders'), s.data.tenders), funnel(t('partnerships'), s.data.partnerships)],
+        };
+      case 'achievements':
+        return {
+          lines: s.data.total ? [] : [t('none')],
+          tables: s.data.total
+            ? [
+                {
+                  name: s.data.categories.map((c) => `${pickName(locale, c)} ${c.count}`).join(' · '),
+                  head: [t('cols.achievement'), t('cols.number'), t('cols.date')],
+                  rows: s.data.rows.map((a) => [w((locale === 'ar' && a.ar) || a.en), w(a.number), w(day_(a.on))]),
+                },
+              ]
+            : [],
+        };
+      case 'plan_indicators':
+        return {
+          lines: s.data.rows.length ? [] : [t('none')],
+          tables: s.data.rows.length
+            ? [
+                {
+                  head: [t('cols.indicator'), t('cols.target'), t('cols.actual'), t('cols.pace'), t('cols.status')],
+                  rows: s.data.rows.map((i) => [
+                    w(measureName(i, locale, t)),
+                    n(i.target, i.percent ? '%' : ''),
+                    n(i.actual, i.percent ? '%' : ''),
+                    pct(i.pace),
+                    w(t(`status.${i.status}`)),
+                  ]),
+                },
+              ]
+            : [],
+        };
+      case 'finance_summary':
+        return {
+          lines: [],
+          tables: [
+            {
+              head: [
+                t('cols.month'),
+                t('sources.revenue'),
+                t('sources.cost'),
+                t('sources.profit'),
+                t('sources.bookings'),
+              ],
+              rows: (s.data.months ?? []).map((m) => [
+                w(formatDate(noon(m.month_on), locale, { day: undefined, month: 'long', year: 'numeric' })),
+                n(m.revenue),
+                n(m.cost),
+                n(m.profit),
+                n(m.units),
+              ]),
+            },
+          ],
+        };
+      default:
+        return {
+          tables: [],
+          lines: s.data.lines.length
+            ? s.data.lines.map((l) =>
+                [
+                  l.body,
+                  l.person_id ? person(l.person_id) : null,
+                  l.on ? day_(l.on) : null,
+                  s.type === 'challenges' ? t(l.open ? 'open' : 'solved') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              )
+            : [t('none')],
+        };
+    }
+  };
+  return {
+    rtl: locale === 'ar',
+    number: r.number ?? t('draft'),
+    title: reportName(r.kind, locale, t),
+    period: periodName(r.kind, r.from, locale, t),
+    facts: [
+      [t('number'), r.number ?? t('noNumber')],
+      [t('periodWord'), `${day_(r.from)} – ${day_(r.to)}`],
+      [t('issued'), day_(r.issued_on)],
+      [t('issuedBy'), person(r.issued_by)],
+    ],
+    parts: r.sections.map((s) => ({ title: sectionName(s, r.kind.months, locale, t), ...partOf(s) })),
+  };
+}
+
+/** The figures as a spreadsheet file: a byte-order mark first, so Arabic opens as Arabic; a number stays a number. */
+export function csvOf(o: Outline): string {
+  const row = (cells: (string | number)[]) => cells.map(csvCell).join(',');
+  const out = [row([o.title, o.period]), ...o.facts.map((f) => row(f)), ''];
+  o.parts.forEach((p, i) => {
+    out.push(row([`${i + 1}`, p.title]));
+    for (const l of p.lines) out.push(row([l]));
+    for (const t of p.tables) {
+      if (t.name) out.push(row([t.name]));
+      out.push(row(t.head), ...t.rows.map((r) => row(r.map((c) => c.n ?? c.text))));
+    }
+    out.push('');
+  });
+  return `\ufeff${out.join('\r\n')}`;
+}

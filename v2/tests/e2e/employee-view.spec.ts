@@ -321,7 +321,7 @@ test('6 · a member opens KPIs from the menu; Finance opens for a member at Full
   // Reports is built now: its address answers, it is in the menu, and Ctrl K offers it
   await page.goto('/reports');
   await hydrated(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Issued reports' })).toBeVisible();
   await expect(page.locator('[data-drawer]').getByRole('link', { name: 'Reports' })).toHaveCount(1);
   for (const name of UNBUILT)
     await expect(page.locator('[data-drawer]').getByRole('link', { name }), `${name} is not built`).toHaveCount(0);

@@ -40,6 +40,8 @@ function askFor(b: Block, a: Asked, today: string): Promise<Json> | null {
       return serverRpc('finance_period', { p_from: `${today.slice(0, 7)}-01`, p_to: today });
     case 'figures':
       return serverRpc('overview', { p_period: 'ytd' });
+    case 'reports':
+      return serverRpc('overview_reports', { p_rows: b.rows });
     default:
       return null;
   }

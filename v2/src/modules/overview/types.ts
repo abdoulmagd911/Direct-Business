@@ -60,7 +60,8 @@ export type WaitKind =
   | 'appraisal_lock'
   | 'task_raised'
   | 'question'
-  | 'project_start';
+  | 'project_start'
+  | 'report_issue';
 
 export type WaitsAnswer = {
   total: number;
@@ -72,8 +73,25 @@ export type WaitsAnswer = {
     on: string | null;
     who_en: string | null;
     who_ar: string | null;
+    /** The report that waits to be issued, on a `report_issue` row. */
+    report?: ReportHead;
   }[];
 };
+
+/** A numbered report as a line shows it (Landing 79): its kind, the period it covers, its number once issued. */
+export type ReportHead = {
+  kind_en: string;
+  kind_ar: string | null;
+  months: number;
+  follows: 'department' | 'appraisal';
+  from: string;
+  to: string;
+  year: number;
+  number: string | null;
+  status: 'draft' | 'issued';
+  due_on: string;
+};
+export type ReportsBlockAnswer = { rows: (ReportHead & { id: string; issued_on: string | null })[] };
 
 export type KpiQuarterAnswer = {
   year: number;
@@ -181,10 +199,21 @@ export type BlockData =
   | { kind: 'team_load'; data: LoadAnswer }
   | { kind: 'achievements'; data: AchievementsAnswer }
   | { kind: 'finance'; data: FinanceAnswer }
-  | { kind: 'figures'; data: FiguresAnswer };
+  | { kind: 'figures'; data: FiguresAnswer }
+  | { kind: 'reports'; data: ReportsBlockAnswer };
 
 /** The blocks that are a list, so "how many rows" means something for them. */
-const LISTS = ['today', 'waits', 'kpi_pace', 'my_kpis', 'team_load', 'my_pipeline', 'projects', 'achievements'];
+const LISTS = [
+  'today',
+  'waits',
+  'kpi_pace',
+  'my_kpis',
+  'team_load',
+  'my_pipeline',
+  'projects',
+  'achievements',
+  'reports',
+];
 export const hasRows = (kind: string) => LISTS.includes(kind);
 export const MAX_ROWS = 20;
 
