@@ -4998,6 +4998,7 @@
       "note": {
         "rounded": "{field} {value} قرّبه جدول البيانات، فاستُبعد",
         "no_number": "{field}: ‏{value} ليس رقمًا، فاستُبعد",
+        "other_id": "{field}: ‏{value} رقم من نوع آخر، فاستُبعد",
         "placeholder": "{field} {value} يبدو رقمًا وهميًا، فاستُبعد",
         "bad_email": "{field}: ‏{value} ليس بريدًا إلكترونيًا، فاستُبعد",
         "bad_phone": "{field}: ‏{value} ليس رقم هاتف، فاستُبعد",

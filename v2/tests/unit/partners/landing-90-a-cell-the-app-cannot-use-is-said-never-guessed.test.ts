@@ -83,6 +83,38 @@ describe('numbers', () => {
   });
 });
 
+describe('a cell of labelled numbers, as Direct Payments writes it', () => {
+  const cell = (type: string, id: string, vat: string) =>
+    `Has VAT: ${vat === 'N/A' ? 'No' : 'Yes'}\nID Type: ${type}\nID Number: ${id}\nVAT: ${vat}`;
+  it('gives the VAT number from its line and never as a CR number', () => {
+    expect(only(['cr'], cell('VAT Number', '300000000000993', '300000000000993'))).toEqual({
+      row: { row: 2, vat: ['300000000000993'] },
+      notes: [],
+    });
+    // the VAT column of the file goes first
+    expect(
+      only(['vat', 'cr'], '300000000000983', cell('VAT Number', '300000000000993', '300000000000993')).row,
+    ).toEqual({
+      row: 2,
+      vat: ['300000000000983'],
+    });
+  });
+  it('takes the ID number as the CR only when its type is one', () => {
+    expect(only(['cr'], cell('Commercial Registration', '20099001', 'N/A'))).toEqual({
+      row: { row: 2, cr: ['20099001'] },
+      notes: [],
+    });
+    expect(only(['cr'], cell('700 Number', '80099001', 'N/A'))).toEqual({
+      row: { row: 2, cr: ['80099001'] },
+      notes: [],
+    });
+    expect(only(['cr'], cell('General Authority for Investment License', '99120', 'N/A'))).toEqual({
+      row: { row: 2 },
+      notes: ['other_id'],
+    });
+  });
+});
+
 describe('the rest', () => {
   it('a contact takes the first good e-mail and phone, and says when there were more', () => {
     expect(

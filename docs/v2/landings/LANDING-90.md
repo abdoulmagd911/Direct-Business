@@ -19,8 +19,12 @@ Menus: none added. Buttons: one, on the Partners and Suppliers lists of who may 
 - One migration, no registry sync: `20261225090000`. It adds functions only. **No new table**, so
   `scripts/ops/reset-scope.json` (Landing 88) needs no line for it; what a load writes lies in the partner tables, which a
   reset wipes already.
-- The columns of the corporate clients export were taken from the written column map. **The real file was not opened**, so
-  its values are not tried: look through the preview before the first real load.
+- The real corporate clients export was loaded once on a private copy (24 Dec, tracker row 118) and every count agreed.
+  It showed two faults, both fixed: its "Registration Numbers" cell holds several labelled numbers, and the VAT number
+  was saved as the CR; and one organisation with hundreds of contacts was cut off by the database
+  (`20261225120000`, ORGFILE-03).
+- Before the first real load: take the test rows out of the export, and give its customer types a place. Its words
+  (Small Company, Travel Partner …) are not in the app's type list, so all of those rows take the one type chosen.
 - Not loaded on purpose: credit limit, credit days, billing cycle, tender amounts, ID type and ID number.
 - An old `.xls` is refused in words: save it as `.xlsx`.
 

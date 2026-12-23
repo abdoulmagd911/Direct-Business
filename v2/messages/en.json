@@ -5155,6 +5155,7 @@
       "note": {
         "rounded": "{field} {value} was rounded by the spreadsheet and is left out",
         "no_number": "{field}: {value} is not a number and is left out",
+        "other_id": "{field}: {value} is another kind of number and is left out",
         "placeholder": "{field} {value} looks like a filler number and is left out",
         "bad_email": "{field}: {value} is not an email and is left out",
         "bad_phone": "{field}: {value} is not a phone number and is left out",
