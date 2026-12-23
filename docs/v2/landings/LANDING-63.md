@@ -76,18 +76,19 @@ login.
    To move it, change the Client ID, or pick the other partner.
 6. **No new V-number is written into `DECISIONS.md` here.** This lane was given no number range and another builder is
    editing in parallel; the architect assigns the number for the setting (decision 1) at merge.
+   *(At the merge, 23 Dec 2026: it is V682.)*
 7. **The Arabic words are drafts** for the Arabic pass.
 
 ## Database
 
-Migration `20261223010000_finance_entry_integrity.sql` — forward-only, no existing row changes:
+Migration `20261224011000_finance_entry_integrity.sql` — forward-only, no existing row changes:
 
 - `finance.row_values` again, word for word, with one block added: a negative amount is refused unless the setting
   allows it (`finance.entry_negative_allowed`).
 - New reads: `api.finance_entry_rules` (what the form is told), `api.finance_invoice_card` (one invoice with its lines,
   expenses, sums, partner and `may_edit`), `api.finance_partner_client_ids`.
 - New door: `api.finance_invoice_partner_pick` (already its match / pinned / refused).
-- `20261223010100_core_registry_sync.sql` — the registry resync for the new setting `finance.entry_negative_amounts`
+- `20261224011100_core_registry_sync.sql` — the registry resync for the new setting `finance.entry_negative_amounts`
   (generated). **If another lane's landing also carries a registry resync, run `pnpm registry:sync` once more after
   both are merged**, so the last one holds both.
 - The grants snapshot gains the eight new functions, for signed-in people only. The generated `api` types were checked
@@ -118,7 +119,7 @@ Migration `20261223010000_finance_entry_integrity.sql` — forward-only, no exis
 
 ## Files
 
-`v2/supabase/migrations/20261223010000_finance_entry_integrity.sql`, `20261223010100_core_registry_sync.sql`,
+`v2/supabase/migrations/20261224011000_finance_entry_integrity.sql`, `20261224011100_core_registry_sync.sql`,
 `v2/supabase/registry.json`, `v2/supabase/grants.expected`, `v2/src/modules/finance/module.ts`, `invoice-form.ts`,
 `screens/NewInvoice.tsx`, `screens/new-page.tsx`, `screens/FinanceReport.tsx`,
 `v2/src/app/(app)/finance/invoice/[id]/page.tsx`, `v2/src/core/db/database.types.ts`, `v2/messages/en.json`, `ar.json`,

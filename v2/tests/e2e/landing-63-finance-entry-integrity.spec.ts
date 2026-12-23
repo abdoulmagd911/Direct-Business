@@ -10,13 +10,13 @@
  * Sabotage: tests/sabotage/landing-63-e2e.mjs.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { clientId } from './support/landing-32';
 import { callAs, makePerson, signIn, sql } from './support/stack';
 
 const hydrated = (page: Page) =>
   page.waitForFunction(() => !!document.querySelector('[data-hydrated]'), null, { timeout: 30_000 });
 const tag = () => Math.random().toString(36).slice(2, 8);
 const ref = () => `TEST-63${Math.floor(Math.random() * 900000 + 100000)}`;
-const clientId = () => `9963${Math.floor(Math.random() * 900000 + 100000)}`;
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
 
 async function pick(page: Page, label: string, option: string) {
@@ -30,7 +30,7 @@ async function seedPartner(page: Page, name: string) {
     p_partner: { trade_name_en: name, sides: [{ side: 'client', type: 'corporate' }] },
   });
   const id = (made.body as { id: string }).id;
-  const cid = clientId();
+  const cid = clientId('9963');
   await callAs(page.context(), 'identifier_add', {
     p_partner: id,
     p_kind: 'payments_client_id',
