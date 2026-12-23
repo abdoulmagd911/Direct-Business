@@ -78,7 +78,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: 'if (g.key === OTHER_KIND) return 999;',
+        find: 'if (g.key === OTHER_KIND) return Infinity;',
         replace: 'if (g.key === OTHER_KIND) return -2;',
       },
     ],

@@ -24,8 +24,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: 'Math.min(minutes + LATER_BY_MINUTES, toMinutes(WORKDAY_END))',
-        replace: 'minutes + LATER_BY_MINUTES',
+        find: 'Math.min(minutes + times.later_hours * 60, toMinutes(times.day_ends))',
+        replace: 'minutes + times.later_hours * 60',
       },
     ],
   },
@@ -151,7 +151,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/when.ts',
-        find: '`${nextWorkingDay(riyadhNow(now).day, weekend)}T08:00:00+03:00`',
+        find: '`${nextWorkingDay(riyadhNow(now).day, weekend)}T${rule.back_at}:00+03:00`',
         replace: '`${new Date(Date.parse(riyadhNow(now).day) + 86_400_000).toISOString().slice(0, 10)}T08:00:00+03:00`',
       },
     ],

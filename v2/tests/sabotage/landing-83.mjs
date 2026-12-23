@@ -67,7 +67,7 @@ export const sabotages = [
     'the-chips-forget-the-weekend',
     '> the When chips',
     `${DAY}WhenPicker.tsx`,
-    'whenFor(value, now, pick, useWeekStart(), weekend)',
+    'whenFor(value, now, pick, useWeekStart(), weekend, times)',
     'whenFor(value, now, pick, useWeekStart())',
   ),
   one(
@@ -81,21 +81,21 @@ export const sabotages = [
     'quick-capture-picks-the-old-day',
     '> quick capture',
     `${DAY}QuickCapture.tsx`,
-    'setPick(tomorrow(at, weekend));',
+    'setPick(tomorrow(at, weekend, times));',
     'setPick(tomorrow(at));',
   ),
   one(
     'the-reminder-dialog-forgets-the-weekend',
     '> the reminder dialog',
     `${DAY}TurnDialogs.tsx`,
-    'tomorrow(new Date(), weekend)',
+    'tomorrow(new Date(), weekend, times)',
     'tomorrow(new Date())',
   ),
   one(
     'the-reminder-alert-forgets-the-weekend',
     'the reminder alert',
     `${DAY}ReminderAlert.tsx`,
-    'snoozeChoices(new Date(), weekStart, weekend)',
+    'snoozeChoices(new Date(), weekStart, weekend, times)',
     'snoozeChoices(new Date(), weekStart)',
   ),
   one(

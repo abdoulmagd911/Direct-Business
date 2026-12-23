@@ -492,7 +492,6 @@ export function ListEditor({
                         entriesOf(x).find((e) => e.id === o)?.active !== false,
                     ),
                   ].map((o) => ({ value: o, label: extraWord(x, o) }))}
-                  data-list-extra-select={x.col}
                 />
               )}
             </Field>

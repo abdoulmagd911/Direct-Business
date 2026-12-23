@@ -9,8 +9,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: 'out[g].length >= THREE_EACH',
-        replace: 'out[g].length >= THREE_EACH - 1',
+        find: 'out[g].length >= each',
+        replace: 'out[g].length >= each - 1',
       },
     ],
   },

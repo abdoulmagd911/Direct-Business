@@ -95,7 +95,7 @@ export const sabotages = [
     name: 'stale-stamp-reads-as-current',
     breaks: [PAGE],
     expect: 'is "not refreshed since", in the warning tone, once it is more than two days old',
-    edits: [{ file: FIGURES, find: 'Number.isFinite(age) && age > STAMP_STALE_AFTER_DAYS', replace: 'false' }],
+    edits: [{ file: FIGURES, find: 'Number.isFinite(age) && age > staleDays', replace: 'false' }],
   },
   {
     name: 'stamp-hides-the-newest-file',

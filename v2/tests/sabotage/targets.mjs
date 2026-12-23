@@ -10,8 +10,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/perf/screens/TargetsScreen.tsx',
-        find: 'y >= FIRST_YEAR; y--) if (!held.has(y)) out.push(y);',
-        replace: 'y >= FIRST_YEAR; y--) out.push(y);',
+        find: 'y >= first; y--) if (!held.has(y)) out.push(y);',
+        replace: 'y >= first; y--) out.push(y);',
       },
     ],
   },

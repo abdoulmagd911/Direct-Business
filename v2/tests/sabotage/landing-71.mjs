@@ -114,8 +114,8 @@ export const sabotages = [
     edits: [
       {
         file: WHEN,
-        find: 'return nextWeek(now, weekStart, weekend);',
-        replace: 'return nextWeek(now, undefined, weekend);',
+        find: 'return nextWeek(now, weekStart, weekend, times);',
+        replace: 'return nextWeek(now, undefined, weekend, times);',
       },
     ],
   },
@@ -126,8 +126,8 @@ export const sabotages = [
     edits: [
       {
         file: ALERT,
-        find: 'whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend);',
-        replace: 'whenFor(key satisfies WhenKey, now, undefined, undefined, weekend);',
+        find: 'whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend, times);',
+        replace: 'whenFor(key satisfies WhenKey, now, undefined, undefined, weekend, times);',
       },
     ],
   },

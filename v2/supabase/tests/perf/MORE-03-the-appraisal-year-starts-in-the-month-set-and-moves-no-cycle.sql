@@ -4,7 +4,8 @@
 -- lost. My KPIs, the evidence, the reports and New cycle all read the same start. Departments' KPIs stay January to
 -- December. A clock fixed by the test; every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-new-start-moves-the-year-that-has-begun.sql, a-cycle-is-moved-by-the-setting.sql,
--- a-year-starts-inside-a-cycle.sql, the-start-of-the-year-reaches-back.sql, new-cycle-ignores-the-month-set.sql.
+-- a-year-starts-inside-a-cycle.sql, the-start-of-the-year-reaches-back.sql, new-cycle-ignores-the-month-set.sql,
+-- a-new-cycle-lands-on-a-year-already-covered.sql.
 select set_config('v2.test_now', '2026-11-18 10:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.me', test.person('Test Owner', 'member')::text, true);
@@ -49,3 +50,8 @@ select test.eq(perf.appraisal_label(date '2026-04-01') || ' ' || perf.appraisal_
   'a year inside one calendar year has one number');
 select test.eq((select starts_on || ' ' || ends_on from appraisal.cycle where name = 'Made-up 2027-28'), '2027-04-01 2028-03-31',
   'the cycle itself is untouched');
+insert into appraisal.cycle (name, starts_on, ends_on, template_id, pass_mark, created_by)
+values ('Made-up 2026-27', date '2026-04-01', date '2027-03-31', current_setting('t.tpl')::uuid, 70, current_setting('t.admin')::uuid);
+select test.as_person(current_setting('t.admin')::uuid);
+select test.eq(api.appraisal_setup() -> 'next_cycle', '{"name": "2028-29", "starts_on": "2028-04-01", "ends_on": "2028-12-31"}'::jsonb,
+  'New cycle passes over the years that have theirs');

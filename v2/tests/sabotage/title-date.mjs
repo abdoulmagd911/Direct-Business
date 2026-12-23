@@ -35,7 +35,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/QuickCapture.tsx',
-        find: "const typed = kind === 'reminder' ? readDateInTitle(text, new Date()) : null;",
+        find: "const typed = kind === 'reminder' ? readDateInTitle(text, new Date(), times.morning) : null;",
         replace: 'const typed = null as ReturnType<typeof readDateInTitle>;',
       },
     ],
