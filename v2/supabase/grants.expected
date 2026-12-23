@@ -260,6 +260,8 @@ function api.partner_archive(p_id uuid, p_reason text) execute authenticated
 function api.partner_bulk_assign(p_ids uuid[], p_side text, p_owner uuid, p_priority uuid, p_reason text) execute authenticated
 function api.partner_client_counts(p_on date) execute authenticated
 function api.partner_create(p_partner jsonb, p_reason text) execute authenticated
+function api.partner_import(p_request jsonb) execute authenticated
+function api.partner_import_check(p_side text, p_rows jsonb) execute authenticated
 function api.partner_merge(p_kept uuid, p_merged uuid, p_reason text) execute authenticated
 function api.partner_owner_set(p_id uuid, p_side text, p_person uuid, p_from date, p_reason text) execute authenticated
 function api.partner_page(p_id uuid) execute authenticated
@@ -667,6 +669,8 @@ function partner.credit_limit_set(p_partner uuid, p_amount numeric, p_effective_
 function partner.hover(p_id uuid) execute authenticated
 function partner.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_second_code boolean) execute authenticated
 function partner.identifier_remove(p_id uuid, p_reason text) execute authenticated
+function partner.import_plan(p_side text, p_rows jsonb) execute authenticated
+function partner.import_rows(p_request jsonb) execute authenticated
 function partner.individual_add(p_name text, p_reason text) execute authenticated
 function partner.partner_archive(p_id uuid, p_reason text) execute authenticated
 function partner.partner_create(p_partner jsonb, p_reason text) execute authenticated

@@ -4,7 +4,8 @@
 // quote (""), and a file may end its lines with CRLF; a byte-order mark at the start is
 // dropped. Anything else is kept as it stands — no trimming, no guessing — so the
 // signature check and the normaliser see the file's own headers and values.
-export function parseCsv(text: string): string[][] {
+// A file saved with another separator (Excel in some languages writes semicolons) names it.
+export function parseCsv(text: string, separator = ','): string[][] {
   const src = String(text ?? '').replace(/^\uFEFF/, '');
   const rows: string[][] = [];
   let row: string[] = [];
@@ -40,7 +41,7 @@ export function parseCsv(text: string): string[][] {
     if (c === '"' && field === '') {
       inQuotes = true;
       i += 1;
-    } else if (c === ',') {
+    } else if (c === separator) {
       endField();
       i += 1;
     } else if (c === '\r') {

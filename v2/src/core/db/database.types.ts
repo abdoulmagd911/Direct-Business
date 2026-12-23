@@ -609,6 +609,8 @@ export type Database = {
       };
       partner_client_counts: { Args: { p_on?: string }; Returns: Json };
       partner_create: { Args: { p_partner: Json; p_reason?: string }; Returns: Json };
+      partner_import: { Args: { p_request: Json }; Returns: Json };
+      partner_import_check: { Args: { p_rows: Json; p_side: string }; Returns: Json };
       partner_merge: { Args: { p_kept: string; p_merged: string; p_reason: string }; Returns: Json };
       partner_owner_set: {
         Args: { p_from?: string; p_id: string; p_person: string; p_reason?: string; p_side: string };

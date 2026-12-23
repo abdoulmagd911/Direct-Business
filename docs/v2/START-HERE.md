@@ -63,6 +63,8 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
 - **Backups and the go-live reset** (Landing 88, V560 to V566): a sealed copy of everything every night outside the app,
   proven by a restore; the reset with its preview, its refusals and the steps of the day in `GO-LIVE-RUNBOOK.md` §4.
   Both wait for the owner: the backup for its storage keys, the reset for his word.
+- **Organisations loaded from a file** (Landing 90, V580 to V584): Partners and Suppliers › Load from a file reads Excel
+  or CSV, matches its columns, shows what each row would do, loads and undoes it; see `landings/LANDING-90.md`.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on

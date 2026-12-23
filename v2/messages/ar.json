@@ -3006,6 +3006,9 @@
         "person_added": "أُضيف شخص إلى مشروع",
         "person_removed": "أُزيل شخص من مشروع",
         "layout_changed": "عُدّلت قائمة المشاريع وصفحتها"
+      },
+      "partner": {
+        "imported": "تحميل جهات من ملف"
       }
     },
     "loadMore": "عرض الأقدم",
@@ -4020,7 +4023,8 @@
       "side_field_required": "الحقل {detail} مطلوب",
       "side_field_invalid": "قيمة الحقل {detail} غير صالحة",
       "unknown_side_field": "حقل غير معروف: {detail}",
-      "not_archived": "هذا الشريك ليس مؤرشفًا."
+      "not_archived": "هذا الشريك ليس مؤرشفًا.",
+      "import_too_many": "يتسع الملف حتى {detail} صف"
     },
     "identifier": {
       "not_closed": "معرّف العميل هذا ليس مغلقًا",
@@ -4873,6 +4877,142 @@
       "again": "{count, plural, one {أُعيدت المحاولة مرة واحدة} two {أُعيدت المحاولة مرتين} few {أُعيدت المحاولة # مرات} many {أُعيدت المحاولة # مرة} other {أُعيدت المحاولة # مرة}}: لم يكتمل التحميل بعد.",
       "record": "تعذّر تحميل هذه الجهة.",
       "partial": "تعذّر تحميل المسؤولين والأنواع."
+    },
+    "load": {
+      "title": "التحميل من ملف",
+      "file": "ملف Excel أو CSV",
+      "sheet": "الورقة",
+      "rows": "{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}",
+      "columns": "أعمدة الملف",
+      "noHeading": "العمود {number} بلا عنوان",
+      "fieldFor": "محتوى العمود {heading}",
+      "notLoaded": "لا يُحمَّل",
+      "needName": "اربط عمودًا بالاسم أولًا",
+      "tooMany": "يتسع الملف الواحد حتى {count} صف. قسّمه وحمّل كل جزء.",
+      "typeFor": "النوع إذا لم يذكره الملف",
+      "needType": "اختر النوع أعلاه للتحميل",
+      "preview": "معاينة",
+      "previewTitle": "ما الذي سيحدث",
+      "start": "{count, plural, zero {لا جهات للتحميل} one {تحميل جهة واحدة} two {تحميل جهتين} few {تحميل # جهات} many {تحميل # جهة} other {تحميل # جهة}}",
+      "chooseAll": "كل هذه الصفوف:",
+      "choiceFor": "ماذا نفعل بالصف {row}",
+      "more": "عرض المزيد",
+      "showing": "{shown} من {total}",
+      "noName": "بلا اسم",
+      "inApp": "في التطبيق: <name></name>",
+      "withRow": "الجهة نفسها في الصف {row}",
+      "heldBy": "{kind} <value></value> مسجّل باسم <name></name>",
+      "heldByRow": "{kind} <value></value> موجود أيضًا في الصف {row} باسم آخر",
+      "looksLike": "يشبه <name></name>",
+      "looksLikeRow": "يشبه الصف {row}: <name></name>",
+      "blocked": "{kind} <value></value> في قائمة المنع ولن يُحمَّل",
+      "adds": "يضيف: {list}",
+      "kept": "مختلف في التطبيق ويبقى كما هو: {list}",
+      "comma": "، ",
+      "running": "جارٍ التحميل: {done} من {total} جهة",
+      "stopped": "توقف عند {done} من {total} جهة",
+      "finished": "اكتمل التحميل",
+      "done": "{count, plural, zero {لم تُضف جهات} one {تمت إضافة جهة واحدة} two {تمت إضافة جهتين} few {تمت إضافة # جهات} many {تمت إضافة # جهة} other {تمت إضافة # جهة}}",
+      "leftRow": "لم يُحمَّل الصف {row}: {why}",
+      "changedSince": "تغيّر بعد المعاينة",
+      "continue": "متابعة",
+      "openList": "فتح {list}",
+      "undoAll": "التراجع عن التحميل كله",
+      "another": "تحميل ملف آخر",
+      "problem": {
+        "empty": "لا توجد صفوف في هذا الملف.",
+        "too_big": "الملف كبير جدًا. الحد الأقصى 20 ميغابايت.",
+        "old_excel": "هذا ملف Excel قديم ‎(.xls)‎. احفظه بصيغة ‎.xlsx‎ ثم اختره من جديد.",
+        "locked": "هذا الملف محمي بكلمة مرور. أزلها في Excel ثم اختر الملف من جديد.",
+        "not_a_table": "هذا ليس ملف Excel أو CSV.",
+        "broken": "تعذّرت قراءة الملف. افتحه في Excel واحفظه من جديد ثم اختره."
+      },
+      "target": {
+        "trade_name_en": "الاسم التجاري",
+        "trade_name_ar": "الاسم التجاري (بالعربية)",
+        "official_name_en": "الاسم الرسمي",
+        "official_name_ar": "الاسم الرسمي (بالعربية)",
+        "client_id": "رقم العميل",
+        "client_kind": "نوع الدفع",
+        "vat": "الرقم الضريبي",
+        "cr": "رقم السجل التجاري",
+        "type": "النوع",
+        "owner": "مدير الحساب",
+        "client_since": "شريك منذ",
+        "website": "الموقع الإلكتروني",
+        "city": "المدينة",
+        "country": "الدولة",
+        "address": "العنوان",
+        "notes": "ملاحظات",
+        "contact_name_en": "اسم جهة الاتصال",
+        "contact_name_ar": "اسم جهة الاتصال (بالعربية)",
+        "contact_title": "المسمى الوظيفي لجهة الاتصال",
+        "contact_email": "بريد جهة الاتصال",
+        "contact_phone": "هاتف جهة الاتصال"
+      },
+      "view": {
+        "all": "كل الصفوف",
+        "new": "جديد",
+        "add": "يضيف بيانات",
+        "look": "بانتظار قرارك",
+        "held": "لا جديد",
+        "bad": "لا يمكن تحميله",
+        "notes": "خلايا مستبعدة",
+        "like": "أسماء متشابهة"
+      },
+      "outcome": {
+        "new": "جديد",
+        "join": "جديد، الجهة نفسها",
+        "add": "يضيف بيانات",
+        "held": "لا جديد",
+        "look": "بانتظار قرارك",
+        "bad": "لا يمكن تحميله",
+        "skip": "مستبعد"
+      },
+      "choice": {
+        "leave": "استبعاد",
+        "same": "الجهة نفسها",
+        "separate": "جهة أخرى دون الرقم",
+        "separateNew": "جهة أخرى",
+        "skip": "استبعاد"
+      },
+      "added": {
+        "side": "هذا الجانب",
+        "details": "بيانات",
+        "names": "اسم آخر",
+        "client_ids": "رقم عميل",
+        "numbers": "رقم ضريبي أو سجل تجاري",
+        "contact": "جهة اتصال"
+      },
+      "why": {
+        "name_long": "الاسم أطول من 200 حرف",
+        "name_blocked": "هذا الاسم في قائمة المنع",
+        "two_organisations": "يشير الصف إلى جهتين في التطبيق",
+        "no_name": "لا اسم ولا رقم معروف في التطبيق",
+        "archived": "هذه الجهة مؤرشفة في التطبيق",
+        "no_access": "لا يمكنك تعديل هذه الجهة"
+      },
+      "note": {
+        "rounded": "{field} {value} قرّبه جدول البيانات، فاستُبعد",
+        "no_number": "{field}: ‏{value} ليس رقمًا، فاستُبعد",
+        "placeholder": "{field} {value} يبدو رقمًا وهميًا، فاستُبعد",
+        "bad_email": "{field}: ‏{value} ليس بريدًا إلكترونيًا، فاستُبعد",
+        "bad_phone": "{field}: ‏{value} ليس رقم هاتف، فاستُبعد",
+        "bad_date": "{field}: ‏{value} ليس تاريخًا صالحًا، فاستُبعد",
+        "unknown_type": "{field}: ‏{value} ليس في القائمة، فيُستخدم النوع المختار أعلاه",
+        "unknown_owner": "{field}: ‏{value} لا يطابق شخصًا واحدًا في الفريق، فيُستخدم المختار أعلاه",
+        "unknown_kind": "{field}: ‏{value} ليس أيًّا منها، فيُضاف رقم العميل دونه",
+        "only_first": "{field}: يُحمَّل الأول فقط من {value}",
+        "too_long": "{field} أطول من اللازم، فاستُبعد"
+      },
+      "total": {
+        "created": "جهات أُضيفت",
+        "updated": "جهات حُدّثت",
+        "contacts": "جهات اتصال أُضيفت",
+        "client_ids": "أرقام عملاء أُضيفت",
+        "rows_left": "صفوف لم تُحمَّل"
+      },
+      "noHeadings": "الصف الأول جهة وليس عناوين"
     }
   },
   "createNew": {
