@@ -7,6 +7,7 @@
  * Every value is made up (rule 7).
  * Sabotage: tests/sabotage/landing-64-e2e.mjs.
  */
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { callAs, makePerson, signIn, sql } from './support/stack';
 
@@ -96,7 +97,7 @@ test('a removed note with no title is found in Recently deleted by its words, on
   const gone = await callAs(ctx, 'my_notes_remove', { p_ids: [id], p_reason: 'made up: cleared' });
   expect(gone.status, JSON.stringify(gone.body)).toBe(200);
 
-  await page.goto(`/my-day/notes/${id}`);
+  await page.goto(`/my-day/notes/${randomUUID()}`);
   await hydrated(page);
   const way = page.locator('[data-note-recently-deleted]');
   await expect(way, 'a note that is not there offers Recently deleted').toBeVisible();
