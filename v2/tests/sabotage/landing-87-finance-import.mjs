@@ -54,8 +54,8 @@ export const sabotages = [
     edits: [
       {
         file: PREVIEW,
-        find: '(match.transaction_ref === null ? e === match : e.transaction_ref !== null),',
-        replace: 'e === match,',
+        find: '(carriers.length > 0 ? carriers : [match])',
+        replace: '[match]',
       },
     ],
   },
@@ -82,5 +82,17 @@ export const sabotages = [
     breaks: [SAID],
     expect: 'says how many stored invoices are no longer fully paid, and their sum',
     edits: [{ file: NOTES, find: 'if (leaving.count === 0) return null;', replace: 'if (leaving) return null;' }],
+  },
+  {
+    name: 'a-file-with-no-status-time-passes-for-the-newest-in-silence',
+    breaks: [STATUS],
+    expect: 'is counted when it does not say its time and the stored one is known',
+    edits: [{ file: PREVIEW, find: 'undated.count += 1;', replace: '' }],
+  },
+  {
+    name: 'the-missing-status-time-is-not-said',
+    breaks: [SAID],
+    expect: 'warns that a file with no status time is taken as the newest',
+    edits: [{ file: NOTES, find: 'if (undated.count === 0) return null;', replace: 'if (undated) return null;' }],
   },
 ];

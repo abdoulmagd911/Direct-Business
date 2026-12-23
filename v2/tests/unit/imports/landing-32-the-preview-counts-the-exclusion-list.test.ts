@@ -81,6 +81,7 @@ const preview = (): Preview => ({
   clashes: [],
   onlyStored: [],
   leaving: { count: 0, amount: 0 },
+  undated: { count: 0, flips: 0 },
 });
 
 const none: RuleCheck = { excluded: false, kind: null, value: null, reason: null, numbers: [] };

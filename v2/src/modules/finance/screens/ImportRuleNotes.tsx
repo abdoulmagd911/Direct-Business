@@ -98,3 +98,18 @@ export function ImportLeavingNote({ leaving }: { leaving: Preview['leaving'] }) 
     </p>
   );
 }
+
+/** A file with no "Last Status At" is taken as the newest: said when it meets stored invoices whose time is known (V541). */
+export function ImportUndatedNote({ undated }: { undated: Preview['undated'] }) {
+  const t = useTranslations();
+  if (undated.count === 0) return null;
+  return (
+    <p
+      role="alert"
+      className="rounded-lg bg-warning-soft px-3 py-2.5 text-base text-warning"
+      data-import-undated={undated.count}
+    >
+      {t('import.undated', { count: undated.count, flips: undated.flips })}
+    </p>
+  );
+}

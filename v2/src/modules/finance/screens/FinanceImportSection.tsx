@@ -49,7 +49,13 @@ import { Field } from '@/ui/Field';
 import { FileLinkButton } from '@/ui/record/FileLinkButton';
 import { Input } from '@/ui/Input';
 import { toast } from '@/ui/Toast';
-import { ImportLeavingNote, ImportRuleNotes, importCodeStateOf, type ImportCodeState } from './ImportRuleNotes';
+import {
+  ImportLeavingNote,
+  ImportRuleNotes,
+  ImportUndatedNote,
+  importCodeStateOf,
+  type ImportCodeState,
+} from './ImportRuleNotes';
 import { FinanceCard, TD, TH } from './parts';
 
 type Stage = 'pick' | 'unknown' | 'preview' | 'confirmed';
@@ -760,6 +766,7 @@ export function FinanceImportSection() {
               <>
                 <ImportRuleNotes check={ruleCheck} checkFailed={ruleFailed} count={ruleCount} codeState={codeState} />
                 <ImportLeavingNote leaving={preview.leaving} />
+                <ImportUndatedNote undated={preview.undated} />
                 {counts(ruleCount.counts)}
                 {/* a narrow card (a phone, or a small window beside the open drawer) reads each row as a card, the reason
                   in full under its number; a card wide enough keeps the table — by the card's width, so neither ever

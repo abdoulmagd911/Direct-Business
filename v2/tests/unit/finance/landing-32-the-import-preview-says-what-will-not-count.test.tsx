@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   ImportLeavingNote,
+  ImportUndatedNote,
   ImportRuleNotes,
   importCodeStateOf,
   type ImportCodeState,
@@ -131,6 +132,23 @@ describe('the riyals that stop counting, above the preview (V541)', () => {
   });
 
   it('says nothing when none is', () => {
+    expect(note(0, 0)).toBe('');
+  });
+});
+
+describe('a file that does not say how new its statuses are (V541)', () => {
+  const note = (count: number, flips: number, locale: 'en' | 'ar' = 'en') =>
+    renderToStaticMarkup(inWords(<ImportUndatedNote undated={{ count, flips }} />, locale));
+
+  it('warns that a file with no status time is taken as the newest', () => {
+    expect(note(2, 1)).toContain('so it is taken as the newest.');
+    expect(note(2, 1)).toContain('2 stored invoices take their status from it, and 1 starts or stops counting.');
+    expect(note(1, 0)).toContain('1 stored invoice takes its status from it, and none starts or stops counting.');
+    expect(note(1, 0)).toContain('role="alert"');
+    expect(note(2, 1, 'ar')).toContain('يُعامل على أنه الأحدث');
+  });
+
+  it('says nothing when it touches no such invoice', () => {
     expect(note(0, 0)).toBe('');
   });
 });

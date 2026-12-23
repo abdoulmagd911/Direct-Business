@@ -159,3 +159,38 @@ describe('an older file never overwrites a newer one', () => {
     ).toBe('2026-10-06T07:00:00+00:00');
   });
 });
+
+describe('a file with no "Last Status At"', () => {
+  const plain = (...rows: string[][]) =>
+    normaliseFile(
+      'invoice_export',
+      HEADER.filter((h) => h !== 'Last Status At'),
+      rows.map((r) => r.filter((_, i) => i !== 7)),
+    );
+  const cancelled = { ...stored(paid)[0]!, fully_paid: false, status_text: 'Cancelled' };
+
+  it('is counted when it does not say its time and the stored one is known', () => {
+    const file = plain(paid);
+    expect(file.fileProblem ?? null).toBeNull();
+    expect(buildPreview([cancelled], file.records, file.held).undated).toEqual({ count: 1, flips: 1 });
+    expect(buildPreview(stored(paid), file.records, file.held).undated).toEqual({ count: 1, flips: 0 });
+    const gone = plain(row('9900000001', 'Cancelled', ''));
+    expect(buildPreview(stored(paid), gone.records, gone.held).undated).toEqual({ count: 1, flips: 1 });
+  });
+
+  it('is nothing to warn about for a new invoice, or when the file says its time', () => {
+    const file = plain(paid);
+    expect(buildPreview([], file.records, file.held).undated).toEqual({ count: 0, flips: 0 });
+    const dated = read(paid);
+    expect(buildPreview([cancelled], dated.records, dated.held).undated.count).toBe(0);
+  });
+});
+
+describe('an invoice stored on its own row and on its transaction', () => {
+  it('says the riyals of the transaction, the one that counts', () => {
+    const own = stored(paid)[0]!;
+    const carrier = { ...own, transaction_ref: 'TEST-T1', amount: 400 };
+    const file = read(row('9900000001', 'Cancelled', '2026-11-02 09:00'));
+    expect(buildPreview([own, carrier], file.records, file.held).leaving).toEqual({ count: 1, amount: 400 });
+  });
+});

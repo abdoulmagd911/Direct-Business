@@ -2,7 +2,9 @@
 -- transaction number arriving for a second organisation is the same sale a second time: it was stored again and counted
 -- twice. Such a row is now held at the import, naming the organisation that has it, in the preview and again when the
 -- import is confirmed. What is already stored is not touched, and a row this organisation already has goes on being
--- updated. Forward only (V103).
+-- updated. A copy that does not count holds nothing: a row a person excluded there (the way a wrong organisation is put
+-- right) or a cancelled invoice. It cannot start counting again beside the other one either: a file that says it is paid
+-- again is held, and including it again is refused, each naming the organisation. Forward only (V103).
 
 -- ================================================================ which rows of a file another organisation already has
 -- Answers only the rows to hold: the row's number, and the organisation that has the document. `recorded` is a document
@@ -35,13 +37,17 @@ begin
     ),
     stored as materialized (
       select r.partner_id, r.kind, r.created_at, pg_catalog.upper(pg_catalog.btrim(r.transaction_ref)) as txn,
-             pg_catalog.upper(pg_catalog.btrim(r.invoice_ref)) as inv
+             pg_catalog.upper(pg_catalog.btrim(r.invoice_ref)) as inv,
+             coalesce(norm.fold(r.status_text), '') in ('cancelled', 'canceled', 'void', 'voided') as cancelled,
+             exists (select 1 from finance.exclusion_rule e
+                     where e.deleted_at is null and e.kind = 'invoice' and e.partner_id = r.partner_id
+                       and e.value_key = norm.fold(coalesce(r.transaction_ref, r.invoice_ref))) as put_out
       from work.import_record r where r.deleted_at is null and r.kind in ('transaction', 'invoice')
     ),
     held_by as (
       select s.partner_id, v.of_kind, v.number, s.created_at, false as recorded
       from stored s cross join lateral (values ('transaction', s.txn), ('invoice', s.inv)) v(of_kind, number)
-      where v.number is not null
+      where v.number is not null and not s.cancelled and not s.put_out
     ),
     typed as (
       select m.partner_id, case when i.kind = 'transaction' then 'transaction' else 'invoice' end as of_kind, n.number,
@@ -49,11 +55,15 @@ begin
       from (select distinct number from numbers) n
       join finance.invoice i on pg_catalog.upper(pg_catalog.btrim(i.ref)) = n.number and i.deleted_at is null
         and i.kind in ('transaction', 'standalone', 'billing')
+        and coalesce(norm.fold(i.status_raw), '') not in ('cancelled', 'canceled', 'void', 'voided')
       cross join lateral finance.partner_match(i.id) m
+      where not exists (select 1 from finance.exclusion_rule e
+                        where e.deleted_at is null and e.kind = 'invoice' and e.partner_id = m.partner_id
+                          and e.value_key = norm.fold(i.ref))
     ),
-    -- a row this organisation already has is an update of its own row, never held
+    -- a row this organisation already has is an update of its own row, never held, unless it was cancelled here
     own as (
-      select distinct a.row_no from asked a join stored s on s.partner_id = p_partner
+      select distinct a.row_no from asked a join stored s on s.partner_id = p_partner and not s.cancelled
         and ((a.kind = 'invoice' and s.inv = a.inv) or (a.kind <> 'invoice' and s.txn = a.txn))
     ),
     found as (
@@ -161,5 +171,61 @@ begin
   end if;
   return answer || pg_catalog.jsonb_build_object('expense_lines',
     pg_catalog.jsonb_build_object('added', added, 'repeated', repeated));
+end
+$$;
+
+-- ================================================================ and never two of them counting after a correction
+create or replace function finance.row_include(p_partner uuid, p_number text, p_reason text)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
+declare
+  me uuid := authz.require_admin();
+  why text := pg_catalog.btrim(coalesce(p_reason, ''));
+  num text := pg_catalog.btrim(coalesce(p_number, ''));
+  key text := norm.fold(pg_catalog.btrim(coalesce(p_number, '')));
+  cur finance.exclusion_rule;
+  req uuid;
+  other text;
+begin
+  if why = '' then
+    raise exception using errcode = 'P0001', message = 'common.reason_required';
+  end if;
+  if p_partner is null or num = '' then
+    raise exception using errcode = 'P0001', message = 'common.invalid', detail = 'row';
+  end if;
+  select * into cur from finance.exclusion_rule x
+  where x.deleted_at is null and x.kind = 'invoice' and x.partner_id = p_partner and x.value_key = key
+  for update;
+  if cur.id is null then
+    -- not excluded by hand: either a list rule catches it (changed in Settings), or it is not excluded at all
+    if exists (select 1 from finance.import_unit u where u.partner_id = p_partner and norm.fold(u.number) = key
+               and u.excluded_by is not null)
+       or exists (select 1 from finance.money_row_live m where m.partner_id = p_partner and norm.fold(m.ref) = key
+                  and m.excluded_by is not null) then
+      raise exception using errcode = 'P0001', message = 'finance.row_excluded_by_list', detail = num;
+    end if;
+    raise exception using errcode = 'P0002', message = 'common.not_found';
+  end if;
+  -- the same document came in for another organisation meanwhile: only one of the two may count (V542)
+  select coalesce(p.trade_name_en, p.trade_name_ar, p.number) into other
+  from finance.import_unit_live u
+  join work.import_record mine on mine.partner_id = p_partner and mine.deleted_at is null and mine.fully_paid
+    and mine.kind in ('transaction', 'invoice') and norm.fold(coalesce(mine.transaction_ref, mine.invoice_ref)) = key
+    and (pg_catalog.upper(u.transaction_ref) = pg_catalog.upper(mine.transaction_ref)
+         or pg_catalog.upper(u.invoice_ref) = pg_catalog.upper(mine.invoice_ref))
+  join partner.partner p on p.id = u.partner_id
+  where u.partner_id <> p_partner and u.fully_paid and u.excluded_by is null
+  order by u.id limit 1;
+  if other is not null then
+    raise exception using errcode = 'P0001', message = 'finance.row_counts_elsewhere', detail = other;
+  end if;
+  req := audit.begin('ui', 'finance.row_included', pg_catalog.jsonb_build_object('number', cur.value_raw), why);
+  update finance.exclusion_rule x set deleted_at = pg_catalog.now(), deleted_by = me, delete_reason = why
+  where x.id = cur.id;
+  perform audit.end();
+  return pg_catalog.jsonb_build_object('id', cur.id, 'number', cur.value_raw, 'request_id', req);
 end
 $$;

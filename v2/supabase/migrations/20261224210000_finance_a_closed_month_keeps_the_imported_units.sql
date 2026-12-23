@@ -100,9 +100,9 @@ where c.deleted_at is null and c.import_snapshot is not null;
 comment on view finance.import_kept is 'V540: the imported units the closed months kept, one row each, as at the close.';
 
 -- One sale counts once, across a close too. A row that arrives after the close and is the same document as a kept unit
--- whose own row no longer counts (the invoice's transactions arrived, the import was undone and read again, the invoice
--- was excluded there and imported where it belongs) stands for the kept unit: it never counts a second time, whatever
--- month it is dated in.
+-- (the transactions of an invoice kept whole; an import undone and read again; an invoice excluded there and imported
+-- where it belongs) stands for the kept unit: it never counts a second time, whatever month it is dated in. Two
+-- organisations' rows whose own kept row still counts are left as they are (V542).
 create view finance.import_again with (security_invoker = true) as
 with kept as materialized (
   select k.id, k.month, k.partner_id, k.mapped_kind, k.transaction_ref, k.invoice_ref, k.number from finance.import_kept k
@@ -112,16 +112,27 @@ gone as materialized (
   where not exists (select 1 from finance.import_unit_live o
                     where o.id = k.id and o.fully_paid and o.excluded_by is null and not o.promo_pool)
 ),
+-- read once: joined straight to the table, the planner reads the table again for every kept unit
+rec as materialized (
+  select r.id, r.partner_id, r.transaction_ref, r.invoice_ref from work.import_record r
+  where r.deleted_at is null and r.kind in ('transaction', 'invoice')
+    and exists (select 1 from finance.month_close c where c.deleted_at is null and c.import_snapshot is not null)
+),
+part as materialized (select r.id, r.partner_id, r.invoice_ref from rec r where r.transaction_ref is not null),
 same as (
-  select r.id, g.id as kept_id from gone g join work.import_record r
+  select r.id, g.id as kept_id from gone g join rec r
     on r.transaction_ref = g.number and g.mapped_kind = 'transaction'
   union all
-  select r.id, g.id from gone g join work.import_record r
+  select r.id, g.id from gone g join rec r
     on r.invoice_ref = g.invoice_ref and (r.transaction_ref is null or g.transaction_ref is null)
+  union all
+  -- an invoice kept whole: its first transaction fills the kept row, and every other one is a part of what was kept
+  select r.id, k.id from kept k join part r
+    on r.partner_id = k.partner_id and r.invoice_ref = k.invoice_ref and k.transaction_ref is null
 )
 select distinct on (r.id) r.id, k.id as kept_id, k.month, k.partner_id = r.partner_id as same_partner
 from same s
-join work.import_record r on r.id = s.id and r.deleted_at is null and r.kind in ('transaction', 'invoice')
+join rec r on r.id = s.id
 join kept k on k.id = s.kept_id
 where not exists (select 1 from kept o where o.id = r.id)
 order by r.id, k.partner_id = r.partner_id desc, k.month, k.id;
@@ -487,6 +498,7 @@ as $$
 begin
   perform authz.require('finance', 'view');
   return coalesce((
+    with late as materialized (select l.* from finance.late_change l)  -- worked out once, not once a month
     select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
       'month', c.month, 'closed_on', c.closed_on, 'closed_by', c.closed_by, 'note', c.note,
       'frozen', (select pg_catalog.jsonb_build_object(
@@ -504,7 +516,7 @@ begin
                                   'invoice_id', l.invoice_id, 'ref', l.ref, 'unit_kind', l.unit_kind, 'change', l.change,
                                   'revenue_change', l.revenue_change, 'cost_change', l.cost_change,
                                   'changed_on', l.changed_on) order by l.ref)
-                                from finance.late_change l where l.month = c.month), '[]'::jsonb))
+                                from late l where l.month = c.month), '[]'::jsonb))
       order by c.month desc)
     from finance.month_close c where c.deleted_at is null), '[]'::jsonb);
 end
