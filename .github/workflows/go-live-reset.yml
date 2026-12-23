@@ -1,0 +1,72 @@
+# The go-live reset (V562, V566): by hand, from v2/main, in the production environment. "preview" reads and counts;
+# "run" wipes, and only when a backup under three hours old has been restored and compared, nothing changed since, and
+# the owner himself has typed the preview's code into the secret RESET_OWNER_GO. The steps of the day:
+# docs/v2/GO-LIVE-RUNBOOK.md §4. The log holds counts only (this repository is public).
+name: go-live reset
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: preview (reads only) or run
+        type: choice
+        options: [preview, run]
+        default: preview
+      go_live_on:
+        description: the go-live day, YYYY-MM-DD (run only; may stay empty)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  reset:
+    name: go-live reset
+    if: github.ref == 'refs/heads/v2/main' && (github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    # never beside a migration
+    concurrency:
+      group: v2-production-database
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: v2
+    env:
+      SUPABASE_PROJECT_REF: kimadjvaxgiqzjaukuqg
+      SUPABASE_REGION: eu-central-1
+      RESET_KEEP_EMAILS: ${{ secrets.RESET_KEEP_EMAILS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: v2/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: v2/.nvmrc
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.118.0
+      - name: reach production through its region's pooler (a read)
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          node scripts/db/prod-url.mjs
+      - name: what would go, counted (reads only)
+        if: inputs.mode == 'preview'
+        run: RESET_DB_URL="$SUPABASE_PROD_DB_URL" node scripts/ops/reset.mjs preview
+      - name: the reset, on the owner's own go
+        if: inputs.mode == 'run'
+        env:
+          RESET_OWNER_GO: ${{ secrets.RESET_OWNER_GO }}
+          RESET_GO_LIVE_ON: ${{ inputs.go_live_on }}
+          RESET_API_URL: https://kimadjvaxgiqzjaukuqg.supabase.co
+          RESET_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: RESET_DB_URL="$SUPABASE_PROD_DB_URL" node scripts/ops/reset.mjs run
