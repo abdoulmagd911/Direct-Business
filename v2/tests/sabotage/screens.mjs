@@ -1821,8 +1821,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/partners/screens/PartnersList.tsx',
-        find: 'data-partner-new\n              className="max-sm:hidden"',
-        replace: 'data-partner-new\n              className=""',
+        find: 'data-partner-new\n                className="max-sm:hidden"',
+        replace: 'data-partner-new\n                className=""',
       },
     ],
   },
