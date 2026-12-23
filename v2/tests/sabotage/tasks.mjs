@@ -236,8 +236,9 @@ export const sabotages = [
     edits: [
       {
         file: RULES,
-        find: 'start.setUTCDate(1 - first.getUTCDay());',
-        replace: 'start.setUTCDate(1 - ((first.getUTCDay() + 6) % 7));',
+        // Landing 71: the line reads the workspace's week start now; the break is the same, Monday first
+        find: 'start.setUTCDate(1 - ((first.getUTCDay() - weekStart + 7) % 7));',
+        replace: 'start.setUTCDate(1 - ((first.getUTCDay() - weekStart + 6) % 7));',
       },
     ],
   },
