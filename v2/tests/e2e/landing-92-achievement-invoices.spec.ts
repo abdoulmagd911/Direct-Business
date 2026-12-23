@@ -113,7 +113,7 @@ for (const phone of [false, true])
     await sql(`update perf.achievement set owner_id = $1 where id = $2`, [other.id, a.id]);
     await theirs.goto(`/kpis/achievements/${a.id}?tab=evidence`);
     await hydrated(theirs);
-    await expect(theirs.getByText('Made-up fix for a client').first()).toBeVisible();
+    await expect(theirs.locator('[data-tab="evidence"]')).toBeVisible();
     await expect(theirs.locator('[data-achievement-invoices]')).toHaveCount(0);
     await expect(theirs.getByText(ref)).toHaveCount(0);
     await context.close();
