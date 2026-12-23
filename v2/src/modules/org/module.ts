@@ -94,5 +94,15 @@ export default defineModule({
       schema: z.boolean(),
       default: false,
     },
+    {
+      // Landing 72 (R6): off, the door says why it refuses, as it was drawn (V213) — "not on the team list",
+      // "switched off". On, it gives those the same answer as a wrong password, so the door never says which
+      // e-mails are on the team list; the real reason stays in the sign-in log.
+      key: 'auth.sign_in_one_answer',
+      group: 'settings.org',
+      label: 'setting.auth.sign_in_one_answer',
+      schema: z.boolean(),
+      default: false,
+    },
   ],
 });

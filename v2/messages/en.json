@@ -1951,7 +1951,8 @@
     },
     "auth": {
       "device_idle_days": "Days a device may go unused before it signs in again",
-      "code_door_enabled": "Sign in with an emailed code as well as the password"
+      "code_door_enabled": "Sign in with an emailed code as well as the password",
+      "sign_in_one_answer": "Sign-in gives one answer: it never says whether an email is on the team list"
     },
     "app": {
       "arabic_enabled": "Arabic",
