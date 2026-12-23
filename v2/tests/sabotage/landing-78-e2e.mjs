@@ -9,14 +9,14 @@ export const sabotages = [
     edits: [{ file: 'src/modules/overview/read.ts', find: '.filter((b) => b.shown)', replace: '.filter(() => true)' }],
   },
   {
-    name: 'e2e-l78-the-arabic-overview-falls-back-to-english',
+    name: 'e2e-l78-the-appraisal-year-turns-round-in-arabic',
     breaks: ['e2e:tests/e2e/landing-78-overview-arabic.alone.spec.ts'],
     expect: 'the Overview and Arrange read right to left',
     edits: [
       {
         file: 'src/modules/overview/screens/Overview.tsx',
-        find: '        heading={dayHeading(noon(today), locale)}\n        line={t(',
-        replace: "        heading={dayHeading(noon(today), 'en')}\n        line={((k: string) => k)(",
+        find: 'appraisal: `\\u2066${appraisalLabel(appraisalYearOf(today))}\\u2069`,',
+        replace: 'appraisal: appraisalLabel(appraisalYearOf(today)),',
       },
     ],
   },

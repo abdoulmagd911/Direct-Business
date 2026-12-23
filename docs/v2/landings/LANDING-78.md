@@ -63,4 +63,12 @@ settling them by hand.
 
 ## What was checked
 
-LATER
+- Database: 409 of 409 tests from zero, with two new ones (OVW-01 arranging, OVW-02 the figures); 9 sabotages, each
+  caught.
+- Unit: 2,119 of 2,119 in 272 files, with a new file for the periods and the arranging; 4 sabotages, each caught.
+- Browser, on the real app and a local database: the five new specs (desktop and a 375 px phone, with 44 px targets) and
+  the Arabic one; the older menu, access, profile and shell specs; 2 sabotages, each caught. The full browser suite runs
+  on the pull request's own checks.
+- Checks, types, lint and format.
+
+Not checked: real use with real figures, and the Arabic words by an Arabic reader other than the builder.
