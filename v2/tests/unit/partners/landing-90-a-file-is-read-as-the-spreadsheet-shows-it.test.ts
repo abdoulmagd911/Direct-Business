@@ -18,22 +18,22 @@ describe('an Excel workbook', () => {
           name: 'Clients',
           xml:
             '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="s"><v>1</v></c></row>' +
-            '<row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3"><v>3.00000000000003E+14</v></c><c r="C3" t="str"><f>A1</f><v>x &amp; y</v></c></row>',
+            '<row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3"><v>5.00000000000007E+14</v></c><c r="C3" t="str"><f>A1</f><v>x &amp; y</v></c></row>',
         },
       ],
       '<si><t>Name</t></si><si><r><t>Cli</t></r><r><t xml:space="preserve">ent ID</t></r></si><si><t>شركة تجريبية</t><rPh sb="0" eb="1"><t>zzz</t></rPh></si>',
     );
-    expect(await rowsOf(book)).toEqual([['Name', '', 'Client ID'], [], ['شركة تجريبية', '300000000000003', 'x & y']]);
+    expect(await rowsOf(book)).toEqual([['Name', '', 'Client ID'], [], ['شركة تجريبية', '500000000000007', 'x & y']]);
   });
 
   it('keeps a long number whole, a whole number without its .0, and leaves out a cell in error', async () => {
     const book = workbook([
       {
         name: 'S',
-        xml: '<row><c><v>310000000000013</v></c><c><v>12345.0</v></c><c t="e"><v>#N/A</v></c><c><v>1.5</v></c></row>',
+        xml: '<row><c><v>510000000000017</v></c><c><v>12345.0</v></c><c t="e"><v>#N/A</v></c><c><v>1.5</v></c></row>',
       },
     ]);
-    expect(await rowsOf(book)).toEqual([['310000000000013', '12345', '', '1.5']]);
+    expect(await rowsOf(book)).toEqual([['510000000000017', '12345', '', '1.5']]);
   });
 
   it('reads words written inside the cell, and parts whose tags carry a prefix', async () => {

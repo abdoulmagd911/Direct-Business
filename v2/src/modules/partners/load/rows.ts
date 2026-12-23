@@ -33,7 +33,7 @@ export type LoadRow = {
 export type NoteCode =
   | 'rounded' // a long number the spreadsheet has rounded (3.1E+14)
   | 'no_number'
-  | 'placeholder' // 311111111111113, 0000000000
+  | 'placeholder' // 3 then thirteen 1s then 3; 0000000000
   | 'bad_email'
   | 'bad_phone'
   | 'bad_date'

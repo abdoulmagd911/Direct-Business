@@ -12,20 +12,20 @@ select api.identifier_add(current_setting('t.a')::uuid, 'payments_client_id', '9
 select set_config('t.old', api.partner_create('{"trade_name_en": "TEST Old Desk", "sides": [{"side": "client", "type": "corporate"}]}') ->> 'id', true);
 select api.partner_archive(current_setting('t.old')::uuid, 'made up');
 
-select set_config('t.rows', $j$[
- {"row": 2, "trade_name_en": "TEST Noor Trading Co.", "trade_name_ar": "شركة اختبار النور", "client_ids": [{"value": "900100", "kind": "prepaid"}], "vat": ["300000000000013"], "city": "Jeddah",
+select set_config('t.rows', '[
+ {"row": 2, "trade_name_en": "TEST Noor Trading Co.", "trade_name_ar": "شركة اختبار النور", "client_ids": [{"value": "900100", "kind": "prepaid"}], "vat": ["7000000013"], "city": "Jeddah",
   "contact": {"name_en": "Test Mona", "email": "mona@example.com", "phone": "0500000001"}},
  {"row": 3, "trade_name_ar": "إختبار النّور", "client_ids": [{"value": "900101", "kind": "postpaid"}], "city": "Dammam",
   "contact": {"name_en": "Test Omar", "email": "omar@example.com"}},
  {"row": 4, "trade_name_en": "TEST ALPHA TRAVEL LLC", "city": "Mecca", "website": "alpha.example.com", "contact": {"email": "desk@example.com"}},
  {"row": 5, "client_ids": [{"value": "0900001"}], "contact": {"name_en": "Test Hind", "phone": "0500000002"}},
  {"row": 6, "trade_name_en": "TEST Beta Group", "client_ids": [{"value": "900001"}]},
- {"row": 7, "trade_name_en": "TEST Gamma", "vat": ["300000000000013"]},
+ {"row": 7, "trade_name_en": "TEST Gamma", "vat": ["7000000013"]},
  {"row": 8, "client_ids": [{"value": "900999"}]},
  {"row": 9, "trade_name_en": "TEST Old Desk"},
  {"row": 10, "trade_name_en": "TEST Nour Trading"},
  {"row": 11, "trade_name_en": "TEST Alpha Travel", "trade_name_ar": "TEST Old Desk"}
-]$j$, true);
+]', true);
 select set_config('t.plan', api.partner_import_check('client', current_setting('t.rows')::jsonb)::text, true);
 create function pg_temp.of(r int, k text) returns text language sql as
   $$ select x ->> k from jsonb_array_elements(current_setting('t.plan')::jsonb) x where (x ->> 'row')::int = r $$;

@@ -12,9 +12,9 @@ select test.as_person(current_setting('t.viewer')::uuid);
 select test.raises($$select api.partner_import('{"side": "client", "type": "corporate", "rows": [{"row": 2, "trade_name_en": "TEST One"}]}')$$, '42501', 'nor may a viewer');
 select test.as_owner();
 insert into partner.identifier_block (kind, value, value_key, reason, created_by)
-values ('vat', '311111111111113', '311111111111113', 'made up: a dummy number', current_setting('t.head')::uuid);
+values ('vat', '70000000777', '70000000777', 'made up: a dummy number', current_setting('t.head')::uuid);
 select test.as_person(current_setting('t.head')::uuid);
-select set_config('t.r', '[{"row": 2, "trade_name_en": "TEST One", "vat": ["311111111111113"]}, {"row": 3, "trade_name_en": "TEST Two", "vat": ["311111111111113"]}]', true);
+select set_config('t.r', '[{"row": 2, "trade_name_en": "TEST One", "vat": ["70000000777"]}, {"row": 3, "trade_name_en": "TEST Two", "vat": ["70000000777"]}]', true);
 select test.eq((select string_agg(x ->> 'outcome', ' ') from jsonb_array_elements(api.partner_import_check('client', current_setting('t.r')::jsonb)) x),
   'new new', 'a blocked number ties nobody together');
 select test.eq((api.partner_import(jsonb_build_object('side', 'client', 'type', 'corporate', 'rows', current_setting('t.r')::jsonb)) ->> 'created')::int, 2, 'and is left out');

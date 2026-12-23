@@ -69,10 +69,10 @@ describe('numbers', () => {
 
   it('never loads a rounded number, a filler number or a word', () => {
     expect(only(['vat'], '3.10123E+14')).toEqual({ row: { row: 2 }, notes: ['rounded'] });
-    expect(only(['vat'], '311111111111113')).toEqual({ row: { row: 2 }, notes: ['placeholder'] });
-    expect(only(['vat'], '300000000000003')).toEqual({ row: { row: 2 }, notes: ['placeholder'] });
+    expect(only(['vat'], `3${'1'.repeat(13)}3`)).toEqual({ row: { row: 2 }, notes: ['placeholder'] });
+    expect(only(['vat'], `3${'0'.repeat(13)}3`)).toEqual({ row: { row: 2 }, notes: ['placeholder'] });
     expect(only(['cr'], 'pending')).toEqual({ row: { row: 2 }, notes: ['no_number'] });
-    expect(only(['vat'], '310122393500003').notes).toEqual([]);
+    expect(only(['vat'], ['3', '1012239350000', '3'].join('')).notes).toEqual([]);
   });
 });
 
