@@ -1,0 +1,175 @@
+-- Landing 74 (V672) — the Vision board: one read-only page over the appraisal, the plan, KPI pace, achievements and
+-- tasks (the owner's order of 22 Dec, step 5; design boards 22 to 24). Nothing is stored and nothing is changed here:
+-- this is one read, perf.vision_board(), that answers the three columns of the page for the person who is signed in.
+--
+--   who sees it   the page `vision` (registered by the module; an admin sets each role's, team's or person's level in
+--                 Settings › People & access — none or view, nothing is fixed in code);
+--   what shows    each column is a setting (vision.blocks) an admin turns on or off, and how many rows a list holds is
+--                 one too (vision.rows);
+--   never more    a column answers only what the reader could already open on its own page: Personal needs the
+--                 Appraisal page (Own), the task counts need Tasks, achievements and the Department column need
+--                 Achievements (kpis). A column the reader may not open says so (`allowed: false`) and holds nothing.
+--
+--   Personal      the reader's own appraisal in the cycle that holds today (else their newest): the cycle's name, the
+--                 step, the items that carry a target with the reader's OWN figures (the self column — the manager's is
+--                 never read here), and the evidence counted and not counted for that cycle (perf.appraisal_evidence).
+--   My work       tasks in the reader's My work (work.in_my_work, the same rule as the Tasks tab): open, due today,
+--                 done this month (Riyadh days); their newest dated achievements and how many they own this year.
+--   Department    the reader's department: this year's plan and its status, this month's KPI pace (perf.kpi_pace, the
+--                 same figures as Reports → KPI pace) with the count in each band, and this year's dated achievements,
+--                 the open tasks and the tasks done this month that the reader may see.
+-- Forward-only (V103). Reads only.
+
+create function perf.vision_board() returns jsonb
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  me uuid := authz.require('vision', 'view');
+  today date := core.riyadh_today();
+  m date := pg_catalog.date_trunc('month', today::timestamp)::date;
+  m_end date := (m + interval '1 month' - interval '1 day')::date;
+  y int := pg_catalog.date_part('year', today)::int;
+  per core.person;
+  blocks jsonb := coalesce(core.setting_at('vision.blocks', null, today),
+                           pg_catalog.jsonb_build_object('personal', true, 'work', true, 'department', true));
+  sizes jsonb := coalesce(core.setting_at('vision.rows', null, today),
+                          pg_catalog.jsonb_build_object('personal_kpis', 5, 'achievements', 3, 'department_kpis', 8));
+  n_kpis int := greatest(1, coalesce((sizes ->> 'personal_kpis')::int, 5));
+  n_achs int := greatest(1, coalesce((sizes ->> 'achievements')::int, 3));
+  n_dept int := greatest(1, coalesce((sizes ->> 'department_kpis')::int, 8));
+  sees_appraisal boolean := authz.level('appraisal') >= 'own';
+  sees_tasks boolean := authz.level('tasks') <> 'none';
+  sees_kpis boolean := authz.level('kpis') <> 'none';
+  ap record;
+  ev jsonb;
+  comp jsonb;
+  pace jsonb;
+  personal jsonb;
+  work jsonb;
+  dept jsonb;
+begin
+  select * into per from core.person p where p.id = me;
+
+  -- ------------------------------------------------------------------ Personal
+  if coalesce((blocks ->> 'personal')::boolean, true) then
+    if not sees_appraisal then
+      personal := pg_catalog.jsonb_build_object('allowed', false);
+    else
+      select a.id, a.step, c.name, c.starts_on into ap
+      from appraisal.appraisal a
+      join appraisal.cycle c on c.id = a.cycle_id and c.deleted_at is null
+      where a.person_id = me and a.deleted_at is null
+      order by (today between c.starts_on and c.ends_on) desc, c.starts_on desc
+      limit 1;
+      ev := perf.appraisal_evidence(me, coalesce(ap.starts_on, today));
+      if ap.id is not null then
+        comp := appraisal.compute(ap.id, 'self');
+      end if;
+      personal := pg_catalog.jsonb_build_object(
+        'allowed', true,
+        'appraisal_id', ap.id,
+        'cycle', coalesce(ap.name, ev -> 'cycle' ->> 'label'),
+        'cycle_start', ev -> 'cycle' -> 'start',
+        'step', ap.step,
+        'kpis', coalesce((
+          select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', k.n -> 'id', 'title_en', k.n -> 'title_en',
+                   'title_ar', k.n -> 'title_ar', 'target', k.n -> 'target', 'actual', k.n -> 'actual',
+                   'pct', k.n -> 'pct') order by k.ord)
+          from (select e.n, e.ord from pg_catalog.jsonb_array_elements(comp -> 'nodes') with ordinality e(n, ord)
+                where e.n ->> 'kind' = 'item' and pg_catalog.jsonb_typeof(e.n -> 'target') = 'number'
+                order by e.ord limit n_kpis) k), '[]'::jsonb),
+        'kpis_total', (select pg_catalog.count(*)::int from pg_catalog.jsonb_array_elements(comp -> 'nodes') e(n)
+                       where e.n ->> 'kind' = 'item' and pg_catalog.jsonb_typeof(e.n -> 'target') = 'number'),
+        'counted', (ev -> 'totals' ->> 'counted')::int,
+        'not_counted', (ev -> 'totals' ->> 'all')::int - (ev -> 'totals' ->> 'counted')::int);
+    end if;
+  end if;
+
+  -- ------------------------------------------------------------------ My work
+  if coalesce((blocks ->> 'work')::boolean, true) then
+    work := pg_catalog.jsonb_build_object(
+      'tasks', case when not sees_tasks then null else (
+        select pg_catalog.jsonb_build_object(
+          'open', pg_catalog.count(*) filter (where s.meaning in ('not_started', 'in_progress'))::int,
+          'due_today', pg_catalog.count(*) filter (where s.meaning in ('not_started', 'in_progress') and t.due_on = today)::int,
+          'done_month', pg_catalog.count(*) filter (where s.meaning = 'done'
+                          and core.riyadh_day(t.closed_at) between m and m_end)::int)
+        from work.task t
+        join work.task_status s on s.id = t.status_id
+        where t.deleted_at is null and work.in_my_work(t, me)
+          and (s.meaning = 'done' or not work.task_is_past(t))) end,
+      'achievements', case when not sees_kpis then null else pg_catalog.jsonb_build_object(
+        'year', y,
+        'total', (select pg_catalog.count(*)::int from perf.achievement a
+                  where a.deleted_at is null and a.owner_id = me and not a.draft
+                    and pg_catalog.date_part('year', a.happened_on)::int = y),
+        'latest', coalesce((
+          select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', x.id, 'number', x.number, 'title', x.title,
+                   'happened_on', x.happened_on) order by x.happened_on desc, x.number desc)
+          from (select a.id, a.number, a.title, a.happened_on from perf.achievement a
+                where a.deleted_at is null and a.owner_id = me and not a.draft
+                order by a.happened_on desc, a.number desc limit n_achs) x), '[]'::jsonb)) end);
+  end if;
+
+  -- ------------------------------------------------------------------ Department
+  if coalesce((blocks ->> 'department')::boolean, true) then
+    if not sees_kpis then
+      dept := pg_catalog.jsonb_build_object('allowed', false);
+    else
+      pace := perf.kpi_pace(null);
+      dept := pg_catalog.jsonb_build_object(
+        'allowed', true,
+        'department', (select pg_catalog.jsonb_build_object('id', d.id, 'name_en', d.name_en, 'name_ar', d.name_ar)
+                       from core.department d where d.id = per.department_id),
+        'plan', (select pg_catalog.jsonb_build_object('id', p.id, 'name', p.name, 'year', p.year, 'status', p.status)
+                 from perf.plan p
+                 where p.department_id = per.department_id and p.year = y and p.deleted_at is null),
+        'pace', (
+          select pg_catalog.jsonb_build_object(
+            'on_track', pg_catalog.count(*) filter (where r.n ->> 'status' = 'on_track')::int,
+            'at_risk', pg_catalog.count(*) filter (where r.n ->> 'status' = 'at_risk')::int,
+            'behind', pg_catalog.count(*) filter (where r.n ->> 'status' = 'behind')::int,
+            'total', pg_catalog.count(*)::int,
+            'rows', coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', r.n -> 'id',
+                      'name_en', r.n -> 'name_en', 'name_ar', r.n -> 'name_ar', 'measure', r.n -> 'measure',
+                      'pace', r.n -> 'pace', 'status', r.n -> 'status') order by r.ord)
+                      filter (where r.ord <= n_dept), '[]'::jsonb))
+          from (select e.n, pg_catalog.row_number() over (order by e.ord) as ord
+                from pg_catalog.jsonb_array_elements(pace -> 'rows') with ordinality e(n, ord)
+                where e.n ->> 'department_id' = per.department_id::text) r),
+        'year', pg_catalog.jsonb_build_object(
+          'year', y,
+          'achievements', (select pg_catalog.count(*)::int from perf.achievement a
+                           where a.deleted_at is null and not a.draft and a.department_id = per.department_id
+                             and pg_catalog.date_part('year', a.happened_on)::int = y),
+          'tasks', case when not sees_tasks then null else (
+            select pg_catalog.jsonb_build_object(
+              'open', pg_catalog.count(*) filter (where s.meaning in ('not_started', 'in_progress'))::int,
+              'done_month', pg_catalog.count(*) filter (where s.meaning = 'done'
+                              and core.riyadh_day(t.closed_at) between m and m_end)::int)
+            from work.task t
+            join work.task_status s on s.id = t.status_id
+            where t.deleted_at is null and t.department_id = per.department_id
+              and (s.meaning = 'done' or not work.task_is_past(t))
+              and work.row_level('work.task', t.id, me) >= 'view') end));
+    end if;
+  end if;
+
+  return pg_catalog.jsonb_build_object(
+    'month', m, 'today', today,
+    'personal', personal, 'work', work, 'department', dept,
+    'links', pg_catalog.jsonb_build_object(
+      'appraisal', sees_appraisal,
+      'tasks', sees_tasks,
+      'kpi_pace', sees_kpis and authz.level('reports') <> 'none'));
+end
+$$;
+comment on function perf.vision_board() is
+  'Landing 74 (V672): the Vision board''s one read — the reader''s appraisal, their work, and their department''s plan and KPI pace; each column only where the reader may open its own page.';
+
+create function api.vision_board() returns jsonb
+language sql stable security invoker set search_path = '' as $$ select perf.vision_board() $$;
+comment on function api.vision_board() is 'Landing 74 (V672): the Vision board, read only.';
+
+revoke all on function perf.vision_board(), api.vision_board() from public;
+grant execute on function perf.vision_board(), api.vision_board() to authenticated;
