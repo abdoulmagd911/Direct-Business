@@ -1,7 +1,7 @@
 -- Landing 76 — the Pipeline by clicks (V700–V704; design boards 27–33; the owner's order of 22 Dec 2026: "nothing is
 -- hard-coded … editable, addable, removable and hideable by clicks"). Forward-only (V103).
 --
---   boards        a board is a row (pipeline.board): its names, whether it shows, what its funnel shows, which number is
+--   boards        a board is a row (pipeline.board): its names, what its funnel shows, which number is
 --                 a card's value and which stage counts as won. Tenders and Partnerships are the two boards there were;
 --                 Corporate deals is new, and an admin adds more like it. A board's key is its stages' `kind`.
 --   stages        added, renamed, reordered, hidden and removed on the board. The locked meanings (V99, V457, V503) stay:
@@ -23,7 +23,7 @@ create table pipeline.board (
   name_en text not null check (pg_catalog.btrim(name_en) <> '' and pg_catalog.length(name_en) <= 60),
   name_ar text not null check (pg_catalog.btrim(name_ar) <> '' and pg_catalog.length(name_ar) <= 60),
   prefix text not null check (prefix ~ '^[A-Z]{2,5}$'),
-  sort int not null default 0, active boolean not null default true,
+  sort int not null default 0,
   funnel_count boolean not null default true,
   funnel_value boolean not null default true,
   funnel_conversion boolean not null default true,
@@ -405,7 +405,7 @@ begin
     select * into t from pipeline.deal where id = p_id;
   else
     perform authz.require('pipeline', 'own');
-    select * into b from pipeline.board x where x.key = p_board and x.base = 'deal' and x.deleted_at is null and x.active;
+    select * into b from pipeline.board x where x.key = p_board and x.base = 'deal' and x.deleted_at is null;
     if b.id is null then
       raise exception using errcode = 'P0001', message = 'pipeline.unknown_board', detail = p_board;
     end if;
@@ -499,7 +499,7 @@ begin
   if pg_catalog.jsonb_typeof(v) <> 'object' then
     raise exception using errcode = 'P0001', message = 'common.invalid';
   end if;
-  select * into b from pipeline.board x where x.key = p_board and x.deleted_at is null and (x.active or p_id is not null);
+  select * into b from pipeline.board x where x.key = p_board and x.deleted_at is null;
   if b.id is null then
     raise exception using errcode = 'P0001', message = 'pipeline.unknown_board', detail = p_board;
   end if;
@@ -790,6 +790,8 @@ begin
   return pg_catalog.jsonb_build_object(
     'id', c -> 'id', 'number', c -> 'number', 'title', c -> 'title', 'partner_id', c -> 'partner_id',
     'partner_number', (select p.number from partner.partner p where p.id = (c ->> 'partner_id')::uuid),
+    'partner_en', (select p.trade_name_en from partner.partner p where p.id = (c ->> 'partner_id')::uuid),
+    'partner_ar', (select p.trade_name_ar from partner.partner p where p.id = (c ->> 'partner_id')::uuid),
     'owner_id', c -> 'owner_id', 'department_id', c -> 'department_id',
     'stage_id', s.id, 'stage', s.key, 'stage_en', s.name_en, 'stage_ar', s.name_ar, 'meaning', s.meaning,
     'source', (select x.key from pipeline.source x where x.id = (c ->> 'source_id')::uuid),
@@ -975,7 +977,7 @@ declare
   cards jsonb;
 begin
   select * into b from pipeline.board x
-  where x.deleted_at is null and x.active and (p_board is null or x.key = p_board) order by x.sort, x.key limit 1;
+  where x.deleted_at is null and (p_board is null or x.key = p_board) order by x.sort, x.key limit 1;
   if b.id is null then
     raise exception using errcode = 'P0002', message = 'pipeline.unknown_board', detail = coalesce(p_board, '');
   end if;
@@ -986,7 +988,7 @@ begin
       case when b.base = 'deal' then 'and c.board_id = $2' else '' end) into cards using me, b.id;
   return pg_catalog.jsonb_build_object(
     'boards', (select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('key', x.key, 'base', x.base, 'name_en', x.name_en,
-                 'name_ar', x.name_ar) order by x.sort, x.key) from pipeline.board x where x.deleted_at is null and x.active),
+                 'name_ar', x.name_ar) order by x.sort, x.key) from pipeline.board x where x.deleted_at is null),
     'board', pipeline.board_shape(b.id),
     'cards', cards,
     'sources', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('key', x.key, 'name_en', x.name_en,
@@ -1092,8 +1094,17 @@ begin
   if k is not null then
     raise exception using errcode = 'P0001', message = 'list.banned_word', detail = k;
   end if;
-  if fresh and (not (v ? 'stages') or not (v ? 'fields')) then
-    raise exception using errcode = 'P0001', message = 'pipeline.stage_last';
+  if fresh then                                            -- a new board starts as Corporate deals is set up
+    if not (v ? 'stages') then
+      v := v || pg_catalog.jsonb_build_object('stages', (select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name_en', y.name_en,
+        'name_ar', y.name_ar, 'meaning', y.meaning, 'shown', y.shown) order by y.sort, y.key)
+        from pipeline.stage y where y.kind = 'corporate' and y.active and y.deleted_at is null));
+    end if;
+    if not (v ? 'fields') then
+      v := v || pg_catalog.jsonb_build_object('fields', (select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('key', y.key, 'name_en', y.name_en,
+        'name_ar', y.name_ar, 'kind', y.kind, 'built_in', y.built_in, 'options', y.options, 'shown', y.shown) order by y.sort, y.key)
+        from pipeline.field y join pipeline.board z on z.id = y.board_id where z.key = 'corporate' and y.deleted_at is null));
+    end if;
   end if;
   if not fresh then
     select * into b from pipeline.board where key = p_board and deleted_at is null for update;

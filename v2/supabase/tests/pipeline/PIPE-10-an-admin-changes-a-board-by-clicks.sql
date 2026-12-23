@@ -79,5 +79,10 @@ select test.eq(jsonb_array_length(api.pipeline_screen('events') -> 'lost_reasons
 select test.raises($q$select api.pipeline_board_remove('events')$q$, 'P0001', 'a board with cards stays', 'pipeline.board_has_cards');
 select test.raises($q$select api.pipeline_board_remove('tender')$q$, 'P0001', 'and the tenders'' board', 'pipeline.board_locked');
 
+select api.pipeline_board_save(null, '{"name_en": "Groups", "name_ar": "المجموعات", "prefix": "GRP"}');
+select test.eq(pg_temp.names('stages', 'groups'), '["Lead", "Contacted", "Proposal", "Negotiation", "Won", "Lost"]'::jsonb,
+  'a board given only its name starts as Corporate deals is set up');
+select test.runs($q$select api.pipeline_board_remove('groups')$q$, 'and an empty one is taken away');
+
 select test.as_person(current_setting('t.head')::uuid);
 select test.raises($q$select api.pipeline_board_save('corporate', '{"name_en": "Mine"}', 1)$q$, '42501', 'a head does not change a board');
