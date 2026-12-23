@@ -302,6 +302,17 @@ export type Database = {
       finance_company_not_counted: { Args: { p_from: string; p_partner: string; p_to: string }; Returns: Json };
       finance_contract_payments: { Args: { p_contract: string; p_grain?: string }; Returns: Json };
       finance_counted_by_month: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_counted_by_month_filtered: {
+        Args: {
+          p_client_id?: string;
+          p_code?: string;
+          p_from: string;
+          p_kind?: string;
+          p_partner?: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
       finance_credit_limit: { Args: Record<PropertyKey, never>; Returns: Json };
       finance_credit_limit_set: { Args: { p_amount: number; p_reason: string }; Returns: Json };
       finance_days_to_pay: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };

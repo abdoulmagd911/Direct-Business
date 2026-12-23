@@ -36,7 +36,10 @@ export function FinanceCard({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pb-3 pt-4 sm:px-5">
         <h2 id={id} className="font-display text-lg font-semibold leading-6 text-strong">
           {title}
-          {source ? <span className="ms-1.5 font-ui text-sm font-normal text-muted">· {source}</span> : null}
+          {/* a real space before the dot (Landing 67): read aloud, copied or searched, "Ledger · Unified ledger" is
+            never "Ledger· Unified ledger" */}
+          {source ? ' ' : null}
+          {source ? <span className="ms-1 font-ui text-sm font-normal text-muted">· {source}</span> : null}
         </h2>
         {action}
       </div>

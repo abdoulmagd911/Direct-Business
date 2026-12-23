@@ -94,7 +94,7 @@ describe('the Ledger lists what is not yet counted', () => {
     for (const kind of ['revenue', 'cost', 'profit', 'received', 'remaining']) {
       expect(strip(a, kind), `${kind} is unchanged by what waits`).toBe(strip(b, kind));
     }
-    expect(strip(a, 'revenue'), 'Revenue is the database’s own total').toContain('43,210<');
+    expect(strip(a, 'revenue'), 'Revenue is the database’s own total').toContain('43,210 <');
     expect(block(a), 'what waits is totalled apart').toMatch(/Total not yet counted[^<]*<bdi[^>]*>500</);
   });
 
@@ -136,7 +136,7 @@ describe('the Ledger lists what is not yet counted', () => {
     const out = html(only);
     expect(out, 'the report is drawn').not.toContain('data-empty');
     expect(rowsOf(out).length).toBe(1);
-    expect(strip(out, 'revenue'), 'Revenue stays 0: the waiting 100 is not in it').toMatch(/>0<small/);
+    expect(strip(out, 'revenue'), 'Revenue stays 0: the waiting 100 is not in it').toMatch(/>0 <small/);
     expect(strip(out, 'revenue')).not.toContain('100');
   });
 

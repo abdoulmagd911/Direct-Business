@@ -9,7 +9,7 @@ import { Input } from '@/ui/Input';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
 import { toast } from '@/ui/Toast';
-import { LEDGER_KINDS, ledgerFilterQuery, ledgerReadArgs } from '../ledger';
+import { clientIdIsNumber, LEDGER_KINDS, ledgerFilterQuery, ledgerReadArgs } from '../ledger';
 import { myClientsOf, NO_CLIENTS, type MyClients } from '../own-clients';
 import type { PeriodAsk } from '../period';
 import type { DealType } from '../deal-type';
@@ -63,6 +63,9 @@ export function FinanceLedgerSection({
   const [clientId, setClientId] = useState(initial.clientId ?? '');
   const [kind, setKind] = useState(initial.kind ?? '');
   const [code, setCode] = useState(initial.code ?? '');
+  // A6 (Landing 67): a Client ID is a number. Text with no digit in it is said under the box and is not applied — it
+  // used to be sent, read by the database as "no filter", and Apply looked as if it did nothing.
+  const [clientIdProblem, setClientIdProblem] = useState(false);
   // The boxes follow the address (F171): opening a saved view changes `initial`, and the boxes must show the
   // view's filters, not the ones typed before it. Same render-phase sync as the task list (FIX-34 R2a).
   // No project box: the ledger's Project filter was removed whole (F175, FIX-32) — the draft, the open view
@@ -74,6 +77,7 @@ export function FinanceLedgerSection({
     setClientId(initial.clientId ?? '');
     setKind(initial.kind ?? '');
     setCode(initial.code ?? '');
+    setClientIdProblem(false);
   }
   // The open view, lit the moment it is pressed (F172): the pill must not wait for the server round-trip.
   // It follows the address too, so Back and refresh keep it.
@@ -99,6 +103,9 @@ export function FinanceLedgerSection({
       ...ledgerFilterQuery(f),
     });
     if (v) q.set('view', v);
+    // A6 (Landing 67): the ledger is under its tab, and the address says so — Apply, Clear and a saved view used to
+    // drop the tab from the address, so a refresh or a shared link of a filtered ledger opened Overview instead
+    q.set('tab', 'ledger');
     router.push(`/finance?${q.toString()}`);
   };
   const openView = (v: { key: string; query?: Record<string, unknown> }) => {
@@ -115,7 +122,7 @@ export function FinanceLedgerSection({
     const period = typeof q.period === 'string' ? q.period : ask.key;
     const from = typeof q.from === 'string' ? q.from : ask.from;
     const to = typeof q.to === 'string' ? q.to : ask.to;
-    const params = new URLSearchParams({ period, from, to, ...ledgerFilterQuery(f), view: v.key });
+    const params = new URLSearchParams({ period, from, to, ...ledgerFilterQuery(f), view: v.key, tab: 'ledger' });
     router.push(`/finance?${params.toString()}`);
   };
 
@@ -208,6 +215,10 @@ export function FinanceLedgerSection({
               data-finance-ledger-filters
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!clientIdIsNumber(clientId)) {
+                  setClientIdProblem(true);
+                  return;
+                }
                 go(draft);
               }}
             >
@@ -225,10 +236,26 @@ export function FinanceLedgerSection({
                 {t('finance.ledger.clientId')}
                 <Input
                   value={clientId}
-                  onChange={(e) => setClientId(e.target.value)}
+                  onChange={(e) => {
+                    setClientId(e.target.value);
+                    setClientIdProblem(false);
+                  }}
+                  inputMode="numeric"
                   aria-label={t('finance.ledger.clientId')}
+                  aria-invalid={clientIdProblem || undefined}
+                  aria-describedby={clientIdProblem ? 'finance-filter-client-problem' : undefined}
                   data-finance-filter-client
                 />
+                {clientIdProblem ? (
+                  <span
+                    id="finance-filter-client-problem"
+                    role="alert"
+                    className="text-sm font-normal leading-[18px] text-danger"
+                    data-finance-filter-client-problem
+                  >
+                    {t('finance.ledger.clientIdNotNumber')}
+                  </span>
+                ) : null}
               </label>
               <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium text-strong">
                 {t('finance.ledger.kind')}
@@ -264,6 +291,7 @@ export function FinanceLedgerSection({
                     setClientId('');
                     setKind('');
                     setCode('');
+                    setClientIdProblem(false);
                     go({});
                   }}
                   data-finance-filter-clear
@@ -284,7 +312,8 @@ export function FinanceLedgerSection({
           />
         </FinanceCard>
         {/* "Is it counted?" for the same period as the ledger above; it waits its turn like the ledger does */}
-        <CountedTable from={ask.from} to={ask.to} ready={ready} />
+        {/* A7 (Landing 67): and for the same view — under the ledger's filters it adds up what the ledger adds up */}
+        <CountedTable from={ask.from} to={ask.to} ready={ready} filter={initial} />
       </div>
       {/* Landing 47: what is owed and how old (A6) — the Owed tab (Landing 58) */}
       <div className={panel('owed')} data-finance-tab-panel="owed">

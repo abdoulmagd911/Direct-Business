@@ -57,6 +57,16 @@ export function ledgerReadArgs(
   };
 }
 
+/**
+ * A Client ID is a number (A6, Landing 67): a box left empty is no filter; text with no digit in it names no client
+ * and is not sent — the database refuses it too (finance.client_id_not_a_number), never reads it as "no filter".
+ */
+export const clientIdIsNumber = (typed: string): boolean =>
+  typed.trim() === '' || /[1-9\u0661-\u0669\u06F1-\u06F9]/.test(typed);
+
+/** True when a filter narrows the view at all: the table under the ledger then follows it (A7, Landing 67). */
+export const ledgerIsFiltered = (f: LedgerFilter): boolean => Object.keys(ledgerFilterQuery(f)).length > 0;
+
 /** True when two filters ask for the same view (saved views compare on this, not on box order). */
 export function sameLedgerFilter(a: LedgerFilter, b: LedgerFilter): boolean {
   return JSON.stringify(ledgerFilterQuery(a)) === JSON.stringify(ledgerFilterQuery(b));

@@ -227,8 +227,8 @@ describe('Income by company (item 18)', () => {
       </NextIntlClientProvider>,
     );
 
-  it('the ledger’s table by partner is named Income by company, in both languages', () => {
-    expect(words(from(ledger('en'), 'data-finance-by-company').slice(0, 400))).toContain('Income by company');
+  it('the ledger’s table by partner is named Income by partner, in both languages (Landing 67)', () => {
+    expect(words(from(ledger('en'), 'data-finance-by-company').slice(0, 400))).toContain('Income by partner');
     expect(words(from(ledger('ar'), 'data-finance-by-company').slice(0, 400))).toContain('الدخل حسب الجهة');
   });
 
@@ -242,7 +242,7 @@ describe('Income by company (item 18)', () => {
     expect(link).toContain('href="#finance-company"');
   });
 
-  it('the screen-words check lets that one label through, and still refuses the word anywhere else', async () => {
+  it('the screen-words check lets no label through: the word is refused in that label too (Landing 67)', async () => {
     const root = fixture({
       'messages/en.json': JSON.stringify(
         { finance: { ledger: { byCompany: 'Income by company', other: 'Income by company', by: 'By company' } } },
@@ -251,8 +251,8 @@ describe('Income by company (item 18)', () => {
       ),
     });
     const got = await findings(check, root);
-    // line 4 is the owner's label under its own key; the same words under another key, and another wording, are refused
-    expect(got.filter((f) => f.file === 'messages/en.json').map((f) => f.line)).toEqual([5, 6]);
-    expect(en.finance.ledger.byCompany).toBe('Income by company');
+    // the label that was once let through (line 4), the same words under another key, and another wording: all refused
+    expect(got.filter((f) => f.file === 'messages/en.json').map((f) => f.line)).toEqual([4, 5, 6]);
+    expect(en.finance.ledger.byCompany).toBe('Income by partner');
   });
 });
