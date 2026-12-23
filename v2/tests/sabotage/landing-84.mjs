@@ -198,6 +198,13 @@ export const sabotages = [
     'if (boxes.every(([word]) => !word)) return',
   ),
   one(
+    'a-page-drawn-on-the-server-asks-for-the-values',
+    '> only a screen drawn in the browser asks for the values: a page drawn on the server is handed them',
+    'src/modules/my-day/screens/TodaysThree.tsx',
+    "'use client';",
+    '',
+  ),
+  one(
     'the-year-ignores-the-start-told',
     YEAR,
     'src/modules/reports/types.ts',

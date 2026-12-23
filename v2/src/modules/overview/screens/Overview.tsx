@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRules } from '@/core/settings/app-flags';
+import { START_RULES } from '@/core/settings/rules';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
@@ -108,19 +108,21 @@ export function Overview({
   asked,
   today,
   levels,
+  start = START_RULES.appraisal_start,
 }: {
   layout: Layout;
   blocks: { block: Block; read: BlockData | null }[];
   asked: Asked;
   today: string;
   levels: Record<string, string>;
+  /** The first day of the appraisal year of today (V743), read on the server with the page. */
+  start?: string | null;
 }) {
   const t = useTranslations('pages.overview');
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const nameOfBlock = useBlockName(asked.view);
   const now = quarterOf(today);
-  const start = useRules().appraisal_start;
   return (
     <>
       <DayBanner

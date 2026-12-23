@@ -52,7 +52,14 @@ export default async function OverviewPage({
   const blocks = await readBlocks(layout.blocks, asked, today);
   return (
     <Page page="overview" title={title}>
-      <Overview layout={layout} blocks={blocks} asked={asked} today={today} levels={me.levels} />
+      <Overview
+        layout={layout}
+        blocks={blocks}
+        asked={asked}
+        today={today}
+        levels={me.levels}
+        start={app.rules?.appraisal_start}
+      />
     </Page>
   );
 }

@@ -250,7 +250,7 @@ export function quarterOf(day: string): { year: number; quarter: number } {
 
 /**
  * The year the appraisal year of this day starts in: `start` is that year's first day, as the database answers it for
- * today (`useRules().appraisal_start`, V743). Without it the year runs 1 April to 31 March, as it starts out.
+ * today (the setting's `appraisal_start`, V743). Without it the year runs 1 April to 31 March, as it starts out.
  */
 export function appraisalYearOf(day: string, start: string | null = null): number {
   if (start) return Number(start.slice(0, 4));

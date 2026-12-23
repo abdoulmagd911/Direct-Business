@@ -12,6 +12,8 @@
  * The clock is Thursday 5 Nov 2026 in Riyadh. Every value is made up. The database's part: MORE-01 to MORE-08.
  * Sabotages: tests/sabotage/landing-84.mjs.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { NextIntlClientProvider } from 'next-intl';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -463,6 +465,13 @@ describe('Landing 84 · 5. changing the values', () => {
     expect((at('[data-setting-time-add]') as HTMLButtonElement).disabled, 'no more than the limit').toBe(true);
     await click(remove());
     expect(chosen.pop()).toEqual(['09:00']);
+  });
+
+  it('only a screen drawn in the browser asks for the values: a page drawn on the server is handed them', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+    const ask = files.filter((f) => /[^n] useRules\(\)/.test(readFileSync(join('src', f), 'utf8')));
+    expect(ask.length, 'the screens that ask').toBeGreaterThan(10);
+    expect(ask.filter((f) => !/^'use client';/.test(readFileSync(join('src', f), 'utf8')))).toEqual([]);
   });
 
   it('each is one value for everyone', () => {
