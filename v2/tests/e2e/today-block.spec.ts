@@ -11,6 +11,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { callAs, makePerson, signIn, sql } from './support/stack';
+import { risingTaskNumber } from './support/task-number';
 
 const hydrated = (page: Page) => page.waitForFunction(() => !!document.querySelector('[data-hydrated]'));
 const tag = () => Math.random().toString(36).slice(2, 8);
@@ -25,7 +26,7 @@ async function personWithTasks() {
   );
   await sql(`update core.person set team_id = $2 where id = $1`, [me.id, team!.id]);
   const make = async (title: string, offset: number, starred = false) => {
-    const number = `TSK-1999-${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const number = risingTaskNumber('TSK-1999');
     await sql(
       `insert into work.task (number, title, owner_id, team_id, department_id, status_id, work_type, created_by, due_on,
                               starred)
