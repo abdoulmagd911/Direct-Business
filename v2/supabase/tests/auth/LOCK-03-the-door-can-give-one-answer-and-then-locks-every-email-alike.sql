@@ -31,7 +31,8 @@ select test.ok(api.sign_in_limited('made.up.stranger@example.test') is null, 'an
 reset role;
 
 -- only an admin switches it
-select test.as_person(current_setting('t.am1')::uuid);
+-- (another member: a session of their own would start the tries of their e-mail again)
+select test.as_person(test.person('Test Member', 'member'));
 select test.raises($$select api.setting_set('auth.sign_in_one_answer', null, 'true', null, 'made up')$$, '42501',
   'a member cannot switch it');
 select test.as_person(current_setting('t.admin')::uuid);
