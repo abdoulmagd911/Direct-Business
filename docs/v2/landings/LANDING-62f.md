@@ -20,6 +20,7 @@ none on any other card. One choice more in the KPI form, and three that show onl
 
 ## Good to know
 
+- It stands on Landings 86, 87 and 91; the registry sync was made again there, so the record type that 91 adds stays on.
 - One migration and its registry sync: `20261224230000`, `20261224230100`. It replaces whole: `perf.category_guard`,
   `perf.achievement_guard`, `perf.categories`, `perf.target_save`, `perf.target_period_set`, `perf.kpi_remove`,
   `perf.plan_add`, `perf.plan_open_inner`, `perf.plan_kpis`, `perf.targets`, `perf.kpi_pace`, `overview.kpi_quarter`,

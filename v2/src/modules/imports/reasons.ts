@@ -41,6 +41,17 @@ export const WHY = {
   paid_and_unpaid: 'Says fully paid and unpaid, with no remaining of 0.00 to settle it: not counted',
   no_status: 'No status written: held for a person',
   status_unknown: 'Status "{status}" is not named yet: held for a person',
+  // one invoice under one organisation (work.import_elsewhere; the database writes the same two sentences)
+  stored_elsewhere: 'Already stored under {organisation}: held, so it is not counted twice',
+  stored_no_organisation: 'Already recorded with no organisation yet: held, so it is not counted twice',
+  // an older file bringing in as paid an invoice a newer one said does not count (V546; the database writes it too)
+  newer_status: 'A newer file already said {status}: not counted',
+  // a file of the whole company: a row nobody can be named for (work.import_route, V548)
+  org_client_unknown: 'Client number {client} is on no organisation: add it there, then read the file again',
+  org_clients: 'The file gives this invoice more than one client number ({client}): held for a person',
+  org_nobody: 'No organisation has this number yet: import the invoice file, then the transaction list, first',
+  org_several: 'More than one organisation has this number: held for a person',
+  org_archived: 'Its organisation is archived: held for a person',
   // the preview
   duplicate_skipped: 'Duplicate in this file, skipped',
   duplicate_kept: 'Duplicate in this file, kept by choice',
@@ -57,6 +68,8 @@ export const WHY = {
   wait_invoice_export: 'No invoice yet: fills in when the invoice export arrives',
   changed_incomplete: 'Changed ({fields}), still missing its other half',
   changed: 'Changed: {fields}',
+  stops_counting: 'No longer fully paid ({status}): {amount} SAR stops counting',
+  older_status: 'Older than what is stored: nothing overwritten',
   // the database's own sentences, for the clashes it finds while applying (work.import_apply)
   db_total_differs:
     'Invoice total differs from the stored transaction amount: transaction amount kept, held for a person',

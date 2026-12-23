@@ -491,7 +491,9 @@ export type Database = {
       };
       import_batches: { Args: { p_partner: string }; Returns: Json };
       import_code_check: { Args: { p_text: string }; Returns: Json };
+      import_elsewhere: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_expense_preview: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
+      import_route: { Args: { p_rows: Json }; Returns: Json };
       import_ledger: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
       individual_add: { Args: { p_name: string; p_reason?: string }; Returns: Json };
       kpi_hide: { Args: { p_category: string; p_hidden: boolean; p_plan: string }; Returns: Json };

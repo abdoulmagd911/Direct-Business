@@ -3,7 +3,8 @@
 //
 // Every incoming record gets exactly one outcome, in this order:
 // 1. excluded by rule — a held row (not fully paid, wallet top-up only, unknown status,
-//    unreadable amount, no key). It is not written.
+//    unreadable amount, no key). It is not written. One exception (V541): an invoice that is
+//    not fully paid but is already stored is written over it, so it stops counting.
 // 2. unchanged — the merged record is identical to what is already stored. This wins over
 //    needs-linking on purpose: re-importing the same file twice changes nothing the
 //    second time, even for rows still waiting for their other half.
@@ -20,6 +21,7 @@
 // expense rows by transaction number, promo rows by the 10-digit Invoice Number only —
 // never by DPIN, TTIN, or a receipt reference.
 
+import { statusOlder } from './money';
 import type { HeldRow, NormalisedRow } from './normalise';
 import { whyText, type Why } from './reasons';
 
@@ -32,6 +34,7 @@ export type ExistingRecord = {
   wallet_topup: number;
   cost: number | null;
   status_text: string | null;
+  status_at: string | null;
   fully_paid: boolean;
   provisional: boolean;
   source_promo: string | null;
@@ -89,6 +92,13 @@ export type Preview = {
   problems: HeldRow[];
   /** Same invoice number already held by another row: written, flagged, held for a person. */
   clashes: { row_no: number; reason: string; why: Why }[];
+  /** The invoices that do not count but are already stored: written over the stored ones, never as new rows (V541). */
+  onlyStored: HeldRow[];
+  /** The stored, counted invoices this file says are no longer fully paid, and the riyals that stop counting. */
+  leaving: { count: number; amount: number };
+  /** Stored invoices whose status time is known, met by a file that does not say its own: the file is taken as the
+   * newest, so the person is warned. `flips` of them start or stop counting. */
+  undated: { count: number; flips: number };
 };
 
 export type PreviewDecisions = Record<number, 'skip' | 'keep'>;
@@ -119,6 +129,7 @@ export function mergedRecord(existing: ExistingRecord | null, incoming: Normalis
     wallet_topup: 0,
     cost: null,
     status_text: null,
+    status_at: null,
     fully_paid: false,
     provisional: false,
     source_promo: null,
@@ -126,6 +137,15 @@ export function mergedRecord(existing: ExistingRecord | null, incoming: Normalis
   };
   const pick = <T>(next: T | null, current: T | null): T | null =>
     next === null || next === undefined ? current : next;
+  // An older file never overwrites a newer one (D21, V541): it fills what is empty.
+  if (incoming.kind === 'invoice' && statusOlder(incoming.status_at, base.status_at)) {
+    return {
+      ...base,
+      tax_no: pick(base.tax_no, incoming.tax_no),
+      record_date: base.record_date ?? incoming.record_date,
+      amount: base.amount ?? incoming.amount,
+    };
+  }
   if (incoming.kind === 'invoice' && base.transaction_ref !== null) {
     return {
       ...base,
@@ -135,6 +155,7 @@ export function mergedRecord(existing: ExistingRecord | null, incoming: Normalis
       wallet_topup:
         groupSize === 1 ? (base.wallet_topup > 0 ? base.wallet_topup : incoming.wallet_topup) : base.wallet_topup,
       status_text: pick(incoming.status_text, base.status_text),
+      status_at: pick(incoming.status_at, base.status_at),
       fully_paid: incoming.fully_paid,
       provisional: incoming.provisional,
     };
@@ -153,6 +174,7 @@ export function mergedRecord(existing: ExistingRecord | null, incoming: Normalis
     // approved sum replaces the stored cost (re-importing the same file is unchanged).
     cost: incoming.kind === 'expense' ? incoming.cost : pick(incoming.cost, base.cost),
     status_text: pick(incoming.status_text, base.status_text),
+    status_at: pick(incoming.status_at, base.status_at),
     fully_paid: incoming.kind === 'invoice' || incoming.kind === 'promo' ? incoming.fully_paid : base.fully_paid,
     provisional: incoming.kind === 'invoice' ? incoming.provisional : base.provisional,
     source_promo: pick(incoming.source_promo, base.source_promo),
@@ -249,8 +271,12 @@ export function buildPreview(
   // against its first occurrence instead of creating a second record for one key.
   const inFile = new Map<string, ExistingRecord>();
   const clash = (row_no: number, why: Why) => clashes.push({ row_no, reason: whyText(why), why });
+  const onlyStored = held.filter((h) => h.row && findMatch(h.row, existing) !== null);
+  const stillHeld = held.filter((h) => !onlyStored.includes(h));
+  const leaving = { count: 0, amount: 0 };
+  const undated = { count: 0, flips: 0 };
 
-  for (const row of incoming) {
+  for (const row of [...incoming, ...onlyStored.map((h) => h.row as NormalisedRow)]) {
     const rowNo = row.rowNos[0] ?? 2;
     const key = naturalKey(row);
     const duplicate = seen.has(key);
@@ -346,6 +372,24 @@ export function buildPreview(
       counts.unchanged += 1;
       continue;
     }
+    const older = row.kind === 'invoice' && match !== null && statusOlder(row.status_at, match.status_at);
+    if (older) say({ code: 'older_status' });
+    if (row.kind === 'invoice' && row.status_at === null && match !== null && match.status_at !== null) {
+      undated.count += 1;
+      if (match.fully_paid !== merged.fully_paid) undated.flips += 1;
+    }
+    // a stored, counted invoice this file says is no longer fully paid: every transaction that carries its number stops
+    // counting, or the invoice's own row when none does (that row does not count beside them)
+    if (row.kind === 'invoice' && match !== null && !older && !merged.fully_paid) {
+      const carriers = existing.filter((e) => e.transaction_ref !== null && e.invoice_ref === row.invoice_ref);
+      const counted = (carriers.length > 0 ? carriers : [match]).filter((e) => e.fully_paid);
+      if (counted.length > 0) {
+        const amount = counted.reduce((sum, e) => sum + (e.amount ?? 0) - e.wallet_topup, 0);
+        leaving.count += 1;
+        leaving.amount += amount;
+        say({ code: 'stops_counting', values: { status: row.status_text ?? '', amount } });
+      }
+    }
     const changed = fieldsChanged(match, merged);
     inFile.set(key, merged);
     let outcome: PreviewOutcome;
@@ -386,7 +430,7 @@ export function buildPreview(
     counts[outcome] += 1;
   }
 
-  for (const heldRow of held) {
+  for (const heldRow of stillHeld) {
     rows.push({
       row_no: heldRow.row_no,
       row_nos: [heldRow.row_no],
@@ -407,5 +451,5 @@ export function buildPreview(
     counts.excluded += 1;
   }
   rows.sort((a, b) => a.row_no - b.row_no);
-  return { counts, rows, problems: held, clashes };
+  return { counts, rows, problems: stillHeld, clashes, onlyStored, leaving, undated };
 }
