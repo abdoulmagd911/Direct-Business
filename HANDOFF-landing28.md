@@ -4,9 +4,9 @@ Written for the session that takes over. Longer detail: `egm-fix/STATE-2026-12-2
 
 ## 1. Read this first
 
-- **GitHub is disconnected for this session.** Every push is refused ("GitHub authentication required"). Nothing
-  below is on GitHub yet, **including this note** until the owner reconnects GitHub and this branch is pushed.
-- All code is **saved in this session's machine only**, plus a safety copy in the owner's Google Drive, folder
+- **GitHub came back at the very end** (about 06:55 UTC, 23 Dec): this notes branch pushed. **Only this branch was
+  pushed**, as asked. The six code branches of section 2 and the Vision board branch are **not on GitHub**.
+- The code is **saved in this session's machine only**, plus a safety copy in the owner's Google Drive, folder
   **"Commercial Workspace — safety copies of unpushed work"**. Newest file there:
   "2026-12-23 after Landing 65 — docs, 62c, 62d, 62e, 65, bell test (git bundle).bundle".
   To restore in a fresh copy of the repo: fetch `v2/main`, then `git fetch <bundle> 'refs/heads/*:refs/heads/*'`.
@@ -46,8 +46,9 @@ browser spec 2 of 2.
 
 ## 4. Next step
 
-1. Owner reconnects GitHub. Then push this branch, then the six branches of section 2 in order, one PR each into
-   `v2/main`, merging each when its checks are green.
+1. Get the six branches of section 2 onto GitHub: either the owner tells this (old) session to push them, which is
+   the short way while its machine still exists, or the new session restores them from the Drive bundle. Then one PR
+   each into `v2/main`, in order, merging each when its checks are green.
 2. Finish the Vision board, then the Career view (boards 25 to 26; private to the person, their manager and admins
    by default, who sees it as a setting), then Pipeline with the funnel, Projects that open, Overview, and the
    numbered monthly and quarterly reports.
