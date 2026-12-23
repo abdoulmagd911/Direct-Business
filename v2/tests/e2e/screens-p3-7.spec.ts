@@ -120,6 +120,11 @@ test('axe · the bell panel and Recently deleted', async ({ page, context, brows
   await hydrated(their);
   await their.locator('[data-bell]').click();
   await expect(their.locator('[data-notifications-panel] [data-notification]').first()).toBeVisible();
+  // The panel fades in (motion-panel). Contrast is measured on the panel as it stands once the fade has finished:
+  // half-way through, its colours are blended with the page behind and a passing pair reads as 4.49 to 1.
+  await their.locator('[data-notifications-panel]').evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
   expect(serious(await new AxeBuilder({ page: their }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())).toEqual(
     [],
   );
