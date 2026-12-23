@@ -64,6 +64,15 @@ Migration `20261224015000_records_restore_whole_and_show_right.sql`:
 - No table, column or row changes. No money figure can move. `database.types.ts` and `registry.json` are **unchanged**
   (the restore's answer gains one number, `restored_with`; the generated types say only "Json" for it).
 
+Migration `20261224015100_my_removed_note_reads_as_not_there.sql` — **added at the merge rehearsal of 23 Dec**, after
+this landing's browser test ran for the first time and failed: a note its author removed still opened at its own
+address as if it were there (the whole note, with Save), because `my.note_get` answered a removed note to its author.
+So B16's third fault, as written above, was not what the screen did, and the "not there" page with **Open Recently
+deleted** was never shown to the person who had just removed the note. `my.note_get` again, word for word, with one
+line changed: a removed note reads as not there, for its author too. It is still listed to its author alone in
+Recently deleted and comes back by Restore or Undo. `DEL-07` gains one check; sabotage
+`a-removed-note-still-opens-for-its-author`.
+
 ## Tests
 
 - **Database** — `DEL-06` (a restore brings back what its removal took, and only that; one Undo takes it all back),
