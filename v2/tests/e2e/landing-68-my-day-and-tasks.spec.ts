@@ -71,6 +71,7 @@ test('the four boxes chosen once are the person’s choice in a fresh browser', 
     .poll(
       async () =>
         (await sql(`select my_day_view from core.person_profile where person_id = $1`, [member.id]))[0]?.my_day_view,
+      { message: 'the choice is kept on the person’s profile' },
     )
     .toBe('priority');
 

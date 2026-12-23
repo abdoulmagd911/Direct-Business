@@ -10,12 +10,21 @@ export const sabotages = [
     name: 'e2e-l68-a-done-task-has-no-untick',
     breaks: [E2E],
     expect: 'a done task on My day has an untick',
-    edits: [{ file: TICK, find: "  if (task.meaning === 'done') {", replace: "  if (task.meaning === 'never') {" }],
+    // the done branch is never taken (a done task is closed); 'never' is no meaning a task can have, so that edit
+    // stopped the build and the spec never ran — red, but not for this reason (found at the merge rehearsal, 23 Dec)
+    edits: [
+      {
+        file: TICK,
+        find: "  if (task.meaning === 'done') {",
+        replace: "  if (task.meaning === 'done' && !closed) {",
+      },
+    ],
   },
   {
     name: 'e2e-l68-the-choice-is-one-browsers',
     breaks: [E2E],
-    expect: 'the choice is the person’s, not one browser’s',
+    // the spec first reads the person's profile, so that is the line that goes red when the choice is not sent
+    expect: 'the choice is kept on the person’s profile',
     edits: [{ file: BLOCK, find: "      await rpc('my_day_view_set', { p_view: v });\n", replace: '' }],
   },
   {
