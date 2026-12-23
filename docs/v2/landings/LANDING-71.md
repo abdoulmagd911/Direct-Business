@@ -47,6 +47,10 @@ one line the plan gives it, then looked for on today's code.
    new setting.
 4. **One older test changed, by one line**: `tests/unit/prefs.test.ts` builds the app-wide settings by hand; the type
    gained the week start, so the made-up value gained `week_starts_on: 'sunday'`. What the test checks is unchanged.
+   **Three older sabotages follow the lines that moved** (`tasks-calendar-week-starts-monday` in `tasks.mjs`,
+   `wrap-next-week-lands-on-the-wrong-day` in `daily-use.mjs`, `when-next-week-is-not-a-sunday` in `when-chips.mjs`):
+   the line each one breaks now reads the workspace's week start, so each plants the same break — a week that starts a
+   day late — in the line as it reads now, and still turns its own older test red. No test or check was loosened.
 5. **No Arabic or English words were added.** The weekday headings are the browser's own for the language on screen.
 
 ## Needs the owner's decision
@@ -100,7 +104,21 @@ and this note.
 
 ## Verification (the builder's machine — a cloud container, plain Postgres 16, made-up data)
 
-VERIFICATION-TABLE
+| Check | Result |
+| --- | --- |
+| Base is `v2/main` (`04055fa`) | yes |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
+| Unit tests (`pnpm test`) | 2,036 passed, 0 failed (269 files; `v2/main`'s 2,028 + 8) |
+| SQL suite on `v2/main` itself, a fresh database from zero (322 migrations), plain Postgres 16 | 403 passed, 0 failed (the starting point) |
+| `WEEK-01` and `SETS-03` on this branch, a fresh database from zero (323 migrations) | 2 passed, 0 failed |
+| The whole SQL suite with this landing in it | run on Landing 72's head, which holds this landing: 406 passed, 0 failed (`GRANTS-01` to `05` and `REG-01` among them). **Not run on this branch alone.** |
+| Sabotage — SQL: the 2 new ones, and the 4 older ones that re-issue the same statement or read the same setting | all red as they must be |
+| Sabotage — unit: the 13 new ones, and the 3 older ones that were pointed at the moved lines | all red as they must be |
+| Sabotage — every older unit, check and lint sabotage these landings could have affected | see the builder's report for how far this run got (the machine restarts every half hour; the run is long) |
+| Every sabotage in the repository still finds the line it breaks | yes (`tools/sab_applies.mjs`: 0 no longer apply) |
+| Browser test and its 3 sabotages | **written, not run here** — they need the Supabase stack, and the one stack this machine can hold was in use by the merge rehearsal. GitHub's checks run them. |
+| The SQL suite on the Supabase stack, Supabase's advisors, the whole browser suite, the types check | **not run here** — GitHub runs them. This landing changes no signature, so `database.types.ts` is untouched. |
+| Seen on a screen, at desk or phone width, in English or Arabic | **no** — no browser was run here. |
 
 ## Live checks, after it is live — for Rocky (TEST users and TEST data only)
 
