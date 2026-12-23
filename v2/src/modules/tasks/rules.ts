@@ -453,6 +453,12 @@ export function quickAddOwners<P extends { team_id: string | null; account?: str
 }
 
 /**
+ * Who may add a task: Own or Full on Tasks, the level the database asks for (work.task_create). A reader at View sees
+ * the list and is told in plain words that adding is not theirs (Landing 65, B13) — the form is never drawn for them.
+ */
+export const mayAddTask = (level: string | undefined): boolean => level === 'own' || level === 'full';
+
+/**
  * Someone in no team who may not give tasks to others (no `tasks.assign`) can neither own a task — a task's team is its
  * owner's — nor pick another owner (QA-521): Quick add and Past work say so in one line, with no picker and no save,
  * the way a locked area says why (V605 (5)).

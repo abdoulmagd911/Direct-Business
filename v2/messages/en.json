@@ -1034,6 +1034,7 @@
         "wentToWhere": "It is under Team, not in your My work."
       },
       "noTeam": "You're not in a team yet. Ask an admin to add you to one.",
+      "readOnly": "You can read tasks, but adding one needs more access. Ask an admin if you should have it.",
       "edit": {
         "title": "Edit {number}",
         "saved": "{number} saved"
@@ -3099,6 +3100,7 @@
       "hand_over_to_self": "Choose someone else to take the work over",
       "reassign_needs_off": "Work is handed over only when switching someone off",
       "has_left": "This person has left — clear their leaving day first",
+      "leave_by_marking_left": "Today or earlier: use Mark as left — it hands their work over and signs them out",
       "left_on_future": "The leaving day cannot be after today — put a later day on the person's record instead",
       "left_before_joined": "The leaving day is before the day they joined",
       "already_left": "This person has already left",

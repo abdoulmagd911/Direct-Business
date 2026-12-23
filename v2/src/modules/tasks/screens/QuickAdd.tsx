@@ -15,6 +15,7 @@ import type { ListEntry } from '@/modules/partners/types';
 import { nameOf } from '@/modules/org/types';
 import {
   mayPickOwnerOnCreate,
+  mayAddTask,
   noTeamToWorkIn,
   quickAddOwners,
   quickAddRefusalKey,
@@ -209,6 +210,20 @@ export function QuickAddForm({
     );
     setBusy(false);
   };
+
+  // Landing 65 (B13): someone who reads Tasks and may not add one — a Viewer who opened /tasks/new from an old link or
+  // a typed address — is told so in plain words; the form the database would refuse is never drawn
+  if (!mayAddTask(me.levels.tasks))
+    return (
+      <div className="flex flex-col gap-4" data-quick-add data-read-only>
+        <p className="text-base text-muted">{t('pages.tasks.readOnly')}</p>
+        <div className="flex justify-end pt-2">
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+        </div>
+      </div>
+    );
 
   if (noTeamToWorkIn(me.person.team_id, canAssign))
     return (

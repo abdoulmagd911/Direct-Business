@@ -735,7 +735,6 @@ function work.team_streaks() execute authenticated
 function work.templates_offered(p_event text, p_partner uuid) execute authenticated
 function work.test_tasks_remove(p_ids uuid[], p_reason text) execute authenticated
 function work.weekly_unlogged(p_show_routine boolean) execute authenticated
-function work.weekly_unlogged_list(p_person uuid, p_show_routine boolean) execute authenticated
 schema api usage authenticated
 schema api usage service_role
 schema appraisal usage authenticated
