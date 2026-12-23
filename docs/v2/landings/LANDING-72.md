@@ -144,7 +144,7 @@ only. The sign-in page: no new word, no new control.
 | `GRANTS-01` to `05`, `SEC-01`, `SEC-02` and `REG-01` (the grants snapshot, who may call what, the registry against the database) | green, inside the suite above |
 | Sabotage — SQL: the 7 new ones, and the 15 older ones that re-issue a statement this landing or Landing 71 changed | all red as they must be |
 | Sabotage — unit: the 12 new ones | all red as they must be |
-| Sabotage — every older unit, check and lint sabotage these landings could have affected | see the builder's report for how far this run got |
+| Sabotage — every unit, check and lint sabotage Landings 71 to 73 could have affected since `v2/main` (the runner's own choice, `--changed-since 04055fa`), run on Landing 73's head, which holds this landing | 396 sabotages, 399 target runs, all red as they must be |
 | Every sabotage in the repository still finds the line it breaks | yes (0 no longer apply) |
 | Twenty tries at the same moment, by hand | 5 allowed, 15 refused (20 allowed before) — see Tests |
 | **The real sign-in service (Supabase Auth)** | **not run here.** No sign-in was made for real: the server's part ran against stand-ins. |
