@@ -8,6 +8,7 @@ import { serverRpc } from '@/core/db/server-rpc';
 import { DayBanner } from '@/modules/my-day/screens/DayBanner';
 import { nameOf, type OrgAnswer } from '@/modules/org/types';
 import { day, outlineOf, periodName, reportName, type Speak } from '@/modules/reports/export/outline';
+import { ChangedSince } from '@/modules/reports/screens/Changes';
 import { ExportCard, ReportCard } from '@/modules/reports/screens/ReportCards';
 import { Sheet } from '@/modules/reports/screens/Sheet';
 import { placeOf, type Report, type ReportsAnswer } from '@/modules/reports/types';
@@ -87,20 +88,29 @@ export default async function ReportPage({
             {report.number ?? t('draft')}
           </bdi>
         </StatusChip>
+        {report.edition > 1 ? (
+          <StatusChip tone="neutral" className="bg-raised text-strong">
+            {t('versionN', { n: report.edition })}
+          </StatusChip>
+        ) : null}
+        {report.replaced_by ? <StatusChip tone="warning">{t('replaced')}</StatusChip> : null}
         <Link href="/reports" className={`${buttonVariants({ variant: 'secondary', size: 'sm' })} max-sm:h-11`}>
           <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
           {t('title')}
         </Link>
       </DayBanner>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} className="min-w-0">
-          {lang === locale ? (
-            sheet
-          ) : (
-            <NextIntlClientProvider locale={lang} messages={messages} timeZone="Asia/Riyadh">
-              {sheet}
-            </NextIntlClientProvider>
-          )}
+        <div className="min-w-0">
+          <ChangedSince report={report} names={names} />
+          <div dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} className="min-w-0">
+            {lang === locale ? (
+              sheet
+            ) : (
+              <NextIntlClientProvider locale={lang} messages={messages} timeZone="Asia/Riyadh">
+                {sheet}
+              </NextIntlClientProvider>
+            )}
+          </div>
         </div>
         <aside className="flex min-w-0 flex-col gap-4">
           <ReportCard report={report} people={people} names={names} />

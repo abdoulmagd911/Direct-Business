@@ -149,6 +149,13 @@ const report: Report = {
   can_write: false,
   ended: true,
   next_number: null,
+  edition: 1,
+  reason: null,
+  corrects: null,
+  replaced_by: null,
+  correction: null,
+  can_correct: false,
+  since: null,
   sections: [
     {
       id: 'a',

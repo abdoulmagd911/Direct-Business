@@ -2065,7 +2065,34 @@
       "down": "نقل {name} لأسفل",
       "removeRow": "إزالة {name}",
       "setUpSaved": "ضُبطت التقارير",
-      "department": "الإدارة"
+      "department": "الإدارة",
+      "version": "النسخة",
+      "versionN": "النسخة {n}",
+      "corrects": "تصحح",
+      "replaced": "مستبدل",
+      "replacedBy": "حل محله",
+      "replacedOn": "حل محله {number} في {day}",
+      "versionCorrects": "النسخة {n}، تصحح {number}",
+      "reason": "السبب",
+      "reasonNeeded": "السبب مطلوب",
+      "correct": "تصحيح التقرير",
+      "correctTitle": "تصحيح {number}؟",
+      "correctBody": "يبقى التقرير المصدر كما هو. تُفتح مسودة من نسخته التالية، ويقرأ السبب كل من يفتح التقرير.",
+      "startCorrection": "بدء التصحيح",
+      "openCorrection": "فتح التصحيح",
+      "issueBodyCorrection": "يبقى {number} متاحًا للقراءة مع علامة أنه مستبدل. لا يمكن تغيير هذه النسخة بعد إصدارها.",
+      "changes": {
+        "since": "{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}} منذ الإصدار",
+        "from": "ما تغيّر عن {number}",
+        "none": "لم يتغير شيء",
+        "closed": "بعض الأقسام غير متاحة لك، فقد تكون هذه القائمة أقصر",
+        "fromTo": "{name}: من {before} إلى {after}",
+        "wasNow": "من {before} إلى {after}",
+        "added": "أُضيف: {what}",
+        "removed": "أُزيل: {what}",
+        "sectionAdded": "أُضيف القسم",
+        "sectionRemoved": "أُزيل القسم"
+      }
     },
     "pipeline": {
       "board": "اللوحة",
@@ -2984,6 +3011,7 @@
         "lines_saved": "حُفظت أسطر التقرير",
         "figures_saved": "حُفظت أرقام التقرير",
         "issued": "صدر التقرير {number}",
+        "corrected": "بدأ تصحيح التقرير {number}",
         "setup_saved": "ضُبطت التقارير",
         "kind_removed": "أُزيل نوع التقرير"
       },
@@ -4294,7 +4322,11 @@
       "setup_invalid": "تعذرت قراءة الإعداد. راجع الأسماء والأرقام.",
       "number_used": "هذا الرقم مستخدم. اختر رقمًا بعده.",
       "no_sections": "لا أقسام في هذا التقرير لإصدارها",
-      "needs_page": "يحتاج الإصدار إلى الصفحات التي يقرأ منها التقرير"
+      "needs_page": "يحتاج الإصدار إلى الصفحات التي يقرأ منها التقرير",
+      "not_issued": "هذا التقرير ما زال مسودة، غيّره مباشرة",
+      "correcting": "بدأ تصحيح لهذا التقرير من قبل",
+      "replaced": "استُبدلت هذه النسخة من قبل. صحّح أحدث نسخة.",
+      "reason_needed": "اكتب السبب، 500 حرف على الأكثر"
     },
     "project": {
       "card_of_other_partner": "هذه البطاقة لشريك آخر",

@@ -84,6 +84,13 @@ const report = (rows: { kpis?: KpiRow[]; indicators?: IndicatorRow[] }): Report 
   can_write: false,
   ended: true,
   next_number: null,
+  edition: 1,
+  reason: null,
+  corrects: null,
+  replaced_by: null,
+  correction: null,
+  can_correct: false,
+  since: null,
   sections: [
     ...(rows.kpis ? [{ id: 'a', type: 'kpi_pace', data: { rows: rows.kpis } }] : []),
     ...(rows.indicators ? [{ id: 'b', type: 'plan_indicators', data: { rows: rows.indicators } }] : []),

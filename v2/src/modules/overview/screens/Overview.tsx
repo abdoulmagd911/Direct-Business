@@ -471,7 +471,10 @@ const WAIT_ICON: Record<WaitKind, LucideIcon> = {
 function useReportName(): (r: ReportHead) => string {
   const { t, locale } = useReportWords();
   return (r) =>
-    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}`;
+    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}${
+      // an issued one says its version in its number
+      r.edition > 1 && !r.number ? ` · ${t('versionN', { n: r.edition })}` : ''
+    }`;
 }
 
 /** The last report issued of each kind, then the drafts. */
