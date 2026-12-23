@@ -35,7 +35,7 @@ select test.raises($$select api.overview_today('team')$$, '42501', 'nor its figu
 select test.raises($$select api.overview_funnel('tenders')$$, '42501', 'nor the department''s boards', 'access.needs_level');
 select test.raises($$select api.overview_layout('everything')$$, 'P0001', 'a view that is not one is refused', 'overview.unknown_view');
 select test.as_person(current_setting('t.mgr')::uuid);
-select test.eq(pg_temp.shown(api.overview_layout('team')), 'today waits kpi_pace tenders team_load', 'a manager''s Team view starts with five blocks');
+select test.eq(pg_temp.shown(api.overview_layout('team')), 'today waits kpi_pace tenders team_load reports', 'a manager''s Team view starts with six blocks');
 
 -- ---------------------------------------------------------------- one's own
 select test.as_person(current_setting('t.a')::uuid);

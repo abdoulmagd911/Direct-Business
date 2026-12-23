@@ -1765,7 +1765,8 @@
           "projects": "Projects",
           "achievements": "Achievements",
           "finance": "Finance",
-          "figures": "Department figures"
+          "figures": "Department figures",
+          "reports": "Reports"
         },
         "me": {
           "today": "Today",
@@ -1774,7 +1775,8 @@
           "my_pipeline": "My pipeline",
           "projects": "My projects",
           "achievements": "My achievements",
-          "kpi_pace": "KPI pace"
+          "kpi_pace": "KPI pace",
+          "reports": "Reports"
         }
       },
       "openTasks": "Open tasks",
@@ -1812,7 +1814,8 @@
         "appraisal_lock": "Appraisal to lock",
         "task_raised": "Task needing help",
         "question": "Question to answer",
-        "project_start": "Project to start"
+        "project_start": "Project to start",
+        "report_issue": "Report to issue"
       },
       "year": "Year",
       "quarter": "Quarter",
@@ -1835,7 +1838,176 @@
         "partnerships_signed": "Partnerships signed",
         "government_contracts": "Government contracts"
       },
-      "lastYear": "last year {value}"
+      "lastYear": "last year {value}",
+      "openReports": "Open reports"
+    },
+    "numberedReports": {
+      "views": "Reports",
+      "title": "Issued reports",
+      "issuedIn": "{count} issued in {year}",
+      "year": "Year",
+      "editSections": "Edit sections",
+      "newReport": "New report",
+      "number": "Number",
+      "noNumber": "No number",
+      "draft": "Draft",
+      "issued": "Issued",
+      "issuedBy": "Issued by",
+      "due": "Due {day}",
+      "dueWord": "Due",
+      "sectionsCount": "{count, plural, one {# section} other {# sections}}",
+      "sections": "Sections",
+      "showMore": "Show {count} more",
+      "noneFound": "No report matches",
+      "noneIn": "No report in {year} yet",
+      "noneYet": "No report yet",
+      "downloadOf": "Download {number}",
+      "downloaded": "{number} downloaded",
+      "formats": {
+        "pdf": "PDF",
+        "pptx": "PowerPoint",
+        "csv": "CSV"
+      },
+      "kindReport": "{name} report",
+      "period": {
+        "year": "{year}",
+        "quarter": "Q{nth} {year}",
+        "half": "H{nth} {year}"
+      },
+      "periodWord": "Period",
+      "responsible": "Responsible",
+      "start": "Start report",
+      "added": "Report started",
+      "allTaken": "Every period of this year has a report",
+      "yearLine": {
+        "department": "Department year {year}",
+        "appraisal": "Appraisal year {year}"
+      },
+      "types": {
+        "results": "Results",
+        "kpi_pace": "KPI pace",
+        "pipeline": "Pipeline",
+        "achievements": "Achievements",
+        "challenges": "Challenges",
+        "notes": "Notes",
+        "plan_indicators": "Plan indicators",
+        "finance_summary": "Finance summary",
+        "next_targets": {
+          "m1": "Next month",
+          "m3": "Next quarter",
+          "m6": "Next half",
+          "m12": "Next year"
+        }
+      },
+      "sources": {
+        "revenue": "Revenue (SAR)",
+        "cost": "Cost (SAR)",
+        "profit": "Profit (SAR)",
+        "bookings": "Bookings"
+      },
+      "inSar": "{name} (SAR)",
+      "status": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "behind": "Behind",
+        "not_started": "Not started",
+        "not_measured": "Not measured"
+      },
+      "cols": {
+        "report": "Report",
+        "status": "Status",
+        "stage": "Stage",
+        "cards": "Cards",
+        "value": "Value (SAR)",
+        "toNext": "To next stage",
+        "figure": "Figure",
+        "thisPeriod": "This period",
+        "yearBefore": "A year before",
+        "kpi": "KPI",
+        "target": "Target",
+        "actual": "Actual",
+        "pace": "Pace",
+        "indicator": "Indicator",
+        "achievement": "Achievement",
+        "number": "Number",
+        "date": "Date",
+        "month": "Month"
+      },
+      "tenders": "Tenders",
+      "partnerships": "Partnerships",
+      "none": "Nothing in this period",
+      "closed": "Not open to you",
+      "open": "Open",
+      "solved": "Solved",
+      "provisional": "Provisional",
+      "ofRevenue": "{pct} of revenue",
+      "onLastYear": "{change} on {period}",
+      "xOfY": "{x} of {y}",
+      "issuedOnBy": "Issued {day} by {name}",
+      "editSection": "Edit {name}",
+      "line": "Line {n}",
+      "addLine": "Add line",
+      "solvedLine": "Line {n} is solved",
+      "upLine": "Move line {n} up",
+      "downLine": "Move line {n} down",
+      "removeLine": "Remove line {n}",
+      "linesSaved": "{name} saved",
+      "figuresSaved": "Figures saved",
+      "noTyped": "No figure here is typed",
+      "notNumber": "Enter a number",
+      "issue": "Issue report",
+      "issueTitle": "Issue {name} as {number}?",
+      "issueBody": "An issued report can no longer be changed.",
+      "issuedDone": "{name} issued",
+      "removeTitle": "Remove {name}?",
+      "removed": "{name} removed",
+      "change": "Change report",
+      "changed": "Report changed",
+      "export": "Export",
+      "language": "Language",
+      "langs": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "editReports": "Edit reports",
+      "addKind": "Add report",
+      "nameNeeded": "Give it a name",
+      "covers": "Covers",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "follows": "Follows",
+      "years": {
+        "department": "Department year, Jan – Dec",
+        "appraisal": "Appraisal year, Apr – Mar"
+      },
+      "dueDay": "Due day of the month after",
+      "range": "A whole number from {min} to {max}",
+      "addSection": "Add section",
+      "addIndicator": "Add indicator",
+      "typedName": "Typed figure",
+      "nameOf": "Name of {name}",
+      "percentOf": "{name} is a percentage",
+      "showAllN": "Show all {count}",
+      "prefix": "Prefix",
+      "prefixRule": "1 to 8 letters or digits",
+      "format": "Format",
+      "numberFormats": {
+        "prefix_year_number": "Prefix-Year-Number",
+        "year_number": "Year-Number",
+        "prefix_number": "Prefix-Number"
+      },
+      "nextNumber": "Next number",
+      "numberAfter": "A number after {used}, 6 digits at most",
+      "restarts": "Starts again",
+      "restart": {
+        "year": "Each year",
+        "never": "Never"
+      },
+      "offered": "Offer this report",
+      "show": "Show {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "removeRow": "Remove {name}",
+      "setUpSaved": "Reports set up"
     },
     "pipeline": {
       "board": "Board",
@@ -2333,6 +2505,9 @@
     },
     "overview": {
       "team": "See the Overview's Team view"
+    },
+    "reports": {
+      "write": "Write and issue reports"
     }
   },
   "setting": {
@@ -2667,6 +2842,17 @@
       "overview": {
         "arranged": "Overview arranged",
         "reset": "Overview reset"
+      },
+      "report": {
+        "started": "Report started",
+        "added": "Report added",
+        "changed": "Report changed",
+        "removed": "Report removed",
+        "lines_saved": "Report lines saved",
+        "figures_saved": "Report figures saved",
+        "issued": "Report {number} issued",
+        "setup_saved": "Reports set up",
+        "kind_removed": "Kind of report removed"
       },
       "pipeline": {
         "moved": "Moved to another stage",
@@ -3929,6 +4115,22 @@
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
       "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
       "not_corporate": "This item does not take a corporate figure"
+    },
+    "report": {
+      "issued": "An issued report cannot be changed",
+      "period_invalid": "That period cannot be reported",
+      "period_open": "This period is still running",
+      "exists": "This period already has a report",
+      "person_invalid": "Choose someone who writes reports",
+      "kind_invalid": "Choose the kind of report",
+      "kind_used": "This kind already has reports",
+      "section_invalid": "That section cannot be used here",
+      "lines_invalid": "Each line needs its text, 2,000 characters at most",
+      "figures_invalid": "These figures cannot be typed",
+      "setup_invalid": "The set-up could not be read. Check the names and numbers.",
+      "number_used": "That number was already given. Choose a later one.",
+      "no_sections": "This report has no section to issue",
+      "needs_page": "Issuing needs the pages this report reads from"
     },
     "project": {
       "card_of_other_partner": "That card belongs to another partner",

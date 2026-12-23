@@ -1765,7 +1765,8 @@
           "projects": "المشاريع",
           "achievements": "الإنجازات",
           "finance": "المالية",
-          "figures": "أرقام الإدارة"
+          "figures": "أرقام الإدارة",
+          "reports": "التقارير"
         },
         "me": {
           "today": "اليوم",
@@ -1774,7 +1775,8 @@
           "my_pipeline": "فرصي",
           "projects": "مشاريعي",
           "achievements": "إنجازاتي",
-          "kpi_pace": "وتيرة مؤشرات الأداء"
+          "kpi_pace": "وتيرة مؤشرات الأداء",
+          "reports": "التقارير"
         }
       },
       "openTasks": "فتح المهام",
@@ -1812,7 +1814,8 @@
         "appraisal_lock": "تقييم للإقفال",
         "task_raised": "مهمة تحتاج مساعدة",
         "question": "سؤال بانتظار إجابتك",
-        "project_start": "مشروع للبدء"
+        "project_start": "مشروع للبدء",
+        "report_issue": "تقرير للإصدار"
       },
       "year": "السنة",
       "quarter": "الربع",
@@ -1835,7 +1838,176 @@
         "partnerships_signed": "شراكات موقّعة",
         "government_contracts": "عقود حكومية"
       },
-      "lastYear": "العام الماضي {value}"
+      "lastYear": "العام الماضي {value}",
+      "openReports": "فتح التقارير"
+    },
+    "numberedReports": {
+      "views": "التقارير",
+      "title": "التقارير المصدرة",
+      "issuedIn": "{count} مصدرة في {year}",
+      "year": "السنة",
+      "editSections": "تعديل الأقسام",
+      "newReport": "تقرير جديد",
+      "number": "الرقم",
+      "noNumber": "بلا رقم",
+      "draft": "مسودة",
+      "issued": "مصدر",
+      "issuedBy": "أصدره",
+      "due": "يستحق {day}",
+      "dueWord": "الاستحقاق",
+      "sectionsCount": "{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}",
+      "sections": "الأقسام",
+      "showMore": "عرض {count} أخرى",
+      "noneFound": "لا يوجد تقرير مطابق",
+      "noneIn": "لا تقارير في {year} بعد",
+      "noneYet": "لا تقارير بعد",
+      "downloadOf": "تنزيل {number}",
+      "downloaded": "تم تنزيل {number}",
+      "formats": {
+        "pdf": "PDF",
+        "pptx": "PowerPoint",
+        "csv": "CSV"
+      },
+      "kindReport": "تقرير {name}",
+      "period": {
+        "year": "{year}",
+        "quarter": "الربع {nth} من {year}",
+        "half": "النصف {nth} من {year}"
+      },
+      "periodWord": "الفترة",
+      "responsible": "المسؤول",
+      "start": "بدء التقرير",
+      "added": "بدأ التقرير",
+      "allTaken": "لكل فترات هذه السنة تقرير",
+      "yearLine": {
+        "department": "سنة القسم {year}",
+        "appraisal": "سنة التقييم {year}"
+      },
+      "types": {
+        "results": "النتائج",
+        "kpi_pace": "وتيرة المؤشرات",
+        "pipeline": "مسار الفرص",
+        "achievements": "الإنجازات",
+        "challenges": "التحديات",
+        "notes": "ملاحظات",
+        "plan_indicators": "مؤشرات الخطة",
+        "finance_summary": "الملخص المالي",
+        "next_targets": {
+          "m1": "الشهر القادم",
+          "m3": "الربع القادم",
+          "m6": "النصف القادم",
+          "m12": "السنة القادمة"
+        }
+      },
+      "sources": {
+        "revenue": "الإيرادات (ر.س)",
+        "cost": "التكلفة (ر.س)",
+        "profit": "الربح (ر.س)",
+        "bookings": "الحجوزات"
+      },
+      "inSar": "{name} (ر.س)",
+      "status": {
+        "on_track": "على المسار",
+        "at_risk": "معرض للخطر",
+        "behind": "متأخر",
+        "not_started": "لم يبدأ",
+        "not_measured": "غير مقاس"
+      },
+      "cols": {
+        "report": "التقرير",
+        "status": "الحالة",
+        "stage": "المرحلة",
+        "cards": "البطاقات",
+        "value": "القيمة (ر.س)",
+        "toNext": "إلى المرحلة التالية",
+        "figure": "الرقم",
+        "thisPeriod": "هذه الفترة",
+        "yearBefore": "قبل سنة",
+        "kpi": "المؤشر",
+        "target": "المستهدف",
+        "actual": "الفعلي",
+        "pace": "الوتيرة",
+        "indicator": "المؤشر",
+        "achievement": "الإنجاز",
+        "number": "الرقم",
+        "date": "التاريخ",
+        "month": "الشهر"
+      },
+      "tenders": "المنافسات",
+      "partnerships": "الشراكات",
+      "none": "لا شيء في هذه الفترة",
+      "closed": "غير متاح لك",
+      "open": "مفتوح",
+      "solved": "محلول",
+      "provisional": "مبدئي",
+      "ofRevenue": "{pct} من الإيرادات",
+      "onLastYear": "{change} مقارنة بـ {period}",
+      "xOfY": "{x} من {y}",
+      "issuedOnBy": "صدر {day} بواسطة {name}",
+      "editSection": "تعديل {name}",
+      "line": "السطر {n}",
+      "addLine": "إضافة سطر",
+      "solvedLine": "السطر {n} محلول",
+      "upLine": "نقل السطر {n} لأعلى",
+      "downLine": "نقل السطر {n} لأسفل",
+      "removeLine": "إزالة السطر {n}",
+      "linesSaved": "حُفظ {name}",
+      "figuresSaved": "حُفظت الأرقام",
+      "noTyped": "لا أرقام تُكتب هنا",
+      "notNumber": "أدخل رقمًا",
+      "issue": "إصدار التقرير",
+      "issueTitle": "إصدار {name} برقم {number}؟",
+      "issueBody": "لا يمكن تغيير التقرير بعد إصداره.",
+      "issuedDone": "صدر {name}",
+      "removeTitle": "إزالة {name}؟",
+      "removed": "أُزيل {name}",
+      "change": "تغيير التقرير",
+      "changed": "تم تغيير التقرير",
+      "export": "التصدير",
+      "language": "اللغة",
+      "langs": {
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "editReports": "تعديل التقارير",
+      "addKind": "إضافة تقرير",
+      "nameNeeded": "أعطه اسمًا",
+      "covers": "يغطي",
+      "months": "{count, plural, zero {# شهر} one {شهر واحد} two {شهران} few {# أشهر} many {# شهرًا} other {# شهر}}",
+      "follows": "يتبع",
+      "years": {
+        "department": "سنة القسم، يناير – ديسمبر",
+        "appraisal": "سنة التقييم، أبريل – مارس"
+      },
+      "dueDay": "يوم الاستحقاق من الشهر التالي",
+      "range": "رقم صحيح من {min} إلى {max}",
+      "addSection": "إضافة قسم",
+      "addIndicator": "إضافة مؤشر",
+      "typedName": "رقم يُكتب",
+      "nameOf": "اسم {name}",
+      "percentOf": "{name} نسبة مئوية",
+      "showAllN": "عرض الكل {count}",
+      "prefix": "البادئة",
+      "prefixRule": "من 1 إلى 8 أحرف أو أرقام",
+      "format": "الصيغة",
+      "numberFormats": {
+        "prefix_year_number": "البادئة-السنة-الرقم",
+        "year_number": "السنة-الرقم",
+        "prefix_number": "البادئة-الرقم"
+      },
+      "nextNumber": "الرقم التالي",
+      "numberAfter": "رقم بعد {used}، ست خانات على الأكثر",
+      "restarts": "يبدأ من جديد",
+      "restart": {
+        "year": "كل سنة",
+        "never": "أبدًا"
+      },
+      "offered": "عرض هذا التقرير",
+      "show": "إظهار {name}",
+      "up": "نقل {name} لأعلى",
+      "down": "نقل {name} لأسفل",
+      "removeRow": "إزالة {name}",
+      "setUpSaved": "ضُبطت التقارير"
     },
     "pipeline": {
       "board": "اللوحة",
@@ -2333,6 +2505,9 @@
     },
     "overview": {
       "team": "عرض الفريق في النظرة العامة"
+    },
+    "reports": {
+      "write": "كتابة التقارير وإصدارها"
     }
   },
   "setting": {
@@ -2712,6 +2887,17 @@
       "overview": {
         "arranged": "رُتّبت النظرة العامة",
         "reset": "أُعيد ضبط النظرة العامة"
+      },
+      "report": {
+        "started": "بدأ التقرير",
+        "added": "أُضيف تقرير",
+        "changed": "تغير التقرير",
+        "removed": "أُزيل التقرير",
+        "lines_saved": "حُفظت أسطر التقرير",
+        "figures_saved": "حُفظت أرقام التقرير",
+        "issued": "صدر التقرير {number}",
+        "setup_saved": "ضُبطت التقارير",
+        "kind_removed": "أُزيل نوع التقرير"
       },
       "pipeline": {
         "moved": "نُقلت إلى مرحلة أخرى",
@@ -3804,6 +3990,22 @@
       "cycle_started": "بدأ تقييم أشخاص في هذه الدورة، فلم يعد هذا ممكنًا",
       "cycle_has_locked": "أحد تقييمات هذه الدورة مقفل، فلم تعد بنودها تتغير",
       "not_corporate": "هذا البند لا يأخذ رقم الشركة"
+    },
+    "report": {
+      "issued": "لا يمكن تغيير تقرير صدر",
+      "period_invalid": "لا يمكن إعداد تقرير لهذه الفترة",
+      "period_open": "هذه الفترة ما زالت جارية",
+      "exists": "لهذه الفترة تقرير بالفعل",
+      "person_invalid": "اختر شخصًا يكتب التقارير",
+      "kind_invalid": "اختر نوع التقرير",
+      "kind_used": "لهذا النوع تقارير بالفعل",
+      "section_invalid": "لا يمكن استخدام هذا القسم هنا",
+      "lines_invalid": "يحتاج كل سطر إلى نصه، 2,000 حرف على الأكثر",
+      "figures_invalid": "لا يمكن كتابة هذه الأرقام",
+      "setup_invalid": "تعذرت قراءة الإعداد. راجع الأسماء والأرقام.",
+      "number_used": "هذا الرقم مستخدم. اختر رقمًا بعده.",
+      "no_sections": "لا أقسام في هذا التقرير لإصدارها",
+      "needs_page": "يحتاج الإصدار إلى الصفحات التي يقرأ منها التقرير"
     },
     "project": {
       "card_of_other_partner": "هذه البطاقة لشريك آخر",

@@ -561,6 +561,7 @@ export type Database = {
       overview_my_kpis: { Args: { p_year: number }; Returns: Json };
       overview_my_pipeline: { Args: { p_rows?: number }; Returns: Json };
       overview_projects: { Args: { p_rows?: number; p_view: string }; Returns: Json };
+      overview_reports: { Args: { p_rows?: number }; Returns: Json };
       overview_today: { Args: { p_rows?: number; p_view: string }; Returns: Json };
       overview_waits: { Args: { p_rows?: number }; Returns: Json };
       own_password_set: { Args: { p_auth_user: string; p_keep_session: string }; Returns: Json };
@@ -694,6 +695,17 @@ export type Database = {
       reminder_move: { Args: { p_at: string; p_id: string }; Returns: Json };
       reminders_due: { Args: Record<PropertyKey, never>; Returns: Json };
       reminders_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
+      report: { Args: { p_id: string }; Returns: Json };
+      report_add: { Args: { p_kind: string; p_person?: string; p_start: string }; Returns: Json };
+      report_change: { Args: { p_due_on: string; p_id: string; p_person: string; p_version: number }; Returns: Json };
+      report_figures_save: { Args: { p_id: string; p_rows: Json; p_version: number }; Returns: Json };
+      report_issue: { Args: { p_id: string; p_version: number }; Returns: Json };
+      report_kind_remove: { Args: { p_kind: string }; Returns: Json };
+      report_lines_save: { Args: { p_id: string; p_lines: Json; p_section: string; p_version: number }; Returns: Json };
+      report_remove: { Args: { p_id: string; p_version: number }; Returns: Json };
+      report_setup: { Args: Record<PropertyKey, never>; Returns: Json };
+      report_setup_save: { Args: { p_kind: string; p_setup: Json }; Returns: Json };
+      reports: { Args: { p_year?: number }; Returns: Json };
       restore: { Args: { p_entity: string; p_id: string; p_reason?: string }; Returns: Json };
       restore_ticketed: {
         Args: { p_entity: string; p_id: string; p_reason?: string; p_ticket: string };
@@ -832,7 +844,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'api'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends

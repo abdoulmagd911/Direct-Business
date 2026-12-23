@@ -15,6 +15,8 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { formatDate, formatNumber } from '@/core/i18n/format';
+import { useMaybeMe } from '@/core/auth/me-context';
+import { ReportsTabs } from '@/modules/reports/screens/ReportsTabs';
 import { AppraisalBanner } from '@/modules/appraisal/screens/AppraisalBanner';
 import { barFill, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
 import { buttonVariants } from '@/ui/Button';
@@ -64,6 +66,7 @@ export function VisionBoard({ board }: { board: Board }) {
   const t = useTranslations('pages.vision');
   const locale = useLocale() as 'en' | 'ar';
   const [open, setOpen] = useState('0');
+  const seesReports = (useMaybeMe()?.levels.reports ?? 'none') !== 'none';
   const name = (x: { title_en: string; title_ar: string }) => (locale === 'ar' ? x.title_ar : x.title_en);
   return (
     <>
@@ -85,6 +88,12 @@ export function VisionBoard({ board }: { board: Board }) {
           {t('readOnly')}
         </span>
       </AppraisalBanner>
+      {/* the way back to the other views; a phone has one tab row, the board's own columns (V11) */}
+      {seesReports ? (
+        <div className="hidden md:block">
+          <ReportsTabs value="vision" />
+        </div>
+      ) : null}
       {board.columns.length === 0 ? (
         <DataState kind="empty" message={t('nothingShown')} />
       ) : (
