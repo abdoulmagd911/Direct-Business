@@ -215,4 +215,17 @@ export const sabotages = [
       },
     ],
   },
+  {
+    // the caret is set a frame after the words, as it was: letters typed in between end up behind the rest
+    name: 'e2e-l47-the-caret-comes-a-frame-late',
+    breaks: [E2E],
+    expect: 'the words typed at once follow the name',
+    edits: [
+      {
+        file: COMMENTS,
+        find: '    boxRef.current?.setSelectionRange(place, place);',
+        replace: '    requestAnimationFrame(() => boxRef.current?.setSelectionRange(place, place));',
+      },
+    ],
+  },
 ];

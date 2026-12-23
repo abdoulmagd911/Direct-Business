@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
 import { command } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
@@ -140,6 +140,17 @@ export function Comments({
   const words = useCommandWords();
   const suggestId = useId();
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
+  // Where the caret goes once a picked name is in the box. It is set in the same step as the words, before the next key
+  // can arrive: a frame later (as it was) a letter typed at once was in the box first, the caret then went back in front
+  // of it, and the rest was written before it ("lease lookp").
+  const caretTo = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const place = caretTo.current;
+    if (place === null) return;
+    caretTo.current = null;
+    boxRef.current?.focus();
+    boxRef.current?.setSelectionRange(place, place);
+  });
   const [text, setText] = useState('');
   // What the comment being written will carry: the people it mentions and the records it links.
   const [pickedPeople, setPickedPeople] = useState<PickedPerson[]>([]);
@@ -291,14 +302,9 @@ export function Comments({
     } else if (at) {
       const caret = boxRef.current?.selectionStart ?? text.length;
       const next = text.slice(0, at.from) + insert + text.slice(caret);
-      const place = at.from + insert.length;
+      caretTo.current = at.from + insert.length;
       setText(next);
       setAt(null);
-      // the caret lands after what was inserted, once the new words are in the box
-      requestAnimationFrame(() => {
-        boxRef.current?.focus();
-        boxRef.current?.setSelectionRange(place, place);
-      });
     }
     setActive(0);
   };
