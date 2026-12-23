@@ -148,8 +148,8 @@ in `DECISIONS.md`._
 The five builder lanes of October (V519) ended with their work. Since 23 Dec each open piece of work has its own session:
 
 - **Branches** start with `v2/a-` to `v2/e-` for a change, `v2/q-` for testing and `v2/architecture` for decisions.
-- **Decision numbers** are given out in small blocks when the work starts. The check A18 refuses a number above V749 and a
-  number used twice; look in `DECISIONS.md` before using one.
+- **Decision numbers** are given out in small blocks when the work starts. The next free ones are V750 to V999 (V575). The
+  check A18 refuses a number above V999 and a number used twice.
 - **Nobody reviews their own work**, and nobody merges without the owner's yes.
 
 ## How to continue
