@@ -76,6 +76,7 @@ describe('a typed KPI target', () => {
     expect(howWrite(kpi(typed), typed)).toBeNull();
     const form = { ...formOf(null), per: 'quarter' as const };
     form.value.q1 = '90';
+    form.count.q1 = '7'; // left from before: a typed KPI's form shows no count box, so nothing in it may be sent
     expect(formProblems(form, false, true)).toEqual([]);
     expect(writesOf(form, measuredAs(k, typed), false)).toEqual([{ period: 'q1', values: { value: 90 } }]);
   });
