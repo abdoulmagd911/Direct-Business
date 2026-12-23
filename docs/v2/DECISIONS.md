@@ -10,8 +10,8 @@ V200–V269 builder B · **V300–V369 builder C** (Arabic, exports, the Past wo
 decisions relayed by the oversight** (from 29 Sep, once V1–V99 were used up; filled to V493 on 30 Sep) · **V500–V599
 owner decisions and the oversight's rulings from 30 Sep 2026** · **V600–V699 the architect** (V650–V699 from 20 Oct), when a
 rule of its own is needed · **numbers 700–749 builder A** (from 2 Oct, once V100–V199 were used up; moved from 650–699 on 20 Oct, when the architect's range was widened — builder A had used no V65x) · **numbers
-270–299 builder D** and **370–399 builder E** (V519) — the `v2-ids` check widens to V1–V749 in the same step (builder
-A). **The QA session records no decisions**: its findings are QA-nn in its log, and a ruling on one becomes a V-number
+270–299 builder D** and **370–399 builder E** (V519) · **numbers 750–999 handed out in blocks** to whoever builds, from
+24 Dec 2026 (V575) — the `v2-ids` check admits V1–V999. **The QA session records no decisions**: its findings are QA-nn in its log, and a ruling on one becomes a V-number
 here, written by the architect (V410). A ruled open question of the first round keeps its number inside its ID:
 question Qn (Q1–Q31) became **V(20+n)** (Q7 → V27), so an old "Q7" still finds its answer here. Later questions (Q32
 on) take the next free V number when ruled, and the decision names its question (Q32 → V126, Q33 → V73, Q34–Q36 →
@@ -1841,3 +1841,5 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 **V567 — A failed backup, restore or reset names what failed, never a value (Landing 88).** ACTIVE · 2026-12-24. The log is public. Our own words are printed whole; of an error that comes from the database, its tools, the file store or a parser only its kind, its code and the names of the table and rule (`scripts/ops/said.mjs`). To see more, repeat it on a local copy.
 
 **V555 — A removed Pipeline board takes only its own block with it.** ACTIVE · 2026-12-24. Every board is a block of the Overview (V725). When an admin removed a board while someone had the Overview or Arrange blocks open, that person's save was refused as a whole ("The arrangement could not be read"). The removed board's block is now left out and the rest is saved. A block that never was one, a block of the other view and the same block twice are refused as before. The browser test of the arrangement failed at random for this reason: another test removed a board at that moment.
+
+**V575 — Decision numbers run to V999, handed out in blocks.** ACTIVE · 2026-12-24. V749 was used and only gaps were left below it. The next numbers are V750 to V999, given in blocks of ten when a piece of work starts, whoever builds it; a block's unused numbers go back when the work is merged. The lane ranges above stay as the record of who wrote what, and the gaps they left are not filled any more. The `v2-ids` check admits V1 to V999 and still refuses a number used twice; it stops at 999 because the browser sweep looks for leaked numbers of three digits (`18-every-control.spec.ts`), so a fourth digit needs that changed first. Refines V410, V519 and spec A18.
