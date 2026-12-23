@@ -173,5 +173,14 @@ export function settingValueWords(
     const word = vocabulary ? wordAt(t, `${vocabulary}.${value}`) : null;
     if (word) return word;
   }
+  // a setting's own words (Landing 83): its choices, a list of them, and the boxes of the sign-in lock, as its card says
+  const own = (v: unknown) => (typeof v === 'string' ? wordAt(t, `settings.values.${key}.${v}`) : null);
+  if (own(value)) return own(value)!;
+  if (Array.isArray(value) && value.length && value.every(own)) return value.map(own).join(' · ');
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const boxes = Object.entries(value).map(([k, v]) => [wordAt(t, `settings.fields.${k}`), v] as const);
+    if (boxes.every(([word, v]) => word && typeof v === 'number'))
+      return boxes.map(([word, v]) => `${word}: ${v}`).join(' · ');
+  }
   return words('value', value);
 }

@@ -161,4 +161,25 @@ export const sabotages = [
     'RANGED.includes(settingKey)',
     'RANGED.includes(k)',
   ),
+  one(
+    'the-days-off-stand-in-the-order-they-were-clicked',
+    '> the days off are kept in the order of the week, whatever order they are ticked in',
+    EDITOR,
+    'choices.filter((x) => (x === e ? on : list.includes(x)))',
+    '(on ? [...list, e] : list.filter((x) => x !== e))',
+  ),
+  one(
+    'the-log-says-the-review-day-raw',
+    '> the Settings log says the three in words, in both languages',
+    'src/ui/record/diff-words.ts',
+    'if (own(value)) return own(value)!;',
+    '',
+  ),
+  one(
+    'the-log-says-the-lock-raw',
+    '> the Settings log says the three in words, in both languages',
+    'src/ui/record/diff-words.ts',
+    '`settings.fields.${k}`',
+    '`settings.boxes.${k}`',
+  ),
 ];

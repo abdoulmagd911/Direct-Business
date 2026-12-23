@@ -139,6 +139,9 @@ test('on a phone: the lock is changed inside its limits, is in Activity, and the
     );
     await page.goto('/activity?tab=settings');
     await expect(page.getByText('made up: a shorter fuse').first(), 'the change is in Activity').toBeVisible();
+    await expect(page.locator('[data-activity-settings]'), 'in words').toContainText(
+      'Wrong passwords: 3 · Attempts at most: 20 · Minutes locked: 25',
+    );
     await shot(page, 'activity-375');
 
     const door = await (await browser.newContext({ viewport: PHONE })).newPage();

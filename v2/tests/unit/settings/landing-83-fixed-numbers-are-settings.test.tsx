@@ -9,6 +9,7 @@
  *  4. My day marks the workspace's review day, and "Later" names it.
  *  5. The sign-in page, Choose a new password and My profile say the minutes that were set.
  *  6. The three settings have one value for everyone, and the lock's boxes say how low and how high they go.
+ *     The days off are kept in the week's order, and the Settings log says every change in words.
  * The clock is Thursday 5 Nov 2026 in Riyadh. Every value is made up. The database's part: DAYS-01, RVDAY-01, LOCK-04.
  * Sabotages: tests/sabotage/landing-83.mjs.
  */
@@ -458,5 +459,43 @@ describe('Landing 83 · 6. changing them', () => {
     }
     await card(weekend, 'ar');
     expect(text('[data-setting-value]'), 'the days read in Arabic').toBe('الجمعة · السبت');
+  });
+
+  it('the days off are kept in the order of the week, whatever order they are ticked in', async () => {
+    const chosen: unknown[] = [];
+    const { SchemaEditor } = await import('../../../src/modules/settings/screens/SchemaEditor');
+    await draw(
+      <SchemaEditor
+        id="w"
+        settingKey="work.weekend_days"
+        label="Weekend days"
+        schema={{ type: 'array', items: { enum: ['sunday', 'thursday', 'friday', 'saturday'] } } as never}
+        value={['friday', 'saturday']}
+        onChange={(v) => chosen.push(v)}
+      />,
+    );
+    const box = (n: number) => document.querySelectorAll('[role="checkbox"]')[n] as HTMLElement;
+    await act(async () => box(1).click());
+    await act(async () => box(3).click());
+    expect(chosen).toEqual([['thursday', 'friday', 'saturday'], ['friday']]);
+  });
+
+  it('the Settings log says the three in words, in both languages', async () => {
+    const { createTranslator } = await import('next-intl');
+    const { settingValueWords } = await import('../../../src/ui/record/diff-words');
+    const say = (locale: 'en' | 'ar', key: string, value: unknown) =>
+      settingValueWords(
+        createTranslator({ locale, messages: (locale === 'en' ? en : ar) as never }) as never,
+        key,
+        value,
+        (_f, v) => `raw ${JSON.stringify(v)}`,
+      );
+    expect(say('en', 'work.review_day', 'tuesday')).toBe('Tuesday');
+    expect(say('ar', 'work.review_day', 'tuesday')).toBe('الثلاثاء');
+    expect(say('ar', 'work.weekend_days', ['friday', 'saturday'])).toBe('الجمعة · السبت');
+    expect(say('en', 'auth.sign_in_lock', { tries: 3, checks: 20, minutes: 25 })).toBe(
+      'Wrong passwords: 3 · Attempts at most: 20 · Minutes locked: 25',
+    );
+    expect(say('en', 'made.up', 'as_it_is'), 'a value with no words is left to the screen').toBe('raw "as_it_is"');
   });
 });

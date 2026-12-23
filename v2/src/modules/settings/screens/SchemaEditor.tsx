@@ -98,13 +98,16 @@ export function SchemaEditor({
     );
   if (schema.type === 'array' && schema.items?.enum) {
     const list = Array.isArray(value) ? (value as (string | number)[]) : [];
+    // kept in the order the choices are listed, not the order they were clicked in
+    const choices = schema.items.enum;
+    const switched = (e: string | number, on: boolean) => choices.filter((x) => (x === e ? on : list.includes(x)));
     return (
       <ul className="flex flex-col gap-2" role="group" aria-label={label}>
-        {schema.items.enum.map((e) => (
+        {choices.map((e) => (
           <li key={String(e)} className="flex items-center gap-2.5">
             <Checkbox
               checked={list.includes(e)}
-              onCheckedChange={(on) => onChange(on ? [...list, e] : list.filter((x) => x !== e))}
+              onCheckedChange={(on) => onChange(switched(e, on === true))}
               label={word(e)}
             />
             <span className="text-sm">{word(e)}</span>
