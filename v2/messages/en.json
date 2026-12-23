@@ -115,7 +115,8 @@
       "performance": "Targets",
       "finance": "Finance",
       "work": "Work",
-      "app": "App"
+      "app": "App",
+      "look": "Look"
     },
     "settings_home": "Settings",
     "clients": "Partners",
@@ -170,13 +171,13 @@
     "colorful": "Colorful",
     "direct": "Direct",
     "turquoise": "Turquoise",
-    "system": "System"
+    "system": "Device"
   },
   "themePicker": {
     "title": "Theme",
     "optIn": "Opt-in",
     "default": "Default",
-    "hint": "Changes the whole app at once and is saved to your profile. System switches between Light and Dark with your device.",
+    "hint": "Changes the whole app at once and is saved to your profile. Device switches between Light and Dark with your device.",
     "saved": "Saved to your profile, so every device you sign in on looks the same.",
     "line": {
       "light": "White cards, slate frame",
@@ -2551,7 +2552,8 @@
       "default_density": "Default density",
       "default_start_page": "Default start page",
       "export_formats": "Export formats",
-      "go_live_on": "The day the app went live"
+      "go_live_on": "The day the app went live",
+      "look": "Modes and accents"
     },
     "audit": {
       "undo_window_hours": "Hours an action can still be undone",
@@ -3485,6 +3487,13 @@
           "reports": "Reports",
           "appraisal": "Appraisal",
           "activity": "Activity"
+        },
+        "look": {
+          "may_change": {
+            "mode_and_accent": "Mode and accent",
+            "mode": "Mode only",
+            "none": "Nothing"
+          }
         }
       },
       "finance": {
@@ -3657,7 +3666,15 @@
       "at_risk": "At risk from, %",
       "type": "Shows",
       "rows": "Lines at most",
-      "shown": "Visible"
+      "shown": "Visible",
+      "modes": "Modes",
+      "accents": "Accents",
+      "key": "Key",
+      "name_en": "Name in English",
+      "name_ar": "Name in Arabic",
+      "color": "Colour",
+      "default_accent": "Accent for new people",
+      "may_change": "Each person may change"
     },
     "fileTypes": {
       "text": "Text"
@@ -3765,6 +3782,34 @@
         "hidden": "{name} hidden",
         "shown": "{name} shown",
         "removed": "{name} removed from the KPIs"
+      }
+    },
+    "look": {
+      "accents": "Accents",
+      "add": "Add accent",
+      "newAccent": "New accent",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "colour": "Colour: {name}",
+      "pick": "Pick a colour: {name}",
+      "show": "Show: {name}",
+      "up": "Move up: {name}",
+      "down": "Move down: {name}",
+      "remove": "Remove: {name}",
+      "locked": "{name} is what new people start with",
+      "modes": "Modes",
+      "defaultMode": "New people start with",
+      "defaultAccent": "Accent for new people",
+      "mayChange": "Each person may change",
+      "save": "Save",
+      "saved": "Look saved",
+      "reason": "Changed in Settings, Look",
+      "problem": {
+        "no_name": "Give it a name in both languages.",
+        "twice": "Another accent has this name.",
+        "not_a_colour": "Write the colour as # and six characters.",
+        "too_light": "Too light: white words on a button in this colour are hard to read. Pick a darker one.",
+        "too_dark": "Too dark: words in this colour are hard to read in Dark. Pick a lighter one."
       }
     }
   },
@@ -3913,7 +3958,9 @@
       "invalid": "That value is not allowed: {detail}",
       "arabic_not_enabled": "Arabic is not switched on yet",
       "unknown_field": "Unknown field: {detail}",
-      "nothing_to_change": "Nothing to change"
+      "nothing_to_change": "Nothing to change",
+      "look_is_set_for_all": "An admin has set this for everyone",
+      "look_not_offered": "That choice is no longer offered"
     },
     "setting": {
       "invalid": "That value is not allowed: {detail}",
@@ -4145,6 +4192,16 @@
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
       "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
       "not_corporate": "This item does not take a corporate figure"
+    },
+    "look": {
+      "accent_not_a_colour": "{detail}: write the colour as # and six characters",
+      "accent_too_light": "{detail} is too light: white words on a button in it are hard to read. Pick a darker colour",
+      "accent_too_dark": "{detail} is too dark: words in it are hard to read in Dark. Pick a lighter colour",
+      "accent_no_name": "Every accent needs a name in both languages",
+      "accent_twice": "Two accents are the same: {detail}",
+      "no_mode": "Keep at least one mode",
+      "default_accent_not_offered": "The accent for new people must be one that shows",
+      "default_mode_not_offered": "The mode new people start with must be one that shows"
     },
     "report": {
       "issued": "An issued report cannot be changed",
@@ -5377,5 +5434,27 @@
     "deleteTarget": "Delete target",
     "targetDeleted": "Target deleted",
     "deleteConfirm": "Delete the {month} target for {category}? Achievements already logged stay."
+  },
+  "look": {
+    "title": "Look",
+    "onlyMe": "Only me",
+    "mode": "Mode",
+    "accent": "Accent",
+    "inUse": "In use",
+    "apply": "Apply",
+    "saved": "Look saved",
+    "change": "Accent and preview",
+    "setForAll": "An admin has set one look for everyone.",
+    "ownColours": "{mode} keeps its own colours.",
+    "preview": {
+      "title": "Preview",
+      "hello": "Good morning",
+      "one": "Send hotel options",
+      "two": "Confirm the charter dates",
+      "add": "Add task",
+      "open": "Open tasks",
+      "title3": "Today's three",
+      "three": "Update the site visit plan"
+    }
   }
 }

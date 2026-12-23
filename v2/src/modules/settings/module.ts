@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { DEFAULT_THEMES, THEMES } from '../../core/prefs';
+import { ACCENT_COLOR, ACCENT_KEY, MAY_CHANGE, START_LOOK } from '../../core/prefs/look';
 import { defineModule } from '../../core/registry/define-module';
 
 // Every kind of notification (TECH-SPEC §3.3); an admin can switch a kind off for everyone, or a department.
@@ -65,6 +67,15 @@ export default defineModule({
       route: '/settings/app',
       label: 'nav.settings.app',
       nav: { group: 'settings', order: 70 },
+      levels: ['none', 'full'],
+      defaults: { admin: 'full' },
+    },
+    {
+      // Look (Landing 80, V674): the modes and accents offered, what new people start with, what each person may change.
+      key: 'settings.look',
+      route: '/settings/look',
+      label: 'nav.settings.look',
+      nav: { group: 'settings', order: 72 },
       levels: ['none', 'full'],
       defaults: { admin: 'full' },
     },
@@ -160,11 +171,35 @@ export default defineModule({
       default: '',
     },
     {
+      // The mode new people start with. Changed on Settings → Look since Landing 80; Turquoise is never a default.
       key: 'app.default_theme',
-      group: 'settings.app',
+      group: 'settings.look',
       label: 'setting.app.default_theme',
-      schema: z.enum(['light', 'dark', 'direct']),
+      schema: z.enum(DEFAULT_THEMES),
       default: 'light',
+    },
+    {
+      // The look as one value, so one Save and one Undo: core.look_check refuses an accent nobody could read.
+      key: 'app.look',
+      group: 'settings.look',
+      label: 'setting.app.look',
+      schema: z.object({
+        modes: z.array(z.enum(THEMES)),
+        accents: z
+          .array(
+            z.object({
+              key: z.string().regex(ACCENT_KEY),
+              name_en: z.string().min(1).max(30),
+              name_ar: z.string().min(1).max(30),
+              color: z.string().regex(ACCENT_COLOR),
+              shown: z.boolean(),
+            }),
+          )
+          .max(24),
+        default_accent: z.string().regex(ACCENT_KEY),
+        may_change: z.enum(MAY_CHANGE),
+      }),
+      default: START_LOOK,
     },
     {
       key: 'app.default_density',

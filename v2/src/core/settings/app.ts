@@ -4,6 +4,7 @@ import { readTwice } from '@/core/db/retry';
 import { serviceDb } from '@/core/db/service';
 import { readTheme, type Theme } from '@/core/prefs';
 import { DEFAULT_WEEK_START, readWeekStart, type WeekStart } from './week';
+import { START_LOOK, lookOf, type Look } from '@/core/prefs/look';
 
 /**
  * The app-wide settings every page needs before it knows who is asking (ACC-090/091, ACC-129/139): the admin's default
@@ -30,6 +31,8 @@ export type AppSettings = {
    * door then reads as it was drawn.
    */
   sign_in_one_answer: boolean;
+  /** The modes and accents offered, and what each person may change (Settings → Look, Landing 80). */
+  look?: Look;
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -39,6 +42,7 @@ export const APP_DEFAULTS: AppSettings = {
   default_start_page: null,
   week_starts_on: DEFAULT_WEEK_START,
   sign_in_one_answer: false,
+  look: START_LOOK,
 };
 
 const DENSITIES = new Set(['comfortable', 'compact']);
@@ -64,6 +68,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
       default_start_page: typeof start === 'string' && start ? start : null,
       week_starts_on: readWeekStart(v['work.week_starts_on']),
       sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
+      look: lookOf(v['app.look']),
     };
   } catch {
     return APP_DEFAULTS;
