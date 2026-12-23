@@ -270,7 +270,8 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
           ],
           final_pct: 68,
           grade: 'Made-up Low',
-          locked_at: '2027-04-02T10:00:00Z',
+          // half past one at night in Riyadh: the day is Riyadh's, as on the appraisal's own page
+          locked_at: '2027-04-01T22:30:00Z',
           evidence: '2026-05-01 · Made-up win · ACH-2026-0001',
         },
         {
@@ -399,7 +400,7 @@ describe('one appraisal’s page (Landing 62c)', () => {
     expect(html).toContain('Locked on 2 Apr 2027');
     expect(html).toContain('Nothing can be scored after locking.');
     expect(html, 'the grade reached is marked among the bands in force').toMatch(
-      /aria-current="true"[^>]*>\s*<span[^>]*>Made-up Low/,
+      /aria-current="true"[^>]*>\s*<(?:span|bdi)[^>]*>Made-up Low/,
     );
     expect(html).toContain('Acknowledged by Test Person One on 1 Apr 2027');
     expect(html).toContain('Locked by Test Boss Two on 2 Apr 2027');

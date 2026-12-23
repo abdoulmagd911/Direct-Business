@@ -95,12 +95,12 @@ describe('a figure that may still change says so in the file (V362)', () => {
   });
 });
 
-describe('open work (V463, V363)', () => {
+describe('open work (V463, V363, V366)', () => {
   const none = { tasks: 0, projects: 0, action_items: 0, sides: 0, templates: 0, heads: [] };
-  it('counts recurring templates and Pipeline cards with the rest', () => {
-    expect(openWorkCount({ ...none, tasks: 1, projects: 1, action_items: 1, sides: 1, templates: 2, cards: 3 })).toBe(
-      9,
-    );
+  it('counts recurring templates, Pipeline cards and draft reports with the rest', () => {
+    expect(
+      openWorkCount({ ...none, tasks: 1, projects: 1, action_items: 1, sides: 1, templates: 2, cards: 3, reports: 4 }),
+    ).toBe(13);
     expect(openWorkCount({ ...none, templates: 2 })).toBe(2);
     expect(openWorkCount(null)).toBe(0);
   });

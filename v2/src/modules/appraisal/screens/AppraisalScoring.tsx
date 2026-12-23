@@ -268,7 +268,12 @@ export function AppraisalScoring({
                       {t('managerScore')}:{' '}
                       <span className="font-data text-strong">
                         {pct(settled(mine).manager)}
-                        {settled(mine).grade ? ` · ${settled(mine).grade}` : ''}
+                        {settled(mine).grade ? (
+                          <>
+                            {' · '}
+                            <bdi>{settled(mine).grade}</bdi>
+                          </>
+                        ) : null}
                       </span>
                     </span>
                   ) : null}
@@ -339,7 +344,7 @@ export function AppraisalScoring({
                   <span className="text-sm text-muted">{t('grade')}</span>
                   {grades.map((g) => (
                     <StatusChip key={g.grade} tone="neutral">
-                      {g.grade} · {num(g.count)}
+                      <bdi>{g.grade}</bdi> · {num(g.count)}
                     </StatusChip>
                   ))}
                 </div>
@@ -378,7 +383,13 @@ export function AppraisalScoring({
                                 {gapText(gapOf(got))}
                               </td>
                               <td className="p-3" data-grade>
-                                {got.grade ? <StatusChip tone="success">{got.grade}</StatusChip> : '—'}
+                                {got.grade ? (
+                                  <StatusChip tone="success">
+                                    <bdi>{got.grade}</bdi>
+                                  </StatusChip>
+                                ) : (
+                                  '—'
+                                )}
                               </td>
                               <td className="p-3 text-end">{open(r, t('open'))}</td>
                             </tr>

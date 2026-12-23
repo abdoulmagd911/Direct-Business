@@ -47,7 +47,7 @@ export function AppraisalBanner({
           </p>
         ) : null}
       </div>
-      {children ? <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div> : null}
+      {children ? <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{children}</div> : null}
     </header>
   );
 }

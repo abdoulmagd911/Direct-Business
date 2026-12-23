@@ -64,6 +64,7 @@ export function ActivityTimeline({
   const me = useMaybeMe()?.person.id;
   const [busy, setBusy] = useState<string | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [open, setOpen] = useState(false);
   const undoable = (r: HistoryRow) => !r.undone && r.kind !== 'system' && r.kind !== 'job' && r.kind !== 'undo';
   const newestMine = rows.find((r) => r.actor_id === me && undoable(r))?.request_id;
   const offersUndo = (r: HistoryRow) => undoable(r) && (undoEvery || r.request_id === newestMine);
@@ -290,6 +291,8 @@ export function ActivityTimeline({
     setLoadingEarlier(true);
     try {
       await onLoadEarlier();
+      // the older changes are below the ones read before, so the list opens to show them (V588)
+      setOpen(true);
     } finally {
       setLoadingEarlier(false);
     }
@@ -299,10 +302,16 @@ export function ActivityTimeline({
       <ShowAll
         items={items}
         initial={initial}
+        open={open}
+        onOpenChange={setOpen}
         labels={{
           // The count is the whole log's (F-B4-04), not the rows read so far: "Show all (484)" hid the 7 Nov
-          // entries while naming only the grouped rows of one page.
-          showAll: () => t('record.showAll', { count: totalCount ?? items.length }),
+          // entries while naming only the grouped rows of one page. While older pages wait, the button cannot open the
+          // whole log, so it says how many of it are read (V588).
+          showAll: () =>
+            hasEarlier && totalCount !== undefined
+              ? t('activity.showRead', { count: rows.length, total: totalCount })
+              : t('record.showAll', { count: totalCount ?? items.length }),
           showLess: t('record.showLess'),
         }}
         render={(children) => <ol className="divide-y divide-border">{children}</ol>}

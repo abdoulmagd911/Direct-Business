@@ -2945,6 +2945,7 @@
       }
     },
     "loadMore": "Show earlier",
+    "showRead": "Show {count} of {total}",
     "startPage": {
       "my_day": "My day",
       "overview": "Overview",
@@ -4017,6 +4018,7 @@
       "open_work": "This person still holds open work — name who takes it over in the same step",
       "head_needs_successor": "This person heads {detail} — choose a new head first",
       "hand_over_to_self": "Choose someone else to take the work over",
+      "reports_need_a_writer": "Some of this work is draft reports. Choose someone who writes reports, or change who is Responsible for them first",
       "reassign_needs_off": "Work is handed over only when switching someone off",
       "has_left": "This person has left — clear their leaving day first",
       "leave_by_marking_left": "Today or earlier: use Mark as left — it hands their work over and signs them out",
