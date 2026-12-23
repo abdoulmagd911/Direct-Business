@@ -2,6 +2,9 @@
 -- needs; another segment takes Full on the Pipeline and a reason; Own adds one's own and changes only one's own; giving
 -- it to someone else needs pipeline.assign; the whole team sees it, a viewer too. Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-tender-without-a-source.sql, supabase/tests/sabotage/any-segment-takes-a-tender.sql.
+-- The team sees each other's cards here: the setting of V703 is on 'department' (its start, 'own', is PIPE-09's).
+insert into core.setting (key, department_id, value, valid_from, reason)
+values ('pipeline.member_sees', null, '"department"', core.riyadh_today() - 60, 'made up: the whole team sees the cards');
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
 select set_config('t.am1', test.person('Test Bid Owner', 'member')::text, true);
 select set_config('t.am2', test.person('Test Other Member', 'member')::text, true);

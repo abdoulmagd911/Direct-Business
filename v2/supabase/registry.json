@@ -1,10 +1,40 @@
 {
   "roles": [
-    { "key": "admin", "name_en": "Admin", "name_ar": "مسؤول النظام", "sort": 10, "is_admin": true },
-    { "key": "head", "name_en": "Head of department", "name_ar": "رئيس الإدارة", "sort": 20, "is_admin": false },
-    { "key": "manager", "name_en": "Manager", "name_ar": "مدير", "sort": 30, "is_admin": false },
-    { "key": "member", "name_en": "Team member", "name_ar": "عضو الفريق", "sort": 40, "is_admin": false },
-    { "key": "viewer", "name_en": "Viewer", "name_ar": "مشاهد", "sort": 50, "is_admin": false }
+    {
+      "key": "admin",
+      "name_en": "Admin",
+      "name_ar": "مسؤول النظام",
+      "sort": 10,
+      "is_admin": true
+    },
+    {
+      "key": "head",
+      "name_en": "Head of department",
+      "name_ar": "رئيس الإدارة",
+      "sort": 20,
+      "is_admin": false
+    },
+    {
+      "key": "manager",
+      "name_en": "Manager",
+      "name_ar": "مدير",
+      "sort": 30,
+      "is_admin": false
+    },
+    {
+      "key": "member",
+      "name_en": "Team member",
+      "name_ar": "عضو الفريق",
+      "sort": 40,
+      "is_admin": false
+    },
+    {
+      "key": "viewer",
+      "name_en": "Viewer",
+      "name_ar": "مشاهد",
+      "sort": 50,
+      "is_admin": false
+    }
   ],
   "pages": [
     {
@@ -22,6 +52,14 @@
       "nav_group": "main",
       "nav_order": 100,
       "levels": ["none", "view", "own", "full"]
+    },
+    {
+      "key": "career",
+      "module": "career",
+      "route": "/kpis/career",
+      "nav_group": "main",
+      "nav_order": 81,
+      "levels": ["none", "own"]
     },
     {
       "key": "clients",
@@ -76,7 +114,7 @@
       "module": "overview",
       "route": "/overview",
       "nav_group": "main",
-      "nav_order": 50,
+      "nav_order": 15,
       "levels": ["none", "view", "own", "full"]
     },
     {
@@ -193,30 +231,92 @@
     }
   ],
   "capabilities": [
-    { "key": "clients.assign", "page": "clients" },
-    { "key": "clients.assign_own", "page": "clients" },
-    { "key": "clients.identify", "page": "clients" },
-    { "key": "clients.merge", "page": "clients" },
-    { "key": "files.restricted", "page": "settings.app" },
-    { "key": "finance.credit", "page": "finance" },
-    { "key": "finance.credit_control", "page": "clients" },
-    { "key": "finance.import", "page": "finance" },
-    { "key": "org.sign_out", "page": "settings.org" },
-    { "key": "pipeline.assign", "page": "pipeline" },
-    { "key": "records.edit_others", "page": "settings.app" },
-    { "key": "suppliers_partners.assign", "page": "suppliers_partners" },
-    { "key": "suppliers_partners.assign_own", "page": "suppliers_partners" },
-    { "key": "suppliers_partners.identify", "page": "suppliers_partners" },
-    { "key": "suppliers_partners.merge", "page": "suppliers_partners" },
-    { "key": "tasks.assign", "page": "tasks" },
-    { "key": "tasks.assign_own", "page": "tasks" }
+    {
+      "key": "clients.assign",
+      "page": "clients"
+    },
+    {
+      "key": "clients.assign_own",
+      "page": "clients"
+    },
+    {
+      "key": "clients.identify",
+      "page": "clients"
+    },
+    {
+      "key": "clients.merge",
+      "page": "clients"
+    },
+    {
+      "key": "files.restricted",
+      "page": "settings.app"
+    },
+    {
+      "key": "finance.credit",
+      "page": "finance"
+    },
+    {
+      "key": "finance.credit_control",
+      "page": "clients"
+    },
+    {
+      "key": "finance.import",
+      "page": "finance"
+    },
+    {
+      "key": "org.sign_out",
+      "page": "settings.org"
+    },
+    {
+      "key": "overview.team",
+      "page": "overview"
+    },
+    {
+      "key": "pipeline.assign",
+      "page": "pipeline"
+    },
+    {
+      "key": "records.edit_others",
+      "page": "settings.app"
+    },
+    {
+      "key": "reports.write",
+      "page": "reports"
+    },
+    {
+      "key": "suppliers_partners.assign",
+      "page": "suppliers_partners"
+    },
+    {
+      "key": "suppliers_partners.assign_own",
+      "page": "suppliers_partners"
+    },
+    {
+      "key": "suppliers_partners.identify",
+      "page": "suppliers_partners"
+    },
+    {
+      "key": "suppliers_partners.merge",
+      "page": "suppliers_partners"
+    },
+    {
+      "key": "tasks.assign",
+      "page": "tasks"
+    },
+    {
+      "key": "tasks.assign_own",
+      "page": "tasks"
+    }
   ],
   "settings": [
     {
       "key": "app.arabic_enabled",
       "group": "settings.app",
       "label": "setting.app.arabic_enabled",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": false,
       "effective_dated": false
     },
@@ -277,7 +377,10 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "minItems": 1,
         "type": "array",
-        "items": { "type": "string", "enum": ["csv", "xlsx"] }
+        "items": {
+          "type": "string",
+          "enum": ["csv", "xlsx"]
+        }
       },
       "default": ["csv", "xlsx"],
       "effective_dated": false
@@ -306,23 +409,67 @@
         "items": {
           "type": "object",
           "properties": {
-            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
-            "from_pct": { "type": "number", "minimum": 0, "maximum": 1000 },
-            "to_pct": { "type": "number", "minimum": 0, "maximum": 1000 }
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "from_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "to_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
           },
           "required": ["label", "from_pct", "to_pct"],
           "additionalProperties": false
         }
       },
       "default": [
-        { "label": "Fail", "from_pct": 0, "to_pct": 64.99 },
-        { "label": "D", "from_pct": 65, "to_pct": 69.99 },
-        { "label": "C", "from_pct": 70, "to_pct": 74.99 },
-        { "label": "C+", "from_pct": 75, "to_pct": 79.99 },
-        { "label": "B", "from_pct": 80, "to_pct": 84.99 },
-        { "label": "B+", "from_pct": 85, "to_pct": 89.99 },
-        { "label": "A", "from_pct": 90, "to_pct": 94.99 },
-        { "label": "A+", "from_pct": 95, "to_pct": 100 }
+        {
+          "label": "Fail",
+          "from_pct": 0,
+          "to_pct": 64.99
+        },
+        {
+          "label": "D",
+          "from_pct": 65,
+          "to_pct": 69.99
+        },
+        {
+          "label": "C",
+          "from_pct": 70,
+          "to_pct": 74.99
+        },
+        {
+          "label": "C+",
+          "from_pct": 75,
+          "to_pct": 79.99
+        },
+        {
+          "label": "B",
+          "from_pct": 80,
+          "to_pct": 84.99
+        },
+        {
+          "label": "B+",
+          "from_pct": 85,
+          "to_pct": 89.99
+        },
+        {
+          "label": "A",
+          "from_pct": 90,
+          "to_pct": 94.99
+        },
+        {
+          "label": "A+",
+          "from_pct": 95,
+          "to_pct": 100
+        }
       ],
       "effective_dated": false
     },
@@ -363,19 +510,50 @@
         "items": {
           "type": "object",
           "properties": {
-            "code": { "type": "string", "maxLength": 40, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
-            "title_en": { "type": "string", "minLength": 1, "maxLength": 120 },
-            "title_ar": { "type": "string", "minLength": 1, "maxLength": 120 },
-            "weight": { "type": "number", "minimum": 0, "maximum": 100 }
+            "code": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+            },
+            "title_en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "title_ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
           },
           "required": ["code", "title_en", "title_ar", "weight"],
           "additionalProperties": false
         }
       },
       "default": [
-        { "code": "KPI", "title_en": "KPIs", "title_ar": "مؤشرات الأداء", "weight": 70 },
-        { "code": "COMP", "title_en": "Competencies", "title_ar": "الكفاءات", "weight": 25 },
-        { "code": "VAL", "title_en": "Values", "title_ar": "القيم", "weight": 5 }
+        {
+          "code": "KPI",
+          "title_en": "KPIs",
+          "title_ar": "مؤشرات الأداء",
+          "weight": 70
+        },
+        {
+          "code": "COMP",
+          "title_en": "Competencies",
+          "title_ar": "الكفاءات",
+          "weight": 25
+        },
+        {
+          "code": "VAL",
+          "title_en": "Values",
+          "title_ar": "القيم",
+          "weight": 5
+        }
       ],
       "effective_dated": false
     },
@@ -409,7 +587,10 @@
       "key": "auth.code_door_enabled",
       "group": "settings.org",
       "label": "setting.auth.code_door_enabled",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": false,
       "effective_dated": false
     },
@@ -427,10 +608,89 @@
       "effective_dated": false
     },
     {
+      "key": "career.strength_from_pct",
+      "group": "settings.performance",
+      "label": "setting.career.strength_from_pct",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 80,
+      "effective_dated": false
+    },
+    {
+      "key": "career.view",
+      "group": "settings.performance",
+      "label": "setting.career.view",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["cycles", "company_kpis", "strengths"]
+            },
+            "title_en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "title_ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "shown": {
+              "type": "boolean"
+            }
+          },
+          "required": ["type", "title_en", "title_ar", "rows", "shown"],
+          "additionalProperties": false
+        }
+      },
+      "default": [
+        {
+          "type": "cycles",
+          "title_en": "Cycles",
+          "title_ar": "الدورات",
+          "rows": 5,
+          "shown": true
+        },
+        {
+          "type": "company_kpis",
+          "title_en": "Corporate KPIs",
+          "title_ar": "مؤشرات الشركة",
+          "rows": 10,
+          "shown": true
+        },
+        {
+          "type": "strengths",
+          "title_en": "Strength points",
+          "title_ar": "نقاط القوة",
+          "rows": 4,
+          "shown": true
+        }
+      ],
+      "effective_dated": false
+    },
+    {
       "key": "auth.sign_in_one_answer",
       "group": "settings.org",
       "label": "setting.auth.sign_in_one_answer",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": false,
       "effective_dated": false
     },
@@ -438,7 +698,10 @@
       "key": "core.file_download_display_name",
       "group": "settings.app",
       "label": "setting.core.file_download_display_name",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": true,
       "effective_dated": false
     },
@@ -446,7 +709,10 @@
       "key": "core.file_keep_original_name",
       "group": "settings.app",
       "label": "setting.core.file_keep_original_name",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": true,
       "effective_dated": false
     },
@@ -458,7 +724,10 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "minItems": 1,
         "type": "array",
-        "items": { "type": "string", "pattern": "^[a-z0-9.+-]+\\/[a-z0-9.+-]+$" }
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9.+-]+\\/[a-z0-9.+-]+$"
+        }
       },
       "default": [
         "application/pdf",
@@ -506,7 +775,10 @@
       "key": "finance.cost_estimate",
       "group": "settings.finance",
       "label": "setting.finance.cost_estimate",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": true,
       "effective_dated": true
     },
@@ -527,7 +799,10 @@
       "key": "finance.entry_negative_amounts",
       "group": "settings.finance",
       "label": "setting.finance.entry_negative_amounts",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": false,
       "effective_dated": true
     },
@@ -552,23 +827,39 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "basis": { "type": "string", "enum": ["revenue", "margin"] },
+          "basis": {
+            "type": "string",
+            "enum": ["revenue", "margin"]
+          },
           "services": {
             "maxItems": 50,
             "type": "array",
-            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
           },
           "client_types": {
             "maxItems": 50,
             "type": "array",
-            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
           },
-          "commissions": { "type": "boolean" }
+          "commissions": {
+            "type": "boolean"
+          }
         },
         "required": ["basis", "services", "client_types", "commissions"],
         "additionalProperties": false
       },
-      "default": { "basis": "revenue", "services": [], "client_types": [], "commissions": true },
+      "default": {
+        "basis": "revenue",
+        "services": [],
+        "client_types": [],
+        "commissions": true
+      },
       "effective_dated": true
     },
     {
@@ -682,6 +973,19 @@
       "effective_dated": false
     },
     {
+      "key": "overview.first_year",
+      "group": "settings.performance",
+      "label": "setting.overview.first_year",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 2015,
+        "maximum": 2100
+      },
+      "default": 2024,
+      "effective_dated": false
+    },
+    {
       "key": "partner.active_client_days",
       "group": "settings.partners",
       "label": "setting.partner.active_client_days",
@@ -715,14 +1019,24 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "account_manager": { "type": "boolean" },
-          "followers": { "type": "boolean" },
-          "commercial_manager": { "type": "boolean" }
+          "account_manager": {
+            "type": "boolean"
+          },
+          "followers": {
+            "type": "boolean"
+          },
+          "commercial_manager": {
+            "type": "boolean"
+          }
         },
         "required": ["account_manager", "followers", "commercial_manager"],
         "additionalProperties": false
       },
-      "default": { "account_manager": true, "followers": true, "commercial_manager": false },
+      "default": {
+        "account_manager": true,
+        "followers": true,
+        "commercial_manager": false
+      },
       "effective_dated": false
     },
     {
@@ -734,7 +1048,11 @@
         "minItems": 1,
         "maxItems": 6,
         "type": "array",
-        "items": { "type": "integer", "minimum": 1, "maximum": 365 }
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
       },
       "default": [60, 30, 7],
       "effective_dated": false
@@ -743,7 +1061,10 @@
       "key": "partner.contract_renewal_task",
       "group": "settings.partners",
       "label": "setting.partner.contract_renewal_task",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": true,
       "effective_dated": false
     },
@@ -755,13 +1076,23 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "prefix": { "type": "string", "pattern": "^[A-Z][A-Z0-9-]*$" },
-          "width": { "type": "integer", "minimum": 3, "maximum": 8 }
+          "prefix": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]*$"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 8
+          }
         },
         "required": ["prefix", "width"],
         "additionalProperties": false
       },
-      "default": { "prefix": "DK-P", "width": 4 },
+      "default": {
+        "prefix": "DK-P",
+        "width": 4
+      },
       "effective_dated": false
     },
     {
@@ -783,7 +1114,10 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "array",
-        "items": { "type": "string", "minLength": 1 }
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "default": ["شركة", "مؤسسة", "company", "co", "corp", "corporation", "ltd", "limited", "llc", "inc", "est"],
       "effective_dated": false
@@ -792,7 +1126,10 @@
       "key": "partner.one_code_per_partner",
       "group": "settings.partners",
       "label": "setting.partner.one_code_per_partner",
-      "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "boolean"
+      },
       "default": true,
       "effective_dated": false
     },
@@ -804,13 +1141,28 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "prepaid": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
-          "postpaid": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
-          "tender": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          "prepaid": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "postpaid": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "tender": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
         },
         "additionalProperties": false
       },
-      "default": { "prepaid": 1, "postpaid": 1 },
+      "default": {
+        "prepaid": 1,
+        "postpaid": 1
+      },
       "effective_dated": false
     },
     {
@@ -847,13 +1199,61 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "on_track": { "type": "integer", "minimum": 1, "maximum": 200 },
-          "at_risk": { "type": "integer", "minimum": 0, "maximum": 200 }
+          "on_track": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "at_risk": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          }
         },
         "required": ["on_track", "at_risk"],
         "additionalProperties": false
       },
-      "default": { "on_track": 90, "at_risk": 70 },
+      "default": {
+        "on_track": 90,
+        "at_risk": 70
+      },
+      "effective_dated": false
+    },
+    {
+      "key": "pipeline.large_deal_sar",
+      "group": "settings.work",
+      "label": "setting.pipeline.large_deal_sar",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "default": 400000,
+      "effective_dated": false
+    },
+    {
+      "key": "pipeline.member_sees",
+      "group": "settings.work",
+      "label": "setting.pipeline.member_sees",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["own", "department"]
+      },
+      "default": "own",
+      "effective_dated": false
+    },
+    {
+      "key": "projects.member_sees",
+      "group": "settings.work",
+      "label": "setting.projects.member_sees",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["own", "department"]
+      },
+      "default": "own",
       "effective_dated": false
     },
     {
@@ -898,17 +1298,37 @@
                 "department_year"
               ]
             },
-            "title_en": { "type": "string", "minLength": 1, "maxLength": 60 },
-            "title_ar": { "type": "string", "minLength": 1, "maxLength": 60 },
-            "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
-            "shown": { "type": "boolean" }
+            "title_en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "title_ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "shown": {
+              "type": "boolean"
+            }
           },
           "required": ["type", "title_en", "title_ar", "rows", "shown"],
           "additionalProperties": false
         }
       },
       "default": [
-        { "type": "column_appraisal", "title_en": "Personal", "title_ar": "شخصي", "rows": 5, "shown": true },
+        {
+          "type": "column_appraisal",
+          "title_en": "Personal",
+          "title_ar": "شخصي",
+          "rows": 5,
+          "shown": true
+        },
         {
           "type": "personal_kpis",
           "title_en": "Personal KPIs",
@@ -916,9 +1336,27 @@
           "rows": 5,
           "shown": true
         },
-        { "type": "evidence", "title_en": "Evidence", "title_ar": "الأدلة", "rows": 5, "shown": true },
-        { "type": "column_work", "title_en": "My work", "title_ar": "عملي", "rows": 5, "shown": true },
-        { "type": "my_tasks", "title_en": "Tasks", "title_ar": "المهام", "rows": 5, "shown": true },
+        {
+          "type": "evidence",
+          "title_en": "Evidence",
+          "title_ar": "الأدلة",
+          "rows": 5,
+          "shown": true
+        },
+        {
+          "type": "column_work",
+          "title_en": "My work",
+          "title_ar": "عملي",
+          "rows": 5,
+          "shown": true
+        },
+        {
+          "type": "my_tasks",
+          "title_en": "Tasks",
+          "title_ar": "المهام",
+          "rows": 5,
+          "shown": true
+        },
         {
           "type": "latest_achievements",
           "title_en": "Latest achievements",
@@ -926,9 +1364,27 @@
           "rows": 3,
           "shown": true
         },
-        { "type": "column_department", "title_en": "Department", "title_ar": "الإدارة", "rows": 5, "shown": true },
-        { "type": "kpi_pace", "title_en": "KPI pace", "title_ar": "وتيرة مؤشرات الأداء", "rows": 5, "shown": true },
-        { "type": "department_year", "title_en": "This year", "title_ar": "هذا العام", "rows": 5, "shown": true }
+        {
+          "type": "column_department",
+          "title_en": "Department",
+          "title_ar": "الإدارة",
+          "rows": 5,
+          "shown": true
+        },
+        {
+          "type": "kpi_pace",
+          "title_en": "KPI pace",
+          "title_ar": "وتيرة مؤشرات الأداء",
+          "rows": 5,
+          "shown": true
+        },
+        {
+          "type": "department_year",
+          "title_en": "This year",
+          "title_ar": "هذا العام",
+          "rows": 5,
+          "shown": true
+        }
       ],
       "effective_dated": false
     },
@@ -1470,6 +1926,18 @@
       "rule_only": false
     },
     {
+      "key": "deal",
+      "table": "pipeline.deal",
+      "page": "pipeline",
+      "owners": "pipeline.deal_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "pipeline.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "department",
       "table": "core.department",
       "page": "settings.org",
@@ -1842,6 +2310,18 @@
       "rule_only": false
     },
     {
+      "key": "overview_block",
+      "table": "overview.block",
+      "page": null,
+      "owners": "person_id",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "page",
       "table": "core.page",
       "page": "settings.org",
@@ -1974,6 +2454,42 @@
       "rule_only": false
     },
     {
+      "key": "pipeline_board",
+      "table": "pipeline.board",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "pipeline_card_task",
+      "table": "pipeline.card_task",
+      "page": "pipeline",
+      "owners": "pipeline.card_task_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "pipeline.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "pipeline_field",
+      "table": "pipeline.field",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "pipeline_lost_reason",
       "table": "pipeline.lost_reason",
       "page": "settings.work",
@@ -2082,6 +2598,18 @@
       "rule_only": false
     },
     {
+      "key": "project_column",
+      "table": "work.project_column",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "project_health",
       "table": "work.project_health",
       "page": "projects",
@@ -2091,6 +2619,30 @@
       "visible": null,
       "level": "work.row_level",
       "history": true,
+      "rule_only": false
+    },
+    {
+      "key": "project_member",
+      "table": "work.project_member",
+      "page": "projects",
+      "owners": "work.project_member_owners",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "work.row_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "project_section",
+      "table": "work.project_section",
+      "page": "settings.work",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
       "rule_only": false
     },
     {
@@ -2152,6 +2704,90 @@
       "level": null,
       "history": false,
       "rule_only": true
+    },
+    {
+      "key": "report",
+      "table": "report.report",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": "report.sees",
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_figure",
+      "table": "report.figure",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": "report.sees_figure",
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_indicator",
+      "table": "report.indicator",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_kind",
+      "table": "report.kind",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_line",
+      "table": "report.line",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": "report.sees_line",
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_numbering",
+      "table": "report.numbering",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "report_section",
+      "table": "report.section",
+      "page": null,
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
     },
     {
       "key": "role",
@@ -2527,207 +3163,1082 @@
     }
   ],
   "role_levels": [
-    { "role": "admin", "page": "activity", "level": "full" },
-    { "role": "admin", "page": "appraisal", "level": "full" },
-    { "role": "admin", "page": "clients", "level": "full" },
-    { "role": "admin", "page": "codes", "level": "full" },
-    { "role": "admin", "page": "files", "level": "full" },
-    { "role": "admin", "page": "finance", "level": "full" },
-    { "role": "admin", "page": "kpis", "level": "full" },
-    { "role": "admin", "page": "my_day", "level": "full" },
-    { "role": "admin", "page": "overview", "level": "full" },
-    { "role": "admin", "page": "partner_finance", "level": "full" },
-    { "role": "admin", "page": "pipeline", "level": "full" },
-    { "role": "admin", "page": "projects", "level": "full" },
-    { "role": "admin", "page": "reports", "level": "full" },
-    { "role": "admin", "page": "settings.app", "level": "full" },
-    { "role": "admin", "page": "settings.finance", "level": "full" },
-    { "role": "admin", "page": "settings.org", "level": "full" },
-    { "role": "admin", "page": "settings.partners", "level": "full" },
-    { "role": "admin", "page": "settings.performance", "level": "full" },
-    { "role": "admin", "page": "settings.profile", "level": "own" },
-    { "role": "admin", "page": "settings.work", "level": "full" },
-    { "role": "admin", "page": "suppliers_partners", "level": "full" },
-    { "role": "admin", "page": "tasks", "level": "full" },
-    { "role": "admin", "page": "vision", "level": "view" },
-    { "role": "head", "page": "activity", "level": "view" },
-    { "role": "head", "page": "appraisal", "level": "own" },
-    { "role": "head", "page": "clients", "level": "full" },
-    { "role": "head", "page": "codes", "level": "full" },
-    { "role": "head", "page": "files", "level": "full" },
-    { "role": "head", "page": "finance", "level": "full" },
-    { "role": "head", "page": "kpis", "level": "full" },
-    { "role": "head", "page": "my_day", "level": "full" },
-    { "role": "head", "page": "overview", "level": "full" },
-    { "role": "head", "page": "partner_finance", "level": "full" },
-    { "role": "head", "page": "pipeline", "level": "full" },
-    { "role": "head", "page": "projects", "level": "full" },
-    { "role": "head", "page": "reports", "level": "full" },
-    { "role": "head", "page": "settings.app", "level": "none" },
-    { "role": "head", "page": "settings.finance", "level": "none" },
-    { "role": "head", "page": "settings.org", "level": "none" },
-    { "role": "head", "page": "settings.partners", "level": "none" },
-    { "role": "head", "page": "settings.performance", "level": "none" },
-    { "role": "head", "page": "settings.profile", "level": "own" },
-    { "role": "head", "page": "settings.work", "level": "none" },
-    { "role": "head", "page": "suppliers_partners", "level": "full" },
-    { "role": "head", "page": "tasks", "level": "full" },
-    { "role": "head", "page": "vision", "level": "view" },
-    { "role": "manager", "page": "activity", "level": "view" },
-    { "role": "manager", "page": "appraisal", "level": "own" },
-    { "role": "manager", "page": "clients", "level": "full" },
-    { "role": "manager", "page": "codes", "level": "view" },
-    { "role": "manager", "page": "files", "level": "full" },
-    { "role": "manager", "page": "finance", "level": "full" },
-    { "role": "manager", "page": "kpis", "level": "full" },
-    { "role": "manager", "page": "my_day", "level": "full" },
-    { "role": "manager", "page": "overview", "level": "view" },
-    { "role": "manager", "page": "partner_finance", "level": "full" },
-    { "role": "manager", "page": "pipeline", "level": "full" },
-    { "role": "manager", "page": "projects", "level": "full" },
-    { "role": "manager", "page": "reports", "level": "view" },
-    { "role": "manager", "page": "settings.app", "level": "none" },
-    { "role": "manager", "page": "settings.finance", "level": "none" },
-    { "role": "manager", "page": "settings.org", "level": "none" },
-    { "role": "manager", "page": "settings.partners", "level": "none" },
-    { "role": "manager", "page": "settings.performance", "level": "none" },
-    { "role": "manager", "page": "settings.profile", "level": "own" },
-    { "role": "manager", "page": "settings.work", "level": "none" },
-    { "role": "manager", "page": "suppliers_partners", "level": "full" },
-    { "role": "manager", "page": "tasks", "level": "full" },
-    { "role": "manager", "page": "vision", "level": "view" },
-    { "role": "member", "page": "activity", "level": "none" },
-    { "role": "member", "page": "appraisal", "level": "own" },
-    { "role": "member", "page": "clients", "level": "own" },
-    { "role": "member", "page": "codes", "level": "view" },
-    { "role": "member", "page": "files", "level": "own" },
-    { "role": "member", "page": "finance", "level": "own" },
-    { "role": "member", "page": "kpis", "level": "own" },
-    { "role": "member", "page": "my_day", "level": "own" },
-    { "role": "member", "page": "overview", "level": "none" },
-    { "role": "member", "page": "partner_finance", "level": "own" },
-    { "role": "member", "page": "pipeline", "level": "own" },
-    { "role": "member", "page": "projects", "level": "own" },
-    { "role": "member", "page": "reports", "level": "view" },
-    { "role": "member", "page": "settings.app", "level": "none" },
-    { "role": "member", "page": "settings.finance", "level": "none" },
-    { "role": "member", "page": "settings.org", "level": "none" },
-    { "role": "member", "page": "settings.partners", "level": "none" },
-    { "role": "member", "page": "settings.performance", "level": "none" },
-    { "role": "member", "page": "settings.profile", "level": "own" },
-    { "role": "member", "page": "settings.work", "level": "none" },
-    { "role": "member", "page": "suppliers_partners", "level": "own" },
-    { "role": "member", "page": "tasks", "level": "own" },
-    { "role": "member", "page": "vision", "level": "view" },
-    { "role": "viewer", "page": "activity", "level": "none" },
-    { "role": "viewer", "page": "appraisal", "level": "none" },
-    { "role": "viewer", "page": "clients", "level": "view" },
-    { "role": "viewer", "page": "codes", "level": "view" },
-    { "role": "viewer", "page": "files", "level": "view" },
-    { "role": "viewer", "page": "finance", "level": "view" },
-    { "role": "viewer", "page": "kpis", "level": "view" },
-    { "role": "viewer", "page": "my_day", "level": "view" },
-    { "role": "viewer", "page": "overview", "level": "view" },
-    { "role": "viewer", "page": "partner_finance", "level": "view" },
-    { "role": "viewer", "page": "pipeline", "level": "view" },
-    { "role": "viewer", "page": "projects", "level": "view" },
-    { "role": "viewer", "page": "reports", "level": "view" },
-    { "role": "viewer", "page": "settings.app", "level": "none" },
-    { "role": "viewer", "page": "settings.finance", "level": "none" },
-    { "role": "viewer", "page": "settings.org", "level": "none" },
-    { "role": "viewer", "page": "settings.partners", "level": "none" },
-    { "role": "viewer", "page": "settings.performance", "level": "none" },
-    { "role": "viewer", "page": "settings.profile", "level": "own" },
-    { "role": "viewer", "page": "settings.work", "level": "none" },
-    { "role": "viewer", "page": "suppliers_partners", "level": "view" },
-    { "role": "viewer", "page": "tasks", "level": "view" },
-    { "role": "viewer", "page": "vision", "level": "view" }
+    {
+      "role": "admin",
+      "page": "activity",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "appraisal",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "career",
+      "level": "own"
+    },
+    {
+      "role": "admin",
+      "page": "clients",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "codes",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "files",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "finance",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "kpis",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "my_day",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "overview",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "partner_finance",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "pipeline",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "projects",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "reports",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.app",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.finance",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.org",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.partners",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.performance",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "settings.profile",
+      "level": "own"
+    },
+    {
+      "role": "admin",
+      "page": "settings.work",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "suppliers_partners",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "tasks",
+      "level": "full"
+    },
+    {
+      "role": "admin",
+      "page": "vision",
+      "level": "view"
+    },
+    {
+      "role": "head",
+      "page": "activity",
+      "level": "view"
+    },
+    {
+      "role": "head",
+      "page": "appraisal",
+      "level": "own"
+    },
+    {
+      "role": "head",
+      "page": "career",
+      "level": "own"
+    },
+    {
+      "role": "head",
+      "page": "clients",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "codes",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "files",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "finance",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "kpis",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "my_day",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "overview",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "partner_finance",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "pipeline",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "projects",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "reports",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "settings.app",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "settings.finance",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "settings.org",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "settings.partners",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "settings.performance",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "settings.profile",
+      "level": "own"
+    },
+    {
+      "role": "head",
+      "page": "settings.work",
+      "level": "none"
+    },
+    {
+      "role": "head",
+      "page": "suppliers_partners",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "tasks",
+      "level": "full"
+    },
+    {
+      "role": "head",
+      "page": "vision",
+      "level": "view"
+    },
+    {
+      "role": "manager",
+      "page": "activity",
+      "level": "view"
+    },
+    {
+      "role": "manager",
+      "page": "appraisal",
+      "level": "own"
+    },
+    {
+      "role": "manager",
+      "page": "career",
+      "level": "own"
+    },
+    {
+      "role": "manager",
+      "page": "clients",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "codes",
+      "level": "view"
+    },
+    {
+      "role": "manager",
+      "page": "files",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "finance",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "kpis",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "my_day",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "overview",
+      "level": "view"
+    },
+    {
+      "role": "manager",
+      "page": "partner_finance",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "pipeline",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "projects",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "reports",
+      "level": "view"
+    },
+    {
+      "role": "manager",
+      "page": "settings.app",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "settings.finance",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "settings.org",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "settings.partners",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "settings.performance",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "settings.profile",
+      "level": "own"
+    },
+    {
+      "role": "manager",
+      "page": "settings.work",
+      "level": "none"
+    },
+    {
+      "role": "manager",
+      "page": "suppliers_partners",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "tasks",
+      "level": "full"
+    },
+    {
+      "role": "manager",
+      "page": "vision",
+      "level": "view"
+    },
+    {
+      "role": "member",
+      "page": "activity",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "appraisal",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "career",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "clients",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "codes",
+      "level": "view"
+    },
+    {
+      "role": "member",
+      "page": "files",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "finance",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "kpis",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "my_day",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "overview",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "partner_finance",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "pipeline",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "projects",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "reports",
+      "level": "view"
+    },
+    {
+      "role": "member",
+      "page": "settings.app",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "settings.finance",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "settings.org",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "settings.partners",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "settings.performance",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "settings.profile",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "settings.work",
+      "level": "none"
+    },
+    {
+      "role": "member",
+      "page": "suppliers_partners",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "tasks",
+      "level": "own"
+    },
+    {
+      "role": "member",
+      "page": "vision",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "activity",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "appraisal",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "career",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "clients",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "codes",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "files",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "finance",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "kpis",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "my_day",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "overview",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "partner_finance",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "pipeline",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "projects",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "reports",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.app",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.finance",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.org",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.partners",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.performance",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.profile",
+      "level": "own"
+    },
+    {
+      "role": "viewer",
+      "page": "settings.work",
+      "level": "none"
+    },
+    {
+      "role": "viewer",
+      "page": "suppliers_partners",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "tasks",
+      "level": "view"
+    },
+    {
+      "role": "viewer",
+      "page": "vision",
+      "level": "view"
+    }
   ],
   "role_capabilities": [
-    { "role": "admin", "capability": "clients.assign", "granted": true },
-    { "role": "admin", "capability": "clients.assign_own", "granted": true },
-    { "role": "admin", "capability": "clients.identify", "granted": true },
-    { "role": "admin", "capability": "clients.merge", "granted": true },
-    { "role": "admin", "capability": "files.restricted", "granted": true },
-    { "role": "admin", "capability": "finance.credit", "granted": true },
-    { "role": "admin", "capability": "finance.credit_control", "granted": true },
-    { "role": "admin", "capability": "finance.import", "granted": true },
-    { "role": "admin", "capability": "org.sign_out", "granted": true },
-    { "role": "admin", "capability": "pipeline.assign", "granted": true },
-    { "role": "admin", "capability": "records.edit_others", "granted": true },
-    { "role": "admin", "capability": "suppliers_partners.assign", "granted": true },
-    { "role": "admin", "capability": "suppliers_partners.assign_own", "granted": true },
-    { "role": "admin", "capability": "suppliers_partners.identify", "granted": true },
-    { "role": "admin", "capability": "suppliers_partners.merge", "granted": true },
-    { "role": "admin", "capability": "tasks.assign", "granted": true },
-    { "role": "admin", "capability": "tasks.assign_own", "granted": true },
-    { "role": "head", "capability": "clients.assign", "granted": true },
-    { "role": "head", "capability": "clients.assign_own", "granted": true },
-    { "role": "head", "capability": "clients.identify", "granted": true },
-    { "role": "head", "capability": "clients.merge", "granted": true },
-    { "role": "head", "capability": "files.restricted", "granted": true },
-    { "role": "head", "capability": "finance.credit", "granted": true },
-    { "role": "head", "capability": "finance.credit_control", "granted": true },
-    { "role": "head", "capability": "finance.import", "granted": true },
-    { "role": "head", "capability": "org.sign_out", "granted": false },
-    { "role": "head", "capability": "pipeline.assign", "granted": true },
-    { "role": "head", "capability": "records.edit_others", "granted": false },
-    { "role": "head", "capability": "suppliers_partners.assign", "granted": true },
-    { "role": "head", "capability": "suppliers_partners.assign_own", "granted": true },
-    { "role": "head", "capability": "suppliers_partners.identify", "granted": true },
-    { "role": "head", "capability": "suppliers_partners.merge", "granted": true },
-    { "role": "head", "capability": "tasks.assign", "granted": true },
-    { "role": "head", "capability": "tasks.assign_own", "granted": true },
-    { "role": "manager", "capability": "clients.assign", "granted": true },
-    { "role": "manager", "capability": "clients.assign_own", "granted": true },
-    { "role": "manager", "capability": "clients.identify", "granted": true },
-    { "role": "manager", "capability": "clients.merge", "granted": false },
-    { "role": "manager", "capability": "files.restricted", "granted": true },
-    { "role": "manager", "capability": "finance.credit", "granted": true },
-    { "role": "manager", "capability": "finance.credit_control", "granted": false },
-    { "role": "manager", "capability": "finance.import", "granted": false },
-    { "role": "manager", "capability": "org.sign_out", "granted": false },
-    { "role": "manager", "capability": "pipeline.assign", "granted": true },
-    { "role": "manager", "capability": "records.edit_others", "granted": false },
-    { "role": "manager", "capability": "suppliers_partners.assign", "granted": true },
-    { "role": "manager", "capability": "suppliers_partners.assign_own", "granted": true },
-    { "role": "manager", "capability": "suppliers_partners.identify", "granted": true },
-    { "role": "manager", "capability": "suppliers_partners.merge", "granted": false },
-    { "role": "manager", "capability": "tasks.assign", "granted": true },
-    { "role": "manager", "capability": "tasks.assign_own", "granted": true },
-    { "role": "member", "capability": "clients.assign", "granted": false },
-    { "role": "member", "capability": "clients.assign_own", "granted": true },
-    { "role": "member", "capability": "clients.identify", "granted": false },
-    { "role": "member", "capability": "clients.merge", "granted": false },
-    { "role": "member", "capability": "files.restricted", "granted": false },
-    { "role": "member", "capability": "finance.credit", "granted": false },
-    { "role": "member", "capability": "finance.credit_control", "granted": false },
-    { "role": "member", "capability": "finance.import", "granted": false },
-    { "role": "member", "capability": "org.sign_out", "granted": false },
-    { "role": "member", "capability": "pipeline.assign", "granted": false },
-    { "role": "member", "capability": "records.edit_others", "granted": false },
-    { "role": "member", "capability": "suppliers_partners.assign", "granted": false },
-    { "role": "member", "capability": "suppliers_partners.assign_own", "granted": true },
-    { "role": "member", "capability": "suppliers_partners.identify", "granted": false },
-    { "role": "member", "capability": "suppliers_partners.merge", "granted": false },
-    { "role": "member", "capability": "tasks.assign", "granted": false },
-    { "role": "member", "capability": "tasks.assign_own", "granted": true },
-    { "role": "viewer", "capability": "clients.assign", "granted": false },
-    { "role": "viewer", "capability": "clients.assign_own", "granted": false },
-    { "role": "viewer", "capability": "clients.identify", "granted": false },
-    { "role": "viewer", "capability": "clients.merge", "granted": false },
-    { "role": "viewer", "capability": "files.restricted", "granted": false },
-    { "role": "viewer", "capability": "finance.credit", "granted": false },
-    { "role": "viewer", "capability": "finance.credit_control", "granted": false },
-    { "role": "viewer", "capability": "finance.import", "granted": false },
-    { "role": "viewer", "capability": "org.sign_out", "granted": false },
-    { "role": "viewer", "capability": "pipeline.assign", "granted": false },
-    { "role": "viewer", "capability": "records.edit_others", "granted": false },
-    { "role": "viewer", "capability": "suppliers_partners.assign", "granted": false },
-    { "role": "viewer", "capability": "suppliers_partners.assign_own", "granted": false },
-    { "role": "viewer", "capability": "suppliers_partners.identify", "granted": false },
-    { "role": "viewer", "capability": "suppliers_partners.merge", "granted": false },
-    { "role": "viewer", "capability": "tasks.assign", "granted": false },
-    { "role": "viewer", "capability": "tasks.assign_own", "granted": false }
+    {
+      "role": "admin",
+      "capability": "clients.assign",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "clients.assign_own",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "clients.identify",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "clients.merge",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "files.restricted",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "finance.credit",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "finance.credit_control",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "finance.import",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "org.sign_out",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "overview.team",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "pipeline.assign",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "records.edit_others",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "reports.write",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "suppliers_partners.assign",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "suppliers_partners.assign_own",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "suppliers_partners.identify",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "suppliers_partners.merge",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "tasks.assign",
+      "granted": true
+    },
+    {
+      "role": "admin",
+      "capability": "tasks.assign_own",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "clients.assign",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "clients.assign_own",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "clients.identify",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "clients.merge",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "files.restricted",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "finance.credit",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "finance.credit_control",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "finance.import",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "org.sign_out",
+      "granted": false
+    },
+    {
+      "role": "head",
+      "capability": "overview.team",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "pipeline.assign",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "records.edit_others",
+      "granted": false
+    },
+    {
+      "role": "head",
+      "capability": "reports.write",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "suppliers_partners.assign",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "suppliers_partners.assign_own",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "suppliers_partners.identify",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "suppliers_partners.merge",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "tasks.assign",
+      "granted": true
+    },
+    {
+      "role": "head",
+      "capability": "tasks.assign_own",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "clients.assign",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "clients.assign_own",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "clients.identify",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "clients.merge",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "files.restricted",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "finance.credit",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "finance.credit_control",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "finance.import",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "org.sign_out",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "overview.team",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "pipeline.assign",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "records.edit_others",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "reports.write",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "suppliers_partners.assign",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "suppliers_partners.assign_own",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "suppliers_partners.identify",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "suppliers_partners.merge",
+      "granted": false
+    },
+    {
+      "role": "manager",
+      "capability": "tasks.assign",
+      "granted": true
+    },
+    {
+      "role": "manager",
+      "capability": "tasks.assign_own",
+      "granted": true
+    },
+    {
+      "role": "member",
+      "capability": "clients.assign",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "clients.assign_own",
+      "granted": true
+    },
+    {
+      "role": "member",
+      "capability": "clients.identify",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "clients.merge",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "files.restricted",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "finance.credit",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "finance.credit_control",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "finance.import",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "org.sign_out",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "overview.team",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "pipeline.assign",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "records.edit_others",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "reports.write",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "suppliers_partners.assign",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "suppliers_partners.assign_own",
+      "granted": true
+    },
+    {
+      "role": "member",
+      "capability": "suppliers_partners.identify",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "suppliers_partners.merge",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "tasks.assign",
+      "granted": false
+    },
+    {
+      "role": "member",
+      "capability": "tasks.assign_own",
+      "granted": true
+    },
+    {
+      "role": "viewer",
+      "capability": "clients.assign",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "clients.assign_own",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "clients.identify",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "clients.merge",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "files.restricted",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "finance.credit",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "finance.credit_control",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "finance.import",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "org.sign_out",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "overview.team",
+      "granted": true
+    },
+    {
+      "role": "viewer",
+      "capability": "pipeline.assign",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "records.edit_others",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "reports.write",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "suppliers_partners.assign",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "suppliers_partners.assign_own",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "suppliers_partners.identify",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "suppliers_partners.merge",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "tasks.assign",
+      "granted": false
+    },
+    {
+      "role": "viewer",
+      "capability": "tasks.assign_own",
+      "granted": false
+    }
   ]
 }

@@ -1,7 +1,7 @@
 // Landing 54 (25 Nov) — Reports → KPI pace in the browser (tests/e2e/landing-54-kpi-pace.spec.ts and its Arabic
 // twin). Each sabotage takes one promise back on the real page, and the spec must go red for it with the words named.
 const SCREEN = 'src/modules/perf/screens/KpiPace.tsx';
-const REPORTS = 'src/modules/perf/screens/ReportSummary.tsx';
+const REPORTS = 'src/modules/reports/screens/ReportsTabs.tsx';
 const E2E = 'e2e:tests/e2e/landing-54-kpi-pace.spec.ts';
 const ARABIC = 'e2e:tests/e2e/landing-54-kpi-pace-arabic.alone.spec.ts';
 
@@ -10,7 +10,13 @@ export const sabotages = [
     name: 'e2e-l54-reports-has-no-way-to-kpi-pace',
     breaks: [E2E],
     expect: 'Reports has the way to KPI pace',
-    edits: [{ file: REPORTS, find: '              data-report-kpi-pace\n', replace: '' }],
+    edits: [
+      {
+        file: REPORTS,
+        find: "        { value: 'pace', label: tc('kpiPace.title'), href: `/reports/kpi-pace${at}` },\n",
+        replace: '',
+      },
+    ],
   },
   {
     name: 'e2e-l54-today-is-not-marked',

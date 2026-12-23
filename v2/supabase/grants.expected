@@ -80,6 +80,7 @@ function api.backfill_proposals() execute authenticated
 function api.backfill_tasks(p_request jsonb) execute authenticated
 function api.campaign_code_add(p_code text, p_name text, p_valid_from date, p_valid_to date, p_owner uuid, p_reason text) execute authenticated
 function api.can_see(p_entity text, p_id uuid) execute authenticated
+function api.career_view(p_person uuid) execute authenticated
 function api.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function api.client_id_reopen(p_id uuid, p_reason text) execute authenticated
 function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
@@ -234,6 +235,17 @@ function api.opportunity_bulk_assign(p_ids uuid[], p_owner uuid, p_reason text) 
 function api.opportunity_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.org() execute authenticated
 function api.overview(p_period text, p_from date, p_to date, p_segment text) execute authenticated
+function api.overview_funnel(p_board text) execute authenticated
+function api.overview_kpi_quarter(p_year integer, p_quarter integer) execute authenticated
+function api.overview_layout(p_view text, p_scope text, p_role uuid) execute authenticated
+function api.overview_layout_reset(p_view text, p_scope text, p_role uuid) execute authenticated
+function api.overview_layout_save(p_view text, p_scope text, p_role uuid, p_blocks jsonb) execute authenticated
+function api.overview_my_kpis(p_year integer) execute authenticated
+function api.overview_my_pipeline(p_rows integer) execute authenticated
+function api.overview_projects(p_view text, p_rows integer) execute authenticated
+function api.overview_reports(p_rows integer) execute authenticated
+function api.overview_today(p_view text, p_rows integer) execute authenticated
+function api.overview_waits(p_rows integer) execute authenticated
 function api.own_password_set(p_auth_user uuid, p_keep_session uuid) execute service_role
 function api.page_seen(p_page text) execute authenticated
 function api.partner(p_id uuid) execute authenticated
@@ -274,9 +286,14 @@ function api.person_sign_out(p_person uuid, p_device uuid) execute authenticated
 function api.person_switch(p_id uuid, p_on boolean, p_reason text, p_reassign_to uuid) execute authenticated
 function api.person_update(p_id uuid, p_changes jsonb, p_version integer, p_reason text) execute authenticated
 function api.pipeline_board(p_entity text, p_filter jsonb) execute authenticated
+function api.pipeline_board_remove(p_board text) execute authenticated
+function api.pipeline_board_save(p_board text, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_card(p_entity text, p_id uuid) execute authenticated
+function api.pipeline_card_save(p_board text, p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_move(p_entity text, p_id uuid, p_stage text, p_happened_on date, p_values jsonb, p_version integer) execute authenticated
 function api.pipeline_remove(p_entity text, p_ids uuid[], p_reason text) execute authenticated
+function api.pipeline_screen(p_board text) execute authenticated
+function api.pipeline_task_add(p_entity text, p_id uuid, p_values jsonb) execute authenticated
 function api.plan(p_id uuid) execute authenticated
 function api.plan_add(p_department uuid, p_year integer, p_name text, p_from uuid, p_with jsonb) execute authenticated
 function api.plan_kpis(p_plan uuid) execute authenticated
@@ -286,10 +303,14 @@ function api.plan_set_status(p_id uuid, p_status text, p_version integer) execut
 function api.plans(p_department uuid) execute authenticated
 function api.profile_update(p_changes jsonb, p_version integer, p_person_version integer) execute authenticated
 function api.project(p_id uuid) execute authenticated
+function api.project_cards(p_partner uuid) execute authenticated
 function api.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
+function api.project_layout_save(p_values jsonb) execute authenticated
+function api.project_member_set(p_project uuid, p_person uuid, p_on boolean) execute authenticated
 function api.project_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function api.projects(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
 function api.projects_remove(p_ids uuid[], p_reason text) execute authenticated
+function api.projects_screen() execute authenticated
 function api.recently_deleted(p_limit integer) execute authenticated
 function api.record_history(p_entity text, p_id uuid) execute authenticated
 function api.reference_save(p_partner uuid, p_id uuid, p_values jsonb, p_version integer, p_reason text) execute authenticated
@@ -297,6 +318,17 @@ function api.references_remove(p_ids uuid[], p_reason text) execute authenticate
 function api.reminder_move(p_id uuid, p_at timestamp with time zone) execute authenticated
 function api.reminders_due() execute authenticated
 function api.reminders_remove(p_ids uuid[], p_reason text) execute authenticated
+function api.report(p_id uuid) execute authenticated
+function api.report_add(p_kind uuid, p_start date, p_person uuid) execute authenticated
+function api.report_change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function api.report_figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
+function api.report_issue(p_id uuid, p_version integer) execute authenticated
+function api.report_kind_remove(p_kind uuid) execute authenticated
+function api.report_lines_save(p_id uuid, p_version integer, p_section uuid, p_lines jsonb) execute authenticated
+function api.report_remove(p_id uuid, p_version integer) execute authenticated
+function api.report_setup() execute authenticated
+function api.report_setup_save(p_kind uuid, p_setup jsonb) execute authenticated
+function api.reports(p_year integer) execute authenticated
 function api.restore(p_entity text, p_id uuid, p_reason text) execute authenticated
 function api.restore_ticketed(p_entity text, p_id uuid, p_ticket uuid, p_reason text) execute authenticated
 function api.role_save(p_id uuid, p_key text, p_name_en text, p_name_ar text, p_sort integer, p_version integer, p_reason text) execute authenticated
@@ -598,6 +630,16 @@ function notify.list(p_tab text, p_before timestamp with time zone, p_limit inte
 function notify.mark_read(p_ids uuid[]) execute authenticated
 function notify.snooze(p_ids uuid[], p_until timestamp with time zone) execute authenticated
 function notify.unread_count() execute authenticated
+function overview.funnel(p_board text) execute authenticated
+function overview.kpi_quarter(p_year integer, p_quarter integer) execute authenticated
+function overview.layout(p_view text, p_scope text, p_role uuid) execute authenticated
+function overview.layout_reset(p_view text, p_scope text, p_role uuid) execute authenticated
+function overview.layout_save(p_view text, p_scope text, p_role uuid, p_blocks jsonb) execute authenticated
+function overview.my_kpis(p_year integer) execute authenticated
+function overview.my_pipeline(p_rows integer) execute authenticated
+function overview.projects(p_view text, p_rows integer) execute authenticated
+function overview.today(p_view text, p_rows integer) execute authenticated
+function overview.waits(p_rows integer) execute authenticated
 function partner.activity_log(p_partner uuid, p_type text, p_outcome text, p_happened_on date, p_body text, p_next_step text, p_next_step_on date, p_mentions uuid[], p_ticket_ref text, p_internal text, p_share_team boolean) execute authenticated
 function partner.block_add(p_kind text, p_match text, p_value text, p_reason text) execute authenticated
 function partner.bulk_assign(p_ids uuid[], p_side text, p_owner uuid, p_priority uuid, p_reason text) execute authenticated
@@ -650,6 +692,7 @@ function perf.appraisal_cycle_start(p_day date) execute authenticated
 function perf.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function perf.backfill_achievements(p_request jsonb) execute authenticated
 function perf.backfill_keys_held(p_keys text[]) execute authenticated
+function perf.career_view(p_person uuid) execute authenticated
 function perf.categories(p_plan uuid, p_year integer, p_department uuid) execute authenticated
 function perf.categories_remove(p_ids uuid[], p_reason text) execute authenticated
 function perf.category_retire(p_id uuid, p_replacement uuid, p_reason text) execute authenticated
@@ -679,14 +722,31 @@ function perf.targets(p_plan uuid) execute authenticated
 function perf.vision_board() execute authenticated
 function perf.working_days(p_from date, p_to date) execute authenticated
 function pipeline.board(p_entity text, p_filter jsonb) execute authenticated
+function pipeline.board_remove(p_board text) execute authenticated
+function pipeline.board_save(p_board text, p_values jsonb, p_version integer) execute authenticated
 function pipeline.bulk_assign(p_entity text, p_ids uuid[], p_owner uuid, p_reason text) execute authenticated
 function pipeline.card(p_entity text, p_id uuid) execute authenticated
+function pipeline.card_save(p_board text, p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function pipeline.move(p_entity text, p_id uuid, p_stage text, p_happened_on date, p_values jsonb, p_version integer) execute authenticated
 function pipeline.opportunity_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function pipeline.overview(p_period text, p_from date, p_to date, p_segment text) execute authenticated
 function pipeline.partner_cards(p_partner uuid) execute authenticated
 function pipeline.remove(p_entity text, p_ids uuid[], p_reason text) execute authenticated
+function pipeline.screen(p_board text) execute authenticated
+function pipeline.task_add(p_entity text, p_id uuid, p_values jsonb) execute authenticated
 function pipeline.tender_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
+function report.add(p_kind uuid, p_start date, p_person uuid) execute authenticated
+function report.change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function report.figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
+function report.get(p_id uuid) execute authenticated
+function report.issue(p_id uuid, p_version integer) execute authenticated
+function report.kind_remove(p_kind uuid) execute authenticated
+function report.latest(p_rows integer) execute authenticated
+function report.lines_save(p_id uuid, p_version integer, p_section uuid, p_lines jsonb) execute authenticated
+function report.list(p_year integer) execute authenticated
+function report.remove(p_id uuid, p_version integer) execute authenticated
+function report.setup() execute authenticated
+function report.setup_save(p_kind uuid, p jsonb) execute authenticated
 function work.action_item_add(p_task uuid, p_values jsonb) execute authenticated
 function work.action_item_done(p_id uuid, p_done boolean, p_on date) execute authenticated
 function work.action_item_star(p_id uuid, p_starred boolean) execute authenticated
@@ -716,11 +776,15 @@ function work.import_ledger(p_partner uuid, p_from date, p_to date) execute auth
 function work.import_require() execute authenticated
 function work.my_streak() execute authenticated
 function work.open_asks() execute authenticated
+function work.project_cards(p_partner uuid) execute authenticated
 function work.project_get(p_id uuid) execute authenticated
 function work.project_health_set(p_project uuid, p_health text, p_line text, p_happened_on date) execute authenticated
+function work.project_layout_save(p_values jsonb) execute authenticated
 function work.project_list(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
+function work.project_member_set(p_project uuid, p_person uuid, p_on boolean) execute authenticated
 function work.project_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function work.projects_remove(p_ids uuid[], p_reason text) execute authenticated
+function work.projects_screen() execute authenticated
 function work.task_add_meeting(p_task uuid, p_happened_on date, p_body text, p_items jsonb, p_mentions uuid[]) execute authenticated
 function work.task_comment_add(p_task uuid, p_body text) execute authenticated
 function work.task_comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated
@@ -763,9 +827,11 @@ schema core usage service_role
 schema finance usage authenticated
 schema my usage authenticated
 schema notify usage authenticated
+schema overview usage authenticated
 schema partner usage authenticated
 schema perf usage authenticated
 schema pipeline usage authenticated
+schema report usage authenticated
 schema work usage authenticated
 table notify.notification select authenticated
 type core.level usage public

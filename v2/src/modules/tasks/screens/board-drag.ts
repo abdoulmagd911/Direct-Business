@@ -134,8 +134,13 @@ export function useBoardDrag(onDrop: (cardId: string, columnKey: string) => void
     (e: ReactPointerEvent<HTMLElement>) => {
       if (e.button !== 0 || live.current) return;
       if (!immediate && e.pointerType === 'touch') return;
-      // the status pill, and anything else that is a control of its own, is not a drag
-      if (!immediate && e.target instanceof Element && e.target.closest('button, [role="menu"], [data-no-drag]'))
+      // the status pill, and anything else that is a control of its own, is not a drag; a button that is the whole
+      // card's surface (the Pipeline's cards, data-drag-surface) is
+      if (
+        !immediate &&
+        e.target instanceof Element &&
+        e.target.closest('button:not([data-drag-surface]), [role="menu"], [data-no-drag]')
+      )
         return;
       const l = {
         id: card.id,

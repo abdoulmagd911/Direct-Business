@@ -62,8 +62,13 @@ test('an admin sees every area page (empty until its step lands), not a refusal'
     await page.goto(route);
     await hydrated(page);
     // /kpis opens the Achievements list until the KPIs page is built (V605 (2))
-    const title = route === '/kpis' ? 'Achievements' : area;
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    // Reports is headed by its first view (Landing 79)
+    // the Overview is headed by the day (Landing 78); its blocks are its content
+    if (route === '/overview') await expect(page.locator('[data-overview-blocks]')).toBeVisible();
+    else
+      await expect(
+        page.getByRole('heading', { level: 1, name: route === '/reports' ? 'Issued reports' : area }),
+      ).toBeVisible();
     await expect(page.locator('[data-state="no-access"]')).toHaveCount(0);
   }
 });
@@ -102,7 +107,13 @@ test('the root goes to the start page the person chose (ACC-091)', async ({ page
   await signIn(page, member.email, '/');
   await expect(page, 'the start page is Tasks').toHaveURL(/\/tasks$/);
   // a start page the person may not see falls back to My day, never to a refusal
-  await sql(`update core.person_profile set start_page = 'overview' where person_id = $1`, [member.id]);
+  // (Finance, closed to this person: a member may open their own Overview since Landing 78)
+  await sql(`update core.person_profile set start_page = 'finance' where person_id = $1`, [member.id]);
+  await sql(
+    `insert into core.person_page_level (person_id, page_key, level, reason, created_by)
+     values ($1, 'finance', 'none', 'Made up: no Finance for this person', $1)`,
+    [member.id],
+  );
   await page.goto('/');
   await expect(page).toHaveURL(/\/my-day$/);
 });

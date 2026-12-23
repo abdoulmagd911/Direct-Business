@@ -37,8 +37,9 @@ test('KPI pace: a month’s KPIs with their pace and status, for each role, wide
     const m = await signedInAs(browser, seed.manager, `/reports?month=${seed.last}`);
     const mp = m.page;
     await hydrated(mp);
-    await expect(mp.locator('[data-report-kpi-pace]'), 'Reports has the way to KPI pace').toBeVisible();
-    await mp.locator('[data-report-kpi-pace]').click();
+    const way = mp.locator('#main').getByRole('link', { name: 'KPI pace' });
+    await expect(way, 'Reports has the way to KPI pace').toBeVisible();
+    await way.click();
     await expect(mp).toHaveURL(new RegExp(`/reports/kpi-pace\\?month=${seed.last}$`));
     await expect(mp.getByRole('heading', { level: 1, name: 'KPI pace' })).toBeVisible();
     await expect(mp.locator('nav a[aria-current="page"]').filter({ hasText: 'Reports' }).first()).toBeVisible();

@@ -41,8 +41,16 @@ export function entityRoute(entity: string | null | undefined, id: string | null
     case 'task':
       // The record page takes the id or the TSK-number (V271).
       return `/tasks/${id}`;
+    case 'project':
+      // Its page takes the id or the PRJ-number (V709).
+      return `/projects/${id}`;
     case 'achievement':
       return `/kpis/achievements/${id}`;
+    case 'deal':
+    case 'tender':
+    case 'opportunity':
+      // A card has no page of its own: the Pipeline opens it on its board (V700).
+      return `/pipeline?card=${id}`;
     case 'plan':
       // FIX-23: a plan row opens its targets screen.
       return `/settings/performance/${id}`;

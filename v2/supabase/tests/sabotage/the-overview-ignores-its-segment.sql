@@ -15,7 +15,7 @@ declare
   params jsonb := case when coalesce(pg_catalog.btrim(p_segment), '') in ('', 'all') then '{}'::jsonb
                        else pg_catalog.jsonb_build_object('segment', pg_catalog.btrim(p_segment)) end;
 begin
-  perform authz.require('overview', 'view');
+  perform overview.check_view('team');
   case p_period
     when 'mtd' then f := pg_catalog.date_trunc('month', today)::date; t := today;
     when 'qtd' then f := pg_catalog.date_trunc('quarter', today)::date; t := today;

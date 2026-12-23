@@ -581,3 +581,34 @@ svg.lucide:not(.icon-own-stroke) * {
 [data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
   --y: translateY(calc(var(--lift) * -8px)) !important;
 }
+
+/*
+ * A numbered report on paper (Landing 79): the PDF is the browser's print of the sheet, on A4. Everything that is
+ * neither the sheet, nor in it, nor around it leaves the paper; what is around it stops being a scrolling pane.
+ */
+@page report {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  [data-report-sheet] {
+    page: report;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has([data-report-sheet]) :not(:has([data-report-sheet]), [data-report-sheet], [data-report-sheet] *) {
+    display: none !important;
+  }
+  html:has([data-report-sheet]),
+  :has([data-report-sheet]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+}

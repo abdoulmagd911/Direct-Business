@@ -28,3 +28,11 @@ finance.import_difference.import_value — the columns of one field as a newer P
 finance.receipt.src — each field's export time from the Payments receipt rows it came from (V618) — §3.6, §3.11
 work.import_batch.counts — the import preview's five counts (new/updated/unchanged/excluded/needs linking) for one batch; the counts are a review payload, the records themselves are typed columns in work.import_record
 work.import_batch.problems — the import preview's row-level problems [{row, reason}] for one batch; variable-shape review payload, records themselves are typed columns in work.import_record
+pipeline.field.options — a list field's options, each {key, en, ar}, as partner.side_field.options (V702)
+pipeline.deal.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
+pipeline.tender.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
+pipeline.opportunity.field_values — a card's values for its board's own fields; the fields are an admin's (V702)
+work.project_column.options — a list column's options, each {key, en, ar}, as pipeline.field.options (V706)
+work.project.column_values — a project's values for the columns an admin added (V706)
+work.project.section_texts — what is written in the page sections an admin added (V706)
+report.report.snapshot — an issued report's sections and figures exactly as they stood when it was issued; it never changes and is read whole (V715)
