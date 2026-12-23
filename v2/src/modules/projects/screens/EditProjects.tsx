@@ -1,7 +1,7 @@
 'use client';
 import { Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { rpc } from '@/core/db/rpc';
 import type { FieldKind } from '@/modules/pipeline/types';
 import { NamesIn, Options, Rows, type Lang } from '@/modules/pipeline/screens/EditRows';
@@ -31,10 +31,13 @@ export function EditProjects({ layout, at, onClose }: { layout: Layout; at?: 'se
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [count, setCount] = useState(0);
-  const sections = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (at === 'sections') sections.current?.scrollIntoView({ block: 'start' });
-  }, [at]);
+  // once the form stands: the panel is drawn after this component, and opening it puts the focus at its top
+  const sections = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (el && at === 'sections') requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    },
+    [at],
+  );
   const problem = layoutProblem(f);
   const patch = (p: Partial<LayoutForm>) => setF((x) => ({ ...x, ...p }));
   const fresh = () => {

@@ -257,7 +257,7 @@ export function ProjectsScreen({
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.number}`}
-                  className="flex flex-col gap-3 p-4 active:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                  className="flex w-full flex-col items-stretch gap-3 p-4 text-start active:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                   data-project-card={p.number}
                 >
                   <span className="flex items-start gap-3">
@@ -364,6 +364,7 @@ function Progress({ p, wide = false }: { p: Project; wide?: boolean }) {
   const t = useTranslations('pages.projects');
   const locale = useLocale() as 'en' | 'ar';
   const value = progressOf(p);
+  if (!p.tasks_total) return <span className="text-sm text-muted">{t('task.none')}</span>;
   const percent = (
     <span className={cn('font-display font-semibold text-strong', wide ? 'text-lg' : 'text-base')}>
       {formatNumber(value, locale)}%
