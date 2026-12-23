@@ -5027,6 +5027,7 @@
     "late": {
       "late_paid": "Paid late",
       "dropped": "Cancelled late",
+      "moved": "Date changed",
       "cost_changed": "Late cost",
       "revenue_changed": "Revenue changed"
     },

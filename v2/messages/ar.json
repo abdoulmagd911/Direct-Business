@@ -4964,6 +4964,7 @@
       "cost_changed": "تكلفة متأخرة",
       "dropped": "أُلغيت متأخرًا",
       "late_paid": "دُفعت متأخرًا",
+      "moved": "تغيّر التاريخ",
       "revenue_changed": "تغيّر الإيراد"
     },
     "months": {
