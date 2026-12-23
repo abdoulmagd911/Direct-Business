@@ -3,27 +3,31 @@ const UNIT = 'unit:tests/unit/prefs.test.ts';
 const E2E = 'e2e:tests/e2e/three-themes.spec.ts';
 const AVATAR = 'unit:tests/unit/ui/the-avatar-has-no-colour-ring.test.tsx';
 
-// One break, planted for each of its two tests: CI runs unit and end-to-end breaks in different jobs (V556).
-const COLORFUL_IS_OFFERED = [
-  {
-    file: 'src/core/prefs/index.ts',
-    find: "export const THEMES = ['light', 'dark', 'direct', 'turquoise', 'system'] as const;",
-    replace: "export const THEMES = ['light', 'dark', 'colorful', 'direct', 'turquoise', 'system'] as const;",
-  },
-];
-
 export const sabotages = [
   {
     name: 'colorful-is-offered-again',
     breaks: [UNIT],
     expect: 'Light, Dark, Direct',
-    edits: COLORFUL_IS_OFFERED,
+    edits: [
+      {
+        file: 'src/core/prefs/index.ts',
+        find: "export const THEMES = ['light', 'dark', 'direct', 'turquoise', 'system'] as const;",
+        replace: "export const THEMES = ['light', 'dark', 'colorful', 'direct', 'turquoise', 'system'] as const;",
+      },
+    ],
   },
   {
     name: 'e2e-colorful-is-offered-again',
     breaks: [E2E],
-    expect: 'Light, Dark, Direct',
-    edits: COLORFUL_IS_OFFERED,
+    expect: 'five themes, no Colorful',
+    // the page draws the modes the settings allow, not THEMES, so the card itself is planted
+    edits: [
+      {
+        file: 'src/modules/org/screens/MyProfile.tsx',
+        find: 'modes={look.modes}',
+        replace: "modes={[...look.modes, 'colorful' as never]}",
+      },
+    ],
   },
   {
     name: 'colorful-reads-as-itself',
