@@ -44,9 +44,10 @@ real; until they are green this landing is built, not proven.
 4. **The lock's numbers are still V172's and still fixed in the database** — five wrong passwords, fifteen minutes,
    twenty checks. They were not made settings here: the door's sentence says "15 minutes" in words on an approved
    board, and a setting would have to change that sentence too. No new number was added by this landing.
-5. **Two older tests changed by one line each**: `tests/unit/prefs.test.ts` builds the app-wide settings by hand; the
-   type gained `sign_in_one_answer`, so the made-up value gained `sign_in_one_answer: false`. `LOCK-01` is unchanged
-   and green.
+5. **One older test changed by one line**: `tests/unit/prefs.test.ts` builds the app-wide settings by hand; the type
+   gained `sign_in_one_answer`, so the made-up value gained `sign_in_one_answer: false`. `LOCK-01` is unchanged and
+   green, and so is every older sabotage: the door's own refusal line was kept word for word, so
+   `e2e-codes-for-anyone` (which removes it) still plants as it is.
 6. **The Arabic name of the setting is a draft** for the Arabization pass: «تسجيل الدخول يعطي إجابة واحدة: لا يذكر إن
    كان البريد ضمن قائمة الفريق».
 
@@ -105,10 +106,12 @@ Migration `20261223170100_core_registry_sync.sql` (written by `pnpm registry:syn
   `an-answer-adds-a-second-line`, `a-sign-in-leaves-its-try-a-wrong-password`,
   `a-failure-to-reach-auth-stays-a-wrong-password`, `one-answer-locks-only-listed-emails`,
   `one-answer-never-reaches-the-server`, `an-unlisted-email-is-locked-whatever-the-setting`.
-- **By hand, on a copy of the test database** (`/home/claude/lanes/numbers-tools/conc.sh`, not in the repository):
-  twenty checks of one e-mail on twenty connections at once. Before this landing: 20 allowed. With it: 5 allowed,
-  15 refused. With the tries written down but **without** taking one e-mail's checks one at a time: 8 allowed —
-  which is why both halves are there. The test suite itself runs one connection at a time and cannot hold this.
+- **By hand, on a copy of the test database** (`/home/claude/lanes/numbers-tools/conc.sh` and `conc2.sh`, not in the
+  repository): twenty checks of one e-mail on twenty connections at once. Before this landing: 20 allowed. With it:
+  5 allowed, 15 refused. With the tries written down but **without** taking one e-mail's checks one at a time:
+  8 allowed — which is why both halves are there. And twenty whole tries at once (the check, then the answer "wrong
+  password"): 5 allowed, 15 refused, and exactly 5 wrong-password lines in the log, none left waiting. The test
+  suite itself runs one connection at a time and cannot hold this; nothing in GitHub's checks does either.
 - **Unit** — `landing-72-the-door-gives-one-answer-when-switched-on` (6 tests),
   `landing-72-every-cookie-carries-its-flags` (4 tests),
   `landing-72-the-browser-writes-its-cookies-with-the-same-flags` (2 tests). Sabotages:
@@ -132,7 +135,23 @@ only. The sign-in page: no new word, no new control.
 
 ## Verification (the builder's machine — a cloud container, plain Postgres 16, made-up data)
 
-VERIFICATION-TABLE
+| Check | Result |
+| --- | --- |
+| Base is Landing 71's head, itself on `v2/main` (`04055fa`) | yes |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` · `pnpm registry:sync --check` | exit 0 · exit 0 · exit 0 · 19 green · agrees |
+| Unit tests (`pnpm test`) | 2,048 passed, 0 failed (272 files; Landing 71's 2,036 + 12) |
+| SQL suite, a fresh database from zero (325 migrations), plain Postgres 16 | 406 passed, 0 failed (`v2/main`'s 403 + `WEEK-01`, `LOCK-02`, `LOCK-03`) |
+| `GRANTS-01` to `05`, `SEC-01`, `SEC-02` and `REG-01` (the grants snapshot, who may call what, the registry against the database) | green, inside the suite above |
+| Sabotage — SQL: the 7 new ones, and the 15 older ones that re-issue a statement this landing or Landing 71 changed | all red as they must be |
+| Sabotage — unit: the 12 new ones | all red as they must be |
+| Sabotage — every older unit, check and lint sabotage these landings could have affected | see the builder's report for how far this run got |
+| Every sabotage in the repository still finds the line it breaks | yes (0 no longer apply) |
+| Twenty tries at the same moment, by hand | 5 allowed, 15 refused (20 allowed before) — see Tests |
+| **The real sign-in service (Supabase Auth)** | **not run here.** No sign-in was made for real: the server's part ran against stand-ins. |
+| Browser tests (2) and their 3 sabotages; the older sign-in browser tests (`password`, `five-wrong-passwords…`, `door`, `changing-your-own-password…` and the rest) | **written / not run here** — they need the Supabase stack, in use by the merge rehearsal. **GitHub's checks decide this landing**: they sign in for real. |
+| `Secure` on the live site's cookies | **cannot tell without the live site** (the stand-in address here is plain http; the rule is held by unit tests for both kinds of address). |
+| The SQL suite on the Supabase stack, Supabase's advisors, the types check | **not run here** — GitHub runs them. No signature changed, so `database.types.ts` is untouched. |
+| Seen on a screen | **no** — no browser was run here. |
 
 ## Live checks, after it is live — for Rocky (TEST users and TEST data only)
 
