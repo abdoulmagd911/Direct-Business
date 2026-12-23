@@ -75,7 +75,7 @@ Nothing added, removed or moved on any screen, for any role, at any width.
 | Unit tests (`pnpm test`) | 2,051 passed, 0 failed (273 files; Landing 72's 2,048 + 3) |
 | SQL suite | nothing of the database changes in this landing: Landing 72's run stands (406 passed, 0 failed, from zero) |
 | Sabotage — unit: the 5 new ones | all red as they must be |
-| Sabotage — every older unit, check and lint sabotage the three landings could have affected | see the builder's report for how far this run got |
+| Sabotage — every unit, check and lint sabotage Landings 71 to 73 could have affected since `v2/main` (the runner's own choice, `--changed-since 04055fa`), run on this branch | 396 sabotages, 399 target runs, all red as they must be |
 | Every sabotage in the repository still finds the line it breaks | yes (0 no longer apply) |
 | Browser tests (3) and their 4 sabotages | **written, not run here** — they need the Supabase stack, in use by the merge rehearsal. GitHub's checks run them. **This is the weakest point of this landing: R41 is about what a phone shows, and no phone-width browser was run here.** |
 | The older browser tests that walk these pages at 375 px (`landing-31-look`, `landing-31-look-arabic.alone`, `landing-32-sweep.alone`) | **not run here** — they are green on `v2/main` by GitHub's own checks, and this landing changes no screen. |
