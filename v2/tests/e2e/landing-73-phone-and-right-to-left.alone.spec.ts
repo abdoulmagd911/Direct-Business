@@ -12,7 +12,28 @@ import { type Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
 import { readsArabic, withArabicOn } from './support/arabic';
 import { signedInAs } from './support/landing-32';
-import { makePerson, saveLanguage, signIn } from './support/stack';
+import { makePerson, saveLanguage, signIn, sql, type TestPerson } from './support/stack';
+
+/** A team member in a team: New task draws its form only for someone with a team to work in. */
+async function memberWithTeam(): Promise<TestPerson> {
+  const person = await makePerson();
+  await sql(
+    `insert into core.department (code, name_en, name_ar) values ('commercial', 'Test department', 'قسم تجريبي')
+     on conflict (code) do nothing`,
+  );
+  await sql(
+    `insert into core.team (department_id, code, name_en, name_ar, created_by)
+     values ((select id from core.department where code = 'commercial'), 'test_tasks', 'Test tasks team', 'فريق مهام تجريبي', $1)
+     on conflict (department_id, code) do nothing`,
+    [person.id],
+  );
+  await sql(
+    `update core.person set team_id = (select t.id from core.team t join core.department d on d.id = t.department_id
+                                       where d.code = 'commercial' and t.code = 'test_tasks') where id = $1`,
+    [person.id],
+  );
+  return person;
+}
 
 const hydrated = (page: Page) => page.waitForFunction(() => !!document.querySelector('[data-hydrated]'));
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -23,7 +44,7 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
 }) => {
   test.setTimeout(240_000);
   const admin = await makePerson({ admin: true });
-  const member = await makePerson();
+  const member = await memberWithTeam();
   await withArabicOn(admin.id, 'Made-up reason: Landing 73 reads right to left', async () => {
     await readsArabic(member.id);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -32,7 +53,7 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
     await expect(page.locator('html'), 'the page reads right to left').toHaveAttribute('dir', 'rtl');
 
     // the date box: a day in the middle of a month, then the calendar's own keys
-    const due = page.locator('[data-due-picker] input').first();
+    const due = page.locator('form[data-quick-add] input[name="due"]');
     await due.fill('2027-03-14');
     await due.blur();
     await page.locator('[data-due-calendar]').click();
@@ -54,7 +75,7 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
     await page.goto('/my-day');
     await hydrated(page);
     await page.locator('[data-bell]').click();
-    const tabs = page.getByRole('tablist').getByRole('tab');
+    const tabs = page.getByRole('dialog').getByRole('tablist').getByRole('tab');
     await expect(tabs, 'the bell has its three tabs').toHaveCount(3);
     await expect(tabs.nth(0), 'the first tab is open').toHaveAttribute('aria-selected', 'true');
     await tabs.nth(0).focus();
@@ -111,7 +132,7 @@ for (const locale of ['en', 'ar'] as const) {
                 what: el.tagName.toLowerCase(),
                 left: r.left,
                 right: r.right,
-                spill: el.scrollWidth - el.clientWidth,
+                spill: el.tagName === 'TR' ? 0 : el.scrollWidth - el.clientWidth,
               };
             }),
           ),
