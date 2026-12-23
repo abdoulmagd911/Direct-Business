@@ -1,6 +1,6 @@
 -- Sabotage: the-start-of-the-year-reaches-back
 -- Breaks: sql:MORE-03
--- Expect: nor by the table
+-- Expect: a change never reaches back
 -- A new start of the appraisal year is written for a day that has passed.
 create or replace function core.setting_limits_check() returns trigger
 language plpgsql security definer set search_path = ''

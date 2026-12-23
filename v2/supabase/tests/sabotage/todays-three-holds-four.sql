@@ -1,6 +1,6 @@
 -- Sabotage: todays-three-holds-four
 -- Breaks: sql:THREE-01
--- Expect: at most three are shown, and the three shown do not change
+-- Expect: topped up with the next due day
 -- A group holds four tasks.
 create or replace function my.my_three(p_person uuid)
 returns jsonb

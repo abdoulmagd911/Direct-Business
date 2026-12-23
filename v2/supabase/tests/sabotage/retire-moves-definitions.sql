@@ -1,6 +1,6 @@
 -- Sabotage: retire-moves-definitions
 -- Breaks: sql:SETS-01
--- Expect: list.retire_blocked_by_rule
+-- Expect: list.meaning_locked
 -- Retiring an activity type moves its outcomes onto the replacement, as if they were records using it: the visit
 -- already logged would point at a meeting's outcome, which the database refuses, so the retire fails outright.
 create or replace function core.list_retire(p_list text, p_id uuid, p_replacement uuid, p_reason text)

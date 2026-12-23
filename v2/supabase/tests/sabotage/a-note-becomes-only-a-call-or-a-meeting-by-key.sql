@@ -1,6 +1,6 @@
 -- Sabotage: a-note-becomes-only-a-call-or-a-meeting-by-key
 -- Breaks: sql:MORE-07
--- Expect: a note is logged as a video call
+-- Expect: note.turn_into_type_invalid
 -- A note becomes only the types whose keys are call and meeting.
 create or replace function my.turn_into_inner(n my.note, p_kind text, p_values jsonb)
 returns jsonb
