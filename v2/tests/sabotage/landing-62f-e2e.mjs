@@ -1,14 +1,14 @@
 // Landing 62f in a browser (V570 to V573). Each sabotage takes one promise back; the spec named must go red for it.
 export const sabotages = [
   {
-    name: 'l62f-e2e-a-new-result-does-not-reach-the-page',
+    name: 'l62f-e2e-a-correction-forgets-its-version',
     breaks: ['e2e:tests/e2e/landing-62f-typed-kpis.spec.ts'],
-    expect: '45%',
+    expect: '88%',
     edits: [
       {
         file: 'src/modules/perf/screens/TypeResult.tsx',
-        find: '    onClose();\n    router.refresh();',
-        replace: '    onClose();',
+        find: 'p_version: held?.version,',
+        replace: 'p_version: undefined,',
       },
     ],
   },
