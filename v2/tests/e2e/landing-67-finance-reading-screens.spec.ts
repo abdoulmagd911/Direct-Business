@@ -9,12 +9,12 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { openFinanceTab } from './support/finance-blocks';
+import { clientId } from './support/landing-32';
 import { callAs, makePerson, signIn } from './support/stack';
 
 const hydrated = (page: Page) =>
   page.waitForFunction(() => !!document.querySelector('[data-hydrated]'), null, { timeout: 30_000 });
 const tag = () => Math.random().toString(36).slice(2, 8);
-const clientId = () => `9967${Math.floor(Math.random() * 900000 + 100000)}`;
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
 
 test.describe.configure({ timeout: 180_000 });
@@ -31,7 +31,7 @@ test('the Client ID filter narrows the ledger and the table under it, keeps its 
       p_partner: { trade_name_en: name, sides: [{ side: 'client', type: 'corporate' }] },
     });
     const id = (made.body as { id: string }).id;
-    const cid = clientId();
+    const cid = clientId('9967');
     await call('identifier_add', {
       p_partner: id,
       p_kind: 'payments_client_id',

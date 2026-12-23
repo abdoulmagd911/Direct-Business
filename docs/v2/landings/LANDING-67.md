@@ -74,7 +74,7 @@ them; the stress-test notes do not list them either.
 
 ## Database
 
-Migration `20261223020000_finance_reading_filters.sql` — forward-only:
+Migration `20261224012000_finance_reading_filters.sql` — forward-only:
 
 - `finance.unified_ledger` again (the small outer statement only), with one block added: a Client ID with no digit is
   refused. The large statement behind it, where every counted figure is worked out, is untouched.
@@ -102,7 +102,7 @@ under the ledger names its view beside its title.
 
 ## Files
 
-`v2/supabase/migrations/20261223020000_finance_reading_filters.sql`, `v2/supabase/grants.expected`,
+`v2/supabase/migrations/20261224012000_finance_reading_filters.sql`, `v2/supabase/grants.expected`,
 `v2/src/modules/finance/ledger.ts`, `screens/FinanceLedgerSection.tsx`, `screens/CountedTable.tsx`, `screens/parts.tsx`,
 `screens/FinanceReport.tsx`, `screens/FinanceChecks.tsx`, `v2/src/core/db/database.types.ts`,
 `v2/scripts/checks/screen-words.mjs`, `v2/messages/en.json`, `ar.json`, the tests and sabotages above, and this note.
