@@ -46,7 +46,16 @@ export const STEP_TONE: Record<Step, Tone> = {
  * set one; and the HR file of the locked ones (V515). The database decides who is listed and which scores each reader
  * is shown; this page draws what it was given.
  */
-export function AppraisalScoring({ home, cycle }: { home: Home; cycle: string }) {
+export function AppraisalScoring({
+  home,
+  cycle,
+  me,
+}: {
+  home: Home;
+  cycle: string;
+  /** Who is reading: the header names them when they lead nobody. */
+  me: { full_name_en: string; full_name_ar: string | null };
+}) {
   const t = useTranslations('pages.appraisal');
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -180,7 +189,7 @@ export function AppraisalScoring({ home, cycle }: { home: Home; cycle: string })
     <>
       <AppraisalHeader
         tab="scoring"
-        who={t(!leads ? 'mine' : home.admin ? 'everyone' : 'team')}
+        who={leads ? t(home.admin ? 'everyone' : 'team') : name(me.full_name_en, me.full_name_ar)}
         cycle={here ? { name: here.name, from: here.starts_on, to: here.ends_on } : null}
         cycles={home.cycles.map((c) => ({
           key: c.id,
