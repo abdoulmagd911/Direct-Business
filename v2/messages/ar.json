@@ -2508,7 +2508,8 @@
     "project_column": "عمود في المشاريع",
     "project_section": "قسم في صفحة المشروع",
     "project_member": "شخص في مشروع",
-    "commission_kind": "نوع العمولة"
+    "commission_kind": "نوع العمولة",
+    "ask_kind": "ما يمكن طلبه"
   },
   "status": {
     "done": "منجزة",
@@ -2874,7 +2875,11 @@
       "ticket_ref": "تذكرة دايركت",
       "prefix": "بداية أرقام البطاقات",
       "shown": "ظاهر",
-      "my_day_view": "يومي: التجميع حسب"
+      "my_day_view": "يومي: التجميع حسب",
+      "ask_kind": "ما طُلب",
+      "answer_by": "الإجابة بحلول",
+      "answer_yes": "نعم أو لا",
+      "answered_with": "طريقة الإجابة"
     },
     "moreFields": "{count, plural, one {+حقل واحد آخر} two {+حقلان آخران} few {+# حقول أخرى} many {+# حقلًا آخر} other {+# حقل آخر}}",
     "fieldsCount": "{count, plural, one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}",
@@ -3211,6 +3216,10 @@
           "meeting_set": "تم تحديد اجتماع",
           "demo_set": "تم تحديد عرض توضيحي، ويُطلب يومه",
           "demo_held": "أُقيم عرض توضيحي"
+        },
+        "answered_with": {
+          "none": "بالكلمات",
+          "yes_no": "نعم أو لا"
         }
       },
       "add": "إضافة بند",
@@ -3240,7 +3249,8 @@
       "banned": "التطبيق لا يستخدم كلمة {word}",
       "counts_as": "يُحسب على أنه",
       "activity_type_id": "نوع النشاط",
-      "meaning": "ماذا يعني"
+      "meaning": "ماذا يعني",
+      "answered_with": "طريقة الإجابة"
     },
     "people": {
       "noRole": "بلا دور",
@@ -3903,7 +3913,10 @@
       "too_many_links": "يمكن للتعليق أن يرتبط بعشرة سجلات على الأكثر",
       "too_many_mentions": "يمكن للتعليق أن يشير إلى عشرين شخصًا على الأكثر",
       "mention_cannot_see": "{detail} لا يمكنه رؤية هذا السجل، لذا لا يمكن الإشارة إليه فيه",
-      "decision_unchanged": "هذا هو الحال بالفعل"
+      "decision_unchanged": "هذا هو الحال بالفعل",
+      "ask_kind_unknown": "لم يعد هذا في القائمة. اختر ما تحتاجه من جديد.",
+      "answer_by_past": "لا يمكن أن يكون يوم الإجابة في الماضي",
+      "yes_or_no": "أجب عن هذا بنعم أو لا"
     },
     "backfill": {
       "no_match": "لم تعد هذه المهمة وهذا الإنجاز متطابقين",
@@ -5144,7 +5157,13 @@
       "removePicked": "إزالة {name}",
       "mentionHint": "اكتب @ للإشارة إلى شخص أو لربط شريك أو كود أو فاتورة.",
       "linkSearch": "ابحث عن سجل لربطه",
-      "linkRecord": "ربط سجل"
+      "linkRecord": "ربط سجل",
+      "askFor": "ما الذي تحتاجه؟",
+      "answerBy": "الإجابة بحلول (اختياري)",
+      "byDay": "بحلول {day}",
+      "byDayLate": "متأخر، كان مطلوبًا بحلول {day}",
+      "replyWords": "بضع كلمات (اختياري)",
+      "yesNoRequired": "اختر نعم أو لا أولًا"
     },
     "titleMore": "المزيد",
     "titleLess": "عرض أقل"

@@ -11,6 +11,7 @@ import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { Confirm } from '@/ui/Confirm';
 import { DataState } from '@/ui/DataState';
+import { DatePicker } from '@/ui/DatePicker';
 import { Field } from '@/ui/Field';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
@@ -49,6 +50,13 @@ export type RecordComment = {
   asked_to_name: string | null;
   asked_to_name_ar: string | null;
   question_open: boolean;
+  /** V761: what was asked for, whether it is answered Yes or No, the day it is wanted by, and the Yes or No given. */
+  ask_kind_name?: string | null;
+  ask_kind_name_ar?: string | null;
+  yes_no?: boolean;
+  answer_by?: string | null;
+  late?: boolean;
+  answer_yes?: boolean | null;
   answer: string | null;
   answered_at: string | null;
   answered_by: string | null;
@@ -75,6 +83,8 @@ export type RecordComments = {
   can_write: boolean;
   /** Landing 33: whether the reader may mark (or unmark) the decision. */
   can_decide?: boolean;
+  /** V761: what one person may ask another for, in the order Settings gives. */
+  ask_kinds?: { key: string; name: string; name_ar: string }[];
   comments: RecordComment[];
 };
 
@@ -172,11 +182,15 @@ export function Comments({
   const [added, setAdded] = useState<RecordComment[]>([]);
   const [gone, setGone] = useState<string[]>([]);
   const [newWords, setNewWords] = useState<Record<string, string>>({});
-  const [closed, setClosed] = useState<Record<string, { answer: string; answered_by: string; answered_at: string }>>(
-    {},
-  );
+  const [closed, setClosed] = useState<
+    Record<string, { answer: string | null; answer_yes: boolean | null; answered_by: string; answered_at: string }>
+  >({});
   const [mode, setMode] = useState<'comment' | 'ask'>('comment');
   const [askedTo, setAskedTo] = useState<string | undefined>();
+  // V761: what is asked for (the list's first until another is picked) and the day it is wanted by
+  const [askKind, setAskKind] = useState<string | undefined>();
+  const [answerBy, setAnswerBy] = useState<string | undefined>();
+  const [answerYes, setAnswerYes] = useState<boolean | null>(null);
   const [askError, setAskError] = useState<string | undefined>();
   const [answering, setAnswering] = useState<string | null>(null);
   const [answerDraft, setAnswerDraft] = useState('');
@@ -204,6 +218,8 @@ export function Comments({
     setClosed({});
     setMarkedNow(null);
   }
+  const askKinds = list.ask_kinds ?? [];
+  const kindPicked = askKinds.find((k) => k.key === askKind) ?? askKinds[0];
   // The read_at of the first read of this record: a comment written after it is new here. State, not a ref: it is
   // read during render, and it never moves after the first read.
   const [firstReadAt] = useState(list.read_at);
@@ -240,6 +256,8 @@ export function Comments({
               ? {
                   question_open: false,
                   answer: a.answer,
+                  answer_yes: a.answer_yes,
+                  late: false,
                   answered_at: a.answered_at,
                   answered_by: a.answered_by,
                   answered_by_name: personName,
@@ -361,6 +379,8 @@ export function Comments({
     setBusy('add');
     const body = text.trim();
     const asked = mode === 'ask' ? (askedTo ?? null) : null;
+    const kind = asked ? kindPicked : undefined;
+    const by = asked ? answerBy : undefined;
     const askedLabel = askable.find((p) => p.value === asked)?.label ?? '';
     // a person whose "@Name" was deleted from the words again is not mentioned
     const sentPeople = pickedPeople.filter((p) => body.includes(`@${p.name}`));
@@ -373,6 +393,8 @@ export function Comments({
           p_id: id,
           p_body: body,
           p_asked_to: asked ?? undefined,
+          ...(kind ? { p_ask_kind: kind.key } : {}),
+          ...(by ? { p_answer_by: by } : {}),
           ...(sentLinks.length ? { p_links: sentLinks.map((l) => ({ kind: l.kind, id: l.id })) } : {}),
           ...(sentPeople.length ? { p_mentions: sentPeople.map((p) => p.id) } : {}),
         }) as Promise<{
@@ -385,6 +407,8 @@ export function Comments({
           void readAgain();
           setText('');
           setAskedTo(undefined);
+          setAskKind(undefined);
+          setAnswerBy(undefined);
           setPickedPeople([]);
           setPickedLinks([]);
           setAt(null);
@@ -408,6 +432,9 @@ export function Comments({
               asked_to_name: askedLabel || null,
               asked_to_name_ar: askedLabel || null,
               question_open: asked !== null,
+              ask_kind_name: kind?.name ?? null,
+              ask_kind_name_ar: kind?.name_ar ?? null,
+              answer_by: by ?? null,
               answer: null,
               answered_at: null,
               answered_by: null,
@@ -479,20 +506,30 @@ export function Comments({
     setBusy(null);
   };
   const answer = async (c: RecordComment) => {
-    const problem = check(answerDraft, t('record.comments.answerRequired'));
+    // a kind answered with Yes or No needs one of the two; the words beside it may be left out (V761)
+    const yes = c.yes_no ? answerYes : null;
+    if (c.yes_no && yes === null) return setAnswerError(t('record.comments.yesNoRequired'));
+    const problem =
+      yes !== null && !answerDraft.trim() ? undefined : check(answerDraft, t('record.comments.answerRequired'));
     if (problem) return setAnswerError(problem);
     setBusy(c.id);
     const reply = answerDraft.trim();
     const at = new Date().toISOString();
     await command(
       words(t('record.comments.answered')),
-      () => rpc('comment_answer', { p_id: c.id, p_answer: reply }) as Promise<{ request_id?: string | null }>,
+      () =>
+        rpc('comment_answer', { p_id: c.id, p_answer: reply, ...(yes !== null ? { p_yes: yes } : {}) }) as Promise<{
+          request_id?: string | null;
+        }>,
       {
         undoDirect: true,
         after: () => {
           void readAgain();
           setAnswering(null);
-          setClosed((m) => ({ ...m, [c.id]: { answer: reply, answered_by: me.person.id, answered_at: at } }));
+          setClosed((m) => ({
+            ...m,
+            [c.id]: { answer: reply || null, answer_yes: yes, answered_by: me.person.id, answered_at: at },
+          }));
         },
         afterUndo: () => {
           void readAgain();
@@ -648,8 +685,9 @@ export function Comments({
                   ) : null}
                 </p>
                 {c.asked_to ? (
-                  <p className="text-sm font-medium" data-comment-question>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium" data-comment-question>
                     {t('record.comments.question', { name: askedName(c) })}
+                    <AskMarks ask={c} locale={locale} open={c.question_open} />
                   </p>
                 ) : null}
                 {editing === c.id ? (
@@ -688,11 +726,20 @@ export function Comments({
                     <CommentLinks links={c.links} locale={locale} />
                   </>
                 )}
-                {!c.question_open && c.answer ? (
+                {!c.question_open && (c.answer || typeof c.answer_yes === 'boolean') ? (
                   <div className="flex flex-col gap-1 rounded-md bg-surface px-3 py-2">
-                    <p className="whitespace-pre-wrap break-words text-base" dir="auto" data-comment-answer>
-                      {c.answer}
-                    </p>
+                    {typeof c.answer_yes === 'boolean' ? (
+                      <p data-comment-answer-yes={c.answer_yes}>
+                        <StatusChip tone={c.answer_yes ? 'success' : 'danger'}>
+                          {t(c.answer_yes ? 'common.yes' : 'common.no')}
+                        </StatusChip>
+                      </p>
+                    ) : null}
+                    {c.answer ? (
+                      <p className="whitespace-pre-wrap break-words text-base" dir="auto" data-comment-answer>
+                        {c.answer}
+                      </p>
+                    ) : null}
                     <p className="text-sm text-muted" data-comment-answered-by>
                       {t('record.comments.answeredBy', { name: answeredName(c) })}
                       {c.answered_at ? ` · ${when(c.answered_at)}` : null}
@@ -701,7 +748,28 @@ export function Comments({
                 ) : null}
                 {answering === c.id ? (
                   <div className="flex flex-col gap-2">
-                    <Field label={t('record.comments.reply')} error={answerError}>
+                    {c.yes_no ? (
+                      <div className="flex flex-wrap gap-2" role="group" aria-label={t('record.comments.answer')}>
+                        {[true, false].map((v) => (
+                          <Button
+                            key={String(v)}
+                            variant={answerYes === v ? 'primary' : 'secondary'}
+                            aria-pressed={answerYes === v}
+                            onClick={() => {
+                              setAnswerError(undefined);
+                              setAnswerYes(v);
+                            }}
+                            data-answer-yes={v}
+                          >
+                            {t(v ? 'common.yes' : 'common.no')}
+                          </Button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <Field
+                      label={t(c.yes_no ? 'record.comments.replyWords' : 'record.comments.reply')}
+                      error={answerError}
+                    >
                       {(p) => (
                         <Textarea
                           {...p}
@@ -776,6 +844,7 @@ export function Comments({
                         onClick={() => {
                           setAnswerError(undefined);
                           setAnswerDraft('');
+                          setAnswerYes(null);
                           setAnswering(c.id);
                         }}
                         data-comment-reply
@@ -834,6 +903,34 @@ export function Comments({
                 />
               )}
             </Field>
+          ) : null}
+          {mode === 'ask' ? (
+            <div className="grid gap-3 sm:grid-cols-2" data-ask-details>
+              {kindPicked ? (
+                <Field label={t('record.comments.askFor')}>
+                  {(p) => (
+                    <Select
+                      id={p.id}
+                      value={kindPicked.key}
+                      onValueChange={setAskKind}
+                      options={askKinds.map((k) => ({ value: k.key, label: locale === 'ar' ? k.name_ar : k.name }))}
+                    />
+                  )}
+                </Field>
+              ) : null}
+              <Field label={t('record.comments.answerBy')}>
+                {(p) => (
+                  <DatePicker
+                    id={p.id}
+                    describedBy={p['aria-describedby']}
+                    value={answerBy}
+                    onChange={(v) => setAnswerBy(v ?? undefined)}
+                    chips="due"
+                    name="answer-by"
+                  />
+                )}
+              </Field>
+            </div>
           ) : null}
           <Field label={t('record.comments.write')} error={editing ? undefined : error}>
             {(p) => (
@@ -984,6 +1081,42 @@ export function Comments({
         onConfirm={() => (removing ? remove(removing) : undefined)}
       />
     </section>
+  );
+}
+
+/**
+ * What an ask is for and the day its answer is wanted by (V761), as two small chips; past that day an open ask says it
+ * is late. Nothing for a plain question. Drawn on the record's Discussion and on My day.
+ */
+export function AskMarks({
+  ask,
+  locale,
+  open = true,
+}: {
+  ask: Pick<RecordComment, 'ask_kind_name' | 'ask_kind_name_ar' | 'answer_by' | 'late'>;
+  locale: 'en' | 'ar';
+  open?: boolean;
+}) {
+  const t = useTranslations();
+  const kind = locale === 'ar' ? (ask.ask_kind_name_ar ?? ask.ask_kind_name) : ask.ask_kind_name;
+  const late = open && !!ask.late;
+  return (
+    <>
+      {kind ? (
+        <span data-ask-kind>
+          <StatusChip tone="info">{kind}</StatusChip>
+        </span>
+      ) : null}
+      {ask.answer_by ? (
+        <span data-ask-by={late ? 'late' : 'open'}>
+          <StatusChip tone={late ? 'danger' : 'neutral'}>
+            {t(late ? 'record.comments.byDayLate' : 'record.comments.byDay', {
+              day: formatDate(ask.answer_by, locale, { dateStyle: 'medium' }),
+            })}
+          </StatusChip>
+        </span>
+      ) : null}
+    </>
   );
 }
 

@@ -1688,6 +1688,18 @@
       "rule_only": false
     },
     {
+      "key": "ask_kind",
+      "table": "work.ask_kind",
+      "page": "settings.work",
+      "owners": null,
+      "list": true,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "billing_link",
       "table": "finance.billing_link",
       "page": "finance",

@@ -30,6 +30,7 @@ import { SinceBlock } from './SinceBlock';
 import { TodayBlock } from './TodayBlock';
 import { TeamStreaks, TodaysThree } from './TodaysThree';
 import type { TaskRow, TaskStatus } from '@/modules/tasks/types';
+import { AskMarks } from '@/ui/record/Comments';
 import { WrapUpDialog } from './WrapUpDialog';
 import { WeekDoor } from '@/modules/weekly-review/screens/WeekDoor';
 
@@ -279,6 +280,9 @@ export function MyDay({ data }: { data: MyDayData }) {
                           .join(' · ')}
                       </span>
                     </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      <AskMarks ask={a} locale={locale} />
+                    </span>
                   </li>
                 );
               })}
@@ -367,6 +371,9 @@ export function MyDay({ data }: { data: MyDayData }) {
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
+                    </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      <AskMarks ask={a} locale={locale} />
                     </span>
                   </li>
                 );

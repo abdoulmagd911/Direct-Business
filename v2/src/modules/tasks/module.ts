@@ -44,6 +44,8 @@ export default defineModule({
     // Statuses on four locked meanings (V401), the task's category (V438), the projects' statuses.
     { key: 'task_status', table: 'work.task_status', page: 'settings.work', label: 'entity.task_status', list: true },
     { key: 'task_type', table: 'work.task_type', page: 'settings.work', label: 'entity.task_type', list: true },
+    // What one person may ask another for on a record (V761): a decision is answered Yes or No.
+    { key: 'ask_kind', table: 'work.ask_kind', page: 'settings.work', label: 'entity.ask_kind', list: true },
     {
       key: 'project_status',
       table: 'work.project_status',

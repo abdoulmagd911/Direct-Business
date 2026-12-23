@@ -149,6 +149,11 @@ export type OpenAsk = {
   asked_to_name: string | null;
   asked_to_name_ar: string | null;
   created_at: string;
+  /** V761: what is asked for, the day the answer is wanted by, and whether that day has passed. */
+  ask_kind_name?: string | null;
+  ask_kind_name_ar?: string | null;
+  answer_by?: string | null;
+  late?: boolean;
 };
 
 /** The open questions asked to me and the ones I asked, as api.open_asks serves them. */

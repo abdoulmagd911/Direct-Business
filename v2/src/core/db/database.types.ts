@@ -217,6 +217,8 @@ export type Database = {
       codes_reasons: { Args: { p_code: string }; Returns: Json };
       comment_add: {
         Args: {
+          p_answer_by?: string;
+          p_ask_kind?: string;
           p_asked_to?: string;
           p_body: string;
           p_entity: string;
@@ -226,7 +228,7 @@ export type Database = {
         };
         Returns: Json;
       };
-      comment_answer: { Args: { p_answer: string; p_id: string }; Returns: Json };
+      comment_answer: { Args: { p_answer: string; p_id: string; p_yes?: boolean }; Returns: Json };
       comment_decide: { Args: { p_id: string; p_on: boolean }; Returns: Json };
       comment_edit: { Args: { p_body: string; p_id: string; p_version: number }; Returns: Json };
       comment_remove: { Args: { p_id: string; p_reason?: string }; Returns: Json };
