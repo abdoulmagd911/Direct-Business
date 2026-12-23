@@ -30,11 +30,19 @@ pull request of its own. Decisions V770 to V774; V775 to V779 were not used.
 
 ## For whoever joins this branch
 
-- `report.add` is changed **in place** (one `order by`), so it keeps what `v2/c-small-faults-before-go-live` does to it
-  (V596), as long as this migration comes after. It stops with an error if it no longer finds the line.
+- **`report.add` is declared by both this branch and `v2/c-small-faults-before-go-live`** (V596), and this one runs later.
+  When the two are joined, put that branch's body into this migration and keep this one's single change: the last report
+  is found by `order by r.period_start desc, r.edition desc`. RPT-05 is red if the first is lost, RPT-06 if the second is.
 - That branch lets drafts follow a change of the appraisal year's month (`report.drafts_follow_the_year`). A draft
   **correction** should keep the period of the report it corrects: add `and r.edition = 1` there when the two are joined.
 - `Report`, `ReportRow` and `ReportHead` have new required fields; a test that writes one out needs them.
 - Regenerate `supabase/grants.expected` after the join.
 
-CHECKS
+## What was checked
+
+- Database: 481 of 481 from zero; after the last edit to the migration (the way `report.add` is declared) the six
+  report tests again. New: RPT-06 and RPT-07. 12 new deliberate breaks and 31 nearby ones, each caught.
+- Unit: 2,565 of 2,565, with a new file; 5 deliberate breaks, each caught. Lint, types and the repository's checks green.
+- Browser, on a production build: the new spec on PC and phone, its Arabic half, and the specs of reports, the Overview,
+  KPI pace, the gallery and taps: 32 passed, 1 skipped (it skips itself).
+- Not run here: the full browser suite; the pull request's checks run it.

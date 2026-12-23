@@ -1,7 +1,7 @@
 -- V770 to V774: an issued report can be corrected, and shows what changed since. Landing 79 closed an issued report for
 -- good and left no way out of a first mistake, which V36 asks for. The issued report itself stays frozen. A correction
 -- is a new version of it: a draft with a reason, read live like any draft, issued under the same number with -V2 after
--- it; the one before stays readable and says what replaced it. Forward only (V103): four columns, no row changes.
+-- it; the one before stays readable and says what replaced it. Forward only (V103): three columns, no row changes.
 
 alter table report.report
   add column edition int not null default 1 check (edition between 1 and 99),
@@ -145,18 +145,49 @@ begin
 end
 $$;
 
--- What is still open comes along from the version that stands (V717). Changed in place, whatever else its body says.
-do $x$
+-- What is still open comes along from the version that stands (V717): only the order of `last_id` is new.
+create or replace function report.add(p_kind uuid, p_start date, p_person uuid default null) returns jsonb
+language plpgsql volatile security definer set search_path = ''
+as $$
 declare
-  was text := pg_catalog.pg_get_functiondef('report.add(uuid,date,uuid)'::regprocedure);
-  body text := pg_catalog.replace(was, 'order by r.period_start desc limit 1;', 'order by r.period_start desc, r.edition desc limit 1;');
+  me uuid := report.require_write();
+  k report.kind;
+  dept uuid := report.department_of(me);
+  y int;
+  last_id uuid;
+  req uuid;
+  new_id uuid;
 begin
-  if body = was then
-    raise exception 'report.add no longer finds the last report as this migration expects';
+  select * into k from report.kind x where x.id = p_kind and x.deleted_at is null and x.shown;
+  if k.id is null then
+    raise exception using errcode = 'P0001', message = 'report.kind_invalid';
   end if;
-  execute body;
+  y := report.year_of(k.follows, p_start);
+  if not report.period_ok(k.follows, k.months, p_start) or y < overview.first_year()
+     or y > pg_catalog.date_part('year', core.riyadh_today())::int + 1 then
+    raise exception using errcode = 'P0001', message = 'report.period_invalid';
+  end if;
+  perform report.check_person(coalesce(p_person, me));
+  if exists (select 1 from report.report r where r.department_id = dept and r.kind_id = k.id and r.period_start = p_start
+             and r.deleted_at is null) then
+    raise exception using errcode = 'P0001', message = 'report.exists';
+  end if;
+  req := audit.begin('ui', 'report.added');
+  insert into report.report (kind_id, department_id, period_start, period_end, year, person_id, due_on)
+  values (k.id, dept, p_start, (p_start + pg_catalog.make_interval(months => k.months) - interval '1 day')::date, y,
+          coalesce(p_person, me), (p_start + pg_catalog.make_interval(months => k.months))::date + k.due_day - 1)
+  returning id into new_id;
+  select r.id into last_id from report.report r
+  where r.department_id = dept and r.kind_id = k.id and r.period_start < p_start and r.deleted_at is null
+  order by r.period_start desc, r.edition desc limit 1;
+  insert into report.line (report_id, section_id, body, person_id, on_day, open, sort)
+  select new_id, l.section_id, l.body, l.person_id, l.on_day, true, l.sort
+  from report.line l join report.section s on s.id = l.section_id and s.type = 'challenges' and s.deleted_at is null
+  where l.report_id = last_id and l.open and l.deleted_at is null;
+  perform audit.end();
+  return pg_catalog.jsonb_build_object('id', new_id, 'request_id', req);
 end
-$x$;
+$$;
 
 -- ================================================================ the functions that learn of versions
 create or replace function report.issue(p_id uuid, p_version int) returns jsonb
