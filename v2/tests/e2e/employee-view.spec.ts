@@ -92,7 +92,7 @@ const tag = () => Math.random().toString(36).slice(2, 8);
 // no More and not in Ctrl K, for any role; its address still answers. Reports is built now, so it is in the menu.
 // Sabotage: nav-access.mjs "menu-shows-unbuilt-pages-on-screen".
 // Appraisal left this list with Landing 62c: its screens are built, so it is in the menu (V668)
-const UNBUILT = ['Overview', 'Pipeline', 'Projects'];
+const UNBUILT = ['Overview', 'Projects'];
 
 // Finance follows the access each person has — the level is a setting in Settings › People & access › Access.
 // The owner's decision of 21 Nov (it overrules Landing 34's "members do not see Finance"): everyone sees Finance and

@@ -1,5 +1,6 @@
 // The Pipeline's sums and rules, apart from any screen: the filters, the funnel, what a move asks, and the Edit board
 // form. The database says what is true; everything here is worked out from what it answered (V700–V702).
+import { formatNumber } from '@/core/i18n/format';
 import type { Board, BoardField, Card, FieldKind, FieldOption, Named, Stage } from './types';
 
 export const named = (x: Named, locale: string) => (locale === 'ar' && x.name_ar ? x.name_ar : x.name_en);
@@ -177,7 +178,7 @@ export function fieldValue(c: Card, f: BoardField): string {
     : c.field_values?.[f.key];
   if (v === null || v === undefined || v === '') return '';
   // a number is written with its thousands apart, as it is read: 610,000
-  return f.kind === 'number' ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v);
+  return f.kind === 'number' ? formatNumber(Number(v), 'en', { maximumFractionDigits: 2 }) : String(v);
 }
 
 /** A number as a person types it: "610,000" is 610000; undefined when it is not a number of zero or more. */
