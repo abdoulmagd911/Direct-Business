@@ -597,6 +597,19 @@
       "find": "Find a setting"
     },
     "achievements": {
+      "invoices": {
+        "title": "Invoices",
+        "none": "No invoice linked",
+        "add": "Link an invoice by its number",
+        "notFound": "No invoice with that number",
+        "revenue": "Revenue (SAR)",
+        "provisional": "Provisional",
+        "notPaid": "Not paid",
+        "notCounted": "Not counted",
+        "remove": "Remove invoice {ref}",
+        "added": "Invoice linked",
+        "removed": "Invoice link removed"
+      },
       "title": "Achievements",
       "log": "Log achievement",
       "logged": "Achievement logged",
@@ -643,6 +656,7 @@
         "value": "Value"
       },
       "marks": {
+        "notForKpi": "Not in KPIs",
         "backfilled": "Added later",
         "draft": "Draft",
         "noEvidence": "No evidence",
@@ -652,6 +666,9 @@
         "unknown": "Unknown"
       },
       "fields": {
+        "impact": "Impact",
+        "countsForKpi": "Counts for KPI",
+        "notForKpi": "Why it does not count for KPI",
         "category": "Category",
         "title": "What",
         "date": "Date",
@@ -726,6 +743,8 @@
       },
       "errors": {
         "achievement": {
+          "kpi_reason_required": "Say why it does not count for KPI",
+          "invoice_taken": "That invoice is already linked here",
           "no_plan": "No {detail} plan yet",
           "ref_required": "Add the {detail} reference first",
           "no_deal_value": "This category has no deal value",
@@ -1384,6 +1403,10 @@
       }
     },
     "kpiPace": {
+      "linked": {
+        "revenue": "{count, plural, one {Revenue of # linked invoice (SAR)} other {Revenue of # linked invoices (SAR)}}",
+        "provisional": "Provisional"
+      },
       "title": "KPI pace",
       "kpis": "KPIs",
       "year": "Year",
@@ -3024,6 +3047,10 @@
       }
     },
     "fields": {
+      "counts_for_kpi": "Counts for KPI",
+      "kpi_reason": "Why it does not count for KPI",
+      "kpi_off_by": "Taken out of KPIs by",
+      "impact_id": "Impact",
       "full_name_en": "Full name",
       "full_name_ar": "Full name (Arabic)",
       "nickname_en": "Nickname",
@@ -5511,6 +5538,7 @@
       "import": "Import"
     },
     "achievements": {
+      "invoices": "Invoices",
       "title": "Achievements in this period",
       "notMoney": "Not money — counted in no total",
       "failed": "The achievements",

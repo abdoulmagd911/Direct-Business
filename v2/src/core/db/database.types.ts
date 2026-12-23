@@ -50,6 +50,9 @@ export type Database = {
         Returns: Json;
       };
       achievement_category_usage: { Args: { p_id: string }; Returns: Json };
+      achievement_invoice_add: { Args: { p_id: string; p_invoice: string; p_source: string }; Returns: Json };
+      achievement_invoice_remove: { Args: { p_id: string }; Returns: Json };
+      achievement_invoices: { Args: { p_id: string }; Returns: Json };
       achievement_line: { Args: { p_id: string; p_locale?: string }; Returns: string };
       achievement_log: { Args: { p_participants?: string[]; p_refs?: Json; p_values: Json }; Returns: Json };
       achievement_move: { Args: { p_id: string; p_reason: string; p_to: string; p_version: number }; Returns: Json };
@@ -374,6 +377,7 @@ export type Database = {
       finance_import_recognise: { Args: { p_headers: string[]; p_source: string }; Returns: Json };
       finance_import_rule_check: { Args: { p_partner: string; p_source_promo?: string }; Returns: Json };
       finance_income_by_service: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_invoice_achievements: { Args: { p_invoice: string }; Returns: Json };
       finance_invoice_card: { Args: { p_invoice: string }; Returns: Json };
       finance_invoice_partner_pick: { Args: { p_invoice: string; p_partner: string; p_reason: string }; Returns: Json };
       finance_last_saved: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -497,6 +501,7 @@ export type Database = {
       import_route: { Args: { p_rows: Json }; Returns: Json };
       individual_add: { Args: { p_name: string; p_reason?: string }; Returns: Json };
       kpi_hide: { Args: { p_category: string; p_hidden: boolean; p_plan: string }; Returns: Json };
+      kpi_linked_revenue: { Args: { p_month?: string }; Returns: Json };
       kpi_measure_set: { Args: { p_category: string; p_plan: string; p_values: Json }; Returns: Json };
       kpi_pace: { Args: { p_month?: string }; Returns: Json };
       kpi_remove: { Args: { p_category: string; p_plan: string; p_reason: string }; Returns: Json };

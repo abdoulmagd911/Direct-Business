@@ -14,6 +14,7 @@ import {
   type ListEntry,
   type Lists,
 } from '../invoice-form';
+import { InvoiceAchievements, type InvoiceAchievement } from './InvoiceAchievements';
 import { NewInvoice } from './NewInvoice';
 
 const list = async (name: string, hiddenToo = false) =>
@@ -104,10 +105,16 @@ export async function EditInvoicePage({ params }: { params: Promise<{ id: string
         />
       </Page>
     );
-  const [lists, rules] = await Promise.all([readLists(), readRules()]);
+  const [lists, rules, achievements] = await Promise.all([
+    readLists(),
+    readRules(),
+    // a card beside the form: a read that fails leaves it out and never stops the edit
+    (serverRpc('finance_invoice_achievements', { p_invoice: card.id }) as Promise<unknown>).catch(() => []),
+  ]);
   return (
     <Page page="finance" title={t('nav.finance')}>
       <NewInvoice today={riyadhDay()} lists={lists} rules={rules} editing={card} />
+      <InvoiceAchievements rows={achievements as InvoiceAchievement[]} />
     </Page>
   );
 }
