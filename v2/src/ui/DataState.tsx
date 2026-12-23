@@ -25,6 +25,7 @@ export function DataState({
   onRetry,
   retryLabel,
   goHome,
+  back,
   icon,
   compact = false,
   className,
@@ -40,6 +41,8 @@ export function DataState({
   retryLabel?: string;
   /** A whole-page no-access state (W40): the label of the button that goes back to My day. */
   goHome?: string;
+  /** The same state on a sub-page (V731): the way back to the page the person does have, named for it. */
+  back?: { href: string; label: string };
   /** The line icon in the empty state's circle; an inbox when none is named. */
   icon?: ReactNode;
   /** The empty state as a short row, without the circle and the room: inside a card or a panel. */
@@ -90,6 +93,7 @@ export function DataState({
     );
   }
   if (kind === 'no-access') {
+    const way = back ?? (goHome ? { href: '/my-day', label: goHome } : null);
     return (
       <div
         role="status"
@@ -97,7 +101,7 @@ export function DataState({
         className={cn(
           'flex flex-wrap items-center gap-3 rounded-lg border border-border bg-raised px-4 py-3 text-base text-muted',
           // a whole page that is closed to this person: a card of its own, with the way back
-          goHome && 'max-w-[560px] gap-4 p-6 text-strong shadow-1 sm:p-10',
+          way && 'max-w-[560px] gap-4 p-6 text-strong shadow-1 sm:p-10',
           className,
         )}
       >
@@ -108,9 +112,14 @@ export function DataState({
           <Lock className="size-4" />
         </span>
         <span className="min-w-0 flex-1 basis-40">{message ?? what}</span>
-        {goHome ? (
-          <Link href="/my-day" className={cn(buttonVariants({ size: 'sm' }), 'ms-auto')} data-no-access-home>
-            {goHome}
+        {way ? (
+          <Link
+            href={way.href}
+            className={cn(buttonVariants({ size: 'sm' }), 'ms-auto max-sm:h-11')}
+            data-no-access-home={back ? undefined : ''}
+            data-no-access-back={back ? '' : undefined}
+          >
+            {way.label}
           </Link>
         ) : null}
       </div>

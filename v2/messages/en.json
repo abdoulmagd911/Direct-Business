@@ -797,7 +797,8 @@
         "pastLink": "Tasks → Past work",
         "notByItself": "Finishing a task does not log an achievement by itself.",
         "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
-      }
+      },
+      "thisOne": "this achievement"
     },
     "reports": {
       "summary": "Monthly summary",
@@ -1730,9 +1731,13 @@
           "points": "Points band",
           "rating": "Rating",
           "pass_fail": "Pass or fail"
-        }
+        },
+        "whole": "Appraisal set-up"
       },
-      "tabSetup": "Set-up"
+      "tabSetup": "Set-up",
+      "thisOne": "this appraisal",
+      "thisPersons": "this person's appraisal",
+      "backToMine": "Back to my appraisal"
     },
     "overview": {
       "view": "View",
@@ -2338,7 +2343,9 @@
         "against": "{actual} against a target of {target} in {cycle}",
         "rated": "Rated {actual} of {max} by the manager in {cycle}",
         "met": "Met in {cycle}"
-      }
+      },
+      "thisPersons": "this person's career view",
+      "backToMine": "Back to my career view"
     }
   },
   "entity": {

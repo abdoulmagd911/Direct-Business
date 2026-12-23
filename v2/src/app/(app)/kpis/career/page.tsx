@@ -25,6 +25,7 @@ export default async function CareerPage({
   const person = typeof q.person === 'string' && PERSON_ID.test(q.person) ? q.person : '';
   const what = t('nav.career');
   const none = (page: 'career' | 'appraisal') => (me.levels[page] ?? 'none') === 'none';
+  const theirs = person !== '' && !none('career') && !none('appraisal');
   const read: View | 'refused' | 'failed' =
     none('career') || none('appraisal')
       ? 'refused'
@@ -40,7 +41,13 @@ export default async function CareerPage({
         <>
           <PageHeader title={what} />
           {read === 'refused' ? (
-            <DataState kind="no-access" what={what} message={t('state.noAccess', { what })} />
+            <DataState
+              kind="no-access"
+              what={what}
+              // a named person's view is closed to the reader, not the view itself (V731)
+              message={t('state.noAccess', { what: theirs ? t('pages.career.thisPersons') : what })}
+              back={theirs ? { href: '/kpis/career', label: t('pages.career.backToMine') } : undefined}
+            />
           ) : (
             <DataState kind="failed" what={what} message={t('state.failed', { what })} />
           )}
