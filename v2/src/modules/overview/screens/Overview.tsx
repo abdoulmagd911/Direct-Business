@@ -119,7 +119,8 @@ export function Overview({
         line={t('periods', {
           year: String(now.year),
           quarter: now.quarter,
-          appraisal: appraisalLabel(appraisalYearOf(today)),
+          // kept left to right inside an Arabic line, where it would otherwise read 27-2026
+          appraisal: `\u2066${appraisalLabel(appraisalYearOf(today))}\u2069`,
         })}
       >
         {layout.can_team ? (
@@ -667,8 +668,8 @@ function Funnel({ a }: { a: FunnelAnswer }) {
           );
         })}
       </ol>
-      <p className="self-start rounded-pill border border-border px-2.5 py-1 text-xs font-medium text-strong">
-        {t('openValue')}{' '}
+      <p className="flex gap-1.5 self-start rounded-pill border border-border px-2.5 py-1 text-xs font-medium text-strong">
+        {t('openValue')}
         <span className="font-data" data-overview-open-value>
           {formatMoney(Number(a.value_sar), locale)} {tc('sar')}
         </span>

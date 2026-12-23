@@ -2,9 +2,9 @@
  * The menu rule (V238, replacing V217's work/manage tiers): a page is in the menu where the person's access opens it
  * (any level above none), whatever their role, and nowhere else; Suppliers is a tab of Partners, never an entry while
  * Partners is open; Settings is the admin's alone, at the foot; the phone bar is the first four and More, with no More for
- * a Viewer whose four fill it. Ctrl K's pages are the same list. A page whose screen is not built (Overview, Pipeline,
- * Projects, Appraisal today) is in none of them, for any role (QA3-002). Every person and level is made up.
- * Sabotage: tests/sabotage/nav-access.mjs "menu-ignores-the-access-list", "menu-shows-unbuilt-pages".
+ * a Viewer whose four fill it. Ctrl K's pages are the same list. A page whose screen is not built (Pipeline and
+ * Projects today) is in none of them, for any role (QA3-002). Every person and level is made up.
+ * Sabotage: tests/sabotage/nav-access.mjs "menu-ignores-the-access-list", "menu-shows-unbuilt-pages"; landing-78.mjs.
  * Reports is built now (its monthly summary is live), so it is in the menu where access opens it.
  */
 import { describe, expect, it } from 'vitest';
@@ -52,6 +52,7 @@ describe('the menu (V238)', () => {
     const levels = everywhere('full', { overview: 'view', activity: 'view' });
     expect(keys(me('manager', levels))).toEqual([
       'my_day',
+      'overview',
       'tasks',
       'clients',
       'finance',
@@ -64,7 +65,8 @@ describe('the menu (V238)', () => {
 
   it('never shows a page whose screen is not built, to any role, in the menu, the bar, More or Ctrl K (QA3-002)', () => {
     // Appraisal left this list with Landing 62c: its evidence view and scoring screens are built
-    const unbuilt = ['overview', 'pipeline', 'projects'];
+    // Overview left it with Landing 78 (V710)
+    const unbuilt = ['pipeline', 'projects'];
     for (const [role, admin] of [
       ['admin', true],
       ['head', false],
@@ -99,6 +101,17 @@ describe('the menu (V238)', () => {
     expect(barFor(viewer).more).toBe(true);
     const small = me('viewer', everywhere('none', { my_day: 'view', clients: 'view', finance: 'view', kpis: 'view' }));
     expect(barFor(small)).toMatchObject({ rest: [], more: false });
+  });
+
+  it('keeps the Overview out of the phone bar while four other pages fill it, and first in More (V710)', () => {
+    const { bar, rest } = barFor(me('member', everywhere('own')));
+    expect(bar.map((e) => e.page)).toEqual(['my_day', 'tasks', 'clients', 'finance']);
+    expect(rest[0]?.page).toBe('overview');
+    const few = me('viewer', everywhere('none', { my_day: 'view', overview: 'view', clients: 'view' }));
+    expect(
+      barFor(few).bar.map((e) => e.page),
+      'it takes a free place',
+    ).toEqual(['my_day', 'overview', 'clients']);
   });
 
   it('the bar, More and Ctrl K are cut from the same list', () => {

@@ -1756,7 +1756,7 @@
         "team": {
           "today": "اليوم",
           "waits": "بانتظاري",
-          "kpi_pace": "وتيرة المؤشرات",
+          "kpi_pace": "وتيرة مؤشرات الأداء",
           "tenders": "المناقصات",
           "team_load": "أعباء الفريق",
           "partnerships": "الشراكات",
@@ -1772,11 +1772,11 @@
           "my_pipeline": "فرصي",
           "projects": "مشاريعي",
           "achievements": "إنجازاتي",
-          "kpi_pace": "وتيرة المؤشرات"
+          "kpi_pace": "وتيرة مؤشرات الأداء"
         }
       },
       "openTasks": "فتح المهام",
-      "openKpiPace": "فتح وتيرة المؤشرات",
+      "openKpiPace": "فتح وتيرة مؤشرات الأداء",
       "openAppraisal": "فتح التقييم",
       "openPipeline": "فتح الفرص",
       "openProjects": "فتح المشاريع",
@@ -1787,7 +1787,7 @@
       "appraisalYearLabel": "سنة التقييم",
       "fromTo": "{from} – {to}",
       "openCards": "{count, plural, zero {لا بطاقات مفتوحة} one {بطاقة مفتوحة واحدة} two {بطاقتان مفتوحتان} few {# بطاقات مفتوحة} many {# بطاقة مفتوحة} other {# بطاقة مفتوحة}}",
-      "myCards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {value} ر.س",
+      "myCards": "{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} · {value} ريال",
       "openTasksCount": "{count, plural, zero {لا مهام مفتوحة} one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
       "dueToday": "مستحقة اليوم",
       "overdue": "متأخرة",
@@ -1821,15 +1821,15 @@
       "conversion": "وصلت إلى {stage}",
       "openValue": "القيمة المفتوحة",
       "money": {
-        "revenue": "الإيرادات (ر.س)",
-        "cost": "التكلفة (ر.س)",
-        "profit": "الربح (ر.س)"
+        "revenue": "الإيرادات (ريال)",
+        "cost": "التكلفة (ريال)",
+        "profit": "الربح (ريال)"
       },
       "figures": {
         "sign_ups": "عملاء جدد",
         "onboarded": "عملاء فُعّلوا",
         "tenders_submitted": "مناقصات مقدّمة",
-        "awarded_value": "قيمة الترسية (ر.س)",
+        "awarded_value": "قيمة الترسية (ريال)",
         "partnerships_signed": "شراكات موقّعة",
         "government_contracts": "عقود حكومية"
       },

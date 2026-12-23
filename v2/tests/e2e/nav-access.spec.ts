@@ -122,10 +122,13 @@ for (const who of ['admin', 'Commercial member'] as const) {
     const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await signIn(phone, person.email, '/my-day');
     await hydrated(phone);
+    // one exception to the order, on purpose (V710): the Overview, second on a desktop, leaves the bar's four places as
+    // they were and is first in More
+    const others = wide.filter((l) => l !== 'Overview');
     expect(
       await phonePages(phone),
       'the phone bar and More list what the desktop menu does, in the same order',
-    ).toEqual(wide);
+    ).toEqual([...others.slice(0, 4), 'Overview', ...others.slice(4)]);
 
     // a page is in the menu only because it opens: every entry lands on a page, never on the no-access state
     const hrefs = await desktop

@@ -2,7 +2,7 @@
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState, type PointerEvent } from 'react';
+import { useId, useState, type PointerEvent } from 'react';
 import { command } from '@/core/commands/command';
 import { DayBanner } from '@/modules/my-day/screens/DayBanner';
 import { useCommandWords } from '@/modules/tasks/screens/words';
@@ -44,7 +44,7 @@ export function Arrange({ layout }: { layout: Layout }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const dragged = useRef<string | null>(null);
+  const [dragged, setDragged] = useState<string | null>(null);
   const appliesId = useId();
   const dirty = JSON.stringify(blocks) !== JSON.stringify(start);
   const home = `/overview?view=${layout.view}`;
@@ -70,18 +70,15 @@ export function Arrange({ layout }: { layout: Layout }) {
     onPointerDown: (kind: string) => (e: PointerEvent<HTMLElement>) => {
       if (e.button !== 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      dragged.current = kind;
+      setDragged(kind);
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
-      const kind = dragged.current;
-      if (!kind) return;
+      if (!dragged) return;
       const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-arrange-block]')
         ?.dataset.arrangeBlock;
-      if (over && over !== kind) setBlocks((b) => dropBlock(b, kind, over));
+      if (over && over !== dragged) setBlocks((b) => dropBlock(b, dragged, over));
     },
-    onPointerUp: () => {
-      dragged.current = null;
-    },
+    onPointerUp: () => setDragged(null),
   };
 
   const list = (shown: boolean) => {
@@ -192,6 +189,7 @@ export function Arrange({ layout }: { layout: Layout }) {
         ) : null}
         {layout.can_share ? (
           <div className="flex flex-col gap-1.5">
+            {/* check-allow: ui-no-hints — the kit's own banner tokens: a field's name, not a hint */}
             <label className="text-sm font-semibold text-banner-text" htmlFor={appliesId}>
               {t('appliesTo')}
             </label>

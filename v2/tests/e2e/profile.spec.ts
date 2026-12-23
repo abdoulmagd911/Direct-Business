@@ -39,6 +39,7 @@ test('a team member edits their profile and sees it at once; Settings refuses th
   await expect(page.getByRole('option')).toHaveText([
     'Default',
     'My day',
+    'Overview',
     'Tasks',
     'Partners',
     'Finance',
