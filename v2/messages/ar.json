@@ -4747,6 +4747,19 @@
       "action": "تحديد الحالة",
       "history": "سجل الحالات"
     },
+    "credit": {
+      "prepaidOnly": "دفع مسبق فقط",
+      "from": "من {day}",
+      "approvedBy": "اعتمده {name}",
+      "shared": "الحد المطبّق على كل عميل آجل الدفع",
+      "next": "من {day}:",
+      "change": "تغيير الحد",
+      "set": "تحديد حد خاص",
+      "title": "حد الائتمان لهذا العميل",
+      "amount": "الحد بالريال (0 يعني دفع مسبق فقط)",
+      "approver": "المعتمِد",
+      "invalid": "أدخل مبلغًا صحيحًا بالريال، أو 0."
+    },
     "ownerDialog": {
       "titleClient": "تحديد مدير الحساب",
       "titleSupplier": "تحديد مالك العلاقة",
@@ -5027,6 +5040,7 @@
       "note": {
         "rounded": "{field} {value} قرّبه جدول البيانات، فاستُبعد",
         "no_number": "{field}: ‏{value} ليس رقمًا، فاستُبعد",
+        "other_id": "{field}: ‏{value} رقم من نوع آخر، فاستُبعد",
         "placeholder": "{field} {value} يبدو رقمًا وهميًا، فاستُبعد",
         "bad_email": "{field}: ‏{value} ليس بريدًا إلكترونيًا، فاستُبعد",
         "bad_phone": "{field}: ‏{value} ليس رقم هاتف، فاستُبعد",

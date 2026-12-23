@@ -43,6 +43,19 @@ export const sabotages = [
     edits: [{ file: at('rows'), find: "say('placeholder', v);\n      continue;", replace: "say('placeholder', v);" }],
   },
   {
+    // a cell of labelled numbers is read as if every line were the commercial registration
+    name: 'l90-a-vat-number-is-saved-as-the-cr',
+    breaks: [CELLS],
+    expect: '> gives the VAT number from its line and never as a CR number',
+    edits: [
+      {
+        file: at('rows'),
+        find: 'const l = labelledNumbers(c);',
+        replace: 'const l = null as ReturnType<typeof labelledNumbers>;',
+      },
+    ],
+  },
+  {
     name: 'l90-a-total-line-is-an-organisation',
     breaks: [CELLS],
     expect: '> a total line and a blank line are not organisations',

@@ -33,6 +33,7 @@ export type LoadRow = {
 export type NoteCode =
   | 'rounded' // a long number the spreadsheet has rounded (3.1E+14)
   | 'no_number'
+  | 'other_id' // an identity number that is no commercial registration
   | 'placeholder' // 3 then thirteen 1s then 3; 0000000000
   | 'bad_email'
   | 'bad_phone'
@@ -118,6 +119,28 @@ function numbersIn(cell: string, say: Say): string[] {
   return out;
 }
 
+/**
+ * Direct Payments writes several numbers into one cell, a line each with its label ("ID Type: VAT Number", "ID Number:
+ * 310…", "VAT: 310…"). The labels say which is which: the VAT line is the VAT number, and the ID number is the CR only
+ * when its type is one (a commercial registration, or the 700 number that replaced it). Null for any other cell.
+ */
+export function labelledNumbers(cell: string): { vat: string; cr: string; other: string } | null {
+  const lines = new Map(
+    cell.split('\n').map((l) => [headingKey(l.split(':')[0]!), l.slice(l.indexOf(':') + 1).trim()]),
+  );
+  const type = lines.get('id type');
+  const id = lines.get('id number');
+  if (type === undefined || id === undefined) return null;
+  const kind = headingKey(type);
+  const isCr = /(^| )(commercial|700|unified|cr)( |$)/.test(kind);
+  const isVat = /(^| )(vat|tax)( |$)/.test(kind);
+  return {
+    vat: clean(lines.get('vat')) || (isVat ? clean(id) : ''),
+    cr: isCr ? clean(id) : '',
+    other: isCr || isVat ? '' : clean(id),
+  };
+}
+
 /** One name cell as its English and Arabic parts: "Acme / أكمي" holds both, and either may stand in the other's column. */
 export function namesIn(cell: string): { en?: string; ar?: string } {
   const one = cell.replace(/\n/g, ' ');
@@ -178,9 +201,9 @@ export function buildRows(
   const order = sinceAt === undefined ? 'dmy' : dateOrderOf(body.map((r) => r[sinceAt] ?? ''));
   const where = new Map(columns.flatMap((c) => (c ? [[c, at(c)] as const] : [])));
 
-  body.forEach((cells, index) => {
+  body.forEach((line, index) => {
     const row = firstRow + index;
-    const all = (t: Target) => (where.get(t) ?? []).map((i) => clean(cells[i])).filter(Boolean);
+    const all = (t: Target) => (where.get(t) ?? []).map((i) => clean(line[i])).filter(Boolean);
     const one = (t: Target) => all(t)[0] ?? '';
     const flat = (t: Target) => one(t).replace(/\n/g, ' ');
     if (![...where.keys()].some((t) => one(t))) {
@@ -206,7 +229,7 @@ export function buildRows(
       if (en) out[enCol] = en;
       if (ar) out[arCol] = ar;
     }
-    const first = cells.map(clean).find(Boolean) ?? '';
+    const first = line.map(clean).find(Boolean) ?? '';
     if (
       NAMES.some((n) => out[n] && TOTAL.has(headingKey(out[n]!))) ||
       (!NAMES.some((n) => out[n]) && TOTAL.has(headingKey(first)))
@@ -229,8 +252,15 @@ export function buildRows(
         else sayFor('client_since')('bad_date', day);
       }
     }
+    const cells = { vat: all('vat'), cr: [] as string[] };
+    for (const c of all('cr')) {
+      const l = labelledNumbers(c);
+      cells.cr.push(l ? l.cr : c);
+      if (l && !cells.vat.length && l.vat) cells.vat.push(l.vat);
+      if (l?.other) sayFor('cr')('other_id', c.replace(/\n/g, ' · '));
+    }
     for (const t of ['vat', 'cr'] as const) {
-      const got = all(t).flatMap((c) => numbersIn(c, sayFor(t)));
+      const got = cells[t].flatMap((c) => numbersIn(c, sayFor(t)));
       if (got.length) out[t] = [...new Set(got)];
     }
     for (const [t, max] of [
