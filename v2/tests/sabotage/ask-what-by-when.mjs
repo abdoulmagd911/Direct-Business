@@ -39,4 +39,22 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'e2e-ask-the-box-does-not-say-who-sees-it',
+    breaks: [E2E],
+    expect: 'the box says who will see it before it is sent',
+    edits: [
+      {
+        file: COMMENTS,
+        find: "t(namedOnly ? 'record.comments.askSeenNamed' : 'record.comments.askSeen')",
+        replace: "t('record.comments.askSeen')",
+      },
+    ],
+  },
+  {
+    name: 'e2e-ask-no-answer-yet-is-not-shown',
+    breaks: [E2E],
+    expect: 'the asker is told no answer came',
+    edits: [{ file: COMMENTS, find: 'open && ask.no_answer ? (', replace: 'open && !ask ? (' }],
+  },
 ];

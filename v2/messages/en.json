@@ -2593,7 +2593,8 @@
       "urgent_within_days": "Days before a due date when a task is urgent",
       "today_ahead_days": "Days ahead My day looks for due tasks",
       "achievement_nudge": "Done tasks to log as achievements",
-      "quick_times": "Quick times for reminders"
+      "quick_times": "Quick times for reminders",
+      "ask_no_answer_days": "Working days before an ask says No answer yet"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2821,7 +2822,12 @@
       "byDay": "By {day}",
       "byDayLate": "Late, wanted by {day}",
       "replyWords": "A few words (optional)",
-      "yesNoRequired": "Choose Yes or No first"
+      "yesNoRequired": "Choose Yes or No first",
+      "askSeenNamed": "Only you, the person you ask and anyone you mention with @ see the question and the answer.",
+      "namedOnly": "Only the people involved see this",
+      "noAnswer": "No answer yet",
+      "askAgain": "Ask again",
+      "askedAgain": "{name} was asked again"
     },
     "titleMore": "More",
     "titleLess": "Show less"
@@ -3179,7 +3185,10 @@
       "ask_kind": "What was asked for",
       "answer_by": "Answer by",
       "answer_yes": "Yes or No",
-      "answered_with": "How it is answered"
+      "answered_with": "How it is answered",
+      "asked_again_at": "Asked again",
+      "named_only": "Only the people involved",
+      "seen_by": "Who sees it"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -3381,12 +3390,17 @@
         "answered_with": {
           "none": "In words",
           "yes_no": "Yes or No"
+        },
+        "seen_by": {
+          "none": "Everyone who can open the record",
+          "named": "Only the people involved"
         }
       },
       "counts_as": "Counts as",
       "activity_type_id": "Activity type",
       "meaning": "What it means",
-      "answered_with": "How it is answered"
+      "answered_with": "How it is answered",
+      "seen_by": "Who sees it"
     },
     "people": {
       "add": "Add person",
@@ -4032,7 +4046,9 @@
       "decision_unchanged": "That is already so",
       "ask_kind_unknown": "That is no longer on the list. Pick what you need again.",
       "answer_by_past": "The day to answer by cannot be in the past",
-      "yes_or_no": "Answer this one with Yes or No"
+      "yes_or_no": "Answer this one with Yes or No",
+      "ask_again_early": "It is too early to ask again",
+      "decision_for_everyone": "Only the people involved see this, so it cannot be the decision for everyone"
     },
     "backfill": {
       "no_match": "That task and achievement no longer match",

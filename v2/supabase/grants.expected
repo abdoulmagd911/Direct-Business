@@ -94,6 +94,7 @@ function api.codes_list() execute authenticated
 function api.codes_reasons(p_code uuid) execute authenticated
 function api.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[], p_ask_kind text, p_answer_by date) execute authenticated
 function api.comment_answer(p_id uuid, p_answer text, p_yes boolean) execute authenticated
+function api.comment_ask_again(p_id uuid) execute authenticated
 function api.comment_decide(p_id uuid, p_on boolean) execute authenticated
 function api.comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated
 function api.comment_remove(p_id uuid, p_reason text) execute authenticated
@@ -774,6 +775,7 @@ function work.backfill_proposals() execute authenticated
 function work.backfill_tasks(p_request jsonb) execute authenticated
 function work.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[], p_ask_kind text, p_answer_by date) execute authenticated
 function work.comment_answer(p_id uuid, p_answer text, p_yes boolean) execute authenticated
+function work.comment_ask_again(p_id uuid) execute authenticated
 function work.comment_decide(p_id uuid, p_on boolean) execute authenticated
 function work.comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated
 function work.comment_remove(p_id uuid, p_reason text) execute authenticated

@@ -1245,6 +1245,19 @@
       "effective_dated": false
     },
     {
+      "key": "work.ask_no_answer_days",
+      "group": "settings.work",
+      "label": "setting.work.ask_no_answer_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+      },
+      "default": 2,
+      "effective_dated": true
+    },
+    {
       "key": "work.handover_follow_days",
       "group": "settings.partners",
       "label": "setting.work.handover_follow_days",
@@ -1805,7 +1818,7 @@
       "visible": "core.comment_visible",
       "level": "core.comment_level",
       "history": false,
-      "rule_only": false
+      "rule_only": true
     },
     {
       "key": "commission_kind",

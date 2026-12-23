@@ -148,6 +148,15 @@ export default defineModule({
       effectiveDated: true,
     },
     {
+      // V762: after this many working days the person who asked sees "No answer yet"
+      key: 'work.ask_no_answer_days',
+      group: 'settings.work',
+      label: 'setting.work.ask_no_answer_days',
+      schema: z.number().int().min(1).max(30),
+      default: 2,
+      effectiveDated: true,
+    },
+    {
       key: 'work.week_starts_on',
       group: 'settings.work',
       label: 'setting.work.week_starts_on',

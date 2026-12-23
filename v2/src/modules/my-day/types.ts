@@ -154,6 +154,8 @@ export type OpenAsk = {
   ask_kind_name_ar?: string | null;
   answer_by?: string | null;
   late?: boolean;
+  /** V762: the days an answer may take have passed. */
+  no_answer?: boolean;
 };
 
 /** The open questions asked to me and the ones I asked, as api.open_asks serves them. */

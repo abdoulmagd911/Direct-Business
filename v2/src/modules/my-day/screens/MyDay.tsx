@@ -281,7 +281,7 @@ export function MyDay({ data }: { data: MyDayData }) {
                       </span>
                     </span>
                     <span className="flex w-full flex-wrap gap-1.5 sm:w-auto">
-                      <AskMarks ask={a} locale={locale} />
+                      <AskMarks ask={{ ...a, no_answer: false }} locale={locale} />
                     </span>
                   </li>
                 );

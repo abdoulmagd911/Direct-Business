@@ -3,7 +3,9 @@
  * the other, in Arabic at a phone's width, finds the kind and the day on My day and in the bell, opens the record,
  * is not let through without Yes or No, and answers No with no word more. The asker reads the No. An admin sees the
  * kinds under Settings and adds one there. Every name is made up (rule 7).
- * Sabotage: tests/sabotage/ask-what-by-when.mjs. The rules themselves: supabase/tests/work/ASK-05.
+ * V762: feedback is seen by its people only, not by a colleague on the task nor an admin; the asker is told when no
+ * answer came, and asks again. Sabotage: tests/sabotage/ask-what-by-when.mjs. The rules themselves: supabase/tests/work/ASK-05
+ * and ASK-06.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { withArabicOn } from './support/arabic';
@@ -97,6 +99,59 @@ test('an ask says what is needed and by when, on My day in Arabic on a phone, an
     .first()
     .click();
   await expect(page.getByText(/answered your question on .* · No/), 'the bell says the answer').toBeVisible();
+
+  // ------------------------------------------------------------------ feedback is for its people only (V762)
+  const colleague = await personAs('member');
+  await sql('update core.person set team_id = (select team_id from core.person where id = $2) where id = $1', [
+    colleague.id,
+    asker.id,
+  ]);
+  await page.goto(`/tasks/${task!.number}?tab=discussion`);
+  await hydrated(page);
+  await box.getByRole('button', { name: 'Ask someone' }).first().click();
+  await box.getByRole('combobox', { name: 'Ask someone' }).click();
+  await page.getByRole('option', { name: name!.name }).first().click();
+  await kinds.click();
+  await page.getByRole('option', { name: 'Feedback' }).click();
+  await expect(box.locator('[data-ask-seen]'), 'the box says who will see it before it is sent').toContainText(
+    'Only you, the person you ask',
+  );
+  await box.locator('textarea[name="comment"]').fill(`Made up: how did I do ${t}?`);
+  await box.locator('[data-comment-add]').click();
+  const quiet = page.locator('[data-comment]', { hasText: `how did I do ${t}` });
+  await expect(quiet.locator('[data-ask-named-only]')).toHaveText('Only the people involved see this');
+  for (const [who, person] of [
+    ['a colleague', colleague],
+    ['an admin', await personAs('admin')],
+  ] as const) {
+    const o = await signedInAs(browser, person);
+    await o.page.goto(`/tasks/${task!.number}?tab=discussion`);
+    await hydrated(o.page);
+    await expect(o.page.locator('[data-comment]', { hasText: `shall we take it ${t}` })).toBeVisible();
+    await expect(
+      o.page.locator('[data-comment]', { hasText: `how did I do ${t}` }),
+      `${who} does not see the feedback asked for`,
+    ).toHaveCount(0);
+    await o.context.close();
+  }
+
+  // ------------------------------------------------------------------ no answer yet, and asking again
+  // one transaction under the table's lock, so no other test ever writes while the stamp is off
+  await sql(`do $$ begin
+    alter table core.comment disable trigger stamp;
+    update core.comment set created_at = now() - interval '9 days' where body = 'Made up: how did I do ${t}?';
+    alter table core.comment enable trigger stamp;
+  end $$`);
+  await page.goto('/my-day');
+  await hydrated(page);
+  const mineWaits = page.locator('[data-waiting-on-others] [data-waiting-ask]', { hasText: t });
+  await expect(mineWaits.locator('[data-ask-no-answer]'), 'the asker is told no answer came').toHaveText(
+    'No answer yet',
+  );
+  await mineWaits.getByRole('link').first().click();
+  await expect(page).toHaveURL(/tab=discussion/);
+  await quiet.locator('[data-comment-ask-again]').click();
+  await expect(quiet.locator('[data-comment-ask-again]'), 'asked again, the days start over').toHaveCount(0);
   await a.page.context().close();
 
   // ------------------------------------------------------------------ the kinds are a list under Settings

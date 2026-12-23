@@ -58,6 +58,9 @@ export type RecordComment = {
   answer_by?: string | null;
   late?: boolean;
   answer_yes?: boolean | null;
+  /** V762: only the asker, the person asked and the people named see it; and, to the asker, that no answer came yet. */
+  named_only?: boolean;
+  no_answer?: boolean;
   answer: string | null;
   answered_at: string | null;
   answered_by: string | null;
@@ -85,7 +88,7 @@ export type RecordComments = {
   /** Landing 33: whether the reader may mark (or unmark) the decision. */
   can_decide?: boolean;
   /** V761: what one person may ask another for, in the order Settings gives. */
-  ask_kinds?: { key: string; name: string; name_ar: string }[];
+  ask_kinds?: { key: string; name: string; name_ar: string; seen_by?: string | null }[];
   comments: RecordComment[];
 };
 
@@ -221,6 +224,7 @@ export function Comments({
     setMarkedNow(null);
   }
   const askKinds = list.ask_kinds ?? [];
+  const namedOnly = mode === 'ask' && (askKinds.find((k) => k.key === askKind) ?? askKinds[0])?.seen_by === 'named';
   const kindPicked = askKinds.find((k) => k.key === askKind) ?? askKinds[0];
   // The read_at of the first read of this record: a comment written after it is new here. State, not a ref: it is
   // read during render, and it never moves after the first read.
@@ -441,6 +445,7 @@ export function Comments({
               ask_kind_name: kind?.name ?? null,
               ask_kind_name_ar: kind?.name_ar ?? null,
               answer_by: by ?? null,
+              named_only: kind?.seen_by === 'named',
               answer: null,
               answered_at: null,
               answered_by: null,
@@ -508,6 +513,15 @@ export function Comments({
           setGone((g) => g.filter((x) => x !== c.id));
         },
       },
+    );
+    setBusy(null);
+  };
+  const askAgain = async (c: RecordComment) => {
+    setBusy(c.id);
+    await command(
+      words(t('record.comments.askedAgain', { name: askedName(c) })),
+      () => rpc('comment_ask_again', { p_id: c.id }) as Promise<{ request_id?: string | null }>,
+      { undoDirect: true, after: () => void readAgain(), afterUndo: () => void readAgain() },
     );
     setBusy(null);
   };
@@ -694,6 +708,11 @@ export function Comments({
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium" data-comment-question>
                     {t('record.comments.question', { name: askedName(c) })}
                     <AskMarks ask={c} locale={locale} open={c.question_open} />
+                    {c.named_only ? (
+                      <span className="text-sm font-normal text-muted" data-ask-named-only>
+                        {t('record.comments.namedOnly')}
+                      </span>
+                    ) : null}
                   </p>
                 ) : null}
                 {editing === c.id ? (
@@ -813,10 +832,10 @@ export function Comments({
                 {editing !== c.id &&
                 (c.can_edit ||
                   c.can_remove ||
-                  (list.can_decide && !c.is_decision) ||
-                  (c.question_open && c.asked_to === me.person.id)) ? (
+                  (list.can_decide && !c.is_decision && !c.named_only) ||
+                  (c.question_open && (c.asked_to === me.person.id || (c.mine && c.no_answer)))) ? (
                   <div className="flex flex-wrap gap-2">
-                    {list.can_decide && !c.is_decision ? (
+                    {list.can_decide && !c.is_decision && !c.named_only ? (
                       <Button
                         size="sm"
                         loading={deciding === c.id}
@@ -842,6 +861,11 @@ export function Comments({
                     {c.can_remove ? (
                       <Button size="sm" onClick={() => setRemoving(c)} data-comment-remove>
                         {t('record.comments.delete')}
+                      </Button>
+                    ) : null}
+                    {c.question_open && c.no_answer && c.mine ? (
+                      <Button size="sm" loading={busy === c.id} onClick={() => void askAgain(c)} data-comment-ask-again>
+                        {t('record.comments.askAgain')}
                       </Button>
                     ) : null}
                     {c.question_open && c.asked_to === me.person.id && answering !== c.id ? (
@@ -943,7 +967,7 @@ export function Comments({
                 )}
               </Field>
               <p className="text-sm text-muted sm:col-span-2" data-ask-seen>
-                {t('record.comments.askSeen')}
+                {t(namedOnly ? 'record.comments.askSeenNamed' : 'record.comments.askSeen')}
               </p>
             </div>
           ) : null}
@@ -1005,7 +1029,7 @@ export function Comments({
           ) : null}
           <p className="text-sm text-muted" data-mention-hint>
             {t('record.comments.mentionHint')}
-            {mentionNote ? ` ${mentionNote}` : null}
+            {mentionNote && !namedOnly ? ` ${mentionNote}` : null}
           </p>
           {linking !== null ? (
             <div className="flex flex-col gap-2" data-link-search>
@@ -1108,7 +1132,7 @@ export function AskMarks({
   locale,
   open = true,
 }: {
-  ask: Pick<RecordComment, 'ask_kind_name' | 'ask_kind_name_ar' | 'answer_by' | 'late'>;
+  ask: Pick<RecordComment, 'ask_kind_name' | 'ask_kind_name_ar' | 'answer_by' | 'late' | 'no_answer'>;
   locale: 'en' | 'ar';
   open?: boolean;
 }) {
@@ -1129,6 +1153,11 @@ export function AskMarks({
               day: formatDate(ask.answer_by, locale, { dateStyle: 'medium' }),
             })}
           </StatusChip>
+        </span>
+      ) : null}
+      {open && ask.no_answer ? (
+        <span data-ask-no-answer>
+          <StatusChip tone="warning">{t('record.comments.noAnswer')}</StatusChip>
         </span>
       ) : null}
     </>
