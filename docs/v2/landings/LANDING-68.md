@@ -51,7 +51,7 @@ and Landing 33 (Hand over is the Responsible's, with a reason), V194 (a project 
 
 ## Database — forward-only
 
-Migration `20261223120000_my_day_untick_view_choice_and_a_shared_views_name.sql`:
+Migration `20261224015200_my_day_untick_view_choice_and_a_shared_views_name.sql`:
 
 - One new column, `core.person_profile.my_day_view` (empty, "kind" or "priority"). No row changes.
 - New doors `api.task_reopen(p_id)` and `api.my_day_view_set(p_view)`, with their workers `work.task_reopen` and
@@ -61,16 +61,13 @@ Migration `20261223120000_my_day_untick_view_choice_and_a_shared_views_name.sql`
 - `my.my_day` (one key added, `rest_view`) and `core.view_save` (one rule changed): the statements the database held,
   word for word, with only the marked lines changed. No signature or grant changes.
 
-Migration `20261223120100_core_registry_sync.sql` (written by `pnpm registry:sync`): the new setting
+Migration `20261224015300_core_registry_sync.sql` (written by `pnpm registry:sync`): the new setting
 `my_day.rest_view` (Settings › Work), registered in `src/modules/my-day/module.ts`; `supabase/registry.json` gains it.
 
-> **For whoever merges this after another lane:** a registry sync migration lists every setting the tree knew when
-> it was written and switches off any other. Finance's lane adds `finance.entry_negative_amounts` in its own sync
-> (`20261223010100`); this branch's sync, stamped later, does not know it. When this branch is brought level with a
-> `v2/main` that holds Finance's, **delete this branch's `20261223120100_core_registry_sync.sql`, take `v2/main`'s
-> `registry.json`, and run `pnpm registry:sync` again** — it writes a sync that knows both. The branch is not merged
-> yet, so replacing its own unmerged sync file is not editing a migration that has run anywhere. `REG-01` fails
-> loudly if this step is missed.
+> **At the merge, 23 Dec 2026:** this lane's own sync knew only its own tree. It was deleted and written again by
+> `pnpm registry:sync` on the merged tree (`20261224015300`), so it holds `finance.entry_negative_amounts`
+> (`20261224011100`, Landing 63) and the pages and settings of Landings 62d, 62e and 74 too. `REG-01` fails loudly if
+> a later sync forgets one.
 
 ## Tests
 
@@ -96,7 +93,7 @@ the same 44 px tap as the tick; the switch and its name sit in a row that wraps 
 
 ## Files
 
-`v2/supabase/migrations/20261223120000_…sql`, `20261223120100_core_registry_sync.sql`, `v2/supabase/registry.json`,
+`v2/supabase/migrations/20261224015200_…sql`, `20261224015300_core_registry_sync.sql`, `v2/supabase/registry.json`,
 `v2/supabase/grants.expected`, `v2/src/core/db/database.types.ts`; `v2/src/modules/my-day/module.ts`, `logic.ts`,
 `types.ts`, `screens/MyDay.tsx`, `screens/TodayBlock.tsx`; `v2/src/core/prefs/rest-view.ts`;
 `v2/src/modules/tasks/rules.ts`, `screens/StatusControl.tsx`, `screens/TaskRecord.tsx`;
