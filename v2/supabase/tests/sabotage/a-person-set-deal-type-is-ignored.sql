@@ -2,8 +2,10 @@
 -- Breaks: sql:DTY-01
 -- Expect: the row carries what the person set
 -- What a person set on an imported row is not read: the rule decides alone.
-create or replace function finance.ledger_marks(p_answer jsonb) returns jsonb
-language sql stable security definer set search_path = '' as $$
+create or replace function finance.ledger_marks(p_answer jsonb)
+returns jsonb
+language sql stable security definer set search_path = ''
+as $$
   with listed as (
     select 'rows'::text as part, t.r, t.o from pg_catalog.jsonb_array_elements(coalesce(p_answer -> 'rows', '[]'::jsonb)) with ordinality t(r, o)
     union all
@@ -55,8 +57,10 @@ language sql stable security definer set search_path = '' as $$
            t.r || pg_catalog.jsonb_build_object(
              'deal_type', t.deal_type, 'deal_type_by', t.deal_type_by,
              'receivable', t.part = 'rows' and coalesce((t.r ->> 'counted')::boolean, true) and t.deal_type = 'postpaid',
-             'tax_invoice_issued', t.issued, 'commission_type', t.commission_type) as r
+             'tax_invoice_issued', t.issued, 'commission_type', t.commission_type,
+             'commission_name_en', ck.name_en, 'commission_name_ar', ck.name_ar) as r
     from typed t
+    left join finance.commission_kind ck on ck.key = t.commission_type
   )
   select pg_catalog.jsonb_build_object(
     'rows', coalesce((select pg_catalog.jsonb_agg(d.r order by d.o) from done d where d.part = 'rows'), '[]'::jsonb),

@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
+import { START_RULES } from '@/core/settings/rules';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
@@ -59,6 +60,7 @@ import {
   type WaitKind,
   type WaitsAnswer,
 } from '../types';
+import type { Whose } from '@/modules/perf/types';
 import { BlockMenu } from './BlockMenu';
 import { Pills } from './Pills';
 import { pick, useBlockName } from './words';
@@ -106,12 +108,15 @@ export function Overview({
   asked,
   today,
   levels,
+  start = START_RULES.appraisal_start,
 }: {
   layout: Layout;
   blocks: { block: Block; read: BlockData | null }[];
   asked: Asked;
   today: string;
   levels: Record<string, string>;
+  /** The first day of the appraisal year of today (V743), read on the server with the page. */
+  start?: string | null;
 }) {
   const t = useTranslations('pages.overview');
   const tc = useTranslations();
@@ -127,7 +132,7 @@ export function Overview({
           year: String(now.year),
           quarter: now.quarter,
           // kept left to right inside an Arabic line, where it would otherwise read 27-2026
-          appraisal: `\u2066${appraisalLabel(appraisalYearOf(today))}\u2069`,
+          appraisal: `\u2066${appraisalLabel(appraisalYearOf(today, start), start)}\u2069`,
         })}
       >
         {layout.can_team ? (
@@ -172,7 +177,7 @@ export function Overview({
             const name = nameOfBlock(block);
             const Icon = ICON[kind];
             const opens = OPENS[kind];
-            const { sub, count } = headOf(read, today, locale, t);
+            const { sub, count } = headOf(read, today, locale, t, (w) => tc(`whose.${w}`));
             return (
               <section
                 key={block.kind}
@@ -248,7 +253,13 @@ export function Overview({
 type T = ReturnType<typeof useTranslations<'pages.overview'>>;
 
 /** The line under a block's name and the number beside it. */
-function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T): { sub?: string; count?: number } {
+function headOf(
+  read: BlockData | null,
+  today: string,
+  locale: 'en' | 'ar',
+  t: T,
+  whose: (w: Whose) => string,
+): { sub?: string; count?: number } {
   if (!read) return {};
   const day = (d: string) => formatDate(noon(d), locale);
   switch (read.kind) {
@@ -260,7 +271,7 @@ function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T
       return { sub: t('departmentYear', { from: day(`${read.data.year}-01-01`), to: day(`${read.data.year}-12-31`) }) };
     case 'my_kpis':
       return {
-        sub: t('appraisalYear', { from: day(`${read.data.year}-04-01`), to: day(`${read.data.year + 1}-03-31`) }),
+        sub: t('appraisalYear', { from: day(read.data.from), to: day(read.data.to) }),
       };
     case 'board':
       return { sub: t('openCards', { count: read.data.count }) };
@@ -271,7 +282,10 @@ function headOf(read: BlockData | null, today: string, locale: 'en' | 'ar', t: T
     case 'team_load':
       return { sub: t('openTasksCount', { count: read.data.reduce((n, p) => n + p.open_tasks, 0) }) };
     case 'achievements':
-      return read.data.total > 0 ? { count: read.data.total } : {};
+      return {
+        ...(read.data.whose ? { sub: whose(read.data.whose) } : {}),
+        ...(read.data.total > 0 ? { count: read.data.total } : {}),
+      };
     case 'finance':
       return { sub: t('fromTo', { from: day(read.data.from), to: day(read.data.to) }) };
     case 'figures':
@@ -457,7 +471,7 @@ const WAIT_ICON: Record<WaitKind, LucideIcon> = {
 function useReportName(): (r: ReportHead) => string {
   const { t, locale } = useReportWords();
   return (r) =>
-    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true)}`;
+    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}`;
 }
 
 /** The last report issued of each kind, then the drafts. */
@@ -636,7 +650,7 @@ function MyKpis({ a, asked, rows }: { a: MyKpisAnswer; asked: Asked; rows: numbe
           label={t('appraisalYearLabel')}
           items={a.years.map((y) => ({
             key: `a${y}`,
-            label: appraisalLabel(y),
+            label: appraisalLabel(y, a.starts[y]),
             href: hrefOf({ ...asked, appraisal: y }),
             on: y === a.year,
           }))}

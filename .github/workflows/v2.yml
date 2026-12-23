@@ -131,6 +131,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # The stack's ports lie in the range Linux hands out for outgoing connections, so a download could hold 54322 at
+      # the moment the stack starts and no test ran (twice on 23 Dec 2026, #440 and #443). Reserved, they are given to
+      # nobody else (V687).
+      - name: the stack's ports are kept from the runner's own connections (V687)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/setup-node@v4
         with:
           node-version-file: v2/.nvmrc
@@ -156,6 +161,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # The stack's ports lie in the range Linux hands out for outgoing connections, so a download could hold 54322 at
+      # the moment the stack starts and no test ran (twice on 23 Dec 2026, #440 and #443). Reserved, they are given to
+      # nobody else (V687).
+      - name: the stack's ports are kept from the runner's own connections (V687)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: v2/package.json
@@ -212,6 +222,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The stack's ports lie in the range Linux hands out for outgoing connections, so a download could hold 54322 at
+      # the moment the stack starts and no test ran (twice on 23 Dec 2026, #440 and #443). Reserved, they are given to
+      # nobody else (V687).
+      - name: the stack's ports are kept from the runner's own connections (V687)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: v2/package.json

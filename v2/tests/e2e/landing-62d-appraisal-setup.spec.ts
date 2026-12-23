@@ -290,7 +290,7 @@ test('an admin builds the appraisal set-up by clicks, and nobody else may', asyn
   await bp.goto('/appraisal/setup');
   await hydrated(bp);
   await expect(bp.locator('[data-setup-parts]'), 'a manager does not get the set-up').toHaveCount(0);
-  await expect(bp.getByText('You do not have access to Appraisal', { exact: false }).first()).toBeVisible();
+  await expect(bp.getByText('You do not have access to Appraisal set-up', { exact: false }).first()).toBeVisible();
   await bp.goto('/appraisal/scoring');
   await hydrated(bp);
   await expect(bp.getByRole('link', { name: 'Set-up', exact: true }), 'nor its tab').toHaveCount(0);

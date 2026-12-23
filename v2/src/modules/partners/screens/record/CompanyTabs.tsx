@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
+import { useRules } from '@/core/settings/app-flags';
 import { formatDate, formatMoney, formatStoredDate } from '@/core/i18n/format';
 import { stampOf } from '@/modules/finance/figures';
 import { ledgerRowsToCsv } from '@/modules/finance/ledger';
@@ -325,10 +326,11 @@ function CompanyFinanceLedger({
   const unlisted = everyWaiting.length === 0 ? unconfirmed : 0;
   const allCounted =
     unconfirmed === 0 && held === 0 && excluded === 0 && everyWaiting.length === 0 && everyApart.length === 0;
+  const { stale_days } = useRules();
   const asOfDate = asOf.block.status === 'ready' ? ((asOf.block.data as PaymentsAsOf | null)?.as_of ?? null) : null;
   const asOfStale =
     asOf.block.status === 'ready' && asOf.block.data
-      ? stampOf(asOf.block.data as PaymentsAsOf, riyadhDay()).stale
+      ? stampOf(asOf.block.data as PaymentsAsOf, riyadhDay(), stale_days).stale
       : false;
   const flagLabel = (f: string) =>
     t.has(`finance.ledger.flag.${f}`)

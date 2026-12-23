@@ -1,5 +1,6 @@
 // What the Overview reads (Landing 78) and the plain rules of its address and its arrangement. Every figure is the
 // database's; nothing here counts anything again.
+import type { Whose } from '@/modules/perf/types';
 import type { PaceStatus } from '@/modules/perf/pace';
 
 export type View = 'team' | 'me';
@@ -90,6 +91,8 @@ export type ReportHead = {
   from: string;
   to: string;
   year: number;
+  /** The first day of the year it stands in (V743). */
+  year_start: string;
   number: string | null;
   status: 'draft' | 'issued';
   due_on: string;
@@ -116,6 +119,10 @@ export type KpiQuarterAnswer = {
 export type MyKpisAnswer = {
   year: number;
   years: number[];
+  /** The first and last day of the year shown, and the day each year offered starts. */
+  from: string;
+  to: string;
+  starts: Record<string, string>;
   rows: (Named & { id: string; actual: number; target: number; pct: number | null })[];
 };
 
@@ -195,6 +202,8 @@ export type FiguresAnswer = {
 
 export type AchievementsAnswer = {
   total: number;
+  /** Whose achievements the total counts (V734). */
+  whose?: Whose | null;
   rows: { id: string; title: string; happened_on: string | null; category_en: string; category_ar: string }[];
 };
 
@@ -239,14 +248,19 @@ export function quarterOf(day: string): { year: number; quarter: number } {
   return { year: Number(day.slice(0, 4)), quarter: Math.ceil(Number(day.slice(5, 7)) / 3) };
 }
 
-/** Appraisals run 1 April to 31 March: the year the appraisal year of this day starts in. */
-export function appraisalYearOf(day: string): number {
+/**
+ * The year the appraisal year of this day starts in: `start` is that year's first day, as the database answers it for
+ * today (the setting's `appraisal_start`, V743). Without it the year runs 1 April to 31 March, as it starts out.
+ */
+export function appraisalYearOf(day: string, start: string | null = null): number {
+  if (start) return Number(start.slice(0, 4));
   const year = Number(day.slice(0, 4));
   return Number(day.slice(5, 7)) >= 4 ? year : year - 1;
 }
 
-/** `2026` → `2026-27`. */
-export function appraisalLabel(startYear: number): string {
+/** `2026` → `2026-27`; a year that starts in January is one calendar year, and says so: `2027`. */
+export function appraisalLabel(startYear: number, start: string | null = null): string {
+  if (start?.slice(5, 7) === '01') return String(startYear);
   return `${startYear}-${String((startYear + 1) % 100).padStart(2, '0')}`;
 }
 
@@ -258,14 +272,14 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : u
 const yearIn = (v: string | undefined) => (v && /^20\d{2}$/.test(v) ? Number(v) : undefined);
 
 /** What the address asks for; anything it does not say, or says wrongly, is today's. */
-export function askedOf(q: Query, canTeam: boolean, today: string): Asked {
+export function askedOf(q: Query, canTeam: boolean, today: string, appraisalStart: string | null = null): Asked {
   const now = quarterOf(today);
   const quarter = one(q.q);
   return {
     view: canTeam && one(q.view) !== 'me' ? 'team' : 'me',
     year: yearIn(one(q.year)) ?? now.year,
     quarter: quarter && /^[1-4]$/.test(quarter) ? Number(quarter) : now.quarter,
-    appraisal: yearIn(one(q.appraisal)) ?? appraisalYearOf(today),
+    appraisal: yearIn(one(q.appraisal)) ?? appraisalYearOf(today, appraisalStart),
   };
 }
 

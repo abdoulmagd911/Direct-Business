@@ -2,7 +2,8 @@
 -- Breaks: sql:RPT-01
 -- Expect: an achievement logged later does not move an issued report
 -- An issued report is read live instead of from what it kept (V715).
-create or replace function report.get(p_id uuid) returns jsonb
+create or replace function report.get(p_id uuid)
+returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
@@ -20,6 +21,7 @@ begin
   select * into n from report.numbering;
   return pg_catalog.jsonb_build_object(
     'id', r.id, 'version', r.version, 'status', r.status, 'from', r.period_start, 'to', r.period_end, 'year', r.year,
+    'year_start', report.year_start(k.follows, r.year),
     'due_on', r.due_on, 'number', r.number, 'issued_on', core.riyadh_day(r.issued_at), 'issued_by', r.issued_by,
     'person_id', r.person_id,
     'kind', report.kind_json(k) || case when r.status = 'issued' then coalesce(r.snapshot -> 'kind', '{}'::jsonb) else '{}'::jsonb end,

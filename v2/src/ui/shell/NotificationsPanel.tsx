@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { errorKey } from '@/core/db/words';
 import { formatDate } from '@/core/i18n/format';
+import { useRules, useWeekend } from '@/core/settings/app-flags';
 import { shownItems } from '@/core/notify/shown';
 import { NOTIFICATION_TABS, type Notification, type NotificationTab } from '@/core/notify/useNotifications';
 import { snoozeForAWeek, snoozeUntilTomorrow, tomorrowDayName, weekOutDay } from '@/modules/my-day/when';
@@ -63,6 +64,8 @@ export function NotificationsPanel({
 }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
+  const weekend = useWeekend();
+  const { snooze: rule } = useRules();
   const router = useRouter();
   const [picking, setPicking] = useState<string[] | null>(null);
   const [day, setDay] = useState('');
@@ -135,7 +138,7 @@ export function NotificationsPanel({
   // session's last_seen_at — frozen at page load — so a page left open past midnight grouped today's notices under
   // yesterday and snoozed until the wrong tomorrow (F237).
   const now = new Date();
-  const tomorrowName = tomorrowDayName(now, locale);
+  const tomorrowName = tomorrowDayName(now, locale, weekend);
   const groups = (['today', 'yesterday', 'earlier'] as const)
     .map((g) => ({
       key: g,
@@ -289,14 +292,21 @@ export function NotificationsPanel({
                                   />
                                 </MenuTrigger>
                                 <MenuContent>
-                                  <MenuItem onSelect={() => void act(() => snooze(s.ids, snoozeUntilTomorrow(now)))}>
+                                  <MenuItem
+                                    onSelect={() =>
+                                      void act(() => snooze(s.ids, snoozeUntilTomorrow(now, weekend, rule)))
+                                    }
+                                  >
                                     {tomorrowName
-                                      ? t('notifications.snoozeDay', { day: tomorrowName })
-                                      : t('notifications.snoozeTomorrow')}
+                                      ? t('notifications.snoozeDay', { day: tomorrowName, time: rule.back_at })
+                                      : t('notifications.snoozeTomorrow', { time: rule.back_at })}
                                   </MenuItem>
-                                  <MenuItem onSelect={() => void act(() => snooze(s.ids, snoozeForAWeek(now)))}>
+                                  <MenuItem
+                                    onSelect={() => void act(() => snooze(s.ids, snoozeForAWeek(now, weekend, rule)))}
+                                  >
                                     {t('notifications.snoozeWeek', {
-                                      when: formatDate(weekOutDay(riyadhDay(now)), locale, {
+                                      days: rule.week_days,
+                                      when: formatDate(weekOutDay(riyadhDay(now), weekend, rule), locale, {
                                         weekday: 'short',
                                         day: 'numeric',
                                         month: 'short',
@@ -345,7 +355,7 @@ export function NotificationsPanel({
               onClick={() => {
                 const ids = picking!;
                 setPicking(null);
-                void act(() => snooze(ids, new Date(`${day}T08:00:00+03:00`)));
+                void act(() => snooze(ids, new Date(`${day}T${rule.back_at}:00+03:00`)));
               }}
               data-notification-snooze-save
             >
@@ -362,7 +372,7 @@ export function NotificationsPanel({
               invalid={p['aria-invalid']}
               value={day || undefined}
               min={plusDays(now, 1)}
-              max={plusDays(now, 30)}
+              max={plusDays(now, rule.longest_days)}
               onChange={(v) => setDay(v ?? '')}
               chips="none"
               inputProps={{ autoFocus: true }}

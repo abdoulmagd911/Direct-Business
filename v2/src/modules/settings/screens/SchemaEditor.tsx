@@ -6,11 +6,30 @@ import { Checkbox } from '@/ui/Checkbox';
 import { DatePicker } from '@/ui/DatePicker';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
-import { Input, Textarea } from '@/ui/Input';
+import { Input, Textarea, TimeInput } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import type { SettingSchema } from '../schema';
-import { DAY_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
+import {
+  DAY_PATTERN,
+  TIME_PATTERN,
+  inReadingOrder,
+  keyWord,
+  nameLookup,
+  valueText,
+  valueWord,
+  type ChoiceNames,
+} from '../words';
+
+/** The settings whose boxes say how low and how high they go, read from the setting's own floor and ceiling. */
+const RANGED = [
+  'auth.sign_in_lock',
+  'work.quick_times',
+  'notify.snooze',
+  'perf.repeat_rule',
+  'perf.years_back',
+  'finance.ageing_days',
+];
 
 /** A key in plain words (see keyWord). */
 export function useKeyWords() {
@@ -95,13 +114,16 @@ export function SchemaEditor({
     );
   if (schema.type === 'array' && schema.items?.enum) {
     const list = Array.isArray(value) ? (value as (string | number)[]) : [];
+    // kept in the order the choices are listed, not the order they were clicked in
+    const choices = schema.items.enum;
+    const switched = (e: string | number, on: boolean) => choices.filter((x) => (x === e ? on : list.includes(x)));
     return (
       <ul className="flex flex-col gap-2" role="group" aria-label={label}>
-        {schema.items.enum.map((e) => (
+        {choices.map((e) => (
           <li key={String(e)} className="flex items-center gap-2.5">
             <Checkbox
               checked={list.includes(e)}
-              onCheckedChange={(on) => onChange(on ? [...list, e] : list.filter((x) => x !== e))}
+              onCheckedChange={(on) => onChange(switched(e, on === true))}
               label={word(e)}
             />
             <span className="text-sm">{word(e)}</span>
@@ -128,6 +150,47 @@ export function SchemaEditor({
             </li>
           ))}
       </ul>
+    );
+  }
+  // a list of times of day (the time chips, Landing 84): each in its own box, added and removed by clicks
+  if (schema.type === 'array' && schema.items?.pattern === TIME_PATTERN) {
+    const list = Array.isArray(value) ? (value as string[]) : [];
+    const full = schema.maxItems !== undefined && list.length >= schema.maxItems;
+    return (
+      <div className="flex flex-col gap-3" role="group" aria-label={label} data-setting-times={settingKey}>
+        <ul className="flex flex-wrap gap-3">
+          {list.map((at, i) => (
+            <li key={i} className="flex items-center gap-1">
+              <TimeInput
+                value={at}
+                onChange={(v) => onChange(list.map((x, j) => (j === i ? v : x)))}
+                aria-label={`${label} ${i + 1}`}
+                className="w-28"
+              />
+              <IconButton
+                size="sm"
+                className="max-sm:size-11"
+                label={`${t('common.remove')} ${at || i + 1}`}
+                icon={<Trash2 aria-hidden="true" />}
+                disabled={list.length <= (schema.minItems ?? 0)}
+                onClick={() => onChange(list.filter((_, j) => j !== i))}
+              />
+            </li>
+          ))}
+        </ul>
+        <div>
+          <Button
+            size="sm"
+            className="max-sm:h-11"
+            disabled={full}
+            onClick={() => onChange([...list, ''])}
+            data-setting-time-add
+          >
+            <Plus aria-hidden="true" />
+            {t('settings.setting.timeAdd')}
+          </Button>
+        </div>
+      </div>
     );
   }
   // a list of rows, each with the same boxes (the appraisal's starting sections and grade bands, Landing 62d): a row
@@ -227,8 +290,15 @@ export function SchemaEditor({
     const obj = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        {Object.entries(schema.properties).map(([k, s]) => (
-          <Field key={k} label={keyWords(k)}>
+        {inReadingOrder(Object.entries(schema.properties)).map(([k, s]) => (
+          <Field
+            key={k}
+            label={
+              RANGED.includes(settingKey) && s.minimum !== undefined
+                ? t('settings.setting.range', { label: keyWords(k), min: s.minimum ?? '', max: s.maximum ?? '' })
+                : keyWords(k)
+            }
+          >
             {(p) => (
               <SchemaEditor
                 {...p}
@@ -245,6 +315,16 @@ export function SchemaEditor({
       </div>
     );
   }
+  if (schema.type === 'string' && schema.pattern === TIME_PATTERN)
+    return (
+      <TimeInput
+        id={id}
+        value={typeof value === 'string' ? value : ''}
+        onChange={onChange}
+        aria-label={label}
+        className="max-w-40"
+      />
+    );
   // a day (the day the app went live) is chosen in the date box, never typed as 2026-10-27
   if (schema.type === 'string' && schema.pattern === DAY_PATTERN)
     return (

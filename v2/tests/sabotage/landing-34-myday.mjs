@@ -14,7 +14,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: 'picked.has(row.id) || out[g].length >= THREE_EACH) continue;',
+        find: 'picked.has(row.id) || out[g].length >= each) continue;',
         replace: 'picked.has(row.id) || out[g].length >= 99) continue;',
       },
     ],
@@ -170,8 +170,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/MyDay.tsx',
-        find: 'todaysThree(answer.three, answer.tasks ?? [])',
-        replace: 'todaysThree(undefined, answer.tasks ?? [])',
+        find: 'todaysThree(answer.three, answer.tasks ?? [], three_each)',
+        replace: 'todaysThree(undefined, answer.tasks ?? [], three_each)',
       },
     ],
   },

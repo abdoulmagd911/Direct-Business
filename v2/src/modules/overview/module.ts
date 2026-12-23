@@ -36,7 +36,8 @@ export default defineModule({
     },
   ],
   settings: [
-    // The earliest year the Overview's year buttons offer; the latest is always next year, or a later plan's.
+    // The one first year (V744): the earliest a plan may be opened for, an achievement or past work dated in, and a year
+    // button offers. The latest is always next year, or a later plan's.
     {
       key: 'overview.first_year',
       group: 'settings.performance',

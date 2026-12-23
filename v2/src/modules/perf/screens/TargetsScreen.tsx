@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { START_RULES } from '@/core/settings/rules';
+import { useRules } from '@/core/settings/app-flags';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Fragment, useState } from 'react';
@@ -25,14 +27,19 @@ const statusTone: Record<string, 'success' | 'neutral' | 'info'> = {
   closed: 'neutral',
 };
 
-/** The earliest year a plan may be opened for, and the latest is next year (perf.plan_open). */
-const FIRST_YEAR = 2024;
-
-/** The years a department has no plan for, newest first: the only years a plan may be opened for (perf.plan_open). */
-export function freeYearsOf(plans: PlanRow[], department: string, year: number): number[] {
+/**
+ * The years a department has no plan for, newest first: the only years a plan may be opened for (perf.plan_open) — from
+ * the first year set in Settings to next year.
+ */
+export function freeYearsOf(
+  plans: PlanRow[],
+  department: string,
+  year: number,
+  first: number = START_RULES.first_year,
+): number[] {
   const held = new Set(plans.filter((p) => p.department_id === department).map((p) => p.year));
   const out: number[] = [];
-  for (let y = year + 1; y >= FIRST_YEAR; y--) if (!held.has(y)) out.push(y);
+  for (let y = year + 1; y >= first; y--) if (!held.has(y)) out.push(y);
   return out;
 }
 
@@ -40,10 +47,15 @@ export function freeYearsOf(plans: PlanRow[], department: string, year: number):
  * What the plan dialog starts on: the first department with a year free, and this year if it is free, else its newest free
  * year. A department with no year free starts with no year — never a taken one, which the database would refuse.
  */
-export function startingChoice(plans: PlanRow[], live: OrgDepartment[], year: number): { dept: string; year: string } {
-  const first = live.find((d) => freeYearsOf(plans, d.id, year).length) ?? live[0];
+export function startingChoice(
+  plans: PlanRow[],
+  live: OrgDepartment[],
+  year: number,
+  first_year: number = START_RULES.first_year,
+): { dept: string; year: string } {
+  const first = live.find((d) => freeYearsOf(plans, d.id, year, first_year).length) ?? live[0];
   if (!first) return { dept: '', year: '' };
-  const free = freeYearsOf(plans, first.id, year);
+  const free = freeYearsOf(plans, first.id, year, first_year);
   return { dept: first.id, year: free.length ? String(free.includes(year) ? year : free[0]) : '' };
 }
 
@@ -77,6 +89,7 @@ export function TargetsScreen({
   /** Riyadh's year today. */
   year: number;
 }) {
+  const firstYear = useRules().first_year;
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
@@ -107,11 +120,11 @@ export function TargetsScreen({
   };
   // a plan is named "Department Year" in English when it is opened; until someone renames it, it reads in the page's language
   const title = (p: PlanRow): string => planTitle(p, departments, locale);
-  const freeYears = (department: string) => freeYearsOf(plans, department, year);
+  const freeYears = (department: string) => freeYearsOf(plans, department, year, firstYear);
   // Open a plan is greyed while there is nothing to open — no department, or every department has every year — and says why
   const anyFree = live.some((d) => freeYears(d.id).length > 0);
   const start = () => {
-    const first = startingChoice(plans, live, year);
+    const first = startingChoice(plans, live, year, firstYear);
     setDept(first.dept);
     setChosenYear(first.year);
     setFrom(

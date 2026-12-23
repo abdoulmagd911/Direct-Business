@@ -79,6 +79,8 @@ const rest = [
   task(16, 'follow_up', { role: 'helper', group: 'helping' }),
   task(17, 'other'),
 ];
+// the order of the list in Settings, as api.my_day answers it (Landing 84, V741)
+const KINDS = ['meeting', 'call', 'follow_up', 'other'];
 const reminders: PendingReminder[] = [
   { id: 'r-plain', note_id: null, remind_at: '2026-11-18T09:00:00+03:00', text: 'Made-up plain reminder' },
   {
@@ -108,6 +110,7 @@ const draw = async (locale: 'en' | 'ar' = 'en', rows: TodayTask[] = rest, pendin
     more: false,
     tasks: [...three.important, ...three.short, ...rows],
     three,
+    kinds: KINDS,
   };
   const host = document.createElement('div');
   document.body.append(host);
@@ -308,10 +311,14 @@ describe('the rest of today, grouped by kind', () => {
   });
 
   it('groups by pure rule: restByKind', () => {
-    const groups = restByKind(rest, [
-      { id: 'x', about: null },
-      { id: 'y', about: { label: 'Made-up' } },
-    ]);
+    const groups = restByKind(
+      rest,
+      [
+        { id: 'x', about: null },
+        { id: 'y', about: { label: 'Made-up' } },
+      ],
+      KINDS,
+    );
     expect(groups.map((g) => [g.key, g.rows.length, g.reminders.length])).toEqual([
       ['reminders', 0, 1],
       ['meeting', 2, 0],

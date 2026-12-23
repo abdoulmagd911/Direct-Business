@@ -15,8 +15,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/overview/screens/Overview.tsx',
-        find: 'appraisal: `\\u2066${appraisalLabel(appraisalYearOf(today))}\\u2069`,',
-        replace: 'appraisal: appraisalLabel(appraisalYearOf(today)),',
+        find: 'appraisal: `\\u2066${appraisalLabel(appraisalYearOf(today, start), start)}\\u2069`,',
+        replace: 'appraisal: appraisalLabel(appraisalYearOf(today, start), start),',
       },
     ],
   },

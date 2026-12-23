@@ -110,7 +110,7 @@ export function ActivityScreen({
   /** `q` is the search (Landing 69, F-18): absent in a caller from before it means no search. */
   filters: { actor: string; entity: string; since: string; person: string; q?: string };
   /** The priority list, for the History diff (F119, D36(a)): a priority id reads as its name, never as an id. */
-  priorities: { id: string; name_en: string; name_ar: string | null }[];
+  priorities: { id: string; key?: string; name_en: string; name_ar: string | null }[];
   /** How many requests the Changes feed holds in all (the true total, F-B4-04): "Show all" names it. */
   total?: number;
   /** The Since filter as the instant the page's read used, so "Show earlier" asks for the same slice. */
@@ -132,8 +132,9 @@ export function ActivityScreen({
   const orgDescribe = describeWith(org, locale);
   const describe = (field: string, value: unknown) => {
     // a lookup id in words, never the id itself: the priority's name for its id (F119, D36(a))
-    if (field === 'priority_id' && typeof value === 'string' && value) {
-      const p = priorities.find((x) => x.id === value);
+    // and for its key, inside a setting that names priorities (Landing 84)
+    if ((field === 'priority_id' || field === 'priorities') && typeof value === 'string' && value) {
+      const p = priorities.find((x) => (field === 'priorities' ? x.key : x.id) === value);
       return p ? (locale === 'ar' && p.name_ar ? p.name_ar : p.name_en) : null;
     }
     return orgDescribe(field, value);

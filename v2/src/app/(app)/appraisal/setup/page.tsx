@@ -22,10 +22,17 @@ export default async function AppraisalSetupPage({
 }) {
   const [q, me, t] = await Promise.all([searchParams, requireMe(), getTranslations()]);
   const what = t('nav.appraisal');
+  // the set-up is what is closed, not Appraisal, which the person has: it is named, with the way back (V731)
+  const setUp = t('pages.appraisal.setup.whole');
   const state = (kind: 'no-access' | 'failed') => (
     <Page page="appraisal" title={what}>
-      <PageHeader title={what} />
-      <DataState kind={kind} what={what} message={t(kind === 'failed' ? 'state.failed' : 'state.noAccess', { what })} />
+      <PageHeader title={setUp} />
+      <DataState
+        kind={kind}
+        what={setUp}
+        message={t(kind === 'failed' ? 'state.failed' : 'state.noAccess', { what: setUp })}
+        back={{ href: '/appraisal', label: t('pages.appraisal.backToMine') }}
+      />
     </Page>
   );
   if ((me.levels.appraisal ?? 'none') !== 'full') return state('no-access');

@@ -62,8 +62,8 @@ test('Arabic: My day reads right to left as the Batch 2 boards draw it, on a PC 
     const rest = page.locator('[data-today-block]');
     await expect(rest.locator('h2')).toHaveText('بقية اليوم (6)');
     await expect(rest.locator('[data-rest-kind] h3 span:first-of-type')).toHaveText([
-      'اجتماعات',
       'متابعات',
+      'اجتماعات',
       `نوع ${word}`,
       'أخرى',
     ]);

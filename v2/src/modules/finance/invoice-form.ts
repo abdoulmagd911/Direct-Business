@@ -2,7 +2,7 @@
 // before it is sent, and the live totals beside it. The database decides what counts once the rows are saved — the
 // totals here are only what the person is about to enter, worked out the way V611 says.
 
-import { commissionTypeOf, type CommissionType } from './deal-type';
+import { commissionTypeOf, type CommissionKind, type CommissionType } from './deal-type';
 
 export type InvoiceKind = 'transaction' | 'standalone' | 'billing' | 'wallet_topup';
 /** Credit note is not offered (V423, out of v1). */
@@ -81,6 +81,8 @@ export type Lists = {
   expenseStatus: ListEntry[];
   product: ListEntry[];
   service: ListEntry[];
+  /** Every kind of commission, the hidden ones too: an invoice that names one still shows it (V747). */
+  commission?: CommissionKind[];
 };
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

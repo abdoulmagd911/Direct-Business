@@ -2,8 +2,8 @@
 -- Breaks: sql:MSR-02
 -- Expect: with a target of two
 -- Weekly pipeline updates ignore the weekly target: one entry always reaches it.
-create or replace function measure.work_pipeline_updates_items(p_params jsonb, p_scope_kind text, p_scope_id uuid, p_from date,
-                                                    p_to date) returns setof measure.item
+create or replace function measure.work_pipeline_updates_items(p_params jsonb, p_scope_kind text, p_scope_id uuid, p_from date, p_to date)
+returns SETOF measure.item
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
@@ -14,7 +14,7 @@ begin
             select 1 from core.note n left join partner.activity_type ty on ty.id = n.activity_type_id
             where n.created_by = p.id and n.deleted_at is null and n.happened_on between w.ws and w.ws + 4
               and ((n.entity_table = 'work.task' and n.kind <> 'activity')
-                   or (n.entity_table = 'partner.partner' and n.kind = 'activity' and ty.key = 'call'))
+                   or (n.entity_table = 'partner.partner' and n.kind = 'activity' and ty.counts_as = 'call'))
               and measure.on_record(n.happened_on, n.logged_at, false)
             union all
             select 1 from work.task_status_change c join work.task t on t.id = c.task_id

@@ -2,7 +2,8 @@
 -- Breaks: sql:APR-01
 -- Expect: another manager does not
 -- Anyone with a level on the appraisal reads anyone's.
-create or replace function perf.appraisal_evidence(p_person uuid default null, p_cycle date default null) returns jsonb
+create or replace function perf.appraisal_evidence(p_person uuid DEFAULT NULL::uuid, p_cycle date DEFAULT NULL::date)
+returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
@@ -10,7 +11,8 @@ declare
   who uuid := coalesce(p_person, me);
   today date := core.riyadh_today();
   c_start date := perf.appraisal_cycle_start(coalesce(p_cycle, today));
-  c_end date := (c_start + interval '1 year' - interval '1 day')::date;
+  c_end date := perf.appraisal_end_of(pg_catalog.date_part('year', c_start)::int);
+  back int := (core.setting_at('perf.years_back', null, today) ->> 'appraisal')::int;
   per core.person;
   achs jsonb;
   kpis jsonb;
@@ -84,11 +86,10 @@ begin
       'full_name_ar', per.full_name_ar, 'job_title_en', per.job_title_en, 'job_title_ar', per.job_title_ar,
       'department_id', per.department_id, 'me', per.id = me),
     'cycle', pg_catalog.jsonb_build_object('start', c_start, 'end', c_end,
-      'label', pg_catalog.date_part('year', c_start)::int || '-' || pg_catalog.right(
-        (pg_catalog.date_part('year', c_start)::int + 1)::text, 2)),
-    'cycles', pg_catalog.jsonb_build_array(perf.appraisal_cycle_start(today),
-      (perf.appraisal_cycle_start(today) - interval '1 year')::date,
-      (perf.appraisal_cycle_start(today) - interval '2 years')::date),
+      'label', perf.appraisal_label(c_start)),
+    'cycles', (select pg_catalog.jsonb_agg(perf.appraisal_start_of(
+                 pg_catalog.date_part('year', perf.appraisal_cycle_start(today))::int - b) order by b)
+               from pg_catalog.generate_series(0, back) b),
     'totals', pg_catalog.jsonb_build_object(
       'all', pg_catalog.jsonb_array_length(achs),
       'counted', (select pg_catalog.count(*)::int from pg_catalog.jsonb_array_elements(achs) e where (e ->> 'counted')::boolean),

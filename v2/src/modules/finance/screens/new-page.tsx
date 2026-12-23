@@ -16,18 +16,21 @@ import {
 } from '../invoice-form';
 import { NewInvoice } from './NewInvoice';
 
-const list = async (name: string) => ((await serverRpc('list', { p_list: name })) as ListEntry[] | null) ?? [];
+const list = async (name: string, hiddenToo = false) =>
+  ((await serverRpc('list', { p_list: name, ...(hiddenToo ? { p_include_retired: true } : {}) })) as
+    ListEntry[] | null) ?? [];
 
 /** The word lists the form offers, read from the database, never typed into the screen (V621); null when unreadable. */
 async function readLists(): Promise<Lists | null> {
   try {
-    const [status, expenseStatus, product, service] = await Promise.all([
+    const [status, expenseStatus, product, service, commission] = await Promise.all([
       list('status_map'),
       list('expense_status_word'),
       list('product'),
       list('service'),
+      list('commission_kind', true),
     ]);
-    return { status, expenseStatus, product, service };
+    return { status, expenseStatus, product, service, commission };
   } catch {
     return null;
   }

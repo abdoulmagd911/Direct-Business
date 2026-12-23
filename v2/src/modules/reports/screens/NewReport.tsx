@@ -38,7 +38,9 @@ export function NewReport({
   const [person, setPerson] = useState(answer.people.includes(me.person.id) ? me.person.id : answer.people[0]);
   const [busy, setBusy] = useState(false);
   const kind = kinds.find((k) => k.id === kindId)!;
-  const free = periodsOf(kind, year).filter((p) => !answer.taken.some((x) => x.kind_id === kindId && x.from === p));
+  const free = periodsOf(kind, year, answer.starts).filter(
+    (p) => !answer.taken.some((x) => x.kind_id === kindId && x.from === p),
+  );
   const start = picked && free.includes(picked) ? picked : nextPeriod(free, kind.months, today);
   const add = async () => {
     if (!start || !person) return;
@@ -102,7 +104,17 @@ export function NewReport({
                 value={start}
                 onValueChange={setPicked}
                 disabled={!start}
-                options={free.map((d) => ({ value: d, label: periodName(kind, d, locale, t, true) }))}
+                options={free.map((d) => ({
+                  value: d,
+                  label: periodName(
+                    kind,
+                    d,
+                    locale,
+                    t,
+                    true,
+                    kind.follows === 'appraisal' ? answer.starts[year] : undefined,
+                  ),
+                }))}
               />
             )}
           </Field>

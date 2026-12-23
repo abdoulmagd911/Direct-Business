@@ -2,9 +2,9 @@
 -- Breaks: sql:WORDS-01
 -- Expect: the list editor refuses a value that carries a banned word
 -- The list editor saves any name at all, as P3-6d wrote it: a banned word slips into a list.
-create or replace function core.list_save(p_list text, p_id uuid, p_values jsonb, p_version int default null,
-                                          p_reason text default null) returns jsonb
-language plpgsql volatile security definer set search_path = ''
+create or replace function core.list_save(p_list text, p_id uuid, p_values jsonb, p_version integer DEFAULT NULL::integer, p_reason text DEFAULT NULL::text)
+returns jsonb
+language plpgsql security definer set search_path = ''
 as $$
 declare
   e core.entity := core.list_entity(p_list);
@@ -24,7 +24,9 @@ begin
   if p_values is null or pg_catalog.jsonb_typeof(p_values) <> 'object' then
     raise exception using errcode = 'P0001', message = 'list.nothing_to_change';
   end if;
-  if p_values ? 'meaning' then
+  if p_id is null and p_list = 'activity_outcome' then
+    cols := cols || 'meaning'::text;
+  elsif p_values ? 'meaning' then
     raise exception using errcode = 'P0001', message = 'list.meaning_locked';
   end if;
   for k in select pg_catalog.jsonb_object_keys(p_values) loop

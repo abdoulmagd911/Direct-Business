@@ -28,7 +28,13 @@ export default async function AppraisalPage({
   const refused = (
     <Page page="appraisal" title={what}>
       <PageHeader title={what} />
-      <DataState kind="no-access" what={what} message={t('state.noAccess', { what })} />
+      <DataState
+        kind="no-access"
+        what={what}
+        // a named person's appraisal is closed to the reader, not Appraisal (V731)
+        message={t('state.noAccess', { what: person ? t('pages.appraisal.thisPersons') : what })}
+        back={person ? { href: '/appraisal', label: t('pages.appraisal.backToMine') } : undefined}
+      />
     </Page>
   );
   if ((me.levels.appraisal ?? 'none') === 'none') return refused;

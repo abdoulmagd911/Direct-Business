@@ -8,7 +8,7 @@ export const sabotages = [
     name: 'l79-an-appraisal-kind-starts-in-january',
     breaks: [UNIT],
     expect: 'one that follows the appraisal year in April',
-    edits: [{ file: TYPES, find: "kind.follows === 'appraisal' ? '04' : '01'", replace: "'01'" }],
+    edits: [{ file: TYPES, find: "own ? '04' : '01'", replace: "'01'" }],
   },
   {
     name: 'l79-a-period-still-running-is-offered-first',

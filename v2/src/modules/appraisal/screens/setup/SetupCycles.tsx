@@ -13,7 +13,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
-import { isNumber, nextCycle, type Setup, type SetupCycle, type SetupNode } from '../../setup';
+import { isNumber, type Setup, type SetupCycle, type SetupNode } from '../../setup';
 import { NodeDialog, SetupTree, useAct, type NodeAsk } from './SetupTree';
 
 const day = (d: string, locale: 'en' | 'ar') =>
@@ -52,7 +52,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
   const title = (n: SetupNode) => (locale === 'ar' ? n.title_ar : n.title_en);
   const openNew = () => {
-    const d = nextCycle(today, setup.cycles);
+    const d = setup.next_cycle ?? { name: '', starts_on: today, ends_on: today };
     setTried(false);
     setForm({
       id: null,

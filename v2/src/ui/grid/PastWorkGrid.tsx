@@ -1,4 +1,5 @@
 'use client';
+import { useRules } from '@/core/settings/app-flags';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TIME_ZONE } from '@/core/i18n/format';
 import { Button } from '@/ui/Button';
@@ -222,19 +223,20 @@ export function PastWorkGrid(props: PastWorkGridProps) {
   const offersValue = mode === 'achievements' && !!props.valueKinds?.length;
   const fields: readonly Field[] = fieldsFor({ people: !!props.resolvePeople, value: offersValue });
   const today = props.today ?? riyadhToday();
+  const firstYear = useRules().first_year;
   // The report the person last used, when it is still one to pick; otherwise nothing is picked.
-  const [first] = useState(() => (isSourceReport(props.source, today) ? props.source : null));
+  const [first] = useState(() => (isSourceReport(props.source, today, firstYear) ? props.source : null));
   const [kind, setKind] = useState<SourceReportKind | null>(first?.kind ?? null);
   const [period, setPeriod] = useState<string | null>(first?.period ?? null);
   const source = useMemo(() => {
     const picked = kind && period ? { kind, period } : null;
-    return isSourceReport(picked, today) ? picked : null;
-  }, [kind, period, today]);
+    return isSourceReport(picked, today, firstYear) ? picked : null;
+  }, [kind, period, today, firstYear]);
   const pick = (k: SourceReportKind, p: string | null) => {
     setKind(k);
     setPeriod(p);
     const next = p ? { kind: k, period: p } : null;
-    if (isSourceReport(next, today)) props.onSourceChange?.(next);
+    if (isSourceReport(next, today, firstYear)) props.onSourceChange?.(next);
   };
 
   const table = useMemo(() => readPastedTable(text), [text]);
@@ -269,6 +271,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
         mode,
         mapping,
         today,
+        firstYear,
         choices,
         defaultKind,
         valueKinds: offersValue ? props.valueKinds : undefined,
@@ -284,6 +287,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
       mode,
       mapping,
       today,
+      firstYear,
       choices,
       defaultKind,
       orgs,
@@ -354,7 +358,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
     if (rest!.startsWith('Q')) return labels.quarter(Number(rest!.slice(1)), Number(y));
     return monthName(lang, Number(y), Number(rest));
   };
-  const periods = kind ? periodsFor(kind, today).reverse() : [];
+  const periods = kind ? periodsFor(kind, today, firstYear).reverse() : [];
 
   return (
     <div className="flex flex-col gap-4" data-past-work-grid={mode}>

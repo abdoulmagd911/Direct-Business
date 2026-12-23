@@ -10,7 +10,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: 'daysUntil(t.due_on, day) <= URGENT_WITHIN_DAYS',
+        find: 'daysUntil(t.due_on, day) <= urgentDays',
         replace: 'daysUntil(t.due_on, day) <= 0',
       },
     ],

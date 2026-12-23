@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { setOwnPassword, type PasswordError } from '@/core/auth/password-actions';
 import { MIN_PASSWORD } from '@/core/auth/password-rules';
+import { useLockMinutes } from '@/core/settings/lock-minutes';
 import { DoorFrame } from './DoorFrame';
 
 /**
@@ -13,6 +14,7 @@ export function SetPassword({ next }: { next: string }) {
   const t = useTranslations();
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
+  const minutes = useLockMinutes();
   const [error, setError] = useState<PasswordError | null>(null);
   const [pending, start] = useTransition();
   const ids = { password: useId(), again: useId() };
@@ -29,7 +31,7 @@ export function SetPassword({ next }: { next: string }) {
       }
     });
   };
-  const line = error ? t(`sign_in.password.error.${error}`) : null;
+  const line = error ? t(`sign_in.password.error.${error}`, { minutes }) : null;
   return (
     <DoorFrame footer={t('sign_in.footer', { year: new Date().getFullYear() })} data-set-password>
       <div className="flex flex-col gap-2 pb-8">

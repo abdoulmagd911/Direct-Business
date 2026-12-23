@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
+import { START_RULES } from '../../core/settings/rules';
 
 // Finance — the level on it is a setting, not a hard-coded refusal (owner decision 10 Nov 2026: "everyone can see
 // what they have access to, and it can be edited in the Settings of the Commercial Workspace"). The starting levels
@@ -82,6 +83,7 @@ export default defineModule({
         ['product', 'finance.product'],
         ['wallet_rule', 'finance.wallet_rule'],
         ['commission_word', 'finance.commission_word'],
+        ['commission_kind', 'finance.commission_kind'],
         ['item_service', 'finance.item_service'],
         ['item_class', 'finance.item_class'],
       ] as const
@@ -166,6 +168,30 @@ export default defineModule({
       label: 'setting.finance.unpaid_alert_days',
       schema: z.number().int().min(1).max(365),
       default: 45,
+      effectiveDated: true,
+    },
+    {
+      // V746: where each band of "Outstanding and how old" ends, in days since the invoice was issued.
+      key: 'finance.ageing_days',
+      group: 'settings.finance',
+      label: 'setting.finance.ageing_days',
+      schema: z
+        .object({
+          first: z.number().int().min(1).max(365),
+          second: z.number().int().min(2).max(730),
+          third: z.number().int().min(3).max(1095),
+        })
+        .strict(),
+      default: { first: 30, second: 60, third: 90 },
+      effectiveDated: true,
+    },
+    {
+      // V746: Payments figures older than this many days are said as "not refreshed since".
+      key: 'finance.payments_stale_days',
+      group: 'settings.finance',
+      label: 'setting.finance.payments_stale_days',
+      schema: z.number().int().min(0).max(60),
+      default: START_RULES.stale_days,
       effectiveDated: true,
     },
   ],

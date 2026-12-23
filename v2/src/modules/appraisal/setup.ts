@@ -69,6 +69,8 @@ export type Setup = {
   points_tables: PointsTable[];
   templates: SetupTemplate[];
   cycles: SetupCycle[];
+  /** The dates a new cycle starts from: the first appraisal year no cycle covers (V743). Boxes the person may change. */
+  next_cycle: { name: string; starts_on: string; ends_on: string } | null;
 };
 
 export const SETUP_TABS = ['cycles', 'templates', 'bands', 'points', 'starting'] as const;
@@ -305,25 +307,6 @@ export function pointsProblems(
   )
     bad.push('rows');
   return bad;
-}
-
-/**
- * The dates a new cycle starts from (V666: the appraisal year runs 1 April to 31 March): the first appraisal year that
- * no cycle covers yet, counting from the one that holds today. All three are boxes the person may change.
- */
-export function nextCycle(
-  today: string,
-  cycles: { starts_on: string }[],
-): { name: string; starts_on: string; ends_on: string } {
-  const y = Number(today.slice(0, 4));
-  let year = today.slice(5) >= '04-01' ? y : y - 1;
-  const taken = new Set(cycles.map((c) => c.starts_on));
-  while (taken.has(`${year}-04-01`)) year += 1;
-  return {
-    name: `${year}-${String((year + 1) % 100).padStart(2, '0')}`,
-    starts_on: `${year}-04-01`,
-    ends_on: `${year + 1}-03-31`,
-  };
 }
 
 /** api.appraisal_setup's answer, or null when what arrived is not one (a read that failed). */

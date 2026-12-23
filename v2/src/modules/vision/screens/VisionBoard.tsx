@@ -196,6 +196,12 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
   const quiet = (words: string) => <p className="text-sm text-muted">{words}</p>;
   const refused = (page: string) => quiet(tc('state.noAccess', { what: tc(page) }));
 
+  // whose figures a block holds, said beside its name whatever an admin has named it (V734)
+  const department = (
+    <StatusChip tone="neutral">
+      <span data-whose="department">{tc('whose.department')}</span>
+    </StatusChip>
+  );
   let aside: ReactNode = null;
   let body: ReactNode = null;
   switch (block.type) {
@@ -261,8 +267,9 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
       }
       aside = (
         <StatusChip tone="neutral">
-          <span aria-hidden="true">{n(a.total)}</span>
-          <span className="sr-only">{t('thisYearCount', { count: a.total })}</span>
+          <span data-whose="mine">
+            {tc('whose.mine')} · <span data-vision-mine>{t('thisYearCount', { count: a.total })}</span>
+          </span>
         </StatusChip>
       );
       body = a.rows.length ? (
@@ -289,6 +296,7 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
     case 'kpi_pace': {
       const p = board.pace;
       if (!p) break;
+      if (p.allowed) aside = department;
       if (!p.allowed) body = refused('nav.kpis');
       else if (!p.total) body = quiet(tc('pages.kpiPace.empty'));
       else
@@ -326,8 +334,9 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
     case 'department_year': {
       const y = board.year;
       if (!y) break;
+      if (y.allowed) aside = department;
       const tiles: [string, string, string][] = [];
-      if (y.achievements !== null) tiles.push(['achievements', n(y.achievements), tc('nav.kpis')]);
+      if (y.achievements !== null) tiles.push(['achievements', n(y.achievements), t('tile.achievements')]);
       if (y.tasks) {
         tiles.push(['open_tasks', n(y.tasks.open), t('tile.openTasks')]);
         tiles.push(['done_month', n(y.tasks.done_month), t('tile.doneMonth')]);
@@ -392,11 +401,11 @@ function Bar({
 
 function Tiles({ tiles }: { tiles: [key: string, value: string, label: string][] }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
+    <dl className="flex flex-wrap gap-2">
       {tiles.map(([key, value, label]) => (
         <div
           key={key}
-          className="flex min-w-0 flex-col-reverse justify-end rounded-lg bg-surface p-3"
+          className="flex min-w-min flex-1 basis-0 flex-col-reverse justify-end rounded-lg bg-surface p-3"
           data-vision-tile={key}
         >
           <dt className="break-words text-xs text-muted">{label}</dt>

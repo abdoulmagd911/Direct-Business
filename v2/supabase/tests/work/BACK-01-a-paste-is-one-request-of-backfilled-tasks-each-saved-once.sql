@@ -56,7 +56,7 @@ select test.eq(jsonb_array_length(current_setting('t.again')::jsonb -> 'held'), 
 
 select test.raises(format('select api.backfill_tasks(%L::jsonb)', jsonb_set(current_setting('t.req')::jsonb, '{rows}',
   jsonb_build_array(jsonb_build_object('title', 'Made up', 'happened_on', '2023-12-31', 'import_key', 'made-up-key-0')))),
-  'P0001', 'a row before 1 January 2024 is refused', 'backfill.before_2024');
+  'P0001', 'a row before 1 January 2024 is refused', 'backfill.before_first_year');
 select test.raises(format('select api.backfill_tasks(%L::jsonb)', current_setting('t.req')::jsonb - 'source'),
   'P0001', 'every paste names its report', 'backfill.source_required');
 

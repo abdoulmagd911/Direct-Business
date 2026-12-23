@@ -8,8 +8,12 @@ export type DealType = (typeof DEAL_TYPES)[number];
 /** What decided a row's deal type: a person, the client ID on its invoice, its code, or its organisation's own kind. */
 export type DealTypeBy = 'person' | 'client_id' | 'code' | 'organisation';
 
-export const COMMISSION_TYPES = ['airlines', 'provider', 'cashback', 'study_abroad', 'other'] as const;
-export type CommissionType = (typeof COMMISSION_TYPES)[number];
+/** The key of a kind of commission: the kinds are a list an admin keeps (Settings › Finance, Landing 84, V747). */
+export type CommissionType = string;
+/** A kind as the list holds it; a hidden one is offered only on the invoice that already names it. */
+export type CommissionKind = { key: string; name_en: string; name_ar?: string | null; active?: boolean };
+export const commissionKindsFor = (kinds: readonly CommissionKind[], named: string | null): CommissionKind[] =>
+  kinds.filter((k) => k.active !== false || k.key === named);
 
 /** A deal type as the database names it; anything else — and a row nothing settles — is null: "not set". */
 export const dealTypeOf = (v: unknown): DealType | null =>
@@ -17,7 +21,7 @@ export const dealTypeOf = (v: unknown): DealType | null =>
 export const dealTypeByOf = (v: unknown): DealTypeBy | null =>
   v === 'person' || v === 'client_id' || v === 'code' || v === 'organisation' ? v : null;
 export const commissionTypeOf = (v: unknown): CommissionType | null =>
-  (COMMISSION_TYPES as readonly unknown[]).includes(v) ? (v as CommissionType) : null;
+  typeof v === 'string' && /^[a-z][a-z0-9_]*$/.test(v) ? v : null;
 
 /** The Ledger's deal-type filter: every row, one deal type, or the rows whose deal type is not set. */
 export type DealFilter = 'all' | DealType | 'none';

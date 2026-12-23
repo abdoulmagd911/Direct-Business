@@ -50,6 +50,8 @@ export const valueWordKeys = (settingKey: string, v: string): string[] => [
 export const LIST_VALUES: Record<string, string> = {
   'finance.revenue_definition.services': 'service',
   'finance.revenue_definition.client_types': 'side_type',
+  // Landing 84: the priorities whose done tasks are asked to be logged
+  'work.achievement_nudge.priorities': 'priority',
 };
 
 /** The entries of the lists named in LIST_VALUES, by the field's path. */
@@ -98,6 +100,12 @@ type NamedRow = { title_en: string; title_ar: string; shown: boolean };
 const isNamedRow = (v: unknown): v is NamedRow =>
   !!v && typeof v === 'object' && 'title_en' in v && 'shown' in v && typeof v.shown === 'boolean';
 
+const BAND_ORDER = ['first', 'second', 'third'];
+/** The fields of a value in reading order: the database keeps an object's fields by their length (first, third, second). */
+export function inReadingOrder<V>(fields: [string, V][]): [string, V][] {
+  return [...fields].sort(([a], [b]) => BAND_ORDER.indexOf(a) - BAND_ORDER.indexOf(b));
+}
+
 /** A value as words, for the card and the preview: lists joined, objects as "Key: value" pairs (W16). A field inside an
  * object is worded under the setting's key and its own ("finance.revenue_definition.basis"), as the editor words it. */
 export function valueText(
@@ -120,7 +128,7 @@ export function valueText(
   if (Array.isArray(value))
     return value.length ? value.map((v) => valueText(t, settingKey, v, names, locale)).join(' · ') : '—';
   if (typeof value === 'object')
-    return Object.entries(value as Record<string, unknown>)
+    return inReadingOrder(Object.entries(value as Record<string, unknown>))
       .map(([k, v]) => `${keyWord(t, k)}: ${valueText(t, `${settingKey}.${k}`, v, names, locale)}`)
       .join(' · ');
   return valueWord(t, settingKey, value, names, locale);

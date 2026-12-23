@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { command } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
 import { TIME_ZONE, formatDate } from '@/core/i18n/format';
+import { useReviewDay } from '@/core/settings/app-flags';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
@@ -353,11 +354,20 @@ function ItemRow({
  * row (or the full form when there is no category to log inline); the row drops from the list on the automatic
  * re-read after any of the three actions.
  */
-function NudgeItemRow({ item, task, categories }: { item: ReviewItem; task: NudgeTask; categories: Category[] }) {
+export function NudgeItemRow({
+  item,
+  task,
+  categories,
+}: {
+  item: ReviewItem;
+  task: NudgeTask;
+  categories: Category[];
+}) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const partner = partnerName(item, locale);
   const words = useCommandWords();
+  const reviewDay = useReviewDay();
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const quick = categories.filter((c) => c.active && !c.required_ref_system && !c.sets_prospect);
@@ -376,7 +386,7 @@ function NudgeItemRow({ item, task, categories }: { item: ReviewItem; task: Nudg
   const later = async () => {
     setBusy(true);
     await command(
-      words(t('pages.weeklyReview.nudge.laterDone')),
+      words(t('pages.weeklyReview.nudge.laterDone', { day: t(`settings.values.work.review_day.${reviewDay}`) })),
       () => rpc('task_nudge_later', { p_id: task.id }) as Promise<{ request_id?: string | null }>,
     );
     setBusy(false);

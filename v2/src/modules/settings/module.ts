@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DEFAULT_THEMES, THEMES } from '../../core/prefs';
 import { ACCENT_COLOR, ACCENT_KEY, MAY_CHANGE, START_LOOK } from '../../core/prefs/look';
 import { defineModule } from '../../core/registry/define-module';
+import { START_RULES } from '../../core/settings/rules';
 
 // Every kind of notification (TECH-SPEC §3.3); an admin can switch a kind off for everyone, or a department.
 export const NOTIFICATION_KINDS = [
@@ -315,6 +316,21 @@ export default defineModule({
       label: 'setting.nudge.weekly_time',
       schema: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
       default: '11:00',
+    },
+    {
+      // Landing 84: the hour a snoozed notice comes back, how many days "For a week" is, and the longest snooze. The
+      // longest is at least a week more than "For a week", which moves to a working day (core.setting_limits_check).
+      key: 'notify.snooze',
+      group: 'settings.app',
+      label: 'setting.notify.snooze',
+      schema: z
+        .object({
+          back_at: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+          week_days: z.number().int().min(2).max(60),
+          longest_days: z.number().int().min(9).max(365),
+        })
+        .strict(),
+      default: START_RULES.snooze,
     },
   ],
   capabilities: [

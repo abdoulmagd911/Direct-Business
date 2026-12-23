@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { command } from '@/core/commands/command';
 import { withRefusal } from '@/core/commands/refusal';
 import { formatDate } from '@/core/i18n/format';
+import { useRules, useWeekend } from '@/core/settings/app-flags';
+import type { Weekend } from '@/core/settings/week';
 import { nameOf, tradeName, type ListEntry } from '@/modules/partners/types';
 import { today, useWords } from '@/modules/partners/screens/record/words';
 import { DatePicker } from '@/ui/DatePicker';
@@ -18,12 +20,17 @@ import { Select } from '@/ui/Select';
 import { rpc } from '@/core/db/rpc';
 import { liveKinds, noteText, noteTitle, TURN_READY } from '../logic';
 import type { MyNote, TurnKind } from '../types';
+import type { QuickTimes } from '@/core/settings/rules';
 import { tomorrow } from '../when';
 import { PartnerPicker } from './PartnerPicker';
 import { TaskPicker, type TaskRef } from './TaskPicker';
 
-/** A logged meeting or call is a call or a meeting (V433); the other activity types are logged on the record itself. */
-const CALL_OR_MEETING = ['call', 'meeting'];
+/** A logged meeting or call is a type that counts as one (V433; Settings › Partners, Landing 84); the other activity types are logged on the record itself. */
+const countsAs = (x: ListEntry | undefined) => x?.counts_as as 'call' | 'meeting' | null | undefined;
+/** The first type on offer that counts as this, in the order Settings gives — as the database takes it (V748). */
+const typeFor = (types: ListEntry[], as: 'call' | 'meeting') => types.find((x) => countsAs(x) === as)?.key ?? '';
+/** The outcome a finished meeting takes when none is chosen. */
+const HELD = 'meeting_held';
 
 /**
  * Turn into (V433): a logged meeting or call and a reminder now. A task, an action item and an achievement join when their
@@ -77,7 +84,7 @@ export function LogFromNoteDialog({
   const words = useWords();
   const fresh = () => ({
     partner: note.meeting_partner,
-    type: finish || note.kind === 'meeting' ? 'meeting' : 'call',
+    type: typeFor(types, finish || note.kind === 'meeting' ? 'meeting' : 'call'),
     outcome: '',
     on: note.meeting_on ?? note.happened_on,
     body: noteText(note),
@@ -91,14 +98,22 @@ export function LogFromNoteDialog({
     if (open) setF(fresh());
   }
   const [busy, setBusy] = useState(false);
-  const choices = types.filter((x) => CALL_OR_MEETING.includes(x.key));
+  const choices = types.filter((x) => countsAs(x));
   const type = types.find((x) => x.key === f.type);
   const own = outcomes.filter((o) => o.activity_type_id === type?.id);
-  // Finish meeting holds the meeting unless another outcome is chosen (api.note_finish_meeting)
+  // Finish meeting holds the meeting unless another outcome is chosen (api.note_finish_meeting); where Held is hidden in
+  // Settings the outcome is asked for
+  const heldByItself = finish && own.some((o) => o.key === HELD);
   const dayOk = /^\d{4}-\d{2}-\d{2}$/.test(f.on);
   // V654 (6): a greyed Save says in one line what is missing — the organisation, the outcome, or the day (a half-typed
   // day used to pass as one and was refused by the database in its own terms)
-  const missing = !f.partner ? 'partner' : !finish && own.length > 0 && !f.outcome ? 'outcome' : !dayOk ? 'day' : null;
+  const missing = !f.partner
+    ? 'partner'
+    : !heldByItself && own.length > 0 && !f.outcome
+      ? 'outcome'
+      : !dayOk
+        ? 'day'
+        : null;
   const ok = !!f.type && missing === null;
   const save = async () => {
     if (!f.partner) return;
@@ -215,10 +230,10 @@ export function LogFromNoteDialog({
 }
 
 /**
- * The reminder's first answer: the next working day at nine, Riyadh time — Tomorrow as the When chips, Snooze and Wrap up
- * mean it (a Thursday's is the Sunday). It was the calendar's next day, so on a Thursday it fell on the weekend.
+ * The reminder's first answer: the next working day in the morning, Riyadh time — Tomorrow as the When chips, Snooze and Wrap up
+ * mean it (over the weekend the workspace set). It was the calendar's next day, so on a Thursday it fell on the weekend.
  */
-const tomorrowAtNine = () => tomorrow(new Date());
+const tomorrowMorning = (weekend: Weekend, times: QuickTimes) => tomorrow(new Date(), weekend, times);
 
 /** A reminder from a note (V455: the five-minute job sends it once at its time, Riyadh's clock). */
 export function ReminderDialog({
@@ -233,7 +248,9 @@ export function ReminderDialog({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
-  const fresh = () => ({ ...tomorrowAtNine(), text: noteTitle(note) });
+  const weekend = useWeekend();
+  const { times } = useRules();
+  const fresh = () => ({ ...tomorrowMorning(weekend, times), text: noteTitle(note) });
   const [f, setF] = useState(fresh);
   // the form is prefilled from the note as it stands when the dialog opens, not as it stood when the page mounted
   // (the dialog stays mounted while the note is edited — the same mount-time prefill as F059).

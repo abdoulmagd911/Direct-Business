@@ -69,8 +69,8 @@ test('a · the three cards, the kind tags and the rest of today by kind — on a
   await expect(rest, 'it opens grouped by kind').toHaveAttribute('data-rest-view', 'kind');
   await expect(
     rest.locator('[data-rest-kind] h3'),
-    "the board's kinds first, another type next, Other last",
-  ).toHaveText(['Meetings 2', 'Follow-ups 1', `Zed kind ${word} 1`, 'Other 2']);
+    'the kinds in the order of the list in Settings (V740), Other last',
+  ).toHaveText(['Follow-ups 1', 'Meetings 2', `Zed kind ${word} 1`, 'Other 2']);
   expect(
     await rest
       .locator('[data-rest-kind="meeting"] [data-today-task]')

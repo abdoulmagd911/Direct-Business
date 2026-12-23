@@ -89,9 +89,12 @@ export function AchievementList({
         // the count in words, as Partners says its own ("6 organisations") — a bare "0" read as nothing
         meta={
           page ? (
-            <span className="font-data" data-achievements-total>
-              {t('count', { count: page.total })}
-            </span>
+            <>
+              <span className="font-data" data-achievements-total>
+                {t('count', { count: page.total })}
+              </span>
+              {page.whose ? <span data-whose={page.whose}> · {tc(`whose.${page.whose}`)}</span> : null}
+            </>
           ) : undefined
         }
         actions={

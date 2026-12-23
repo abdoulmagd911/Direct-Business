@@ -18,7 +18,6 @@ import {
   bandsProblem,
   formOf,
   kindsUnder,
-  nextCycle,
   nodeProblems,
   nodeValues,
   parentsFor,
@@ -120,6 +119,7 @@ const setup = (over: Partial<Setup> = {}): Setup => ({
   ],
   templates: [{ id: 't1', name: 'Made-up template', notes: null, cycles: 1, nodes: NODES }],
   cycles: [cycle()],
+  next_cycle: { name: '2027-28', starts_on: '2027-04-01', ends_on: '2028-03-31' },
   ...over,
 });
 const ME = (level: string) => ({ levels: { appraisal: level } }) as unknown as Me;
@@ -339,21 +339,6 @@ describe('the arithmetic of the set-up', () => {
     expect(pointsProblems('made_up', 'Made-up', 'مختلق', '10', [{ from_pct: '0', points: '' }])).toEqual(['rows']);
     // an empty form names all of them at once, not only the first
     expect(pointsProblems('', '', '', '', [])).toEqual(['key', 'name_en', 'name_ar', 'full', 'rows']);
-  });
-
-  it('starts a new cycle at 1 April to 31 March of the first appraisal year not yet covered', () => {
-    expect(nextCycle('2026-12-22', [])).toEqual({ name: '2026-27', starts_on: '2026-04-01', ends_on: '2027-03-31' });
-    // before April the appraisal year that holds today began last year
-    expect(nextCycle('2027-02-10', [])).toEqual({ name: '2026-27', starts_on: '2026-04-01', ends_on: '2027-03-31' });
-    expect(nextCycle('2027-04-01', []).name).toBe('2027-28');
-    // a year that already has its cycle is passed over
-    expect(nextCycle('2026-12-22', [{ starts_on: '2026-04-01' }])).toEqual({
-      name: '2027-28',
-      starts_on: '2027-04-01',
-      ends_on: '2028-03-31',
-    });
-    expect(nextCycle('2026-12-22', [{ starts_on: '2026-04-01' }, { starts_on: '2027-04-01' }]).name).toBe('2028-29');
-    expect(nextCycle('2099-12-22', []).name).toBe('2099-00');
   });
 
   it('takes an answer that is not a set-up as no answer', () => {

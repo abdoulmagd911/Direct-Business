@@ -1,6 +1,7 @@
 import { formatDate } from '@/core/i18n/format';
-import type { WeekStartDay } from '@/core/settings/week';
-import { nextWorkingDay } from './logic';
+import { START_RULES, type QuickTimes, type SnoozeRule } from '@/core/settings/rules';
+import { DEFAULT_WEEKEND_NUMBERS, type WeekStartDay, type Weekend } from '@/core/settings/week';
+import { isWeekend, nextWorkingDay } from './logic';
 
 /**
  * The "When" of a Reminder or a Follow up (productivity stage 2): three usual answers and a day of one's own, in
@@ -11,13 +12,12 @@ export type When = { day: string; time: string };
 export type WhenKey = 'later_today' | 'tomorrow' | 'next_week' | 'pick';
 export const WHEN_KEYS: WhenKey[] = ['later_today', 'tomorrow', 'next_week', 'pick'];
 
-/** The time chips under Pick a day. */
-export const TIME_CHIPS = ['08:00', '09:00', '12:00', '15:00', '17:00'] as const;
-/** The morning a Tomorrow or Next week reminder fires. */
-export const MORNING = '09:00';
-/** Later today never goes past the end of the working day. */
-export const WORKDAY_END = '17:30';
-const LATER_BY_MINUTES = 3 * 60;
+/**
+ * The times a chip stands for (Settings › Work, "Quick times", Landing 84): the chips under Pick a day, the morning a
+ * Tomorrow or Next week reminder fires, how much later Later today is, and the end of the day it never goes past. The
+ * screens hand in what the admin set (useRules); outside the app each is what it starts at.
+ */
+const TIMES = START_RULES.times;
 /** Later today needs at least this long before the end of the day, or it is not offered. */
 const LATER_AT_LEAST = 5;
 
@@ -39,44 +39,56 @@ export function inOneHour(now: Date): When {
   return { day, time: toHhmm(minutes) };
 }
 
-/** Three hours on, or the end of the working day if that comes first; not offered when too little of the day is left. */
-export function laterToday(now: Date): When | null {
+/** Some hours on, or the end of the working day if that comes first; not offered when too little of the day is left. */
+export function laterToday(now: Date, times: QuickTimes = TIMES): When | null {
   const { day, minutes } = riyadhNow(now);
-  const target = Math.min(minutes + LATER_BY_MINUTES, toMinutes(WORKDAY_END));
+  const target = Math.min(minutes + times.later_hours * 60, toMinutes(times.day_ends));
   return target - minutes >= LATER_AT_LEAST ? { day, time: toHhmm(target) } : null;
 }
 
-/** The next working day (Sunday after a Thursday) at nine. */
-export const tomorrow = (now: Date): When => ({ day: nextWorkingDay(riyadhNow(now).day), time: MORNING });
+/** The next working day in the morning: the first outside the weekend the workspace set (Landing 83). */
+export const tomorrow = (now: Date, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS, times: QuickTimes = TIMES): When => ({
+  day: nextWorkingDay(riyadhNow(now).day, weekend),
+  time: times.morning,
+});
 
 /**
- * The first day of the week after the next working day, at nine (QA-566, the Architect's ruling of 14 Oct): Next week is
+ * The first day of the week after the next working day, in the morning (QA-566, the Architect's ruling of 14 Oct): Next week is
  * the week AFTER Tomorrow's, so it is always later than Tomorrow. With the week starting on Sunday: on a Thursday, a
  * Friday and a Saturday Tomorrow is already the Sunday that starts a new week, and Next week is the Sunday after it.
  * Mirrors my.next_week_day, which reads the setting work.week_starts_on — so this takes the same day (Landing 71, R31:
  * it was always Sunday here, whatever the setting said).
  */
-export function nextWeek(now: Date, weekStart: WeekStartDay = 0): When {
-  return { day: nextWeekDay(riyadhNow(now).day, weekStart), time: MORNING };
+export function nextWeek(
+  now: Date,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  times: QuickTimes = TIMES,
+): When {
+  return { day: nextWeekDay(riyadhNow(now).day, weekStart, weekend), time: times.morning };
 }
 
 /**
  * The same day for a Riyadh day given as "2026-10-15": Wrap up names it on its Next week choice. A week that starts
  * on a weekend day (a Saturday) begins its work on the first working day after it, as the database says.
  */
-export function nextWeekDay(day: string, weekStart: WeekStartDay = 0): string {
-  const d = new Date(`${nextWorkingDay(day)}T12:00:00Z`);
+export function nextWeekDay(
+  day: string,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string {
+  const d = new Date(`${nextWorkingDay(day, weekend)}T12:00:00Z`);
   do d.setUTCDate(d.getUTCDate() + 1);
   while (d.getUTCDay() !== weekStart);
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
-/** Whether the next working day is the next calendar day (it is not from a Thursday: Friday and Saturday are the weekend). */
-export function tomorrowIsPlain(day: string): boolean {
+/** Whether the next working day is the next calendar day (it is not on the last working day before the weekend, nor inside it). */
+export function tomorrowIsPlain(day: string, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): boolean {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10) === nextWorkingDay(day);
+  return d.toISOString().slice(0, 10) === nextWorkingDay(day, weekend);
 }
 
 /**
@@ -85,9 +97,13 @@ export function tomorrowIsPlain(day: string): boolean {
  * `null`, and the word stays "Tomorrow". The date sits beside it as before. Used by the Wrap up sheet and its Save line,
  * the When chips and Snooze.
  */
-export function tomorrowDayNameOf(day: string, locale: 'en' | 'ar'): string | null {
-  if (tomorrowIsPlain(day)) return null;
-  return formatDate(`${nextWorkingDay(day)}T12:00:00+03:00`, locale, {
+export function tomorrowDayNameOf(
+  day: string,
+  locale: 'en' | 'ar',
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string | null {
+  if (tomorrowIsPlain(day, weekend)) return null;
+  return formatDate(`${nextWorkingDay(day, weekend)}T12:00:00+03:00`, locale, {
     weekday: 'long',
     day: undefined,
     month: undefined,
@@ -96,33 +112,55 @@ export function tomorrowDayNameOf(day: string, locale: 'en' | 'ar'): string | nu
 }
 
 /** The same, from an instant. */
-export const tomorrowDayName = (now: Date, locale: 'en' | 'ar'): string | null =>
-  tomorrowDayNameOf(riyadhNow(now).day, locale);
+export const tomorrowDayName = (
+  now: Date,
+  locale: 'en' | 'ar',
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string | null => tomorrowDayNameOf(riyadhNow(now).day, locale, weekend);
 
-/** The bell's snooze "until tomorrow": 08:00 Riyadh on the next working day (the Architect's ruling of 15 Oct), so a Thursday lands on Sunday, not on the weekend. */
-export const snoozeUntilTomorrow = (now: Date): Date =>
-  new Date(`${nextWorkingDay(riyadhNow(now).day)}T08:00:00+03:00`);
+/** The bell's snooze "until tomorrow": the hour set in Settings (Landing 84), Riyadh time, on the next working day (the Architect's ruling of 15 Oct), so a Thursday lands on Sunday, not on the weekend. */
+export const snoozeUntilTomorrow = (
+  now: Date,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  rule: SnoozeRule = START_RULES.snooze,
+): Date => new Date(`${nextWorkingDay(riyadhNow(now).day, weekend)}T${rule.back_at}:00+03:00`);
 
 /**
- * The Riyadh day "For a week" lands on (the Architect's ruling of 15 Oct): seven days from `day`, or the first working day
- * after it when that is a Friday or a Saturday, so a Friday or a Saturday snoozes to the Sunday after.
+ * The Riyadh day "For a week" lands on (the Architect's ruling of 15 Oct): the days set in Settings
+ * (Landing 84; seven at the start) from `day`, or the first working day
+ * after it when that falls on the weekend: with Friday and Saturday off, a Friday snoozes to the Sunday after.
  */
-export function weekOutDay(day: string): string {
+export function weekOutDay(
+  day: string,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  rule: SnoozeRule = START_RULES.snooze,
+): string {
   const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 7);
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCDate(d.getUTCDate() + rule.week_days);
+  while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
-/** The bell's snooze "for a week": 08:00 Riyadh on that day. */
-export const snoozeForAWeek = (now: Date): Date => new Date(`${weekOutDay(riyadhNow(now).day)}T08:00:00+03:00`);
+/** The bell's snooze "for a week": that day, at the hour a snoozed notice comes back. */
+export const snoozeForAWeek = (
+  now: Date,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  rule: SnoozeRule = START_RULES.snooze,
+): Date => new Date(`${weekOutDay(riyadhNow(now).day, weekend, rule)}T${rule.back_at}:00+03:00`);
 
 /** The When a chip names; Pick a day takes the person's own day and time. Later today is null when it is not offered. */
-export function whenFor(key: WhenKey, now: Date, pick?: When, weekStart: WeekStartDay = 0): When | null {
-  if (key === 'later_today') return laterToday(now);
-  if (key === 'tomorrow') return tomorrow(now);
-  if (key === 'next_week') return nextWeek(now, weekStart);
-  return pick ?? tomorrow(now);
+export function whenFor(
+  key: WhenKey,
+  now: Date,
+  pick?: When,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+  times: QuickTimes = TIMES,
+): When | null {
+  if (key === 'later_today') return laterToday(now, times);
+  if (key === 'tomorrow') return tomorrow(now, weekend, times);
+  if (key === 'next_week') return nextWeek(now, weekStart, weekend, times);
+  return pick ?? tomorrow(now, weekend, times);
 }
 
 /** The instant the server is sent: the Riyadh day and time at UTC+3. */

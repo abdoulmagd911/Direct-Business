@@ -2,8 +2,9 @@
 -- Breaks: sql:NOTE-09
 -- Expect: an item shows the note it came from
 -- The action items made from a note's rows are not linked to the note (V184).
-create or replace function my.turn_into_inner(n my.note, p_kind text, p_values jsonb) returns jsonb
-language plpgsql volatile security definer set search_path = ''
+create or replace function my.turn_into_inner(n my.note, p_kind text, p_values jsonb)
+returns jsonb
+language plpgsql security definer set search_path = ''
 as $$
 declare
   me uuid := authz.me();
@@ -16,7 +17,8 @@ declare
   at timestamptz;
   words text;
   what text;
-  t text := coalesce(nullif(v ->> 'type', ''), case when n.kind = 'meeting' then 'meeting' else 'call' end);
+  t text := coalesce(nullif(v ->> 'type', ''), partner.type_counting_as(case when n.kind = 'meeting' then 'meeting' else 'call' end));
+  as_what text;
   r jsonb;
   with_items boolean := false;
   p jsonb;
@@ -24,7 +26,8 @@ declare
   made jsonb := '[]'::jsonb;
 begin
   if p_kind = 'activity' then
-    if t not in ('call', 'meeting') then
+    select x.counts_as into as_what from partner.activity_type x where x.key = t and x.deleted_at is null;
+    if as_what is null then
       raise exception using errcode = 'P0001', message = 'note.turn_into_type_invalid', detail = t;
     end if;
     pid := coalesce(nullif(v ->> 'partner_id', '')::uuid, n.meeting_partner_id);
@@ -39,7 +42,7 @@ begin
     from my.note_mention m where m.note_id = n.id and m.deleted_at is null;
     a := partner.activity_log(pid, t, nullif(v ->> 'outcome', ''),
                               coalesce(nullif(v ->> 'happened_on', '')::date,
-                                       case when t = 'meeting' then n.meeting_on end, n.happened_on),
+                                       case when as_what = 'meeting' then n.meeting_on end, n.happened_on),
                               coalesce(nullif(pg_catalog.btrim(v ->> 'body'), ''), my.note_text(n)),
                               nullif(v ->> 'next_step', ''), nullif(v ->> 'next_step_on', '')::date, carried);
     insert into my.note_link (note_id, entity_table, entity_id) values (n.id, 'core.note', (a ->> 'id')::uuid);

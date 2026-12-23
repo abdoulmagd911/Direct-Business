@@ -45,7 +45,7 @@ export function Sheet({
           {reportName(report.kind, locale, t)} · {report.number ?? t('draft')}
         </p>
         <h1 className="py-1 text-3xl font-semibold leading-[1.5] text-strong">
-          {periodName(report.kind, report.from, locale, t)}
+          {periodName(report.kind, report.from, locale, t, false, report.year_start)}
         </h1>
         <p className="text-sm text-muted">
           {day(report.from, locale)} – {day(report.to, locale)}
@@ -135,10 +135,11 @@ export function Sheet({
   );
 }
 
-function Count({ n }: { n: number }) {
+function Count({ n, of }: { n: number; of?: string }) {
   const { locale } = useReportWords();
   return (
     <StatusChip tone="neutral">
+      {of ? <span data-whose="department">{of} · </span> : null}
       <span className="font-data">{formatNumber(n, locale)}</span>
     </StatusChip>
   );
@@ -165,7 +166,8 @@ function HeadEnd({ s }: { s: Section }) {
       </span>
     );
   }
-  if (s.type === 'achievements') return <Count n={s.data.total} />;
+  // the whole department's, whoever reads the report (V734)
+  if (s.type === 'achievements') return <Count n={s.data.total} of={t('department')} />;
   if ('lines' in s.data) return <Count n={s.data.lines.length} />;
   if (s.type === 'results' || s.type === 'finance_summary') {
     const m = s.type === 'results' ? s.data.now : s.data;
@@ -275,7 +277,14 @@ export function change(now: number, before: number): string | null {
 
 function Results({ now, before, report }: { now: Money; before: Money; report: Report }) {
   const { t, locale } = useReportWords();
-  const lastYear = periodName(report.kind, addMonths(report.from, -12), locale, t, true);
+  const lastYear = periodName(
+    report.kind,
+    addMonths(report.from, -12),
+    locale,
+    t,
+    true,
+    addMonths(report.year_start, -12),
+  );
   return (
     <dl className="grid grid-cols-2 gap-2">
       {(['revenue', 'cost', 'profit', 'units'] as const).map((k) => {

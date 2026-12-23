@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { formatDate } from '@/core/i18n/format';
-import { useWeekStart } from '@/core/settings/app-flags';
+import { useRules, useWeekStart } from '@/core/settings/app-flags';
 import { cn } from '@/ui/cn';
 import type { TaskLookups } from '../load';
 import { byDueDay, dueState, filtersHref, monthOf, monthWeeks, shiftMonth, type TaskFilters } from '../rules';
@@ -32,6 +32,7 @@ export function TaskCalendar({
   const names = useNames(lookups.org, lookups.partners, lookups.projects);
   const month = monthOf(filters.month, today);
   const weeks = monthWeeks(month, useWeekStart());
+  const { urgent_days } = useRules();
   const { days, undated } = byDueDay(rows);
   // one part of a day (its month, weekday or number) — formatDate's day-month-year default is switched off
   const part = (day: string, opts: Intl.DateTimeFormatOptions) =>
@@ -41,7 +42,7 @@ export function TaskCalendar({
   const inMonth = weeks.flat().filter((d) => d.inMonth && days.has(d.day)).length;
 
   const line = (r: TaskRow) => {
-    const due = dueState(r, today);
+    const due = dueState(r, today, urgent_days);
     return (
       <li key={r.id} data-calendar-task={r.number}>
         <Link

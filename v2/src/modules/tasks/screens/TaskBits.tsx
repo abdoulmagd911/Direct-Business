@@ -2,6 +2,7 @@
 import { Briefcase, Building2, CalendarDays, CalendarX2, ListChecks } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { formatDate, formatNumber } from '@/core/i18n/format';
+import { useRules } from '@/core/settings/app-flags';
 import { avatarOf } from '@/modules/org/types';
 import { Avatar } from '@/ui/Avatar';
 import { cn } from '@/ui/cn';
@@ -19,8 +20,9 @@ type Names = ReturnType<typeof useNames>;
  */
 export function DueMark({ row, today, locale }: { row: TaskRow; today: string; locale: 'en' | 'ar' }) {
   const t = useTranslations();
+  const { urgent_days } = useRules();
   if (!row.due_on) return null;
-  const due = dueState(row, today);
+  const due = dueState(row, today, urgent_days);
   const late = due === 'overdue';
   const Icon = late ? CalendarX2 : CalendarDays;
   return (

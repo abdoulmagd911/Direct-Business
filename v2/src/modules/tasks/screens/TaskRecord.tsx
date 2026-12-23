@@ -8,6 +8,7 @@ import { useMe } from '@/core/auth/me-context';
 import { command } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
 import { clip, formatDate } from '@/core/i18n/format';
+import { useRules } from '@/core/settings/app-flags';
 import { avatarOf } from '@/modules/org/types';
 import { Button } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
@@ -89,7 +90,8 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
     data.filter === 'files' || data.filter === 'questions' ? (data.filter as 'files' | 'questions') : undefined;
   const today = riyadhDay(new Date());
   const view = statusView(task);
-  const due = dueState(task, today);
+  const rules = useRules();
+  const due = dueState(task, today, rules.urgent_days);
   const closed = task.meaning === 'done' || task.meaning === 'cancelled';
   const move = useStatusMove(task, lookups.statuses);
   // Details' pickers (V287): helpers by whoever may edit the task, the owner by whoever gives work (`tasks.assign` —
@@ -184,7 +186,7 @@ export function TaskRecord({ data }: { data: TaskRecordData }) {
   const canLog = kpisLevel === 'full' || (kpisLevel === 'own' && onTask);
   // The persistent strip (Phase 1, CUJ 7): a done, nudge-eligible task closed after this build ships shows it
   // until its achievement is logged or it is dismissed; a dismissed one shows its Undo line instead.
-  const strip = canLog ? achievementStrip(task) : 'hide';
+  const strip = canLog ? achievementStrip(task, rules.nudge) : 'hide';
   const logAchievementUrl = `/kpis/achievements/new?title=${encodeURIComponent(clip(task.title, 300))}&task=${task.id}`;
   // a move made in code says so to the shell, so its Loading shows at once (Landing 34, item 10)
   const openLog = () => {

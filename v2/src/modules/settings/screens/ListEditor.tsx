@@ -27,17 +27,41 @@ export type ListEntry = {
   [column: string]: unknown;
 };
 
-type Draft = { key: string; name_en: string; name_ar: string; sort: string; extra: string };
+type Draft = { key: string; name_en: string; name_ar: string; sort: string; extras: Record<string, string> };
 
 /**
  * The lists whose entries belong to one side or one status (QA-176, QA-177): the column shows it, the rows group by
  * it, and Add entry asks for it (a status reason without its status is refused — `list.invalid: status`, #129).
  */
-const EXTRA: Record<string, { col: 'side' | 'status'; options: readonly string[]; label: (v: string) => string }> = {
-  side_type: { col: 'side', options: ['client', 'supplier_partner'], label: (v) => `settings.list.values.side.${v}` },
-  side_tier: { col: 'side', options: ['client', 'supplier_partner'], label: (v) => `settings.list.values.side.${v}` },
-  side_status_reason: { col: 'status', options: ['at_risk', 'lost'], label: (v) => `settings.list.values.status.${v}` },
+type Extra = {
+  col: 'side' | 'status' | 'counts_as' | 'activity_type_id' | 'meaning';
+  /** The choices themselves, or the list whose entries they are. */
+  options: readonly string[] | { list: string };
+  /** May be left empty: the choice "nothing" is offered first. */
+  optional?: boolean;
+  /** May be changed on an entry that exists; the database refuses it once a record uses the entry. */
+  later?: boolean;
 };
+const SIDES = ['client', 'supplier_partner'] as const;
+const EXTRA: Record<string, Extra[]> = {
+  side_type: [{ col: 'side', options: SIDES }],
+  side_tier: [{ col: 'side', options: SIDES }],
+  side_status_reason: [{ col: 'status', options: ['at_risk', 'lost'] }],
+  // Landing 84 (V748, V749): what a type counts as, and an outcome's type and what it starts
+  activity_type: [{ col: 'counts_as', options: ['call', 'meeting'], optional: true, later: true }],
+  activity_outcome: [
+    { col: 'activity_type_id', options: { list: 'activity_type' } },
+    { col: 'meaning', options: ['meeting_set', 'demo_set', 'demo_held'], optional: true },
+  ],
+};
+/** An empty choice in a select, which takes no empty value. */
+const NONE = 'none';
+
+/**
+ * The lists whose records keep the entry they were given (V747 to V749): an old commission, call or meeting means what
+ * it meant. Archive hides the entry and moves nothing.
+ */
+const KEPT_ON_RECORDS = ['commission_kind', 'activity_type', 'activity_outcome'];
 
 /**
  * A setting list (§3.0 LIST, V76, V97, V133): its entries with both names, the key and the order; Add and Edit in one
@@ -45,17 +69,40 @@ const EXTRA: Record<string, { col: 'side' | 'status'; options: readonly string[]
  * (api.list_usage) and, when any do, the entry they move to (api.list_retire: one logged change, one Undo). Entries
  * are archived, never deleted (hidden from pickers, kept on records).
  */
-export function ListEditor({ entity, label, rows }: { entity: string; label: string; rows: ListEntry[] }) {
+export function ListEditor({
+  entity,
+  label,
+  rows,
+  others = {},
+}: {
+  entity: string;
+  label: string;
+  rows: ListEntry[];
+  /** The other lists of the group, by key: an outcome is of an activity type. */
+  others?: Record<string, ListEntry[]>;
+}) {
   const t = useTranslations();
   const phone = useMediaQuery('(max-width: 639px)');
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<ListEntry | 'new' | null>(null);
-  const [draft, setDraft] = useState<Draft>({ key: '', name_en: '', name_ar: '', sort: '', extra: '' });
-  const extra = EXTRA[entity];
-  const extraOf = (r: ListEntry) => (extra ? String(r[extra.col] ?? '') : '');
-  const extraWord = (v: string) => (extra && v && t.has(extra.label(v)) ? t(extra.label(v)) : v || '—');
+  const [draft, setDraft] = useState<Draft>({ key: '', name_en: '', name_ar: '', sort: '', extras: {} });
+  const extras = EXTRA[entity] ?? [];
+  const kept = KEPT_ON_RECORDS.includes(entity);
+  const entriesOf = (x: Extra) => ('list' in x.options ? (others[x.options.list] ?? []) : []);
+  const optionsOf = (x: Extra): readonly string[] =>
+    'list' in x.options ? [...entriesOf(x)].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)).map((e) => e.id) : x.options;
+  const extraOf = (r: ListEntry, x: Extra) => String(r[x.col] ?? '');
+  const extraWord = (x: Extra, v: string) => {
+    if (!v || v === NONE) return x.optional ? t(`settings.list.values.${x.col}.none`) : '—';
+    if ('list' in x.options) {
+      const entry = entriesOf(x).find((e) => e.id === v);
+      return entry ? name(entry) : '—';
+    }
+    const word = `settings.list.values.${x.col}.${v}`;
+    return t.has(word) ? t(word) : v;
+  };
   const [reason, setReason] = useState('');
   const [archiving, setArchiving] = useState<ListEntry | null>(null);
   const [usage, setUsage] = useState<number | null>(null);
@@ -96,7 +143,9 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
     .filter((r) => showArchived || r.active)
     .sort(
       (a, b) =>
-        (extra ? extra.options.indexOf(extraOf(a)) - extra.options.indexOf(extraOf(b)) : 0) ||
+        (extras[0] && !extras[0].optional
+          ? optionsOf(extras[0]).indexOf(extraOf(a, extras[0])) - optionsOf(extras[0]).indexOf(extraOf(b, extras[0]))
+          : 0) ||
         (a.sort ?? 0) - (b.sort ?? 0) ||
         a.name_en.localeCompare(b.name_en),
     );
@@ -105,8 +154,21 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
   const startEdit = (r: ListEntry | 'new') => {
     setDraft(
       r === 'new'
-        ? { key: '', name_en: '', name_ar: '', sort: String(rows.length + 1), extra: '' }
-        : { key: r.key, name_en: r.name_en, name_ar: r.name_ar ?? '', sort: String(r.sort ?? ''), extra: extraOf(r) },
+        ? {
+            key: '',
+            name_en: '',
+            name_ar: '',
+            // last in its list, with room to put another before it
+            sort: String(Math.max(0, ...rows.map((x) => x.sort ?? 0)) + 10),
+            extras: {},
+          }
+        : {
+            key: r.key,
+            name_en: r.name_en,
+            name_ar: r.name_ar ?? '',
+            sort: String(r.sort ?? ''),
+            extras: Object.fromEntries(extras.map((x) => [x.col, extraOf(r, x)])),
+          },
     );
     setReason('');
     setEditing(r);
@@ -125,7 +187,7 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
     keyOf().length > 0 &&
     draft.name_en.trim().length > 0 &&
     draft.name_ar.trim().length > 0 &&
-    (!extra || editing !== 'new' || !!draft.extra);
+    (editing !== 'new' || extras.every((x) => x.optional || !!draft.extras[x.col]));
   const save = async () => {
     if (editing === null) return;
     setBusy(true);
@@ -134,13 +196,16 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
       name_ar: draft.name_ar.trim(),
       sort: draft.sort === '' ? null : Number(draft.sort),
     };
+    const chosen = (of: Extra[]) => Object.fromEntries(of.map((x) => [x.col, draft.extras[x.col] || null]));
     // An edit sends only what changed (the old app's lesson: an untouched Save changes nothing, and the version is
     // checked per field it is asked to write); a new entry sends everything with its key.
     const values: Record<string, unknown> = {};
     if (editing === 'new') {
-      Object.assign(values, typed, { key: keyOf() }, extra ? { [extra.col]: draft.extra } : {});
+      Object.assign(values, typed, { key: keyOf() });
+      // a choice left empty is not sent: the column starts empty
+      for (const [k, v] of Object.entries(chosen(extras))) if (v !== null) values[k] = v;
     } else {
-      for (const [k, v] of Object.entries(typed))
+      for (const [k, v] of Object.entries({ ...typed, ...chosen(extras.filter((x) => x.later)) }))
         if (JSON.stringify(v) !== JSON.stringify(editing[k] ?? null)) values[k] = v;
       if (!Object.keys(values).length) {
         setEditing(null);
@@ -185,11 +250,13 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
     setReason('');
     await countUsage(r);
   };
+  /** Records use the entry and move to another; where records keep what they were given, nothing moves (V747). */
+  const needsReplacement = (usage ?? 0) > 0 && !kept;
   const archive = async () => {
     if (!archiving) return;
     setBusy(true);
     const target = archiving;
-    const replaced = (usage ?? 0) > 0;
+    const replaced = needsReplacement;
     await run(
       { ...words, done: t('settings.list.archivedDone', { name: name(target) }) },
       () =>
@@ -280,11 +347,17 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
               <div className="mt-0.5 text-sm [overflow-wrap:anywhere]" dir="rtl" lang="ar">
                 {r.name_ar}
               </div>
-              {extra ? (
-                <div className="mt-1 text-sm text-muted [overflow-wrap:anywhere]" data-list-extra={extraOf(r)}>
-                  {extraWord(extraOf(r))}
-                </div>
-              ) : null}
+              {extras
+                .filter((x) => !x.optional || extraOf(r, x))
+                .map((x) => (
+                  <div
+                    key={x.col}
+                    className="mt-1 text-sm text-muted [overflow-wrap:anywhere]"
+                    data-list-extra={extraOf(r, x)}
+                  >
+                    {extraWord(x, extraOf(r, x))}
+                  </div>
+                ))}
               {usageCounts !== null ? (
                 <div className="mt-1 text-sm text-muted">
                   {t('settings.list.usage')}: {usageOf(r)}
@@ -319,11 +392,11 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
               <tr>
                 <th className="py-2 text-start font-medium">{t('settings.list.nameEn')}</th>
                 <th className="py-2 ps-4 pe-6 text-end font-medium">{t('settings.list.nameAr')}</th>
-                {extra ? (
-                  <th className="py-2 pe-4 text-start font-medium" data-list-column={extra.col}>
-                    {t(`settings.list.${extra.col}`)}
+                {extras.map((x) => (
+                  <th key={x.col} className="py-2 pe-4 text-start font-medium" data-list-column={x.col}>
+                    {t(`settings.list.${x.col}`)}
                   </th>
-                ) : null}
+                ))}
                 <th className="hidden py-2 text-end font-medium sm:table-cell">{t('settings.list.sort')}</th>
                 {usageCounts !== null ? (
                   <th className="py-2 ps-4 text-end font-medium">{t('settings.list.usage')}</th>
@@ -343,11 +416,11 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
                   <td className="py-2.5 ps-4 pe-6 text-end" dir="rtl" lang="ar">
                     {r.name_ar}
                   </td>
-                  {extra ? (
-                    <td className="py-2.5 pe-4 sm:whitespace-nowrap" data-list-extra={extraOf(r)}>
-                      {extraWord(extraOf(r))}
+                  {extras.map((x) => (
+                    <td key={x.col} className="py-2.5 pe-4 sm:whitespace-nowrap" data-list-extra={extraOf(r, x)}>
+                      {x.optional && !extraOf(r, x) ? '—' : extraWord(x, extraOf(r, x))}
                     </td>
-                  ) : null}
+                  ))}
                   <td className="hidden py-2.5 text-end font-data text-muted sm:table-cell">{r.sort}</td>
                   {usageCounts !== null ? (
                     <td className="py-2.5 ps-4 text-end font-data text-muted">{usageOf(r)}</td>
@@ -400,20 +473,29 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
         }
       >
         <div className="flex flex-col gap-4">
-          {extra ? (
-            <Field label={t(`settings.list.${extra.col}`)}>
+          {extras.map((x) => (
+            <Field key={x.col} label={t(`settings.list.${x.col}`)}>
               {(p) => (
                 <Select
                   {...p}
-                  value={draft.extra}
-                  disabled={editing !== 'new'}
-                  onValueChange={(v) => setDraft({ ...draft, extra: v })}
-                  options={extra.options.map((o) => ({ value: o, label: extraWord(o) }))}
-                  data-list-extra-select
+                  value={draft.extras[x.col] || (x.optional ? NONE : '')}
+                  disabled={editing !== 'new' && !x.later}
+                  onValueChange={(v) =>
+                    setDraft({ ...draft, extras: { ...draft.extras, [x.col]: v === NONE ? '' : v } })
+                  }
+                  options={[
+                    ...(x.optional ? [NONE] : []),
+                    ...optionsOf(x).filter(
+                      (o) =>
+                        editing !== 'new' ||
+                        !('list' in x.options) ||
+                        entriesOf(x).find((e) => e.id === o)?.active !== false,
+                    ),
+                  ].map((o) => ({ value: o, label: extraWord(x, o) }))}
                 />
               )}
             </Field>
-          ) : null}
+          ))}
           <Field
             label={t('settings.list.nameEn')}
             error={bannedIn(draft.name_en) ? t('settings.list.banned', { word: bannedIn(draft.name_en)! }) : undefined}
@@ -480,7 +562,7 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
             <Button
               variant="primary"
               loading={busy}
-              disabled={usage === null || ((usage ?? 0) > 0 && (!replaceWith || !reason.trim()))}
+              disabled={usage === null || (needsReplacement && (!replaceWith || !reason.trim()))}
               onClick={() => void archive()}
               data-list-archive-confirm
             >
@@ -506,11 +588,11 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
               />
             ) : null}
             <p className="text-sm text-muted">
-              {(usage ?? 0) > 0
+              {needsReplacement
                 ? t('settings.list.retireBodyUsed', { count: usage!, name: name(archiving) })
                 : t('settings.list.retireBody')}
             </p>
-            {(usage ?? 0) > 0 ? (
+            {needsReplacement ? (
               <Field label={t('settings.list.replaceWith')}>
                 {(p) => (
                   <Select
@@ -524,7 +606,7 @@ export function ListEditor({ entity, label, rows }: { entity: string; label: str
                 )}
               </Field>
             ) : null}
-            <Field label={(usage ?? 0) > 0 ? t('common.reason') : `${t('common.reason')} (${t('common.optional')})`}>
+            <Field label={needsReplacement ? t('common.reason') : `${t('common.reason')} (${t('common.optional')})`}>
               {(p) => <Textarea {...p} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}
             </Field>
           </div>

@@ -21,11 +21,22 @@ export function DealPills({
   row,
   onSet,
 }: {
-  row: Pick<LedgerRow, 'deal_type' | 'deal_type_by' | 'receivable' | 'tax_invoice_issued' | 'commission_type'>;
+  row: Pick<
+    LedgerRow,
+    | 'deal_type'
+    | 'deal_type_by'
+    | 'receivable'
+    | 'tax_invoice_issued'
+    | 'commission_type'
+    | 'commission_name_en'
+    | 'commission_name_ar'
+  >;
   /** Opens the box to set this row's deal type; absent for a reader who may not. */
   onSet?: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  const commission = (locale === 'ar' && row.commission_name_ar) || row.commission_name_en || row.commission_type;
   return (
     <span className="mt-1 flex flex-wrap items-center gap-1" data-ledger-marks>
       {row.deal_type ? (
@@ -53,9 +64,7 @@ export function DealPills({
       ) : null}
       {row.commission_type ? (
         <span data-ledger-commission-type={row.commission_type}>
-          <StatusChip tone="neutral">
-            {t('finance.ledger.deal.commission', { type: t(`finance.commissionType.${row.commission_type}`) })}
-          </StatusChip>
+          <StatusChip tone="neutral">{t('finance.ledger.deal.commission', { type: commission ?? '' })}</StatusChip>
         </span>
       ) : null}
       {onSet ? (

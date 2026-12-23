@@ -2,13 +2,15 @@
 -- Breaks: sql:NOTE-08
 -- Expect: with its owner
 -- Finish meeting's action items ignore each point's owner (WRK-023).
-create or replace function my.note_finish_meeting(p_note uuid, p_values jsonb default null) returns jsonb
-language plpgsql volatile security definer set search_path = ''
+create or replace function my.note_finish_meeting(p_note uuid, p_values jsonb DEFAULT NULL::jsonb)
+returns jsonb
+language plpgsql security definer set search_path = ''
 as $$
 declare
   n my.note := my.note_mine(p_note);
   v jsonb := coalesce(p_values, '{}'::jsonb);
   day date := coalesce(n.meeting_on, n.happened_on);
+  held text := partner.type_counting_as('meeting');
   req uuid;
   a jsonb;
   t jsonb;
@@ -26,9 +28,11 @@ begin
   if coalesce(nullif(v ->> 'partner_id', '')::uuid, n.meeting_partner_id) is null then
     raise exception using errcode = 'P0001', message = 'note.meeting_needs_partner';
   end if;
-  req := audit.begin('ui', 'partner.activity_logged', pg_catalog.jsonb_build_object('type', 'meeting'));
-  a := my.turn_into_inner(n, 'activity', (v - 'task_id' - 'task') || pg_catalog.jsonb_build_object('type', 'meeting',
-         'outcome', coalesce(v ->> 'outcome', 'meeting_held')));
+  req := audit.begin('ui', 'partner.activity_logged', pg_catalog.jsonb_build_object('type', held));
+  a := my.turn_into_inner(n, 'activity', (v - 'task_id' - 'task') || pg_catalog.jsonb_build_object('type', held,
+         'outcome', coalesce(nullif(v ->> 'outcome', ''),
+           (select x.key from partner.activity_outcome x join partner.activity_type y on y.id = x.activity_type_id
+            where y.key = held and x.key = 'meeting_held' and x.active and x.deleted_at is null))));
   if pg_catalog.jsonb_array_length(n.items) > 0
      and (nullif(v ->> 'task_id', '') is not null or pg_catalog.jsonb_typeof(v -> 'task') = 'object') then
     tid := nullif(v ->> 'task_id', '')::uuid;

@@ -495,6 +495,24 @@
       "effective_dated": false
     },
     {
+      "key": "auth.sign_in_lock",
+      "group": "settings.org",
+      "label": "setting.auth.sign_in_lock",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tries": { "type": "integer", "minimum": 3, "maximum": 10 },
+          "minutes": { "type": "integer", "minimum": 10, "maximum": 60 },
+          "checks": { "type": "integer", "minimum": 10, "maximum": 40 }
+        },
+        "required": ["tries", "minutes", "checks"],
+        "additionalProperties": false
+      },
+      "default": { "tries": 5, "minutes": 15, "checks": 20 },
+      "effective_dated": false
+    },
+    {
       "key": "auth.sign_in_one_answer",
       "group": "settings.org",
       "label": "setting.auth.sign_in_one_answer",
@@ -605,6 +623,24 @@
       "effective_dated": false
     },
     {
+      "key": "finance.ageing_days",
+      "group": "settings.finance",
+      "label": "setting.finance.ageing_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "first": { "type": "integer", "minimum": 1, "maximum": 365 },
+          "second": { "type": "integer", "minimum": 2, "maximum": 730 },
+          "third": { "type": "integer", "minimum": 3, "maximum": 1095 }
+        },
+        "required": ["first", "second", "third"],
+        "additionalProperties": false
+      },
+      "default": { "first": 30, "second": 60, "third": 90 },
+      "effective_dated": true
+    },
+    {
       "key": "finance.collection_due_days",
       "group": "settings.finance",
       "label": "setting.finance.collection_due_days",
@@ -644,6 +680,19 @@
       "label": "setting.finance.entry_negative_amounts",
       "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
       "default": false,
+      "effective_dated": true
+    },
+    {
+      "key": "finance.payments_stale_days",
+      "group": "settings.finance",
+      "label": "setting.finance.payments_stale_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60
+      },
+      "default": 2,
       "effective_dated": true
     },
     {
@@ -782,6 +831,24 @@
         "escalation_acknowledged",
         "alert_weekly_unlogged"
       ],
+      "effective_dated": false
+    },
+    {
+      "key": "notify.snooze",
+      "group": "settings.app",
+      "label": "setting.notify.snooze",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "back_at": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          "week_days": { "type": "integer", "minimum": 2, "maximum": 60 },
+          "longest_days": { "type": "integer", "minimum": 9, "maximum": 365 }
+        },
+        "required": ["back_at", "week_days", "longest_days"],
+        "additionalProperties": false
+      },
+      "default": { "back_at": "08:00", "week_days": 7, "longest_days": 30 },
       "effective_dated": false
     },
     {
@@ -955,6 +1022,31 @@
       "effective_dated": false
     },
     {
+      "key": "perf.appraisal_year_start",
+      "group": "settings.performance",
+      "label": "setting.perf.appraisal_year_start",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ]
+      },
+      "default": "april",
+      "effective_dated": true
+    },
+    {
       "key": "perf.kpi_responsible_max",
       "group": "settings.performance",
       "label": "setting.perf.kpi_responsible_max",
@@ -982,6 +1074,40 @@
         "additionalProperties": false
       },
       "default": { "on_track": 90, "at_risk": 70 },
+      "effective_dated": false
+    },
+    {
+      "key": "perf.repeat_rule",
+      "group": "settings.performance",
+      "label": "setting.perf.repeat_rule",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "months": { "type": "integer", "minimum": 1, "maximum": 60 },
+          "likeness": { "type": "integer", "minimum": 30, "maximum": 100 }
+        },
+        "required": ["months", "likeness"],
+        "additionalProperties": false
+      },
+      "default": { "months": 12, "likeness": 60 },
+      "effective_dated": false
+    },
+    {
+      "key": "perf.years_back",
+      "group": "settings.performance",
+      "label": "setting.perf.years_back",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kpis": { "type": "integer", "minimum": 0, "maximum": 10 },
+          "appraisal": { "type": "integer", "minimum": 0, "maximum": 10 }
+        },
+        "required": ["kpis", "appraisal"],
+        "additionalProperties": false
+      },
+      "default": { "kpis": 2, "appraisal": 2 },
       "effective_dated": false
     },
     {
@@ -1098,6 +1224,27 @@
       "effective_dated": false
     },
     {
+      "key": "work.achievement_nudge",
+      "group": "settings.work",
+      "label": "setting.work.achievement_nudge",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "partner": { "type": "boolean" },
+          "priorities": {
+            "maxItems": 20,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          }
+        },
+        "required": ["partner", "priorities"],
+        "additionalProperties": false
+      },
+      "default": { "partner": true, "priorities": ["high"] },
+      "effective_dated": false
+    },
+    {
       "key": "work.handover_follow_days",
       "group": "settings.partners",
       "label": "setting.work.handover_follow_days",
@@ -1176,6 +1323,35 @@
       "effective_dated": true
     },
     {
+      "key": "work.quick_times",
+      "group": "settings.work",
+      "label": "setting.work.quick_times",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "chips": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }
+          },
+          "morning": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          "day_ends": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          "later_hours": { "type": "integer", "minimum": 1, "maximum": 12 }
+        },
+        "required": ["chips", "morning", "day_ends", "later_hours"],
+        "additionalProperties": false
+      },
+      "default": {
+        "chips": ["08:00", "09:00", "12:00", "15:00", "17:00"],
+        "morning": "09:00",
+        "day_ends": "17:30",
+        "later_hours": 3
+      },
+      "effective_dated": false
+    },
+    {
       "key": "work.reminder_days_before_due",
       "group": "settings.work",
       "label": "setting.work.reminder_days_before_due",
@@ -1189,6 +1365,70 @@
       "effective_dated": true
     },
     {
+      "key": "work.review_day",
+      "group": "settings.work",
+      "label": "setting.work.review_day",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "string",
+        "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+      },
+      "default": "thursday",
+      "effective_dated": true
+    },
+    {
+      "key": "work.streak_tasks_a_day",
+      "group": "settings.work",
+      "label": "setting.work.streak_tasks_a_day",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "default": 3,
+      "effective_dated": true
+    },
+    {
+      "key": "work.today_ahead_days",
+      "group": "settings.work",
+      "label": "setting.work.today_ahead_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60
+      },
+      "default": 7,
+      "effective_dated": false
+    },
+    {
+      "key": "work.todays_three_each",
+      "group": "settings.work",
+      "label": "setting.work.todays_three_each",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "default": 3,
+      "effective_dated": false
+    },
+    {
+      "key": "work.urgent_within_days",
+      "group": "settings.work",
+      "label": "setting.work.urgent_within_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30
+      },
+      "default": 2,
+      "effective_dated": false
+    },
+    {
       "key": "work.week_starts_on",
       "group": "settings.work",
       "label": "setting.work.week_starts_on",
@@ -1198,6 +1438,23 @@
         "enum": ["saturday", "sunday", "monday"]
       },
       "default": "sunday",
+      "effective_dated": true
+    },
+    {
+      "key": "work.weekend_days",
+      "group": "settings.work",
+      "label": "setting.work.weekend_days",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+        }
+      },
+      "default": ["friday", "saturday"],
       "effective_dated": true
     }
   ],
@@ -1535,6 +1792,18 @@
       "private": false,
       "visible": "core.comment_visible",
       "level": "core.comment_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "commission_kind",
+      "table": "finance.commission_kind",
+      "page": "settings.finance",
+      "owners": null,
+      "list": true,
+      "private": false,
+      "visible": null,
+      "level": null,
       "history": false,
       "rule_only": false
     },

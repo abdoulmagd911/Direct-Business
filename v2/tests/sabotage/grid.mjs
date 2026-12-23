@@ -252,7 +252,13 @@ export const sabotages = [
     name: 'grid-lets-a-2023-row-in',
     breaks: [SOURCE_TEST],
     expect: 'before past work starts (V506)',
-    edits: [{ file: ROWS, find: 'else if (date.day < PAST_WORK_FROM)', replace: "else if (date.day < '1900')" }],
+    edits: [
+      {
+        file: ROWS,
+        find: 'else if (date.day < `${o.firstYear ?? START_RULES.first_year}-01-01`)',
+        replace: "else if (date.day < '1900')",
+      },
+    ],
   },
   {
     name: 'grid-leaves-an-undated-row-undated',

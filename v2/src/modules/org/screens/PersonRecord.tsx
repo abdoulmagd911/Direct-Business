@@ -42,18 +42,10 @@ import {
 } from '../types';
 import type { Device } from './MyProfile';
 import { isAccount } from './OrgAccess';
+import { openWorkCount, type OpenWork } from '../open-work';
 import { describeWith, summarizeWith } from '../types';
 import { EXTRA_CHOICES, EXTRA_ROWS, extraChoiceOf, type ExtraChoice, type ExtraRow } from '../extra-access';
 import { assignablePeople } from '../pickers';
-
-/** What a person holds, as api.person_open_work answers it: the open counts, and the departments they head. */
-type OpenWork = {
-  tasks: number;
-  projects: number;
-  action_items: number;
-  sides: number;
-  heads: { id: string; name_en: string; name_ar: string | null }[];
-};
 
 export type PersonRecordData = {
   me: Me;
@@ -147,7 +139,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   const [handover, setHandover] = useState('');
   const [openWork, setOpenWork] = useState<OpenWork | null>(null);
   const switchingOff = switching && (row?.can_sign_in ?? false);
-  const openCount = openWork ? openWork.tasks + openWork.projects + openWork.action_items + openWork.sides : 0;
+  const openCount = openWorkCount(openWork);
   const loadOpenWork = () => {
     setOpenWork(null);
     rpc('person_open_work', { p_id: person.id })

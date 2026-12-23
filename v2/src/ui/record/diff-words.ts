@@ -1,3 +1,4 @@
+import { inReadingOrder } from '@/modules/settings/words';
 import { formatStoredDate } from '@/core/i18n/format';
 
 /**
@@ -172,6 +173,22 @@ export function settingValueWords(
             : null;
     const word = vocabulary ? wordAt(t, `${vocabulary}.${value}`) : null;
     if (word) return word;
+  }
+  // a setting's own words (Landing 83): its choices, a list of them, and the boxes of the sign-in lock, as its card says
+  const own = (v: unknown) => (typeof v === 'string' ? wordAt(t, `settings.values.${key}.${v}`) : null);
+  if (own(value)) return own(value)!;
+  if (Array.isArray(value) && value.length && value.every(own)) return value.map(own).join(' · ');
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const one = (k: string, v: unknown): string =>
+      typeof v === 'number'
+        ? String(v)
+        : Array.isArray(v)
+          ? v.map((x) => one(k, x)).join(', ') || '—'
+          : ((typeof v === 'string' ? wordAt(t, `settings.values.${key}.${k}.${v}`) : null) ?? words(k, v));
+    const boxes = inReadingOrder(Object.entries(value)).map(
+      ([k, v]) => [wordAt(t, `settings.fields.${k}`), one(k, v)] as const,
+    );
+    if (boxes.every(([word]) => word)) return boxes.map(([word, v]) => `${word}: ${v}`).join(' · ');
   }
   return words('value', value);
 }

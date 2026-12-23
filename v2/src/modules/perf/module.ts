@@ -1,3 +1,4 @@
+import { MONTHS } from '@/core/settings/rules';
 import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
 
@@ -80,6 +81,29 @@ export default defineModule({
       label: 'setting.perf.kpi_responsible_max',
       schema: z.number().int().min(1).max(50),
       default: 3,
+    },
+    // Landing 84 (V743, V745). The month counts for the years that begin after it is set: perf.appraisal_start_of.
+    {
+      key: 'perf.appraisal_year_start',
+      group: 'settings.performance',
+      label: 'setting.perf.appraisal_year_start',
+      schema: z.enum(MONTHS),
+      default: 'april',
+      effectiveDated: true,
+    },
+    {
+      key: 'perf.repeat_rule',
+      group: 'settings.performance',
+      label: 'setting.perf.repeat_rule',
+      schema: z.object({ months: z.number().int().min(1).max(60), likeness: z.number().int().min(30).max(100) }),
+      default: { months: 12, likeness: 60 },
+    },
+    {
+      key: 'perf.years_back',
+      group: 'settings.performance',
+      label: 'setting.perf.years_back',
+      schema: z.object({ kpis: z.number().int().min(0).max(10), appraisal: z.number().int().min(0).max(10) }),
+      default: { kpis: 2, appraisal: 2 },
     },
   ],
 });

@@ -7,6 +7,7 @@ import { useState, type ReactNode, Fragment } from 'react';
 import { refetchAll } from '@/core/commands/refetch';
 import { rpc } from '@/core/db/rpc';
 import { errorKey } from '@/core/db/words';
+import { useRules } from '@/core/settings/app-flags';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
@@ -116,8 +117,9 @@ export function FinanceOverview({
   const flags = data.health ? attention(data.health, lateCount(data.closed, ask.from, ask.to)) : null;
   // the strip from its own read alone: drawn, on its way, failed in words — or, refused to this reader, not there
   const strip = attentionState({ health: data.health, loading: loading?.health, refused: refused?.health });
-  // the Payments stamp: the day behind the figures, said as "not refreshed since" once it is more than two days old
-  const stamp = data.asOf ? stampOf(data.asOf, today) : null;
+  // the Payments stamp: the day behind the figures, said as "not refreshed since" once it is older than the days set
+  const { stale_days } = useRules();
+  const stamp = data.asOf ? stampOf(data.asOf, today, stale_days) : null;
   /** Income by company is a part of the ledger: the Ledger tab opens first, then the browser is taken to it. */
   const toCompany = (e: { preventDefault: () => void }) => {
     e.preventDefault();
@@ -199,7 +201,7 @@ export function FinanceOverview({
           missing('asOf', t('finance.failed.stamp'), 'items-end')
         ) : (
           <span className="flex flex-col items-end gap-0.5">
-            {/* a stamp more than two days old is a warning, in words — never shown as if it were current (Landing 34) */}
+            {/* a stamp older than the days set is a warning, in words — never shown as if it were current (Landing 34) */}
             <span
               className={cn('font-data text-sm tabular', stamp?.stale ? 'font-medium text-warning' : 'text-muted')}
               data-finance-stamp

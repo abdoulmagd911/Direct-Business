@@ -1,5 +1,6 @@
 import { readDay, type DateOrder } from './dates';
-import { PAST_WORK_FROM, periodLastDay, reportIsNewer, type SourceReport } from './source';
+import { START_RULES } from '@/core/settings/rules';
+import { periodLastDay, reportIsNewer, type SourceReport } from './source';
 
 /**
  * The Past work grid's rows (P5-2c, V400): pasted cells mapped to fields, read and checked, then sent as **one
@@ -104,10 +105,12 @@ export interface ReadOptions {
   mode: PastWorkMode;
   mapping: Mapping;
   /**
-   * Riyadh's today (`YYYY-MM-DD`, D20): a past entry may be dated any day from 1 January 2025 (V506) up to it, never
+   * Riyadh's today (`YYYY-MM-DD`, D20): a past entry may be dated any day from the first year on (V506, V744) up to it, never
    * after (V400).
    */
   today: string;
+  /** The first year a past entry may be dated in (Settings › Targets). */
+  firstYear?: number;
   /** The report the paste comes from (V506): an undated row takes its last day (V504). Without it a date is needed. */
   source?: SourceReport | null;
   choices: readonly Choice[];
@@ -255,7 +258,7 @@ export function readRows(table: readonly string[][], o: ReadOptions): PastRow[] 
     const happenedOn = 'day' in date ? date.day : null;
     if ('problem' in date) problems.push(date.problem);
     else if (date.day > o.today) problems.push('date_in_future');
-    else if (date.day < PAST_WORK_FROM) problems.push('date_before_start');
+    else if (date.day < `${o.firstYear ?? START_RULES.first_year}-01-01`) problems.push('date_before_start');
 
     const kindCell = at(row, 'kind');
     let kind: string | null = null;

@@ -38,10 +38,12 @@ export function periodName(
   locale: 'en' | 'ar',
   t: Speak,
   short = false,
+  /** The first day of the year it stands in, for a kind that follows the appraisal year. */
+  yearStart?: string,
 ): string {
   if (kind.months === 1)
     return formatDate(noon(from), locale, { day: undefined, month: short ? 'short' : 'long', year: 'numeric' });
-  const { year, nth } = placeOf(kind, from);
+  const { year, nth } = placeOf(kind, from, yearStart);
   return kind.months === 12
     ? t('period.year', { year })
     : t(kind.months === 3 ? 'period.quarter' : 'period.half', { nth, year });
@@ -90,6 +92,8 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
     head: [t('cols.stage'), t('cols.cards'), t('cols.value'), t('cols.toNext')],
     rows: f.stages.map((s) => [w(pickName(locale, s)), n(s.count), n(s.value_sar), pct(s.next)]),
   });
+  /** What the sheet's chip says (V611): some of the period's costs are not known yet. It stands over the table (V362). */
+  const mark = (m: Money) => (Number(m.provisional.units) > 0 ? { name: t('provisional') } : {});
   const partOf = (s: Section): Omit<Part, 'title'> => {
     if (s.closed || !s.data) return { tables: [], lines: [t('closed')] };
     switch (s.type) {
@@ -98,6 +102,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
           lines: [],
           tables: [
             {
+              ...mark(s.data.now),
               head: [t('cols.figure'), t('cols.thisPeriod'), t('cols.yearBefore')],
               rows: (['revenue', 'cost', 'profit', 'units'] as const).map((k) => money(k, s.data!.now, s.data!.before)),
             },
@@ -132,7 +137,11 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
           tables: s.data.total
             ? [
                 {
-                  name: s.data.categories.map((c) => `${pickName(locale, c)} ${c.count}`).join(' · '),
+                  // the whole department's (V734)
+                  name: [
+                    `${t('department')} ${s.data.total}`,
+                    ...s.data.categories.map((c) => `${pickName(locale, c)} ${c.count}`),
+                  ].join(' · '),
                   head: [t('cols.achievement'), t('cols.number'), t('cols.date')],
                   rows: s.data.rows.map((a) => [w((locale === 'ar' && a.ar) || a.en), w(a.number), w(day_(a.on))]),
                 },
@@ -162,6 +171,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
           lines: [],
           tables: [
             {
+              ...mark(s.data),
               head: [
                 t('cols.month'),
                 t('sources.revenue'),
@@ -201,7 +211,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
     rtl: locale === 'ar',
     number: r.number ?? t('draft'),
     title: reportName(r.kind, locale, t),
-    period: periodName(r.kind, r.from, locale, t),
+    period: periodName(r.kind, r.from, locale, t, false, r.year_start),
     facts: [
       [t('number'), r.number ?? t('noNumber')],
       [t('periodWord'), `${day_(r.from)} – ${day_(r.to)}`],

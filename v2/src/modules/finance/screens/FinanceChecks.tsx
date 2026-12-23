@@ -9,6 +9,7 @@ import { DataState } from '@/ui/DataState';
 import { EntityLink } from '@/ui/EntityLink';
 import {
   AGE_BUCKETS,
+  ageBand,
   HELD_REASONS,
   ageingOf,
   heldOf,
@@ -280,7 +281,9 @@ export function FinanceAgeingView({
         </span>
         {AGE_BUCKETS.map((b) => (
           <span key={b} className="flex min-w-0 flex-col" data-ageing-total={b}>
-            <span className="text-sm leading-[18px] text-muted">{t(`finance.ageing.bucket.${b}`)}</span>
+            <span className="text-sm leading-[18px] text-muted">
+              {t(`finance.ageing.bucket.${b}`, ageBand(b, data.steps))}
+            </span>
             <span
               className={cn(
                 'font-display text-xl font-semibold leading-7 tabular',
@@ -301,7 +304,7 @@ export function FinanceAgeingView({
               <th className={cn(TH, 'text-end')}>{t('finance.ageing.oldest')}</th>
               {AGE_BUCKETS.map((b) => (
                 <th key={b} className={cn(TH, 'hidden text-end @min-[860px]:table-cell')}>
-                  {t(`finance.ageing.bucket.${b}`)}
+                  {t(`finance.ageing.bucket.${b}`, ageBand(b, data.steps))}
                 </th>
               ))}
             </tr>

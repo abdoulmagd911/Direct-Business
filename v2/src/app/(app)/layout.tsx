@@ -6,6 +6,7 @@ import { DbError } from '@/core/db/errors';
 import { effectiveLook, effectivePrefs } from '@/core/prefs/effective';
 import { START_LOOK } from '@/core/prefs/look';
 import { getAppSettings } from '@/core/settings/app';
+import { LockMinutesProvider } from '@/core/settings/lock-minutes';
 import { AppFlagsProvider } from '@/core/settings/app-flags';
 import { AppShell } from '@/ui/shell/AppShell';
 import { LayoutTransient } from '@/ui/shell/LayoutTransient';
@@ -34,15 +35,22 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <MeProvider me={me}>
       {/* whether Arabic is on, for the language choice (the profile menu, Settings → App) — Landing 34 */}
       {/* and the first day of the week, for the calendars and the weekly review's door — Landing 71 */}
+      {/* and the weekend, the review day and how long a locked e-mail waits — Landing 83 */}
+      {/* and the values the screens count with: the time chips, the snooze, the first year — Landing 84 */}
       {/* and the look: the modes and accents offered, and the accent this person wears — Landing 80 */}
       <AppFlagsProvider
         arabicEnabled={app.arabic_enabled}
         weekStartsOn={app.week_starts_on}
+        weekendDays={app.weekend_days}
+        reviewDay={app.review_day}
         look={app.look ?? START_LOOK}
         accent={accent}
+        rules={app.rules}
       >
         <PrefsSync {...prefs} accent={accent} />
-        <AppShell>{children}</AppShell>
+        <LockMinutesProvider minutes={app.lock_minutes}>
+          <AppShell>{children}</AppShell>
+        </LockMinutesProvider>
       </AppFlagsProvider>
     </MeProvider>
   );

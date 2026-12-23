@@ -31,7 +31,12 @@ export default async function NewAchievementPage({
     return (
       <Page page="kpis" title={title}>
         <PageHeader title={title} />
-        <DataState kind="no-access" what={title} message={t('state.noAccess', { what: title })} />
+        <DataState
+          kind="no-access"
+          what={title}
+          message={t('state.noAccess', { what: title })}
+          back={{ href: '/kpis/achievements', label: t('pages.achievements.backTo') }}
+        />
       </Page>
     );
   }

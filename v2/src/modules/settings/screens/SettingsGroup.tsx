@@ -26,13 +26,20 @@ export function SettingsGroup({
 }) {
   const t = useTranslations();
   if (!settings.length && !lists.length) return <DataState kind="empty" message={t('settings.emptyGroup')} />;
+  const others = Object.fromEntries(lists.map((l) => [l.key, l.rows]));
   return (
     <>
       {settings.map((def) => (
         <SettingCard key={def.key} def={def} departments={departments} canEdit={canEdit} today={today} names={names} />
       ))}
       {lists.map((l) => (
-        <ListEditor key={l.key} entity={l.key} label={t.has(l.label) ? t(l.label) : l.key} rows={l.rows} />
+        <ListEditor
+          key={l.key}
+          entity={l.key}
+          label={t.has(l.label) ? t(l.label) : l.key}
+          rows={l.rows}
+          others={others}
+        />
       ))}
     </>
   );

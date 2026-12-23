@@ -2,10 +2,16 @@
 -- Breaks: sql:AGE-01
 -- Expect: in the 31
 -- Every owed document lands in the first bucket, whatever its age.
-create or replace function finance.ageing(p_partner uuid default null, p_all boolean default false) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+create or replace function finance.ageing(p_partner uuid DEFAULT NULL::uuid, p_all boolean DEFAULT false)
+returns jsonb
+language plpgsql stable security definer set search_path = '' set jit = off
+as $$
 declare
   today date := core.riyadh_today();
+  steps jsonb := core.setting_at('finance.ageing_days', null, today);
+  first_step int := (steps ->> 'first')::int;
+  second_step int := (steps ->> 'second')::int;
+  third_step int := (steps ->> 'third')::int;
 begin
   perform authz.require('finance', 'view');
   return (
@@ -29,8 +35,8 @@ begin
       select o.*, greatest(today - o.issued_on, 0) as age_days,
              case when o.issued_on is null then 'no_date'
                   when today - o.issued_on <= 30000 then 'days_0_30'
-                  when today - o.issued_on <= 60 then 'days_31_60'
-                  when today - o.issued_on <= 90 then 'days_61_90'
+                  when today - o.issued_on <= second_step then 'days_31_60'
+                  when today - o.issued_on <= third_step then 'days_61_90'
                   else 'days_over_90' end as bucket
       from owed o
       where p_all or o.deal_type = 'postpaid' or o.deal_type is null
@@ -41,7 +47,7 @@ begin
       from aged a left join partner.partner p on p.id = a.partner_id
     )
     select pg_catalog.jsonb_build_object(
-      'as_of', today, 'partner', p_partner, 'all', p_all,
+      'as_of', today, 'partner', p_partner, 'all', p_all, 'steps', steps,
       'outstanding', coalesce((select pg_catalog.sum(outstanding) from named), 0),
       'units', (select pg_catalog.count(*)::int from named),
       'buckets', coalesce((select pg_catalog.jsonb_object_agg(b.bucket, b.amount)

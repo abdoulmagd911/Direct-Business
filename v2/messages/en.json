@@ -60,7 +60,7 @@
         "invalid_email": "Enter your work email.",
         "not_listed": "This email isn't on the team list. Ask your admin to add you.",
         "switched_off": "Your account is switched off",
-        "rate_limited": "Too many attempts. Try again in 15 minutes or ask your admin.",
+        "rate_limited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}} or ask your admin.",
         "unavailable": "Can't reach the server. Check your connection and try again.",
         "email_required": "Enter your work email.",
         "password_required": "Enter your password.",
@@ -736,7 +736,7 @@
           "category_not_in_plan": "This category is not in the {detail} plan",
           "move_earlier_only": "Only to an earlier month",
           "owner_required": "An owner is needed",
-          "before_2024": "Dates start 1 Jan 2024",
+          "before_first_year": "Dates start with the first year in Settings › Targets",
           "date_required": "A dated achievement keeps a date",
           "title_required": "Say what was achieved",
           "ref_taken": "That reference is already here",
@@ -797,7 +797,8 @@
         "pastLink": "Tasks → Past work",
         "notByItself": "Finishing a task does not log an achievement by itself.",
         "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
-      }
+      },
+      "thisOne": "this achievement"
     },
     "reports": {
       "summary": "Monthly summary",
@@ -1210,7 +1211,7 @@
           "date_unreadable": "The date cannot be read",
           "date_ambiguous": "The date could be two days",
           "date_in_future": "The date is after today",
-          "date_before_start": "Before 1 January 2024, where past work starts",
+          "date_before_start": "Before the first year in Settings › Targets",
           "kind_missing": "No status",
           "kind_unknown": "Unknown status",
           "value_unreadable": "The value is not an amount",
@@ -1374,7 +1375,7 @@
         "log": "Log achievement",
         "notAchievement": "Not an achievement",
         "later": "Later",
-        "laterDone": "Put off until next Thursday",
+        "laterDone": "Put off until next {day}",
         "empty": "Everything this week is logged.",
         "moreDetails": "More details",
         "result": "Result",
@@ -1730,9 +1731,13 @@
           "points": "Points band",
           "rating": "Rating",
           "pass_fail": "Pass or fail"
-        }
+        },
+        "whole": "Appraisal set-up"
       },
-      "tabSetup": "Set-up"
+      "tabSetup": "Set-up",
+      "thisOne": "this appraisal",
+      "thisPersons": "this person's appraisal",
+      "backToMine": "Back to my appraisal"
     },
     "overview": {
       "view": "View",
@@ -2021,7 +2026,8 @@
       "up": "Move {name} up",
       "down": "Move {name} down",
       "removeRow": "Remove {name}",
-      "setUpSaved": "Reports set up"
+      "setUpSaved": "Reports set up",
+      "department": "Department"
     },
     "pipeline": {
       "board": "Board",
@@ -2297,7 +2303,8 @@
         "open": "Open",
         "dueToday": "Due today",
         "doneMonth": "Done this month",
-        "openTasks": "Open tasks"
+        "openTasks": "Open tasks",
+        "achievements": "Achievements this year"
       },
       "open": {
         "column_appraisal": "Open appraisal",
@@ -2336,7 +2343,9 @@
         "against": "{actual} against a target of {target} in {cycle}",
         "rated": "Rated {actual} of {max} by the manager in {cycle}",
         "met": "Met in {cycle}"
-      }
+      },
+      "thisPersons": "this person's career view",
+      "backToMine": "Back to my career view"
     }
   },
   "entity": {
@@ -2364,34 +2373,34 @@
     "person_department": "Department seen",
     "person_email": "Allowed email",
     "person_auth": "Sign-in",
-    "person_level": "Page level",
-    "person_capability": "Capability",
-    "role_level": "Role's page level",
-    "team_level": "Team's page level",
-    "role_capability": "Role's capability",
+    "person_level": "Person's page access",
+    "person_capability": "Person's permission",
+    "role_level": "Role's page access",
+    "team_level": "Team's page access",
+    "role_capability": "Role's permission",
     "page": "Page",
-    "capability": "Capability definition",
-    "entity": "Record type",
+    "capability": "Permission",
+    "entity": "Kind of record",
     "profile": "Profile",
     "setting": "Setting",
-    "setting_def": "Setting definition",
+    "setting_def": "Setting",
     "wording": "Wording",
     "saved_view": "Saved view",
     "credit_limit": "Credit limit",
-    "identifier": "Identifier",
+    "identifier": "ID or code",
     "contact": "Contact",
     "partner_merge": "Partner merge",
     "code_terms": "Code terms",
     "campaign_code": "Campaign code",
     "individual_name": "Individual",
-    "match_pin": "Match pin",
-    "identifier_block": "Blocked value",
+    "match_pin": "Match set by hand",
+    "identifier_block": "Blocked ID or code",
     "contract_term": "Contract term",
     "priority": "Priority",
-    "partner_side": "Side",
-    "side_status": "Side status",
-    "side_owner": "Side owner",
-    "side_field": "Side field",
+    "partner_side": "Client or supplier side",
+    "side_status": "Client or supplier status",
+    "side_owner": "Responsible for a client or supplier",
+    "side_field": "Client or supplier field",
     "side_type": "Side type",
     "side_tier": "Side tier",
     "side_status_reason": "Status reason",
@@ -2408,7 +2417,7 @@
     "note": "Note",
     "mention": "Mention",
     "my_note": "My day note",
-    "my_note_link": "Turned into",
+    "my_note_link": "Made from a note",
     "my_note_mention": "Note mention",
     "reminder": "Reminder",
     "task_status": "Task status",
@@ -2432,7 +2441,7 @@
     "import_record": "Import record",
     "expense_line": "Expense",
     "tax_invoice": "Tax invoice",
-    "credit_split": "Credit split",
+    "credit_split": "Shared credit",
     "month_close": "Closed month",
     "receipt": "Receipt",
     "exclusion_rule": "Exclusion rule",
@@ -2444,11 +2453,11 @@
     "commission_word": "Commission word",
     "channel": "Channel",
     "code_use": "Code use",
-    "code_attribution": "Code attribution",
+    "code_attribution": "Person credited for a code",
     "import_map": "Import column",
     "item_service": "Item service",
     "item_class": "Item class",
-    "my_carry": "Wrap-up move",
+    "my_carry": "Moved at wrap-up",
     "achievement_ref": "Evidence reference",
     "merge_rule": "Merge rule",
     "deal": "Deal",
@@ -2457,7 +2466,8 @@
     "pipeline_card_task": "Card task",
     "project_column": "Projects column",
     "project_section": "Project page section",
-    "project_member": "Person on a project"
+    "project_member": "Person on a project",
+    "commission_kind": "Commission kind"
   },
   "status": {
     "done": "Done",
@@ -2533,7 +2543,15 @@
       "reminder_days_before_due": "Reminder, days before a due date",
       "pipeline_weekly_target": "Pipeline updates expected each week",
       "late_days": "Days after which an entry is logged late",
-      "project_update_days": "Days without a health update before a project's owner is reminded"
+      "project_update_days": "Days without a health update before a project's owner is reminded",
+      "weekend_days": "Weekend days",
+      "review_day": "Weekly review day",
+      "todays_three_each": "Today's Three: tasks in each group",
+      "streak_tasks_a_day": "Done tasks that make a streak day",
+      "urgent_within_days": "Days before a due date when a task is urgent",
+      "today_ahead_days": "Days ahead My day looks for due tasks",
+      "achievement_nudge": "Done tasks to log as achievements",
+      "quick_times": "Quick times for reminders"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2542,12 +2560,15 @@
       "quiet_client_days": "Days without a fully paid invoice before a partner counts as quiet",
       "revenue_definition": "What Commercial revenue counts: its basis, services, partner types and whether commissions count",
       "unpaid_alert_days": "Days after issue an invoice may stay unpaid before its account manager is told",
-      "credit_limit": "Credit limit"
+      "credit_limit": "Credit limit",
+      "ageing_days": "Unpaid invoices: where each age band ends",
+      "payments_stale_days": "Days before Payments figures count as not refreshed"
     },
     "auth": {
       "device_idle_days": "Days a device may go unused before it signs in again",
       "code_door_enabled": "Sign in with an emailed code as well as the password",
-      "sign_in_one_answer": "Sign-in gives one answer: it never says whether an email is on the team list"
+      "sign_in_one_answer": "Sign-in gives one answer: it never says whether an email is on the team list",
+      "sign_in_lock": "Sign-in lock"
     },
     "app": {
       "arabic_enabled": "Arabic",
@@ -2567,7 +2588,8 @@
       "allowed_types": "File types that may be uploaded"
     },
     "notify": {
-      "kinds_enabled": "Notifications sent"
+      "kinds_enabled": "Notifications sent",
+      "snooze": "Snoozing a notification"
     },
     "nudge": {
       "weekly_time": "Weekly review nudge time"
@@ -2602,10 +2624,13 @@
     },
     "perf": {
       "pace_bands": "KPI pace: the bands, in percent",
-      "kpi_responsible_max": "KPIs one person may be Responsible for in a year"
+      "kpi_responsible_max": "KPIs one person may be Responsible for in a year",
+      "appraisal_year_start": "Month the appraisal year starts",
+      "repeat_rule": "When a new achievement may be a repeat",
+      "years_back": "Earlier years to look back on"
     },
     "overview": {
-      "first_year": "The earliest year the Overview offers"
+      "first_year": "The first year, for plans, achievements and reports"
     },
     "pipeline": {
       "member_sees": "What someone with their own level sees in the Pipeline",
@@ -2995,7 +3020,7 @@
       "reason": "Reason",
       "level": "Level",
       "page_key": "Page",
-      "capability_key": "Capability",
+      "capability_key": "Permission",
       "granted": "Granted",
       "trade_name_en": "Trade name",
       "trade_name_ar": "Trade name (Arabic)",
@@ -3241,7 +3266,10 @@
       "rowAdd": "Add a row",
       "rowUp": "Move up row",
       "rowDown": "Move down row",
-      "rowHidden": "{name} (hidden)"
+      "rowHidden": "{name} (hidden)",
+      "range": "{label} ({min} to {max})",
+      "timeAdd": "Add a time",
+      "invalidRange": "Enter a whole number from {min} to {max}."
     },
     "list": {
       "add": "Add entry",
@@ -3279,8 +3307,22 @@
         "status": {
           "at_risk": "At risk",
           "lost": "Lost"
+        },
+        "counts_as": {
+          "none": "Neither a call nor a meeting",
+          "call": "A call",
+          "meeting": "A meeting"
+        },
+        "meaning": {
+          "none": "Nothing more",
+          "meeting_set": "A meeting was set",
+          "demo_set": "A demo was set, and its day is asked",
+          "demo_held": "A demo was held"
         }
-      }
+      },
+      "counts_as": "Counts as",
+      "activity_type_id": "Activity type",
+      "meaning": "What it means"
     },
     "people": {
       "add": "Add person",
@@ -3464,6 +3506,24 @@
           "saturday": "Saturday",
           "sunday": "Sunday",
           "monday": "Monday"
+        },
+        "weekend_days": {
+          "sunday": "Sunday",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday"
+        },
+        "review_day": {
+          "sunday": "Sunday",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday"
         }
       },
       "partner": {
@@ -3548,6 +3608,22 @@
         "rest_view": {
           "kind": "By kind",
           "priority": "By priority (the four boxes)"
+        }
+      },
+      "perf": {
+        "appraisal_year_start": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
         }
       }
     },
@@ -3677,7 +3753,26 @@
       "name_ar": "Name in Arabic",
       "color": "Colour",
       "default_accent": "Accent for new people",
-      "may_change": "Each person may change"
+      "may_change": "Each person may change",
+      "tries": "Wrong passwords",
+      "minutes": "Minutes locked",
+      "checks": "Attempts at most",
+      "partner": "Every partner's task",
+      "priorities": "Tasks of these priorities",
+      "chips": "Times to pick from",
+      "morning": "Morning",
+      "day_ends": "End of the day",
+      "later_hours": "Later today, in hours",
+      "back_at": "Comes back at",
+      "week_days": "Snooze for a week, in days",
+      "longest_days": "Longest snooze, in days",
+      "months": "Months to look back",
+      "likeness": "Titles alike by, %",
+      "kpis": "KPI pace",
+      "appraisal": "Appraisal evidence",
+      "first": "First band ends, in days",
+      "second": "Second band ends, in days",
+      "third": "Third band ends, in days"
     },
     "fileTypes": {
       "text": "Text"
@@ -3819,7 +3914,7 @@
   "errors": {
     "plan": {
       "year_taken": "That department already has a plan for that year",
-      "year_invalid": "A plan can be opened for 2024 up to next year",
+      "year_invalid": "A plan can be opened from the first year in Settings up to next year",
       "status_invalid": "That status change is not allowed for this plan"
     },
     "comment": {
@@ -3840,7 +3935,7 @@
     },
     "backfill": {
       "no_match": "That task and achievement no longer match",
-      "before_2024": "Dates start 1 Jan 2024"
+      "before_first_year": "Dates start with the first year in Settings › Targets"
     },
     "overview": {
       "period_invalid": "That period cannot be shown",
@@ -3888,6 +3983,7 @@
       "options_required": "A list needs at least one choice",
       "name_required": "Write a name in each row",
       "prefix_invalid": "Card numbers start with two to five English letters",
+      "prefix_taken": "Cards of another board already start with {detail}",
       "board_locked": "The app needs this board",
       "board_has_cards": "Remove the board's cards first"
     },
@@ -3955,7 +4051,9 @@
       "unknown_field": "Unknown field: {detail}",
       "retire_blocked_by_duplicate": "Another record already holds the replacement there, so nothing was replaced",
       "retire_blocked_by_rule": "The replacement breaks a rule on a record that uses it, so nothing was replaced",
-      "in_use": "That one is still in use: {detail}"
+      "in_use": "That one is still in use: {detail}",
+      "counts_as_fixed": "Activities already use this type, so what it counts as stays. Add a new type instead.",
+      "last_counts_as": "This is the last type of its kind. Add another call or meeting type before you archive it."
     },
     "profile": {
       "invalid": "That value is not allowed: {detail}",
@@ -3968,7 +4066,13 @@
     "setting": {
       "invalid": "That value is not allowed: {detail}",
       "unknown": "Unknown setting",
-      "reason_required": "A reason is required"
+      "reason_required": "A reason is required",
+      "for_everyone": "This setting has one value for everyone.",
+      "invalid_value": "That value is not allowed for this setting.",
+      "times_in_order": "The morning must come before the end of the day.",
+      "snooze_longest": "The longest snooze must be at least 7 days more than a week's snooze.",
+      "ageing_in_order": "Each band must end later than the one before it.",
+      "not_in_past": "Choose today or a later day"
     },
     "undo": {
       "changed_since": "Someone changed this since; it cannot be undone",
@@ -4261,9 +4365,9 @@
     "commentGroup": "{count, plural, one {# comment} other {# comments}}",
     "markRead": "Mark as read",
     "snooze": "Snooze",
-    "snoozeTomorrow": "Until tomorrow 08:00",
-    "snoozeDay": "Until {day} 08:00",
-    "snoozeWeek": "For a week · {when}",
+    "snoozeTomorrow": "Until tomorrow {time}",
+    "snoozeDay": "Until {day} {time}",
+    "snoozeWeek": "{days, plural, =7 {For a week} one {For # day} other {For # days}} · {when}",
     "snoozeDate": "Until a date…",
     "snoozeUntil": "Snooze until",
     "kinds": {
@@ -5197,13 +5301,6 @@
     "stampStale": "Payments · not refreshed since {date}",
     "stampNewest": "Newest file read {date}",
     "provisionalLeft": "not counting Provisional",
-    "commissionType": {
-      "airlines": "Airlines",
-      "provider": "Provider",
-      "cashback": "Cashback",
-      "study_abroad": "Study abroad",
-      "other": "Other"
-    },
     "reconcile": {
       "title": "Does Finance agree with itself?",
       "source": "The figures above beside the ledger",
@@ -5248,10 +5345,10 @@
       "noDate": "No date",
       "invoices": "{count, plural, one {# invoice} other {# invoices}}",
       "bucket": {
-        "days_0_30": "0–30 days",
-        "days_31_60": "31–60 days",
-        "days_61_90": "61–90 days",
-        "days_over_90": "Over 90 days"
+        "days_0_30": "{from}–{to} days",
+        "days_31_60": "{from}–{to} days",
+        "days_61_90": "{from}–{to} days",
+        "days_over_90": "Over {from} days"
       },
       "truncated": "The list is cut at 500 invoices; the totals count them all."
     },
@@ -5460,5 +5557,13 @@
       "title3": "Today's three",
       "three": "Update the site visit plan"
     }
+  },
+  "whose": {
+    "mine": "Mine",
+    "team": "My team",
+    "no_team": "Mine, and people in no team",
+    "department": "My department",
+    "departments": "My departments",
+    "all": "All departments"
   }
 }

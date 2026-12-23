@@ -104,5 +104,19 @@ export default defineModule({
       schema: z.boolean(),
       default: false,
     },
+    {
+      // Landing 83 (V172): `tries` wrong passwords within `minutes` lock the e-mail for `minutes`; no e-mail is checked
+      // more than `checks` times in `minutes`. A protection: the floors and ceilings below are refused by the
+      // database itself too (core.fixed_numbers_check), and there is no value that switches it off.
+      key: 'auth.sign_in_lock',
+      group: 'settings.org',
+      label: 'setting.auth.sign_in_lock',
+      schema: z.object({
+        tries: z.number().int().min(3).max(10),
+        minutes: z.number().int().min(10).max(60),
+        checks: z.number().int().min(10).max(40),
+      }),
+      default: { tries: 5, minutes: 15, checks: 20 },
+    },
   ],
 });

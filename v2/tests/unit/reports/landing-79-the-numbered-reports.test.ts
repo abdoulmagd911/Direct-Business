@@ -39,6 +39,18 @@ describe('the periods of a kind (V715)', () => {
     expect(periodsOf({ months: 1, follows: 'appraisal' }, 2026).at(-1)).toBe('2027-03-01');
   });
 
+  it('an appraisal year starts and ends where the database says it does (Landing 84)', () => {
+    const starts = { 2026: '2026-04-01', 2027: '2027-07-01', 2028: '2028-01-01' };
+    expect(periodsOf(appraisal, 2026, starts), 'it runs to the day the next one starts').toEqual([
+      '2026-04-01',
+      '2026-10-01',
+      '2027-04-01',
+    ]);
+    expect(periodsOf(appraisal, 2027, starts)).toEqual(['2027-07-01']);
+    expect(placeOf(appraisal, '2027-07-01', '2027-07-01')).toEqual({ year: '\u20662027-28\u2069', nth: 1 });
+    expect(placeOf(appraisal, '2028-07-01', '2028-01-01')).toEqual({ year: '\u20662028\u2069', nth: 2 });
+  });
+
   it('names a period by its place in its own year', () => {
     expect(placeOf(quarterly, '2026-07-01')).toEqual({ year: '2026', nth: 3 });
     expect(placeOf(appraisal, '2026-10-01')).toEqual({ year: '\u20662026-27\u2069', nth: 2 });
@@ -113,6 +125,7 @@ const report: Report = {
   from: '2026-11-01',
   to: '2026-11-30',
   year: 2026,
+  year_start: '2026-01-01',
   due_on: '2026-12-05',
   number: 'RPT-2026-014',
   issued_on: '2026-12-03',
@@ -166,6 +179,22 @@ describe('a report leaves (V715, V719)', () => {
     expect(csv.startsWith('\ufeff"Monthly report","November 2026"\r\n')).toBe(true);
     expect(csv).toContain('"Revenue (SAR)",400,200');
     expect(csv).toContain('"3","Next month"\r\n"\'=1+1 & <b> · Test Person · 31 Dec 2026"');
+  });
+
+  it('the achievements leave as the department’s, with their number (V734)', () => {
+    const section = {
+      ...report.sections[2]!,
+      type: 'achievements',
+      data: {
+        total: 44,
+        categories: [{ name_en: 'Made-up wins', name_ar: 'فوز تجريبي', count: 44 }],
+        rows: [{ en: 'Made-up win', ar: null, number: 'ACH-1', on: '2026-11-03' }],
+      },
+    } as unknown as Report['sections'][number];
+    expect(csvOf(outlineOf({ ...report, sections: [section] }, 'en', say('en'), who))).toContain(
+      'Department 44 · Made-up wins 44',
+    );
+    expect(csvOf(outlineOf({ ...report, sections: [section] }, 'ar', say('ar'), who))).toContain('الإدارة');
   });
 
   it('a section closed to the reader leaves as closed, never with its figures', () => {

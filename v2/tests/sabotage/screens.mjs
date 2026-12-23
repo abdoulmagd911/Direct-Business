@@ -735,8 +735,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/settings/screens/ListEditor.tsx',
-        find: '  const extra = EXTRA[entity];\n',
-        replace: '  const extra = undefined as (typeof EXTRA)[string] | undefined;\n',
+        find: '  const extras = EXTRA[entity] ?? [];\n',
+        replace: '  const extras: Extra[] = [];\n',
       },
     ],
   },
@@ -807,7 +807,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/logic.ts',
-        find: '  while (d.getUTCDay() === 5 || d.getUTCDay() === 6);',
+        find: '  while (isWeekend(d, weekend));',
         replace: '  while (false);',
       },
     ],
@@ -1284,8 +1284,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/DataState.tsx',
-        find: '{goHome ? (',
-        replace: '{goHome && false ? (',
+        find: '{way ? (',
+        replace: '{way && back ? (',
       },
     ],
   },

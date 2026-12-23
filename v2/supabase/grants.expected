@@ -472,6 +472,7 @@ function core.files(p_entity text, p_id uuid, p_side text) execute authenticated
 function core.files_remove(p_ids uuid[], p_reason text) execute authenticated
 function core.format_number(prefix text, year integer, n integer, width integer) execute authenticated
 function core.hover_person(p_id uuid) execute authenticated
+function core.is_weekend(p_day date) execute authenticated
 function core.list_items(p_list text, p_include_retired boolean) execute authenticated
 function core.list_remove(p_list text, p_id uuid, p_reason text) execute authenticated
 function core.list_retire(p_list text, p_id uuid, p_replacement uuid, p_reason text) execute authenticated
@@ -690,6 +691,7 @@ function perf.achievement_repeats(p_partner uuid, p_category text, p_title text,
 function perf.achievement_update(p_id uuid, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function perf.achievements_assign(p_ids uuid[], p_owner uuid, p_reason text) execute authenticated
 function perf.achievements_remove(p_ids uuid[], p_reason text) execute authenticated
+function perf.achievements_whose(p_filter jsonb) execute authenticated
 function perf.appraisal_cycle_start(p_day date) execute authenticated
 function perf.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function perf.backfill_achievements(p_request jsonb) execute authenticated

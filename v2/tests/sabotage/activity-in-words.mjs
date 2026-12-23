@@ -6,10 +6,23 @@ const DIFF_WORDS = 'src/ui/record/diff-words.ts';
 
 export const sabotages = [
   {
-    // a person's id is shown as it is stored
+    // one person in a field (a task's owner): since Landing 82 the database's answer names them, and an id would show
     name: 'activity-shows-a-persons-id',
     breaks: [E2E],
     expect: 'no id is ever shown',
+    edits: [
+      {
+        file: TIMELINE,
+        find: "return (locale === 'ar' ? (word.ar ?? word.en) : (word.en ?? word.ar)) ?? null;",
+        replace: 'return String(value);',
+      },
+    ],
+  },
+  {
+    // a list of people (who a note is shared with): the answer names none of them, the shared renderer does
+    name: 'activity-shows-the-ids-in-a-list-of-people',
+    breaks: [E2E],
+    expect: 'no id in a list of people is ever shown',
     edits: [
       {
         file: DIFF_WORDS,

@@ -2,16 +2,20 @@
 -- Breaks: sql:THREE-02
 -- Expect: a row carries its type key
 -- The rows of Today's three do not say the task's kind.
-create or replace function my.my_three(p_person uuid) returns jsonb
+create or replace function my.my_three(p_person uuid)
+returns jsonb
 language sql stable security definer set search_path = ''
 as $$
-  with mine as materialized (
+  with each as materialized (
+    select (core.setting_at('work.todays_three_each', null, core.riyadh_today()) #>> '{}')::int as n
+  ), mine as materialized (
     select t.id, t.number, t.title, t.due_on, t.partner_id, t.project_id, t.status_id, t.starred, d.today,
            st.meaning = 'done' as done, ty.key as type_key, ty.name_en as type_en, ty.name_ar as type_ar,
            case when t.starred then 'important'
-                when t.due_on is not null and t.due_on between d.today and d.today + 2 then 'short'
+                when t.due_on is not null and t.due_on between d.today and d.today + d.urgent then 'short'
                 else 'maintenance' end as grp
-    from (select core.riyadh_today() as today) d
+    from (select core.riyadh_today() as today,
+                 (core.setting_at('work.urgent_within_days', null, core.riyadh_today()) #>> '{}')::int as urgent) d
     join work.task t on t.owner_id = p_person and t.deleted_at is null
     join work.task_status st on st.id = t.status_id
     left join work.task_type ty on ty.id = t.type_id
@@ -23,7 +27,7 @@ as $$
     select m.id, pg_catalog.row_number() over (order by case m.grp when 'important' then 0 when 'maintenance' then 1 else 2 end,
                                                       m.due_on nulls last, m.number, m.id) as rn
     from mine m
-    order by rn limit 3
+    order by rn limit (select e.n from each e)
   ), sh as materialized (
     select m.id, pg_catalog.row_number() over (order by case when m.grp = 'short' then 0 when m.grp = 'important' then 4
                                                            when m.due_on > m.today then 1
@@ -31,13 +35,13 @@ as $$
                                                       m.due_on nulls last, m.number, m.id) as rn
     from mine m
     where m.id not in (select i.id from imp i)
-    order by rn limit 3
+    order by rn limit (select e.n from each e)
   ), mt as materialized (
     select m.id, pg_catalog.row_number() over (order by case m.grp when 'maintenance' then 0 else 1 end,
                                                       m.due_on nulls last, m.number, m.id) as rn
     from mine m
     where m.id not in (select i.id from imp i) and m.id not in (select s.id from sh s)
-    order by rn limit 3
+    order by rn limit (select e.n from each e)
   ), shown as (
     select i.id, 'important' as shown_in, i.rn from imp i
     union all select s.id, 'short', s.rn from sh s

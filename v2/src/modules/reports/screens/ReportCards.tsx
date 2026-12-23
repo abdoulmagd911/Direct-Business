@@ -80,7 +80,7 @@ export function ReportCard({
     ) : (
       '—'
     );
-  const name = `${reportName(report.kind, locale, t)} · ${periodName(report.kind, report.from, locale, t, true)}`;
+  const name = `${reportName(report.kind, locale, t)} · ${periodName(report.kind, report.from, locale, t, true, report.year_start)}`;
   return (
     <Card
       icon={Hash}

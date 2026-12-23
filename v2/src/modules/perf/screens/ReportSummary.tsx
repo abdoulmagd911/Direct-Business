@@ -84,7 +84,7 @@ export function ReportSummary({
   const download = () => {
     const lines: (string | number | null)[][] = [
       [t('month'), month ?? t('anyMonth')],
-      [t('total'), rows.length],
+      [t('total'), rows.length, page?.whose ? tc(`whose.${page.whose}`) : ''],
       [t('dealValue'), dealTotal],
       [],
       [t('byCategory'), t('total'), t('dealValue')],
@@ -133,9 +133,12 @@ export function ReportSummary({
         title={tc('nav.reports')}
         meta={
           page ? (
-            <span className="font-data" data-report-count>
-              {tc('pages.achievements.count', { count: page.total })}
-            </span>
+            <>
+              <span className="font-data" data-report-count>
+                {tc('pages.achievements.count', { count: page.total })}
+              </span>
+              {page.whose ? <span data-whose={page.whose}> · {tc(`whose.${page.whose}`)}</span> : null}
+            </>
           ) : undefined
         }
         actions={

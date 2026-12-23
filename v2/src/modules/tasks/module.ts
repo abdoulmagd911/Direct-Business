@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
+import { START_RULES } from '../../core/settings/rules';
+import { WEEK_DAYS } from '../../core/settings/week';
 
 // Tasks, and the Work settings (§3.2). Levels: TECH-SPEC §8.
 export default defineModule({
@@ -152,6 +154,25 @@ export default defineModule({
       effectiveDated: true,
     },
     {
+      // Landing 83: the days off. At least one day off and one working day stay; the database refuses the rest
+      // (core.fixed_numbers_check). Effective-dated: a past month's pace keeps the weekend it had.
+      key: 'work.weekend_days',
+      group: 'settings.work',
+      label: 'setting.work.weekend_days',
+      schema: z.array(z.enum(WEEK_DAYS)).min(1).max(6),
+      default: ['friday', 'saturday'],
+      effectiveDated: true,
+    },
+    {
+      // Landing 83: the day My day marks as review day and the weekly bell rings (at nudge.weekly_time).
+      key: 'work.review_day',
+      group: 'settings.work',
+      label: 'setting.work.review_day',
+      schema: z.enum(WEEK_DAYS),
+      default: 'thursday',
+      effectiveDated: true,
+    },
+    {
       key: 'work.meeting_note_on_time_days',
       group: 'settings.work',
       label: 'setting.work.meeting_note_on_time_days',
@@ -174,6 +195,69 @@ export default defineModule({
       schema: z.number().int().min(0).max(100),
       default: 1,
       effectiveDated: true,
+    },
+    // Landing 84: values that were fixed in the code. One value for everyone (core.setting_limits_check), and what each
+    // starts at stands in src/core/settings/rules.ts, which the screens use too.
+    {
+      // How many tasks each of the three groups of Today's Three holds.
+      key: 'work.todays_three_each',
+      group: 'settings.work',
+      label: 'setting.work.todays_three_each',
+      schema: z.number().int().min(1).max(10),
+      default: START_RULES.three_each,
+    },
+    {
+      // How many done tasks make a streak day. Effective-dated: a day already counted keeps the number it had.
+      key: 'work.streak_tasks_a_day',
+      group: 'settings.work',
+      label: 'setting.work.streak_tasks_a_day',
+      schema: z.number().int().min(1).max(20),
+      default: 3,
+      effectiveDated: true,
+    },
+    {
+      // From how many days before its due day a task is urgent: Today's Three, the Today boxes and the due colours.
+      key: 'work.urgent_within_days',
+      group: 'settings.work',
+      label: 'setting.work.urgent_within_days',
+      schema: z.number().int().min(0).max(30),
+      default: START_RULES.urgent_days,
+    },
+    {
+      // How far ahead My day looks for tasks that are due.
+      key: 'work.today_ahead_days',
+      group: 'settings.work',
+      label: 'setting.work.today_ahead_days',
+      schema: z.number().int().min(0).max(60),
+      default: 7,
+    },
+    {
+      // Which done tasks are asked to be logged as an achievement: a partner's, and these priorities (by the list).
+      key: 'work.achievement_nudge',
+      group: 'settings.work',
+      label: 'setting.work.achievement_nudge',
+      schema: z
+        .object({ partner: z.boolean(), priorities: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).max(20) })
+        .strict(),
+      default: { partner: START_RULES.nudge.partner, priorities: [...START_RULES.nudge.priorities] },
+    },
+    {
+      // The time chips under Pick a day; the hour Tomorrow and Next week stand for; Later today, and where it stops.
+      key: 'work.quick_times',
+      group: 'settings.work',
+      label: 'setting.work.quick_times',
+      schema: z
+        .object({
+          chips: z
+            .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/))
+            .min(1)
+            .max(10),
+          morning: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+          day_ends: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+          later_hours: z.number().int().min(1).max(12),
+        })
+        .strict(),
+      default: { ...START_RULES.times, chips: [...START_RULES.times.chips] },
     },
   ],
 });

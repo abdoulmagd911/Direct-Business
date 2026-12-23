@@ -2,8 +2,10 @@
 -- Breaks: sql:CMN-01
 -- Expect: a commission needs its proof
 -- The door no longer asks for the proof of a commission.
-create or replace function finance.commission_set(p_invoice uuid, p_type text, p_proof text, p_reason text) returns jsonb
-language plpgsql volatile security definer set search_path = '' as $$
+create or replace function finance.commission_set(p_invoice uuid, p_type text, p_proof text, p_reason text)
+returns jsonb
+language plpgsql security definer set search_path = ''
+as $$
 declare
   me uuid := authz.require('finance', 'full');
   why text := pg_catalog.btrim(coalesce(p_reason, ''));
@@ -22,7 +24,10 @@ begin
   if inv.source <> 'manual' or inv.kind not in ('transaction', 'standalone') then
     raise exception using errcode = 'P0001', message = 'finance.commission_is_typed_by_hand', detail = inv.ref;
   end if;
-  if p_type is null or p_type not in ('airlines', 'provider', 'cashback', 'study_abroad', 'other') then
+  -- a kind on the list (Settings › Finance); one hidden since stays good for the invoice that already names it
+  if p_type is null or not exists (select 1 from finance.commission_kind k
+                                   where k.key = p_type and k.deleted_at is null
+                                     and (k.active or k.key = inv.commission_type)) then
     raise exception using errcode = 'P0001', message = 'finance.commission_needs_type';
   end if;
   if false then

@@ -1,4 +1,5 @@
-import { MORNING, riyadhNow } from './when';
+import { START_RULES } from '@/core/settings/rules';
+import { riyadhNow } from './when';
 
 /**
  * A date typed in a title (V639 (1)): "Call hotel Friday 6pm" is read as a day and a time in Riyadh time, English words
@@ -124,7 +125,12 @@ function readDay(text: string, today: string, t: { at: number; end: number } | n
   return null;
 }
 
-export function readDateInTitle(text: string, now: Date): TitleDate | null {
+export function readDateInTitle(
+  text: string,
+  now: Date,
+  /** The time a day alone stands for (Settings › Work, "Quick times"). */
+  morning: string = START_RULES.times.morning,
+): TitleDate | null {
   const { day: today, minutes } = riyadhNow(now);
   const t = readTime(text);
   const d = readDay(text, today, t);
@@ -146,7 +152,7 @@ export function readDateInTitle(text: string, now: Date): TitleDate | null {
     const at = Number(time!.slice(0, 2)) * 60 + Number(time!.slice(3, 5));
     day = at > minutes ? today : addDays(today, 1);
   }
-  const effective = time ?? MORNING;
+  const effective = time ?? morning;
   const eff = Number(effective.slice(0, 2)) * 60 + Number(effective.slice(3, 5));
   if (day < today || (day === today && eff <= minutes)) return null;
   return { day, time, found: found.trim() };

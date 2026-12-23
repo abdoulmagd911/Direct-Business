@@ -1,4 +1,4 @@
-import type { WeekStartDay } from '@/core/settings/week';
+import { DEFAULT_REVIEW_DAY, weekDayNumber, type WeekDay, type WeekStartDay } from '@/core/settings/week';
 import type { ReviewItem, WeeklyReviewAnswer } from './types';
 
 /** Where a row leads: a task to its page, a note to its own page under My day. */
@@ -17,8 +17,12 @@ export const weekIsEmpty = (a: WeeklyReviewAnswer): boolean =>
 export const moreThanShown = (list: { total: number; rows: unknown[] }): number =>
   Math.max(0, list.total - list.rows.length);
 
-/** Thursday is review day (V632 Stage 3): `day` is Riyadh's date from the database (D20), never the browser's. */
-export const isReviewDay = (day: string): boolean => new Date(`${day}T12:00:00Z`).getUTCDay() === 4;
+/**
+ * The weekly review day (V632 Stage 3), from Settings › Work, "Weekly review day" (Landing 83; Thursday until an admin
+ * says otherwise): `day` is Riyadh's date from the database (D20), never the browser's.
+ */
+export const isReviewDay = (day: string, reviewDay: WeekDay = DEFAULT_REVIEW_DAY): boolean =>
+  new Date(`${day}T12:00:00Z`).getUTCDay() === weekDayNumber(reviewDay);
 
 /**
  * FIX-29: the day the week of `day` starts on — the WeekDoor's dismiss key. The first day of the week is the setting

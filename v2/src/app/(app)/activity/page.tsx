@@ -150,7 +150,7 @@ export default async function ActivityPage({
     readAgain(
       () =>
         serverRpc('list', { p_list: 'priority' }) as unknown as Promise<
-          { id: string; name_en: string; name_ar: string | null }[]
+          { id: string; key?: string; name_en: string; name_ar: string | null }[]
         >,
     ),
     readAgain(tabRead, keep),

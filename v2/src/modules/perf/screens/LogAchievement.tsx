@@ -1,5 +1,6 @@
 'use client';
 import { X } from 'lucide-react';
+import { useRules } from '@/core/settings/app-flags';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -74,6 +75,7 @@ export function LogAchievement({
   /** The task this achievement came from (the strip or the Done row passes ?task=): stored as source_task_id. */
   sourceTaskId?: string;
 }) {
+  const firstYear = useRules().first_year;
   const t = useTranslations('pages.achievements');
   // "Required" beside each box Save waits for, so a greyed Save has a reason on screen
   const required = useTranslations('common')('required');
@@ -134,10 +136,10 @@ export function LogAchievement({
 
   // V380: a year with no plan has no categories — never an empty list: one sentence, and an admin opens the plan here.
   const openPlan = async () => {
-    // A year before the first plan (2024 — the same floor as the date box's min and Targets' FIRST_YEAR)
+    // A year before the first plan (the first year set in Settings — the same floor as the date box's min and Targets')
     // cannot be opened — the server refuses it — so the button goes to Settings > Targets, where the plans
     // live, instead of doing nothing.
-    if (loadedYear < 2024) {
+    if (loadedYear < firstYear) {
       router.push('/settings/performance');
       return;
     }
@@ -296,7 +298,7 @@ export function LogAchievement({
             describedBy={p['aria-describedby']}
             invalid={p['aria-invalid']}
             value={day || undefined}
-            min="2024-01-01"
+            min={`${firstYear}-01-01`}
             max={riyadhToday()}
             onChange={(v) => void onDay(v ?? '')}
           />

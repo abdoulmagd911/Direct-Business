@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
 import { command } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
+import { useRules } from '@/core/settings/app-flags';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
@@ -112,6 +113,7 @@ export function QuickAddForm({
   const t = useTranslations();
   const me = useMe();
   const words = useCommandWords();
+  const { times } = useRules();
   const [f, setF] = useState<QuickAddInput>({ title: '', ...initial });
   const [error, setError] = useState<string | undefined>();
   const [dueError, setDueError] = useState<string | undefined>();
@@ -123,7 +125,7 @@ export function QuickAddForm({
   const [failed, setFailed] = useState<string | undefined>();
   // a date typed in the title sets the due day, unless one is already chosen or the person took it away (V639 (1))
   const [dismissed, setDismissed] = useState('');
-  const typed = f.due ? null : readDateInTitle(f.title, new Date());
+  const typed = f.due ? null : readDateInTitle(f.title, new Date(), times.morning);
   const read = typed && typed.found !== dismissed ? typed : null;
   const canAssign = me.capabilities.includes('tasks.assign');
   // FIX-05 (F024): the Owner picker on a task being created — the creator's own work (P1b, own tasks only).

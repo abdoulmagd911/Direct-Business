@@ -13,6 +13,7 @@ import { personLocale } from '@/core/prefs/effective';
 import { worn } from '@/core/prefs/look';
 import { usePrefs } from '@/core/prefs/usePrefs';
 import { useLook } from '@/core/settings/app-flags';
+import { useLockMinutes } from '@/core/settings/lock-minutes';
 import { NOTIFICATION_KINDS, WORK_NOTIFICATION_KINDS } from '@/modules/settings/module';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
@@ -470,6 +471,7 @@ export function PasswordSection() {
   const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
+  const minutes = useLockMinutes();
   const [error, setError] = useState<PasswordError | null>(null);
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -515,7 +517,7 @@ export function PasswordSection() {
         <Field
           label={t('sign_in.password.current')}
           className="sm:col-span-2"
-          error={error && onCurrent ? t(`sign_in.password.error.${error}`) : undefined}
+          error={error && onCurrent ? t(`sign_in.password.error.${error}`, { minutes }) : undefined}
         >
           {(p) => (
             <Input
@@ -530,7 +532,7 @@ export function PasswordSection() {
         </Field>
         <Field
           label={t('sign_in.password.new')}
-          error={error && !onCurrent ? t(`sign_in.password.error.${error}`) : undefined}
+          error={error && !onCurrent ? t(`sign_in.password.error.${error}`, { minutes }) : undefined}
         >
           {(p) => (
             <Input

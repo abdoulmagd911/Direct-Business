@@ -170,6 +170,8 @@ export type MyDayAnswer = {
   tasks?: TodayTask[];
   /** How this person reads "The rest of today": their own choice, else the workspace's setting (Landing 68). */
   rest_view?: 'kind' | 'priority';
+  /** The kinds of task in the order of the list in Settings (Landing 84). */
+  kinds?: string[];
   /**
    * Me only (Landing 34b): Today's three as the database picks it from ALL my own open tasks — Important = starred,
    * Short = not starred and due today or within two days, Maintenance = the rest (overdue, later, no due day); at most

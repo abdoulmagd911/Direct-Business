@@ -198,7 +198,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/finance/figures.ts',
-        find: 'stale: Number.isFinite(age) && age > STAMP_STALE_AFTER_DAYS,',
+        find: 'stale: Number.isFinite(age) && age > staleDays,',
         replace: 'stale: false,',
       },
     ],

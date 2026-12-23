@@ -64,18 +64,6 @@ export const sabotages = [
     edits: [{ file: SETUP, find: 'before === null && band.from !== 0', replace: 'false' }],
   },
   {
-    name: 'l62d-a-new-cycle-lands-on-a-year-already-covered',
-    breaks: [UNIT],
-    expect: '> starts a new cycle at 1 April to 31 March of the first appraisal year not yet covered',
-    edits: [{ file: SETUP, find: 'while (taken.has(`${year}-04-01`)) year += 1;', replace: '' }],
-  },
-  {
-    name: 'l62d-the-appraisal-year-starts-in-january',
-    breaks: [UNIT],
-    expect: '> starts a new cycle at 1 April to 31 March of the first appraisal year not yet covered',
-    edits: [{ file: SETUP, find: "today.slice(5) >= '04-01' ? y : y - 1", replace: 'y' }],
-  },
-  {
     name: 'l62d-a-started-cycle-is-offered-refresh-and-remove',
     breaks: [UNIT],
     expect: '> offers to take the template again or remove a cycle only while nobody is started',
@@ -153,6 +141,12 @@ export const sabotages = [
     name: 'l62d-a-full-list-takes-another-row',
     breaks: [UNIT],
     expect: '> adds a row until the list is full',
-    edits: [{ file: EDITOR, find: 'disabled={full}', replace: 'disabled={false}' }],
+    edits: [
+      {
+        file: EDITOR,
+        find: 'disabled={full}\n            onClick={() => onChange([...rows, blank()])}',
+        replace: 'disabled={false}\n            onClick={() => onChange([...rows, blank()])}',
+      },
+    ],
   },
 ];
