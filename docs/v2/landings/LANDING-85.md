@@ -23,7 +23,8 @@ over" and then be refused. It now counts every kind the database counts.
 - One migration, no registry sync: `20261224190000`. Landing 84 is built apart; if its migrations are dated later than this
   one, nothing here minds, as each function replaced here is written whole. If Landing 84 replaces `report.sections_now`,
   `core.open_work`, `core.hand_over` or `core.test_users_remove`, the later of the two must hold both changes.
-- A report issued before this for a period in 2024 or 2025 keeps its old figures. Look at those before relying on them.
+- An issued report is closed for good (V715), so one issued before this for a period in 2024 or 2025 keeps its old figures.
+  Bring this in before the first such report is issued.
 - People already switched off keep the cards they had. Reassign those from the board.
 - A board that already has the letters of another is left as it is; only a new choice is refused.
 
@@ -34,5 +35,5 @@ over" and then be refused. It now counts every kind the database counts.
 
 ## How it is proven
 
-Database: RPT-04, LEAVE-04, PIPE-12, TESTUSERS-08 (10 deliberate breaks). Without a browser:
+Database: RPT-04, LEAVE-04, PIPE-12, TESTUSERS-08 (11 deliberate breaks, and five older ones pointed at the new lines). Without a browser:
 `landing-85-provisional-leaves-with-a-report` (4). Nothing here was opened in a browser before the pull request.
