@@ -96,8 +96,10 @@ test("in Arabic the left arrow moves on — in the bell's tabs and in the date b
       const others = page.locator('[data-device]:not([data-this-device]) [data-device-sign-out]');
       await expect(others, 'the other device is listed').toHaveCount(1);
       await others.first().click();
+      // the toast itself: the list that holds the toasts has no height of its own (its toasts are laid over the page),
+      // so a browser never calls that list visible — found when this spec first ran, at the merge rehearsal of 23 Dec
       const toaster = page.locator('[data-sonner-toaster]');
-      await expect(toaster, 'a toast says it').toBeVisible();
+      await expect(page.locator('[data-sonner-toast]').first(), 'a toast says it').toBeVisible();
       await expect(toaster, "the toasts' corner in Arabic is the left").toHaveAttribute('data-x-position', 'left');
       await expect(toaster).toHaveAttribute('dir', 'rtl');
       const box = await page.locator('[data-sonner-toast]').first().boundingBox();
