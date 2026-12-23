@@ -52,7 +52,8 @@ Shared files touched: `registry.json`, `grants.expected` (+2 lines), `messages/e
 
 ## Tests
 
-- Database: `supabase/tests/settings/LOOK-01`, with seven sabotages (`the-look-*`).
+- Database: `supabase/tests/settings/LOOK-01`, with six sabotages (`the-look-*`). That only an admin saves the look is
+  held twice (its own door and the settings door under it), so no single break opens it.
 - Unit: `tests/unit/look/` (two files), with seven sabotages (`l80-*`).
 - Browser: `tests/e2e/landing-80-themes.spec.ts` (desktop, a second device, 375 px) and
   `landing-80-look-settings.alone.spec.ts` (the admin's clicks wide and on a phone, Arabic), with two sabotages.
