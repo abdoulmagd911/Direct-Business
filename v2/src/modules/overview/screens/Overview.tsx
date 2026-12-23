@@ -671,7 +671,7 @@ function MyKpis({ a, asked, rows }: { a: MyKpisAnswer; asked: Asked; rows: numbe
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <bdi className="min-w-0 break-words font-medium text-strong">{name}</bdi>
                   <span className="shrink-0 font-data tabular">
-                    <span className="text-muted">{of}</span> <span className="font-semibold text-strong">{pct}</span>
+                    <span className="text-muted">{of}</span> <bdi className="font-semibold text-strong">{pct}</bdi>
                   </span>
                 </div>
                 <div className="flex">

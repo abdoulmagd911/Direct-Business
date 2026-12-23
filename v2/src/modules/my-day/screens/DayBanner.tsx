@@ -68,7 +68,7 @@ export function DayBanner({
         ) : null}
       </div>
       {children ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2" data-banner-actions>
+        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2" data-banner-actions>
           {children}
         </div>
       ) : null}
