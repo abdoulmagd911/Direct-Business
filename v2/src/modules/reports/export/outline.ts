@@ -105,7 +105,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
   /** A KPI's name, with what its figure still misses. */
   const named = (r: KpiRow | IndicatorRow): Cell => {
     const note = typedNote(r, t);
-    return w(note ? `${measureName(r, locale, t)} (${note})` : measureName(r, locale, t));
+    return w(note ? `${measureName(r, locale, t)} · ${note}` : measureName(r, locale, t));
   };
   const day_ = (d: string | null) => day(d, locale);
   const money = (key: 'revenue' | 'cost' | 'profit' | 'units', now: Money, before: Money): Cell[] => [

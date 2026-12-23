@@ -28,12 +28,14 @@ none on any other card. One choice more in the KPI form, and three that show onl
   `perf.plan_add`, `perf.plan_open_inner`, `perf.plan_kpis`, `perf.targets`, `perf.kpi_pace`, `overview.kpi_quarter`,
   `overview.my_kpis`, `report.kpi_rows`, `report.indicators` and `perf.appraisal_evidence`, each from its newest version:
   Landing 84's settings (the earlier years offered, the appraisal year) stand in all three it changed.
+- A second migration, `20261225100000`, replaces `report.indicators` once more: a report's Revenue, Cost and Profit
+  indicators say Provisional while a cost is not known.
 - One new table, `perf.kpi_reading`. The go-live reset must wipe it (V574).
 - When a person leaves, who is Responsible for a KPI is not handed over. That was so before, for every KPI.
 - Left out on purpose: V574.
 
 ## How it is proven
 
-Database: PCE-06, with 13 deliberate breaks. Without a browser: the targets, the result form, the figures, the card, a report
-and its files, and the Overview's marks (15 cases, 10 deliberate breaks). In a browser: set up, typed, corrected, undone, final and removed in English, and read in
+Database: PCE-06, with 13 deliberate breaks, and RPT-03 with one. Without a browser: the targets, the result form, the figures, the card, a report
+and its files, and the Overview's marks (16 cases, 10 deliberate breaks). In a browser: set up, typed, corrected, undone, final and removed in English, and read in
 Arabic, at 1440 px and at 375 px (2 deliberate breaks).
