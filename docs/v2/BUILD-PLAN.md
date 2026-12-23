@@ -571,7 +571,7 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 | V512 | Access comes from role and team, never job title | live (rule in force) | Access screens (OrgAccess.tsx) | - |
 | V513 | Every module behind one on/off switch in Settings | not started | No core.module_switch in migrations; planned P3-17 | - |
 | V514 | One importance star and a due date; urgency derived | not started | No star field found; planned in P3-14 | - |
-| V515 | Direct HR joins the never-duplicate systems; appraisal exports to HR | not started | No HR export; Appraisal module is a stub | - |
+| V515 | Direct HR joins the never-duplicate systems; appraisal exports to HR | live (part) | the HR file is made from a locked appraisal (Landing 62c); the HR number is not in it yet | - |
 | V516 | Direct theme copies the real brand (orange, header) | live | tokens.css uses brand orange; icon.svg | - |
 | V517 | Pilot cut: four modules first, the rest deferred | live (rule in force) | Clients, My day, Tasks, Past work on production | - |
 | V518 | Fast lane for small edits after go-live | deferred | Applies after go-live; not yet in use | - |
@@ -579,13 +579,13 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 | V520 | A contact's sides sort it, never hide it | live (rule in force) | partner_side_access; not separately tested by V-number | - |
 | V521 | An MoU sets the side the logger chose | live | my_turn_into_achievement.sql; V601 (#148) | - |
 | V522 | B2C becomes a banned word | built, waiting to merge | the words check, `src/core/words/banned.ts` and `core.banned_word` (migration `20261225110000`); WORDS-01 and `plant-forbidden-b2c` | - |
-| V523 | Partnerships and improvements reports are monthly | live (part) | Grid periods are months; Reports module not built (paused) | - |
+| V523 | Partnerships and improvements reports are monthly | live | the numbered monthly and quarterly reports (Landing 79) | - |
 | V524 | A note on a record says who can see it | deferred | Stage after go-live (P5-11), by 25 Oct at latest; my_note_about_a_record.sql is data only | - |
 | V525 | Undo on money parked until Finance is redesigned around transactions | deferred | Parked by owner; joint design session later | OWNER ACTION (later): joint Finance design session |
-| V526 | Vision board joins the later modules | deferred | Not v1, not pilot, no spec | OWNER ACTION (later): say whose board and what goes on it |
-| V527 | Vision board is a read-only view of what is recorded | deferred | Direction only; module 10, no spec | - |
+| V526 | Vision board joins the later modules | live | Landing 74, V672 | - |
+| V527 | Vision board is a read-only view of what is recorded | live | Landing 74, V672: it stores nothing | - |
 | V528 | Ideas label on notes and a quick idea from the + | live | #230 quick capture (Note, Idea); quick-capture.ts | - |
-| V529 | Weekly nudge: closed tasks become achievements in one tap | not started | Planned early November, after stage 2 ("After the pilot's stages"); no code | - |
+| V529 | Weekly nudge: closed tasks become achievements in one tap | live | the week's closed tasks offered as achievements, with its database tests | - |
 | V530 | Later: forward an email into a private note | deferred | Later, undated | - |
 | V531 | Automatic numbers on tasks and achievements; repeats marked | live | TSK-/ACH- numbers, repeat_of (perf_achievements, work tasks); 4d496c24 | - |
 | V532 | Owner does not wait; finished work goes ahead | live (rule in force) | Followed; oversight signs gate cards | - |
