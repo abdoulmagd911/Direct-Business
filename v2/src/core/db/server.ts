@@ -6,7 +6,8 @@ import 'server-only';
 import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { isHttps, sessionCookieOptions } from '@/core/http/cookie-flags';
 import type { Database } from './database.types';
 import { publishableKey, supabaseUrl } from './env';
 
@@ -14,8 +15,12 @@ export type ServerDb = SupabaseClient<Database, 'api'>;
 
 export const serverDb = cache(async (): Promise<ServerDb> => {
   const store = await cookies();
+  // Landing 72 (R8): the session a sign-in or a sign-out writes is Secure on https — the address the visitor used,
+  // as the host's front door reports it (x-forwarded-proto); a builder's own machine on plain http has none.
+  const https = isHttps((await headers()).get('x-forwarded-proto'));
   return createServerClient<Database, 'api'>(supabaseUrl(), publishableKey(), {
     db: { schema: 'api' },
+    cookieOptions: sessionCookieOptions(https),
     cookies: {
       getAll: () => store.getAll(),
       setAll(list) {

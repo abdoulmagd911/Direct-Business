@@ -17,12 +17,16 @@
 // minutes — because Supabase's own limit sees this server's address, not the person's; a wrong current password on
 // My profile counts too. Auth's "secure password change" is on: a session older than a day cannot change its password
 // straight through Supabase.
+// One answer (Landing 72, R6): with auth.sign_in_one_answer on, an e-mail that is not listed or is switched off is
+// answered exactly as a wrong password is — the same words, and the same lock after the same number of tries — so the
+// door does not say which e-mails are on the team list. The log keeps the real reason. Off, the door says why (V213).
 // The 6-digit code door (actions.ts) stays in the code, off unless an admin switches auth.code_door_enabled on.
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { changeWithCurrent } from '@/core/db/probe';
 import { serverDb } from '@/core/db/server';
 import { serviceDb } from '@/core/db/service';
+import { getAppSettings } from '@/core/settings/app';
 import { deviceLabel } from './device-label';
 import { CHANGE_PASSWORD_PATH } from './password';
 import { passwordProblem } from './password-rules';
@@ -62,7 +66,8 @@ export async function signInWithPassword(
 
   const check = await serviceDb().rpc('sign_in_password_check', { p_email: email, p_user_agent: ua ?? undefined });
   if (check.error) return { ok: false, error: 'unavailable' };
-  if (check.data === 'not_listed' || check.data === 'switched_off') return { ok: false, error: check.data };
+  if (check.data === 'not_listed' || check.data === 'switched_off')
+    return { ok: false, error: await refusalAtTheDoor(email, check.data) };
   if (check.data === 'locked' || check.data === 'rate_limited') return { ok: false, error: 'rate_limited' };
   if (check.data !== 'allowed') return { ok: false, error: 'unavailable' };
 
@@ -97,6 +102,17 @@ export async function signInWithPassword(
     return { ok: false, error: refused };
   }
   redirect(target);
+}
+
+/**
+ * What the door says to an e-mail it refused before any password was checked (Landing 72, R6). As it was drawn
+ * (V213) it says why. With one answer switched on it says what a wrong password hears — and "too many attempts"
+ * once the e-mail is locked, on the same try a listed e-mail would hear it.
+ */
+async function refusalAtTheDoor(email: string, why: 'not_listed' | 'switched_off'): Promise<PasswordError> {
+  if (!(await getAppSettings()).sign_in_one_answer) return why;
+  const limited = await serviceDb().rpc('sign_in_limited', { p_email: email });
+  return limited.data === 'locked' ? 'rate_limited' : 'wrong_password';
 }
 
 /**

@@ -24,6 +24,12 @@ export type AppSettings = {
   default_start_page: string | null;
   /** Settings › Work, "Week starts on" (work.week_starts_on), as it stands today. */
   week_starts_on: WeekStart;
+  /**
+   * Settings › Organization & access (auth.sign_in_one_answer, Landing 72): the door answers an e-mail that is not
+   * listed or is switched off exactly as it answers a wrong password. Off when the database cannot be reached: the
+   * door then reads as it was drawn.
+   */
+  sign_in_one_answer: boolean;
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -32,6 +38,7 @@ export const APP_DEFAULTS: AppSettings = {
   default_density: 'comfortable',
   default_start_page: null,
   week_starts_on: DEFAULT_WEEK_START,
+  sign_in_one_answer: false,
 };
 
 const DENSITIES = new Set(['comfortable', 'compact']);
@@ -56,6 +63,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
           : 'comfortable',
       default_start_page: typeof start === 'string' && start ? start : null,
       week_starts_on: readWeekStart(v['work.week_starts_on']),
+      sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
     };
   } catch {
     return APP_DEFAULTS;

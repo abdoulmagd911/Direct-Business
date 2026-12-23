@@ -71,6 +71,7 @@ describe('core/prefs — the only browser storage (A13)', () => {
       default_density: 'comfortable',
       default_start_page: null,
       week_starts_on: 'sunday',
+      sign_in_one_answer: false,
     };
     expect(serverPrefs(me, app, get).theme, 'the profile beats the cache').toBe('light');
     setPref('theme', 'direct');
