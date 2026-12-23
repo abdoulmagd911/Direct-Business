@@ -51,7 +51,7 @@ select test.raises($$select api.achievement_log('{"category": "AWARD", "title": 
 select test.as_owner();
 select test.raises(format($$update perf.achievement set happened_on = '2024-12-31' where id = %L$$, current_setting('t.new')),
   'P0001', 'whatever door writes it', 'achievement.before_first_year');
-select test.runs(format($$update perf.achievement set title = 'Made-up travel award, reworded' where id = %L$$, current_setting('t.old')),
+select test.runs(format($$update perf.achievement set title = 'Made-up travel award, reworded', happened_on = happened_on where id = %L$$, current_setting('t.old')),
   'an achievement that stands before it is still edited');
 select test.runs($$update perf.plan set name = 'Made-up plan, reworded' where year = 2024$$, 'and so is its plan');
 select test.eq((select happened_on from perf.achievement where id = current_setting('t.old')::uuid), date '2024-06-05', 'its day unchanged');
