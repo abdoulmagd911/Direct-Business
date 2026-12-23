@@ -136,17 +136,20 @@ select api.pipeline_move('tender', current_setting('t.b1')::uuid, 'submitted', '
 select api.pipeline_move('tender', current_setting('t.b2')::uuid, 'submitted', '2026-11-10');
 select api.pipeline_move('tender', current_setting('t.b2')::uuid, 'lost', '2026-11-12', '{"lost_reason": "price"}');
 select api.pipeline_move('tender', current_setting('t.b3')::uuid, 'lost', '2026-11-12', '{"lost_reason": "price"}');
-select set_config('t.f', api.overview_funnel('tenders', 'me')::text, true);
+select test.eq((select jsonb_build_array(m -> 'total', m -> 'value_sar', jsonb_agg(r ->> 'title' order by r ->> 'title'))
+  from (select api.overview_my_pipeline() m) x, jsonb_array_elements(m -> 'rows') r group by m),
+  '[2, 500, ["Made-up bid four", "Made-up bid one"]]'::jsonb, 'my pipeline is my open cards and their value, the lost ones out');
+select test.as_person(current_setting('t.mgr')::uuid);
+select set_config('t.f', api.overview_funnel('tenders')::text, true);
 select test.eq((select jsonb_object_agg(s ->> 'stage', jsonb_build_array(s -> 'count', s -> 'value_sar', s -> 'reached', s -> 'conversion'))
   from jsonb_array_elements(current_setting('t.f')::jsonb -> 'stages') s where s ->> 'stage' in ('identified', 'preparing', 'submitted', 'awarded')),
   '{"identified": [1, 400, 4, null], "preparing": [0, 0, 2, 50], "submitted": [1, 100, 2, 100], "awarded": [0, 0, 0, null]}'::jsonb,
   'four stood in the first stage and two went on (past Preparing, which they skipped), one of them lost after; losing is no step forward, and a stage nobody reached has no share to give');
 select test.eq(current_setting('t.f')::jsonb - 'stages', '{"count": 2, "value_sar": 500}'::jsonb, 'two cards are open, worth 500');
 select test.as_person(current_setting('t.b')::uuid);
-select test.eq((api.overview_funnel('tenders', 'me') ->> 'count')::int, 0, 'a colleague''s cards are not mine');
+select test.eq((api.overview_my_pipeline() ->> 'total')::int, 0, 'a colleague''s cards are not mine');
 select test.as_person(current_setting('t.mgr')::uuid);
-select test.eq((api.overview_funnel('tenders', 'team') ->> 'count')::int, 2, 'the Team view holds the department''s');
-select test.raises($$select api.overview_funnel('nothing', 'team')$$, 'P0001', 'a board that is not one is refused', 'pipeline.unknown_board');
+select test.raises($$select api.overview_funnel('nothing')$$, 'P0001', 'a board that is not one is refused', 'pipeline.unknown_board');
 
 -- ---------------------------------------------------------------- projects
 select set_config('t.prj', api.project_save(null, '{"name": "Made-up campaign", "work_type": "internal", "status": "active"}') ->> 'id', true);

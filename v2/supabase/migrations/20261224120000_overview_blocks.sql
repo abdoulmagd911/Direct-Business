@@ -10,7 +10,7 @@
 --   * the arrangement's doors: read, save, reset. A person arranges their own page; a role's or everyone's is an
 --     admin's;
 --   * one read per block that no module already answers (today, what waits on me, a quarter's KPIs, my KPIs in an
---     appraisal year, a board with its conversions, projects with their done share). Each asks its own module's page
+--     appraisal year, a board with its conversions, my own cards, projects with their done share). Each asks its own module's page
 --     level, so a block never shows what its page would refuse;
 --   * pipeline.overview (the department's figures) now asks for the Team view, since the page itself opens to members.
 --   * a member's starting level on the Overview is Own (V710): it was None while the page was the leaders' alone. Only
@@ -33,7 +33,7 @@ as $$
   from (values
     ('team', 'today',        'tasks',    'half', 3, true,  1),
     ('team', 'waits',        null,       'half', 5, true,  2),
-    ('team', 'kpi_pace',     'kpis',     'full', 6, true,  3),
+    ('team', 'kpi_pace',     'kpis',     'half', 6, true,  3),
     ('team', 'tenders',      'pipeline', 'half', 8, true,  4),
     ('team', 'team_load',    'tasks',    'half', 6, true,  5),
     ('team', 'partnerships', 'pipeline', 'half', 8, false, 6),
@@ -41,14 +41,13 @@ as $$
     ('team', 'achievements', 'kpis',     'half', 5, false, 8),
     ('team', 'finance',      'finance',  'half', 3, false, 9),
     ('team', 'figures',      'overview', 'full', 7, false, 10),
-    ('me',   'today',        'tasks',    'half', 3, true,  1),
+    ('me',   'today',        'tasks',    'half', 4, true,  1),
     ('me',   'my_kpis',      'appraisal','half', 5, true,  2),
     ('me',   'waits',        null,       'half', 5, true,  3),
-    ('me',   'tenders',      'pipeline', 'half', 8, true,  4),
+    ('me',   'my_pipeline',  'pipeline', 'half', 5, true,  4),
     ('me',   'projects',     'projects', 'half', 5, true,  5),
-    ('me',   'partnerships', 'pipeline', 'half', 8, false, 6),
-    ('me',   'achievements', 'kpis',     'half', 5, false, 7),
-    ('me',   'kpi_pace',     'kpis',     'full', 6, false, 8)
+    ('me',   'achievements', 'kpis',     'half', 5, false, 6),
+    ('me',   'kpi_pace',     'kpis',     'half', 6, false, 7)
   ) b (view, kind, page, width, rows, shown, o)
 $$;
 comment on function overview.start_blocks() is 'Every block of the Overview, and the arrangement a page starts with.';
@@ -460,11 +459,11 @@ $$;
 -- ---------------------------------------------------------------- a board as a funnel
 -- Its live stages with their cards and value today, and between two stages the share of the cards that ever stood in the
 -- first and also reached the second or beyond. Lost and cancelled are an end, not a step.
-create function overview.funnel(p_board text, p_view text) returns jsonb
+create function overview.funnel(p_board text) returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
-  me uuid := overview.check_view(p_view);
+  me uuid := overview.check_view('team');
   tbl text := case p_board when 'tenders' then 'pipeline.tender' when 'partnerships' then 'pipeline.opportunity' end;
   v_kind text := case p_board when 'tenders' then 'tender' else 'partnership' end;
   cards uuid[];
@@ -475,8 +474,8 @@ begin
   end if;
   execute pg_catalog.format($q$
     select coalesce(pg_catalog.array_agg(c.id), '{}') from %s c
-    where c.deleted_at is null and work.sees_department($1, c.department_id)
-      and ($2 = 'team' or $1 in (c.owner_id, c.created_by))$q$, tbl::regclass) into cards using me, p_view;
+    where c.deleted_at is null and work.sees_department($1, c.department_id)$q$, tbl::regclass)
+    into cards using me;
   return (
     with st as (
       select s.id, s.key, s.name_en, s.name_ar, s.meaning,
@@ -486,8 +485,7 @@ begin
     ), now_at as (
       select b.v ->> 'stage' as key, (b.v ->> 'count')::int as n, (b.v ->> 'value_sar')::numeric as value
       from pg_catalog.jsonb_array_elements(pipeline.board(
-        case p_board when 'tenders' then 'tender' else 'opportunity' end,
-        case when p_view = 'me' then '{"mine": true}'::jsonb end)) b (v)
+        case p_board when 'tenders' then 'tender' else 'opportunity' end)) b (v)
     ), far as (
       select h.entity_id, st.o
       from pipeline.stage_change h join st on st.id = h.to_stage_id
@@ -509,6 +507,39 @@ begin
             'conversion', case when p.reached > 0 then pg_catalog.round(100.0 * r.reached / p.reached)::int end)
           order by r.o)
         from r left join r p on p.o = r.o - 1), '[]'::jsonb)));
+end
+$$;
+
+-- The caller's own open cards on both boards: what is theirs to move.
+create function overview.my_pipeline(p_rows int default 5) returns jsonb
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  me uuid := authz.require('pipeline', 'view');
+begin
+  return (
+    with c as (
+      select 'tender' as entity, x.id, x.number, x.title, x.partner_id, x.value_sar, x.stage_id, x.department_id
+      from pipeline.tender x where x.deleted_at is null and me in (x.owner_id, x.created_by)
+      union all
+      select 'opportunity', x.id, x.number, x.title, x.partner_id, x.expected_value_sar, x.stage_id, x.department_id
+      from pipeline.opportunity x where x.deleted_at is null and me in (x.owner_id, x.created_by)
+    ), open as (
+      select c.*, s.name_en, s.name_ar, pg_catalog.row_number() over (order by s.sort desc, c.number) as o
+      from c join pipeline.stage s on s.id = c.stage_id
+      where s.meaning in ('identified', 'preparing', 'submitted', 'clarifying', 'awarded', 'open')
+        and work.sees_department(me, c.department_id)
+    )
+    select pg_catalog.jsonb_build_object(
+      'total', (select pg_catalog.count(*)::int from open),
+      'value_sar', (select coalesce(pg_catalog.sum(open.value_sar), 0) from open),
+      'rows', coalesce((
+        select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+            'id', open.id, 'entity', open.entity, 'number', open.number, 'title', open.title, 'value_sar', open.value_sar,
+            'partner_en', p.trade_name_en, 'partner_ar', p.trade_name_ar, 'stage_en', open.name_en,
+            'stage_ar', open.name_ar) order by open.o)
+        from open left join partner.partner p on p.id = open.partner_id
+        where open.o <= least(greatest(coalesce(p_rows, 5), 1), 20)), '[]'::jsonb)));
 end
 $$;
 
@@ -634,10 +665,14 @@ create function api.overview_my_kpis(p_year int) returns jsonb
 language sql stable security invoker set search_path = ''
 as $$ select overview.my_kpis(p_year) $$;
 comment on function api.overview_my_kpis(int) is 'The caller’s own KPIs in one appraisal year.';
-create function api.overview_funnel(p_board text, p_view text) returns jsonb
+create function api.overview_funnel(p_board text) returns jsonb
 language sql stable security invoker set search_path = ''
-as $$ select overview.funnel(p_board, p_view) $$;
-comment on function api.overview_funnel(text, text) is 'A board as a funnel with its conversions.';
+as $$ select overview.funnel(p_board) $$;
+comment on function api.overview_funnel(text) is 'A board as a funnel with its conversions.';
+create function api.overview_my_pipeline(p_rows int default 5) returns jsonb
+language sql stable security invoker set search_path = ''
+as $$ select overview.my_pipeline(p_rows) $$;
+comment on function api.overview_my_pipeline(int) is 'The caller’s own open cards on both boards.';
 create function api.overview_projects(p_view text, p_rows int default 5) returns jsonb
 language sql stable security invoker set search_path = ''
 as $$ select overview.projects(p_view, p_rows) $$;
@@ -651,7 +686,8 @@ revoke all on function api.overview_today(text, int) from public;
 revoke all on function api.overview_waits(int) from public;
 revoke all on function api.overview_kpi_quarter(int, int) from public;
 revoke all on function api.overview_my_kpis(int) from public;
-revoke all on function api.overview_funnel(text, text) from public;
+revoke all on function api.overview_funnel(text) from public;
+revoke all on function api.overview_my_pipeline(int) from public;
 revoke all on function api.overview_projects(text, int) from public;
 grant execute on function overview.layout(text, text, uuid) to authenticated;
 grant execute on function api.overview_layout(text, text, uuid) to authenticated;
@@ -667,8 +703,10 @@ grant execute on function overview.kpi_quarter(int, int) to authenticated;
 grant execute on function api.overview_kpi_quarter(int, int) to authenticated;
 grant execute on function overview.my_kpis(int) to authenticated;
 grant execute on function api.overview_my_kpis(int) to authenticated;
-grant execute on function overview.funnel(text, text) to authenticated;
-grant execute on function api.overview_funnel(text, text) to authenticated;
+grant execute on function overview.my_pipeline(int) to authenticated;
+grant execute on function api.overview_my_pipeline(int) to authenticated;
+grant execute on function overview.funnel(text) to authenticated;
+grant execute on function api.overview_funnel(text) to authenticated;
 grant execute on function overview.projects(text, int) to authenticated;
 grant execute on function api.overview_projects(text, int) to authenticated;
 

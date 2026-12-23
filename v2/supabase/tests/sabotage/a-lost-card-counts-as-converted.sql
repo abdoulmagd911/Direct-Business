@@ -2,11 +2,11 @@
 -- Breaks: sql:OVW-02
 -- Expect: four stood in the first stage and two went on
 -- Losing a card counts as reaching the stages before Lost (V714).
-create or replace function overview.funnel(p_board text, p_view text) returns jsonb
+create or replace function overview.funnel(p_board text) returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
-  me uuid := overview.check_view(p_view);
+  me uuid := overview.check_view('team');
   tbl text := case p_board when 'tenders' then 'pipeline.tender' when 'partnerships' then 'pipeline.opportunity' end;
   v_kind text := case p_board when 'tenders' then 'tender' else 'partnership' end;
   cards uuid[];
@@ -17,8 +17,8 @@ begin
   end if;
   execute pg_catalog.format($q$
     select coalesce(pg_catalog.array_agg(c.id), '{}') from %s c
-    where c.deleted_at is null and work.sees_department($1, c.department_id)
-      and ($2 = 'team' or $1 in (c.owner_id, c.created_by))$q$, tbl::regclass) into cards using me, p_view;
+    where c.deleted_at is null and work.sees_department($1, c.department_id)$q$, tbl::regclass)
+    into cards using me;
   return (
     with st as (
       select s.id, s.key, s.name_en, s.name_ar, s.meaning,
@@ -28,8 +28,7 @@ begin
     ), now_at as (
       select b.v ->> 'stage' as key, (b.v ->> 'count')::int as n, (b.v ->> 'value_sar')::numeric as value
       from pg_catalog.jsonb_array_elements(pipeline.board(
-        case p_board when 'tenders' then 'tender' else 'opportunity' end,
-        case when p_view = 'me' then '{"mine": true}'::jsonb end)) b (v)
+        case p_board when 'tenders' then 'tender' else 'opportunity' end)) b (v)
     ), far as (
       select h.entity_id, st.o
       from pipeline.stage_change h join pipeline.stage z on z.id = h.to_stage_id join st on st.id = z.id or (z.meaning = 'lost' and st.meaning = 'submitted')

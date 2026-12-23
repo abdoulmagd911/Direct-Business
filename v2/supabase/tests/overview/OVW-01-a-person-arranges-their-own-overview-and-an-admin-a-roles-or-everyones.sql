@@ -28,10 +28,11 @@ grant execute on function pg_temp.shown(jsonb), pg_temp.only(jsonb, text[]) to a
 -- ---------------------------------------------------------------- who opens which view
 select test.as_person(current_setting('t.a')::uuid);
 select test.eq(api.overview_layout('me') ->> 'source', 'start', 'with nothing saved, the page starts with the starting arrangement');
-select test.eq(pg_temp.shown(api.overview_layout('me')), 'today my_kpis waits tenders projects', 'a member''s page starts with their own five blocks');
+select test.eq(pg_temp.shown(api.overview_layout('me')), 'today my_kpis waits my_pipeline projects', 'a member''s page starts with their own five blocks');
 select test.eq((api.overview_layout('me') ->> 'can_team')::boolean, false, 'a member has no Team view');
 select test.raises($$select api.overview_layout('team')$$, '42501', 'and is refused it', 'access.needs_level');
 select test.raises($$select api.overview_today('team')$$, '42501', 'nor its figures', 'access.needs_level');
+select test.raises($$select api.overview_funnel('tenders')$$, '42501', 'nor the department''s boards', 'access.needs_level');
 select test.raises($$select api.overview_layout('everything')$$, 'P0001', 'a view that is not one is refused', 'overview.unknown_view');
 select test.as_person(current_setting('t.mgr')::uuid);
 select test.eq(pg_temp.shown(api.overview_layout('team')), 'today waits kpi_pace tenders team_load', 'a manager''s Team view starts with five blocks');
@@ -46,7 +47,7 @@ select test.eq((api.overview_layout('me') ->> 'saved')::boolean, true, 'and it c
 select test.eq((api.overview_layout_save('me', 'person', null, api.overview_layout('me') -> 'blocks') ->> 'request_id'), null,
   'saving the same arrangement again changes nothing and logs nothing');
 select test.as_person(current_setting('t.b')::uuid);
-select test.eq(pg_temp.shown(api.overview_layout('me')), 'today my_kpis waits tenders projects', 'nobody else''s page moves');
+select test.eq(pg_temp.shown(api.overview_layout('me')), 'today my_kpis waits my_pipeline projects', 'nobody else''s page moves');
 
 -- ---------------------------------------------------------------- a role's and everyone's
 select test.raises(format('select api.overview_layout_save(%L, %L, null, %L)', 'me', 'everyone', api.overview_layout('me') -> 'blocks'),
@@ -62,9 +63,9 @@ select test.as_person(current_setting('t.b')::uuid);
 select test.eq(pg_temp.shown(api.overview_layout('me')), 'projects', 'everyone''s arrangement reaches a person with none of their own');
 select test.as_person(current_setting('t.admin')::uuid);
 select api.overview_layout_save('me', 'role', current_setting('t.member_role')::uuid,
-  pg_temp.only(api.overview_layout('me', 'role', current_setting('t.member_role')::uuid), array['tenders', 'today']));
+  pg_temp.only(api.overview_layout('me', 'role', current_setting('t.member_role')::uuid), array['my_pipeline', 'today']));
 select test.as_person(current_setting('t.b')::uuid);
-select test.eq(pg_temp.shown(api.overview_layout('me')), 'tenders today', 'a role''s wins over everyone''s');
+select test.eq(pg_temp.shown(api.overview_layout('me')), 'my_pipeline today', 'a role''s wins over everyone''s');
 select test.as_person(current_setting('t.a')::uuid);
 select test.eq(pg_temp.shown(api.overview_layout('me')), 'waits today', 'and a person''s own over both');
 select test.as_person(current_setting('t.mgr')::uuid);
@@ -73,7 +74,7 @@ select test.eq(pg_temp.shown(api.overview_layout('me')), 'projects', 'another ro
 -- ---------------------------------------------------------------- reset, undo, two savers
 select test.as_person(current_setting('t.a')::uuid);
 select set_config('t.reset', api.overview_layout_reset('me', 'person') ->> 'request_id', true);
-select test.eq(pg_temp.shown(api.overview_layout('me')), 'tenders today', 'Reset goes back to the arrangement below: the role''s');
+select test.eq(pg_temp.shown(api.overview_layout('me')), 'my_pipeline today', 'Reset goes back to the arrangement below: the role''s');
 select api.undo(current_setting('t.reset')::uuid);
 select test.eq(pg_temp.shown(api.overview_layout('me')), 'waits today', 'and one Undo brings one''s own back');
 select test.as_person(current_setting('t.admin')::uuid);
@@ -96,4 +97,4 @@ select test.as_owner();
 insert into core.person_page_level (person_id, page_key, level, reason) values (current_setting('t.b')::uuid, 'pipeline', 'none', 'Made-up');
 select test.as_person(current_setting('t.b')::uuid);
 select test.eq((select count(*)::int from jsonb_array_elements(api.overview_layout('me') -> 'blocks') b
-  where b ->> 'kind' in ('tenders', 'partnerships')), 0, 'no level on Pipeline: neither board is a block for this person');
+  where b ->> 'kind' = 'my_pipeline'), 0, 'no level on Pipeline: my pipeline is no block for this person');
