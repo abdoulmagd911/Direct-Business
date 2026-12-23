@@ -3,7 +3,8 @@ import { getMe } from '@/core/auth/get-me';
 import { MeProvider } from '@/core/auth/me-context';
 import { requireMe } from '@/core/auth/require-me';
 import { DbError } from '@/core/db/errors';
-import { effectivePrefs } from '@/core/prefs/effective';
+import { effectiveLook, effectivePrefs } from '@/core/prefs/effective';
+import { START_LOOK } from '@/core/prefs/look';
 import { getAppSettings } from '@/core/settings/app';
 import { AppFlagsProvider } from '@/core/settings/app-flags';
 import { AppShell } from '@/ui/shell/AppShell';
@@ -28,11 +29,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // what this person should see — the language by the one rule (personLocale): the cookies are only its cache, and
   // PrefsSync brings them in line (after an admin turns Arabic on or off, that is what draws the app again)
   const prefs = effectivePrefs(me, app);
+  const { accent } = effectiveLook(me, app);
   return (
     <MeProvider me={me}>
       {/* whether Arabic is on, for the language choice (the profile menu, Settings → App) — Landing 34 */}
-      <AppFlagsProvider arabicEnabled={app.arabic_enabled}>
-        <PrefsSync {...prefs} />
+      <AppFlagsProvider arabicEnabled={app.arabic_enabled} look={app.look ?? START_LOOK} accent={accent}>
+        <PrefsSync {...prefs} accent={accent} />
         <AppShell>{children}</AppShell>
       </AppFlagsProvider>
     </MeProvider>

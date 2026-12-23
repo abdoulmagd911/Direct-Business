@@ -28,6 +28,8 @@ export interface MeProfile {
   badge_kind: 'none' | 'icon';
   badge_value: string | null;
   theme: StoredTheme | null;
+  /** The accent they chose (Landing 80): a key of the look's list; null or absent: the accent for new people. */
+  accent?: string | null;
   density: 'comfortable' | 'compact' | null;
   locale: 'en' | 'ar' | null;
   start_page: string | null;

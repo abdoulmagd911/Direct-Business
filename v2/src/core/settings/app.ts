@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { readTwice } from '@/core/db/retry';
 import { serviceDb } from '@/core/db/service';
 import { readTheme, type Theme } from '@/core/prefs';
+import { START_LOOK, lookOf, type Look } from '@/core/prefs/look';
 
 /**
  * The app-wide settings every page needs before it knows who is asking (ACC-090/091, ACC-129/139): the admin's default
@@ -19,6 +20,8 @@ export type AppSettings = {
   default_theme: Theme;
   default_density: 'comfortable' | 'compact';
   default_start_page: string | null;
+  /** The modes and accents offered, and what each person may change (Settings → Look, Landing 80). */
+  look?: Look;
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -26,6 +29,7 @@ export const APP_DEFAULTS: AppSettings = {
   default_theme: 'light',
   default_density: 'comfortable',
   default_start_page: null,
+  look: START_LOOK,
 };
 
 const DENSITIES = new Set(['comfortable', 'compact']);
@@ -49,6 +53,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
           ? (density as AppSettings['default_density'])
           : 'comfortable',
       default_start_page: typeof start === 'string' && start ? start : null,
+      look: lookOf(v['app.look']),
     };
   } catch {
     return APP_DEFAULTS;

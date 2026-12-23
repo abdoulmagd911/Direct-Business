@@ -1,6 +1,7 @@
 import type { Me } from '@/core/auth/me';
 import type { AppSettings } from '@/core/settings/app';
 import { PREF_DEFS, ownChoice, prefsFrom, readTheme, type Prefs } from './index';
+import { ACCENT_COOKIE, START_LOOK, worn } from './look';
 
 /**
  * What the screen should show for a signed-in person (ACC-090/091/139): their own profile choice first, then the
@@ -10,10 +11,23 @@ import { PREF_DEFS, ownChoice, prefsFrom, readTheme, type Prefs } from './index'
  */
 export function effectivePrefs(me: Me | null, app: AppSettings): Pick<Prefs, 'theme' | 'density' | 'locale'> {
   const profile = me?.profile ?? null;
-  const theme = readTheme(profile?.theme) ?? app.default_theme;
+  const { theme } = effectiveLook(me, app);
   const density = profile?.density ?? app.default_density;
   const locale = personLocale(profile?.locale, app);
   return { theme, density, locale };
+}
+
+/** The mode and the accent a person wears: their own choice where the admin offers it and lets them choose (V674). */
+export function effectiveLook(me: Me | null, app: AppSettings): { theme: Prefs['theme']; accent: string } {
+  const own = { theme: readTheme(me?.profile?.theme), accent: me?.profile?.accent ?? null };
+  return worn(app.look ?? START_LOOK, own, app.default_theme);
+}
+
+/** The accent the server draws with: the person's; before sign-in, the last one worn on this device while it is offered. */
+export function serverAccent(me: Me | null, app: AppSettings, get: (name: string) => string | undefined): string {
+  if (me) return effectiveLook(me, app).accent;
+  const look = app.look ?? START_LOOK;
+  return worn(look, { theme: null, accent: get(ACCENT_COOKIE) ?? null }, app.default_theme).accent;
 }
 
 /**

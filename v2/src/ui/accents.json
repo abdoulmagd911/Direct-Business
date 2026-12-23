@@ -1,0 +1,9 @@
+[
+  { "key": "orange", "name_en": "Orange", "name_ar": "برتقالي", "color": "#C8460C", "shown": true },
+  { "key": "teal", "name_en": "Teal", "name_ar": "أزرق مخضر", "color": "#0F766E", "shown": true },
+  { "key": "blue", "name_en": "Blue", "name_ar": "أزرق", "color": "#1D5FD1", "shown": true },
+  { "key": "green", "name_en": "Green", "name_ar": "أخضر", "color": "#127A3D", "shown": true },
+  { "key": "slate", "name_en": "Slate", "name_ar": "رمادي داكن", "color": "#323E48", "shown": true },
+  { "key": "plum", "name_en": "Plum", "name_ar": "بنفسجي", "color": "#7A3E8E", "shown": true },
+  { "key": "rose", "name_en": "Rose", "name_ar": "وردي", "color": "#B4235A", "shown": false }
+]

@@ -1,4 +1,14 @@
-import { Building2, Circle, ListChecks, SlidersHorizontal, Target, Users, Wallet, type LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  Circle,
+  ListChecks,
+  Palette,
+  SlidersHorizontal,
+  Target,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 
 /** The line icon of each Settings group (V21: one icon in a peach circle per entry). An unknown group draws a plain
  *  circle, never nothing. */
@@ -9,6 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
   finance: Wallet,
   work: ListChecks,
   app: SlidersHorizontal,
+  look: Palette,
 };
 
 export function settingsIcon(slug: string): LucideIcon {

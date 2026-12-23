@@ -136,6 +136,14 @@
       "levels": ["none", "full"]
     },
     {
+      "key": "settings.look",
+      "module": "settings",
+      "route": "/settings/look",
+      "nav_group": "settings",
+      "nav_order": 72,
+      "levels": ["none", "full"]
+    },
+    {
       "key": "settings.org",
       "module": "org",
       "route": "/settings/org",
@@ -267,7 +275,7 @@
     },
     {
       "key": "app.default_theme",
-      "group": "settings.app",
+      "group": "settings.look",
       "label": "setting.app.default_theme",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -300,6 +308,56 @@
         "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
       },
       "default": "",
+      "effective_dated": false
+    },
+    {
+      "key": "app.look",
+      "group": "settings.look",
+      "label": "setting.app.look",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "modes": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["light", "dark", "direct", "turquoise", "system"] }
+          },
+          "accents": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+                "name_en": { "type": "string", "minLength": 1, "maxLength": 30 },
+                "name_ar": { "type": "string", "minLength": 1, "maxLength": 30 },
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                "shown": { "type": "boolean" }
+              },
+              "required": ["key", "name_en", "name_ar", "color", "shown"],
+              "additionalProperties": false
+            }
+          },
+          "default_accent": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+          "may_change": { "type": "string", "enum": ["mode_and_accent", "mode", "none"] }
+        },
+        "required": ["modes", "accents", "default_accent", "may_change"],
+        "additionalProperties": false
+      },
+      "default": {
+        "modes": ["light", "dark", "direct", "turquoise", "system"],
+        "accents": [
+          { "key": "orange", "name_en": "Orange", "name_ar": "برتقالي", "color": "#C8460C", "shown": true },
+          { "key": "teal", "name_en": "Teal", "name_ar": "أزرق مخضر", "color": "#0F766E", "shown": true },
+          { "key": "blue", "name_en": "Blue", "name_ar": "أزرق", "color": "#1D5FD1", "shown": true },
+          { "key": "green", "name_en": "Green", "name_ar": "أخضر", "color": "#127A3D", "shown": true },
+          { "key": "slate", "name_en": "Slate", "name_ar": "رمادي داكن", "color": "#323E48", "shown": true },
+          { "key": "plum", "name_en": "Plum", "name_ar": "بنفسجي", "color": "#7A3E8E", "shown": true },
+          { "key": "rose", "name_en": "Rose", "name_ar": "وردي", "color": "#B4235A", "shown": false }
+        ],
+        "default_accent": "orange",
+        "may_change": "mode_and_accent"
+      },
       "effective_dated": false
     },
     {
@@ -2570,6 +2628,7 @@
     { "role": "admin", "page": "reports", "level": "full" },
     { "role": "admin", "page": "settings.app", "level": "full" },
     { "role": "admin", "page": "settings.finance", "level": "full" },
+    { "role": "admin", "page": "settings.look", "level": "full" },
     { "role": "admin", "page": "settings.org", "level": "full" },
     { "role": "admin", "page": "settings.partners", "level": "full" },
     { "role": "admin", "page": "settings.performance", "level": "full" },
@@ -2594,6 +2653,7 @@
     { "role": "head", "page": "reports", "level": "full" },
     { "role": "head", "page": "settings.app", "level": "none" },
     { "role": "head", "page": "settings.finance", "level": "none" },
+    { "role": "head", "page": "settings.look", "level": "none" },
     { "role": "head", "page": "settings.org", "level": "none" },
     { "role": "head", "page": "settings.partners", "level": "none" },
     { "role": "head", "page": "settings.performance", "level": "none" },
@@ -2618,6 +2678,7 @@
     { "role": "manager", "page": "reports", "level": "view" },
     { "role": "manager", "page": "settings.app", "level": "none" },
     { "role": "manager", "page": "settings.finance", "level": "none" },
+    { "role": "manager", "page": "settings.look", "level": "none" },
     { "role": "manager", "page": "settings.org", "level": "none" },
     { "role": "manager", "page": "settings.partners", "level": "none" },
     { "role": "manager", "page": "settings.performance", "level": "none" },
@@ -2642,6 +2703,7 @@
     { "role": "member", "page": "reports", "level": "view" },
     { "role": "member", "page": "settings.app", "level": "none" },
     { "role": "member", "page": "settings.finance", "level": "none" },
+    { "role": "member", "page": "settings.look", "level": "none" },
     { "role": "member", "page": "settings.org", "level": "none" },
     { "role": "member", "page": "settings.partners", "level": "none" },
     { "role": "member", "page": "settings.performance", "level": "none" },
@@ -2666,6 +2728,7 @@
     { "role": "viewer", "page": "reports", "level": "view" },
     { "role": "viewer", "page": "settings.app", "level": "none" },
     { "role": "viewer", "page": "settings.finance", "level": "none" },
+    { "role": "viewer", "page": "settings.look", "level": "none" },
     { "role": "viewer", "page": "settings.org", "level": "none" },
     { "role": "viewer", "page": "settings.partners", "level": "none" },
     { "role": "viewer", "page": "settings.performance", "level": "none" },
