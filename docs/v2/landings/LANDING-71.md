@@ -110,11 +110,10 @@ and this note.
 | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm checks` | exit 0 · exit 0 · exit 0 · 19 green |
 | Unit tests (`pnpm test`) | 2,036 passed, 0 failed (269 files; `v2/main`'s 2,028 + 8) |
 | SQL suite on `v2/main` itself, a fresh database from zero (322 migrations), plain Postgres 16 | 403 passed, 0 failed (the starting point) |
-| `WEEK-01` and `SETS-03` on this branch, a fresh database from zero (323 migrations) | 2 passed, 0 failed |
-| The whole SQL suite with this landing in it | run on Landing 72's head, which holds this landing: 406 passed, 0 failed (`GRANTS-01` to `05` and `REG-01` among them). **Not run on this branch alone.** |
+| SQL suite on this branch, a fresh database from zero (323 migrations) | 404 passed, 0 failed (`v2/main`'s 403 + `WEEK-01`; `GRANTS-01` to `05` and `REG-01` among them) |
 | Sabotage — SQL: the 2 new ones, and the 4 older ones that re-issue the same statement or read the same setting | all red as they must be |
 | Sabotage — unit: the 13 new ones, and the 3 older ones that were pointed at the moved lines | all red as they must be |
-| Sabotage — every older unit, check and lint sabotage these landings could have affected | see the builder's report for how far this run got (the machine restarts every half hour; the run is long) |
+| Sabotage — every unit, check and lint sabotage Landings 71 to 73 could have affected since `v2/main` (the runner's own choice, `--changed-since 04055fa`), run on Landing 73's head, which holds this landing | 396 sabotages, 399 target runs, all red as they must be |
 | Every sabotage in the repository still finds the line it breaks | yes (`tools/sab_applies.mjs`: 0 no longer apply) |
 | Browser test and its 3 sabotages | **written, not run here** — they need the Supabase stack, and the one stack this machine can hold was in use by the merge rehearsal. GitHub's checks run them. |
 | The SQL suite on the Supabase stack, Supabase's advisors, the whole browser suite, the types check | **not run here** — GitHub runs them. This landing changes no signature, so `database.types.ts` is untouched. |
