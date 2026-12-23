@@ -53,7 +53,7 @@ My day sentence beside it now say **Partner** (eight sentences, English and Arab
 
 ## Database — forward-only
 
-Migration `20261223110000_records_restore_whole_and_show_right.sql`:
+Migration `20261224015000_records_restore_whole_and_show_right.sql`:
 
 - `core.restore_ticketed`, `work.open_asks` and `core.recently_deleted`: the statements the database held, word for
   word, with only the marked lines changed. No signature, grant or setting changes.
@@ -85,7 +85,7 @@ there). One new line of words, shown only when a partner's name is typed and lef
 
 ## Files
 
-`v2/supabase/migrations/20261223110000_records_restore_whole_and_show_right.sql`;
+`v2/supabase/migrations/20261224015000_records_restore_whole_and_show_right.sql`;
 `v2/src/modules/tasks/rules.ts`, `screens/TaskRecord.tsx`; `v2/src/modules/my-day/screens/PartnerPicker.tsx`;
 `v2/src/app/(app)/my-day/notes/[id]/page.tsx`; `v2/src/modules/settings/screens/RecentlyDeleted.tsx`;
 `v2/src/modules/perf/screens/LogAchievement.tsx`, `AchievementFromNote.tsx`, `AchievementRecord.tsx` (the partner box's
