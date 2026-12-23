@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { formatDate, formatNumber } from '@/core/i18n/format';
+import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { nameOf } from '@/modules/org/types';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
@@ -25,6 +25,7 @@ import {
   type PaceRow,
   type PaceStatus,
 } from '../pace';
+import { linkedOf, type LinkedRevenue } from '../invoices';
 import { TypeResult } from './TypeResult';
 
 const COUNTED: PaceStatus[] = ['on_track', 'at_risk', 'behind'];
@@ -46,7 +47,16 @@ const BAR: Record<PaceStatus, string> = {
  * those who may; it has no days, so no curve and no initiatives. The pencil only leads to where targets
  * are edited today (Settings → Targets), for the people who may open it: the KPI edit screen is a later landing.
  */
-export function KpiPace({ answer, month }: { answer: PaceAnswer | null; month: string }) {
+export function KpiPace({
+  answer,
+  month,
+  linked = null,
+}: {
+  answer: PaceAnswer | null;
+  month: string;
+  /** What the linked invoices earned, for a reader with Finance only (V594). */
+  linked?: LinkedRevenue[] | null;
+}) {
   const t = useTranslations('pages.kpiPace');
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -247,6 +257,10 @@ export function KpiPace({ answer, month }: { answer: PaceAnswer | null; month: s
                         {r.pace === null ? '—' : `${formatNumber(r.pace, locale)}%`}
                       </span>
                     </div>
+                    {/* once for a KPI, though its count and its deal value are two cards */}
+                    {linkedOf(linked, r) && r === rows.find((x) => x.category_id === r.category_id) ? (
+                      <LinkedLine of={linkedOf(linked, r)!} />
+                    ) : null}
                     {r.measure === 'typed' ? (
                       <TypedLine row={r} name={name} onType={() => setTyping(r.id)} />
                     ) : (
@@ -294,6 +308,19 @@ export function KpiPace({ answer, month }: { answer: PaceAnswer | null; month: s
         </div>
       )}
     </>
+  );
+}
+
+/** What the invoices under this KPI's achievements earned: Finance's figure beside the KPI, never its result (V594). */
+function LinkedLine({ of }: { of: LinkedRevenue }) {
+  const t = useTranslations('pages.kpiPace.linked');
+  const locale = useLocale() as 'en' | 'ar';
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" data-pace-linked>
+      <span className="text-muted">{t('revenue', { count: of.invoices })}</span>
+      <span className="font-data font-medium tabular">{formatMoney(Number(of.revenue), locale)}</span>
+      {of.provisional ? <StatusChip tone="neutral">{t('provisional')}</StatusChip> : null}
+    </p>
   );
 }
 

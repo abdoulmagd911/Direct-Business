@@ -85,15 +85,18 @@ in `DECISIONS.md`._
   Both wait for the owner: the backup for its storage keys, the reset for his word.
 - **Organisations loaded from a file** (Landing 90, V580 to V584): Partners and Suppliers › Load from a file reads Excel
   or CSV, matches its columns, shows what each row would do, loads and undoes it; see `landings/LANDING-90.md`.
+- **Achievements, KPIs and invoices linked** (Landing 92, V591 to V594): an achievement counts for the KPIs or says why not,
+  has an impact level and names its invoices; Finance and KPI pace read the link; see `landings/LANDING-92.md`.
+- **A client's own credit limit** (V589, V590): seen with Finance and set on its record; see
+  `landings/ROW-48-CREDIT-LIMIT.md`.
 
 ### Not built, and the order from here
 
 - **The order of work (the owner, 23 Dec 2026):** finish what is open before anything new, with no new scope unless the
   owner asks. What is open, who holds it and when it finishes stands in one place only, the owner's tracker sheet (not in
   this repository).
-- **Agreed and not built:** a switch for every module (V513); Ask on a task (V624); achievements marked "counts for KPI"
-  and linked to their invoice; the HR number in the HR file; a way to correct an issued report; the real figures and
-  people.
+- **Agreed and not built:** a switch for every module (V513); Ask on a task (V624); the HR number in the HR file; a way
+  to correct an issued report; the real figures and people.
 - **Arabic for everyone** stays off (V517) until the owner has approved the words; every screen has its Arabic.
 - **Later modules** are in `FUTURE-MODULES.md`.
 

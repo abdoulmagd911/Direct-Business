@@ -15,6 +15,7 @@ import type { FromNote, PartnerRef } from '@/modules/my-day/types';
 import type { OrgAnswer } from '@/modules/org/types';
 import { avatarOf, describeWith, nameOf } from '@/modules/org/types';
 import { Button } from '@/ui/Button';
+import { Checkbox } from '@/ui/Checkbox';
 import { DataState } from '@/ui/DataState';
 import { DatePicker } from '@/ui/DatePicker';
 import { Dialog } from '@/ui/Dialog';
@@ -35,6 +36,8 @@ import type { AchievementDetail, Category } from '../types';
 import { displayLine } from '../types';
 import { Marks } from './AchievementList';
 import { readDealValue, riyadhToday } from './LogAchievement';
+import type { AchievementInvoice } from '../invoices';
+import { AchievementInvoices } from './AchievementInvoices';
 import { useCommandWords } from './words';
 
 const TABS = ['overview', 'discussion', 'history', 'evidence'] as const;
@@ -64,6 +67,10 @@ export type AchievementRecordData = {
   files: RecordFile[] | null;
   categories: Category[];
   systems: { key: string; name: string }[];
+  /** The impact levels in use (V592). */
+  impacts: { key: string; name: string }[];
+  /** Its invoices, for a reader with Finance; `none` for anyone else, null when they could not be read (V593). */
+  invoices: AchievementInvoice[] | null | 'none';
   /** Full on KPIs for this record: give it an owner, change anyone's (with a reason). Move to an earlier month is for
    * whoever may edit it — its own people with Own, or Full (FIX-03 F088). */
   full: boolean;
@@ -72,6 +79,9 @@ export type AchievementRecordData = {
   fromNote: FromNote | null;
   failed: string[];
 };
+
+/** The empty choice of the impact select, which takes no empty value; a level's key never starts with an underscore. */
+const NO_IMPACT = '_none';
 
 /**
  * An achievement's record page (V95 template, GC-4): its own line as the name, category and owner under it, its marks;
@@ -123,6 +133,9 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
     // forgotten one read "Contract signed with —" for good); an MoU with one names the side it was signed with
     partner: data.partner ?? null,
     side: (a.mou_side ?? '') as 'client' | 'supplier_partner' | '',
+    impact: a.impact ?? NO_IMPACT,
+    counts: a.counts_for_kpi !== false,
+    kpi_reason: a.kpi_reason ?? '',
   };
   // What the form opened with, and the version it was read at: what changed is worked out against this, never
   // against the record as it reads now — a refresh landing while the dialog is open (the page re-reads after the last
@@ -164,6 +177,10 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
       // them as NaN, which becomes null and clears the value.
       out.deal_value = f.deal_value.trim() ? readDealValue(f.deal_value) : null;
     if (f.notes.trim() !== base.notes) out.notes = f.notes.trim() || null;
+    if (f.impact !== base.impact) out.impact = f.impact === NO_IMPACT ? null : f.impact;
+    if (f.counts !== base.counts) out.counts_for_kpi = f.counts;
+    // the reason goes with the mark: it is cleared when the achievement counts again
+    if (!f.counts && f.kpi_reason.trim() !== base.kpi_reason) out.kpi_reason = f.kpi_reason.trim();
     return out;
   };
   const saveEdit = async () => {
@@ -254,6 +271,14 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
       : []),
     { key: 'count', label: t('figures.count'), value: formatNumber(a.count, locale) },
     { key: 'date', label: t('figures.date'), value: a.happened_on ? formatDate(a.happened_on, locale) : null },
+  ];
+
+  // the levels in use, and the one it has already when that one was archived since
+  const impacts = [
+    ...data.impacts,
+    ...(a.impact && !data.impacts.some((i) => i.key === a.impact)
+      ? [{ key: a.impact, name: (locale === 'ar' ? a.impact_ar : a.impact_en) ?? a.impact }]
+      : []),
   ];
 
   const source =
@@ -410,6 +435,14 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
             </RailField>
             <RailField label={t('fields.logged')}>{formatDate(a.logged_at, locale)}</RailField>
             {source ? <RailField label={t('fields.source')}>{source}</RailField> : null}
+            {a.impact ? (
+              <RailField label={t('fields.impact')}>{locale === 'ar' ? a.impact_ar : a.impact_en}</RailField>
+            ) : null}
+            {a.counts_for_kpi === false ? (
+              <RailField label={t('fields.notForKpi')}>
+                <bdi data-kpi-reason>{a.kpi_reason}</bdi>
+              </RailField>
+            ) : null}
             {a.moved_from ? (
               <>
                 <RailField label={t('fields.movedFrom')}>{formatDate(a.moved_from, locale)}</RailField>
@@ -551,6 +584,7 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
                 (editNeedsSide && !f.side) ||
                 orgUnpicked ||
                 (reasonNeeded && !reason.trim()) ||
+                (!f.counts && !f.kpi_reason.trim()) ||
                 (editWithValue && f.deal_value.trim() !== '' && readDealValue(f.deal_value) === null)
               }
               onClick={() => void saveEdit()}
@@ -649,6 +683,44 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
           <Field label={t('fields.notes')}>
             {(p) => <Textarea {...p} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />}
           </Field>
+          {impacts.length ? (
+            <Field label={t('fields.impact')}>
+              {(p) => (
+                <Select
+                  id={p.id}
+                  aria-label={t('fields.impact')}
+                  value={f.impact}
+                  options={[
+                    { value: NO_IMPACT, label: t('fields.none') },
+                    ...impacts.map((i) => ({ value: i.key, label: i.name })),
+                  ]}
+                  onValueChange={(v) => setF({ ...f, impact: v })}
+                />
+              )}
+            </Field>
+          ) : null}
+          <label className="flex min-h-11 items-center gap-2 sm:min-h-0" data-counts-for-kpi>
+            <Checkbox
+              checked={f.counts}
+              // taken out by someone else: only they, or Full on KPIs, count it again (V591)
+              disabled={!base.counts && !a.may_count}
+              onCheckedChange={(v) => setF({ ...f, counts: v })}
+              label={t('fields.countsForKpi')}
+            />
+            <span>{t('fields.countsForKpi')}</span>
+          </label>
+          {!f.counts ? (
+            <Field label={t('fields.notForKpi')} required={tc('common.required')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={f.kpi_reason}
+                  maxLength={500}
+                  onChange={(e) => setF({ ...f, kpi_reason: e.target.value })}
+                />
+              )}
+            </Field>
+          ) : null}
           {reasonNeeded ? (
             <Field label={t('dialogs.reason')} required={tc('common.required')}>
               {(p) => <Input {...p} value={reason} onChange={(e) => setReason(e.target.value)} />}
@@ -965,6 +1037,9 @@ function Evidence({ data }: { data: AchievementRecordData }) {
             {t('actions.addRef')}
           </Button>
         </form>
+      ) : null}
+      {data.invoices !== 'none' ? (
+        <AchievementInvoices id={a.id} invoices={data.invoices} canEdit={a.can_edit} />
       ) : null}
     </section>
   );

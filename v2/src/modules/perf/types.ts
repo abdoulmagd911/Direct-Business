@@ -51,6 +51,14 @@ export type AchievementRow = {
   source_task_number: string | null;
   date_from_report: boolean;
   use_as_example: boolean;
+  /** Landing 92 (V591): false leaves it out of every KPI, with its reason; `may_count`: the reader may count it again. */
+  counts_for_kpi: boolean;
+  kpi_reason: string | null;
+  may_count: boolean;
+  /** Its impact level (V592), an entry of the list in Settings → Targets; null when none was given. */
+  impact: string | null;
+  impact_en: string | null;
+  impact_ar: string | null;
   version: number;
   line_en: string;
   line_ar: string;

@@ -58,10 +58,10 @@ const EXTRA: Record<string, Extra[]> = {
 const NONE = 'none';
 
 /**
- * The lists whose records keep the entry they were given (V747 to V749): an old commission, call or meeting means what
+ * The lists whose records keep the entry they were given (V592, V747 to V749): an old commission, call, meeting or impact level means what
  * it meant. Archive hides the entry and moves nothing.
  */
-const KEPT_ON_RECORDS = ['commission_kind', 'activity_type', 'activity_outcome'];
+const KEPT_ON_RECORDS = ['commission_kind', 'activity_type', 'activity_outcome', 'impact_level'];
 
 /**
  * A setting list (§3.0 LIST, V76, V97, V133): its entries with both names, the key and the order; Add and Edit in one

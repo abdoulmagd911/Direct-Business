@@ -308,6 +308,7 @@ export function Marks({ row }: { row: AchievementRow }) {
       {row.backfilled ? <StatusChip tone="neutral">{t('backfilled')}</StatusChip> : null}
       {row.needs_owner ? <StatusChip tone="warning">{t('unknown')}</StatusChip> : null}
       {row.no_evidence ? <StatusChip tone="info">{t('noEvidence')}</StatusChip> : null}
+      {row.counts_for_kpi === false ? <StatusChip tone="warning">{t('notForKpi')}</StatusChip> : null}
       {row.moved ? <StatusChip tone="info">{t('moved')}</StatusChip> : null}
       {row.logged_late ? <StatusChip tone="warning">{t('late')}</StatusChip> : null}
     </>

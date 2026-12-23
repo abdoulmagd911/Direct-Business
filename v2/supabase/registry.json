@@ -1484,6 +1484,18 @@
       "rule_only": false
     },
     {
+      "key": "achievement_invoice",
+      "table": "perf.achievement_invoice",
+      "page": "kpis",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "perf.achievement_invoice_level",
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "achievement_participant",
       "table": "perf.achievement_participant",
       "page": "kpis",
@@ -2029,6 +2041,18 @@
       "page": "settings.partners",
       "owners": null,
       "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "impact_level",
+      "table": "perf.impact_level",
+      "page": "settings.performance",
+      "owners": null,
+      "list": true,
       "private": false,
       "visible": null,
       "level": null,

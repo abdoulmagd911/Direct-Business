@@ -54,6 +54,7 @@
       "finance.wallet_rule"
     ],
     "Plans and their KPI categories, without figures": ["perf.plan", "perf.achievement_category"],
+    "Impact levels of achievements": ["perf.impact_level"],
     "Report kinds, sections and numbering": ["report.indicator", "report.kind", "report.numbering", "report.section"],
     "Appraisal templates and grades": [
       "appraisal.grade_band",
@@ -133,6 +134,7 @@
     ],
     "Achievements and KPI figures": [
       "perf.achievement",
+      "perf.achievement_invoice",
       "perf.achievement_participant",
       "perf.achievement_ref",
       "perf.kpi_reading",

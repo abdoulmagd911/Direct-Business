@@ -72,6 +72,23 @@ export default defineModule({
       owners: 'perf.achievement_participant_owners',
       level: 'perf.row_level',
     },
+    // An invoice an achievement stands on (Landing 92, V593): Finance's to show, so no `owners`, who would see it
+    // whatever their pages.
+    {
+      key: 'achievement_invoice',
+      table: 'perf.achievement_invoice',
+      page: 'kpis',
+      label: 'entity.achievement_invoice',
+      level: 'perf.achievement_invoice_level',
+    },
+    // How much an achievement mattered (V592): a list kept in Settings → Targets.
+    {
+      key: 'impact_level',
+      table: 'perf.impact_level',
+      page: 'settings.performance',
+      label: 'entity.impact_level',
+      list: true,
+    },
   ],
   // Landing 62e (V670): the two figures KPI pace and the Responsible rule used to carry in the code. An admin changes
   // them in Settings → Targets.

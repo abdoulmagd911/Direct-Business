@@ -53,6 +53,7 @@ export function LogAchievement({
   year,
   people,
   systems,
+  impacts = [],
   meId,
   full,
   department,
@@ -64,6 +65,8 @@ export function LogAchievement({
   year: number;
   people: { id: string; name: string }[];
   systems: { key: string; name: string }[];
+  /** The impact levels in use (V592). */
+  impacts?: { key: string; name: string }[];
   meId: string;
   full: boolean;
   /** The person's department, named in the empty state. */
@@ -92,6 +95,7 @@ export function LogAchievement({
   const [orgUnpicked, setOrgUnpicked] = useState(false);
   const [value, setValue] = useState('');
   const [notes, setNotes] = useState('');
+  const [impact, setImpact] = useState('');
   const [owner, setOwner] = useState(meId);
   const [participants, setParticipants] = useState<string[]>([]);
   /** FIX-06: the achievement just saved — the post-save dialog offers it (same) or another log (new). */
@@ -201,6 +205,7 @@ export function LogAchievement({
             // a deal value: the database refuses one on any other (achievement.no_deal_value).
             ...(withValue && value.trim() ? { deal_value: readDealValue(value)! } : {}),
             ...(notes.trim() ? { notes: notes.trim() } : {}),
+            ...(impact ? { impact } : {}),
             ...(owner !== meId ? { owner_id: owner } : {}),
             ...(needsSide && side ? { side } : {}),
             ...(repeatOf ? { repeat_of: repeatOf } : {}),
@@ -229,6 +234,7 @@ export function LogAchievement({
     setPartner(null);
     setValue('');
     setNotes('');
+    setImpact('');
     setOwner(meId);
     setParticipants([]);
     setRef('');
@@ -396,6 +402,20 @@ export function LogAchievement({
           </div>
         )}
       </Field>
+      {impacts.length ? (
+        <Field label={t('fields.impact')}>
+          {(p) => (
+            <Select
+              id={p.id}
+              aria-label={t('fields.impact')}
+              value={impact}
+              placeholder={t('actions.choose')}
+              options={impacts.map((i) => ({ value: i.key, label: i.name }))}
+              onValueChange={setImpact}
+            />
+          )}
+        </Field>
+      ) : null}
       <Field label={t('fields.notes')}>
         {(p) => <Textarea {...p} value={notes} onChange={(e) => setNotes(e.target.value)} />}
       </Field>
