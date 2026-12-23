@@ -2,6 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { requireMe } from '@/core/auth/require-me';
+import { recordIdOrNotFound } from '@/core/db/record-id';
 import { serverRpc } from '@/core/db/server-rpc';
 import { readOrFail as maybe } from '@/modules/org/read-or-fail';
 import type { FromNote, PartnerRef } from '@/modules/my-day/types';
@@ -31,6 +32,7 @@ export default async function AchievementPage({
   searchParams: Promise<{ tab?: string | string[]; filter?: string | string[] }>;
 }) {
   const [{ id }, { tab, filter }, me, locale] = await Promise.all([params, searchParams, requireMe(), getLocale()]);
+  recordIdOrNotFound(id);
   const lang = locale as 'en' | 'ar';
   const failed: string[] = [];
   const a = await maybe<AchievementDetail>('achievement', failed, () => serverRpc('achievement', { p_id: id }));
