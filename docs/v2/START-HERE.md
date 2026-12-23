@@ -50,6 +50,8 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   table is in `landings/LANDING-84.md`.
 - **What the stress test found** (Landing 85, V361 to V365): a year before follows the calendar; Provisional leaves with a
   report's files; a leaver's Pipeline cards are handed over; what is in use stays, an Undo included; one number, one card.
+- **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
+  somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
