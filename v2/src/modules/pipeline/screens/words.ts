@@ -5,7 +5,7 @@ import { command } from '@/core/commands/command';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { nameOf, type OrgPerson } from '@/modules/org/types';
 import { useCommandWords } from '@/ui/record/words';
-import { fieldValue } from '../board';
+import { fieldValue, typedNumber } from '../board';
 import type { BoardField, Card, Screen } from '../types';
 
 export const partnerName = (c: Card, locale: string) => (locale === 'ar' && c.partner_ar ? c.partner_ar : c.partner_en);
@@ -20,8 +20,8 @@ export function useFieldWords(screen: Screen, people: OrgPerson[]) {
     if (f.kind === 'date') return formatDate(v, locale);
     if (f.kind === 'number')
       return f.built_in
-        ? formatMoney(Number(v), locale)
-        : formatNumber(Number(v), locale, { maximumFractionDigits: 2 });
+        ? formatMoney(typedNumber(v) ?? 0, locale)
+        : formatNumber(typedNumber(v) ?? 0, locale, { maximumFractionDigits: 2 });
     if (f.kind === 'person') {
       const p = people.find((x) => x.id === v);
       return p ? nameOf(p, locale) : '';

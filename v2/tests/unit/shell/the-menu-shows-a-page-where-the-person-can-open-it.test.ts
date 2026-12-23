@@ -54,6 +54,7 @@ describe('the menu (V238)', () => {
       'my_day',
       'tasks',
       'clients',
+      'pipeline',
       'finance',
       'kpis',
       'reports',
@@ -64,7 +65,8 @@ describe('the menu (V238)', () => {
 
   it('never shows a page whose screen is not built, to any role, in the menu, the bar, More or Ctrl K (QA3-002)', () => {
     // Appraisal left this list with Landing 62c: its evidence view and scoring screens are built
-    const unbuilt = ['overview', 'pipeline', 'projects'];
+    // Pipeline left it with Landing 76: its board, funnel and cards are built
+    const unbuilt = ['overview', 'projects'];
     for (const [role, admin] of [
       ['admin', true],
       ['head', false],

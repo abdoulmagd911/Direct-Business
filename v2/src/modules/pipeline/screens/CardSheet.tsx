@@ -123,7 +123,8 @@ export function CardSheet({
       try {
         return await rpc('pipeline_card_save', {
           p_board: board.key,
-          p_id: card?.id as string,
+          // no id means a new card; it has to be said, an argument left out is another function to the database
+          p_id: (card?.id ?? null) as string,
           p_values: {
             ...changes,
             ...(adding ? { title: now.title } : {}),

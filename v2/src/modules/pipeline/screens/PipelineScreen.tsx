@@ -182,7 +182,7 @@ export function PipelineScreen({
             // a view set as the default opens on the bare page only: an address that says more is kept
             if (window.location.search === '') openView(v);
           }}
-          className="min-w-0"
+          className="min-w-0 max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] max-sm:[&>*]:shrink-0"
         />
         <div className="ms-auto flex items-center gap-2 max-sm:hidden">
           {edit ? (

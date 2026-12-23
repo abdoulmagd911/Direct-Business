@@ -175,7 +175,9 @@ export function fieldValue(c: Card, f: BoardField): string {
         ticket_ref: c.ticket_ref,
       }[f.key]
     : c.field_values?.[f.key];
-  return v === null || v === undefined ? '' : String(v);
+  if (v === null || v === undefined || v === '') return '';
+  // a number is written with its thousands apart, as it is read: 610,000
+  return f.kind === 'number' ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v);
 }
 
 /** A number as a person types it: "610,000" is 610000; undefined when it is not a number of zero or more. */

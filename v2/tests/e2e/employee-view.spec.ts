@@ -143,6 +143,7 @@ test('2 · a Business Development member (Pipeline Own by a person change) gets 
     'My day',
     'Tasks',
     'Partners',
+    'Pipeline',
     'Finance',
     'Achievements',
     'Reports',
@@ -152,7 +153,7 @@ test('2 · a Business Development member (Pipeline Own by a person change) gets 
   await expect(page.locator('[data-drawer] a[href="/finance"]'), 'Finance is in a BD member menu').toHaveCount(1);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Tasks', 'Partners', 'Finance', 'More', 'Create']);
-  expect(await morePages(page)).toEqual(['Achievements', 'Reports', 'Discount codes', 'Appraisal']);
+  expect(await morePages(page)).toEqual(['Pipeline', 'Achievements', 'Reports', 'Discount codes', 'Appraisal']);
 });
 
 test('3 · a manager: every built page their access opens, in order (Activity at View); the bar is the first four and More', async ({
@@ -163,6 +164,7 @@ test('3 · a manager: every built page their access opens, in order (Activity at
     'My day',
     'Tasks',
     'Partners',
+    'Pipeline',
     'Finance',
     'Achievements',
     'Reports',
@@ -172,7 +174,14 @@ test('3 · a manager: every built page their access opens, in order (Activity at
   ]);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Tasks', 'Partners', 'Finance', 'More', 'Create']);
-  expect(await morePages(page)).toEqual(['Achievements', 'Reports', 'Discount codes', 'Appraisal', 'Activity']);
+  expect(await morePages(page)).toEqual([
+    'Pipeline',
+    'Achievements',
+    'Reports',
+    'Discount codes',
+    'Appraisal',
+    'Activity',
+  ]);
 });
 
 test('4 · a head has Activity; an admin adds Settings at the foot and in More', async ({ page, browser }) => {
@@ -181,6 +190,7 @@ test('4 · a head has Activity; an admin adds Settings at the foot and in More',
     'My day',
     'Tasks',
     'Partners',
+    'Pipeline',
     'Finance',
     'Achievements',
     'Reports',
@@ -203,6 +213,7 @@ test('4 · a head has Activity; an admin adds Settings at the foot and in More',
   );
   await admin.setViewportSize(PHONE);
   expect(await morePages(admin)).toEqual([
+    'Pipeline',
     'Achievements',
     'Reports',
     'Discount codes',

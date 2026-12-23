@@ -71,7 +71,8 @@ export function CardBoard(p: Props) {
             aria-label={named(s, locale)}
             className={cn(
               BOARD_COLUMN,
-              'max-sm:w-full',
+              // five stages stand side by side on a PC with the menu open, as board 27 draws them
+              'max-sm:w-full sm:min-w-[13rem]',
               s.id !== p.phone && 'max-sm:hidden',
               drag && 'self-stretch',
               over && 'border-accent bg-accent-soft outline-2 outline-accent',
@@ -171,9 +172,10 @@ function CardItem({
         <button
           type="button"
           onClick={() => p.onOpen(c)}
-          // the whole card opens it; the drag starts on the card, not on this button's words
+          // the whole card opens it, and is what a mouse drags
           className="min-w-0 flex-1 py-1 text-start text-sm font-medium leading-5 text-strong [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-focus max-sm:py-3"
           data-open-card
+          data-drag-surface
         >
           {c.title}
         </button>
@@ -192,7 +194,7 @@ function CardItem({
         </div>
       ) : null}
       {(shows(board.value_field) && value !== null) || (shows('due') && c.due) ? (
-        <div className="flex items-center justify-between gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-1 text-xs">
           <span className="font-data font-medium text-strong">
             {shows(board.value_field) && value !== null ? t('sar', { amount: formatMoney(value, locale) }) : null}
           </span>

@@ -65,8 +65,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/shell/nav.ts',
-        find: 'const rest = menu.slice(4);',
-        replace: 'const rest = menu.slice(4, -1);',
+        find: 'const rest = menu.filter((e) => !bar.includes(e));',
+        replace: 'const rest = menu.filter((e) => !bar.includes(e)).slice(0, -1);',
       },
     ],
   },

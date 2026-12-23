@@ -43,6 +43,11 @@ export function SideSheet({
         <RD.Overlay className="motion-scrim fixed inset-0 z-40 bg-scrim" />
         <RD.Content
           aria-describedby={undefined}
+          // the form itself takes the focus, not its close button: Tab goes to the first control
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
           onEscapeKeyDown={(e) => dirty && e.preventDefault()}
           onInteractOutside={(e) => dirty && e.preventDefault()}
           className={cn(
