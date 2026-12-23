@@ -2923,6 +2923,9 @@
         "person_added": "Person added to a project",
         "person_removed": "Person taken off a project",
         "layout_changed": "Projects list and page changed"
+      },
+      "partner": {
+        "imported": "Organisations loaded from a file"
       }
     },
     "signIn": {
@@ -4138,7 +4141,8 @@
       "side_field_required": "The field {detail} is required",
       "side_field_invalid": "The field {detail} has an invalid value",
       "unknown_side_field": "Unknown field: {detail}",
-      "not_archived": "This partner is not archived."
+      "not_archived": "This partner is not archived.",
+      "import_too_many": "A file can hold up to {detail} rows"
     },
     "identifier": {
       "name_follows_partner": "Names change from the record's names; add an alias instead",
@@ -4943,6 +4947,139 @@
       "again": "{count, plural, one {Tried again once} other {Tried again # times}}: it still did not load.",
       "record": "This organisation could not load.",
       "partial": "Owners and types did not load."
+    },
+    "load": {
+      "title": "Load from a file",
+      "file": "Excel or CSV file",
+      "sheet": "Sheet",
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "columns": "Columns in the file",
+      "noHeading": "Column {number}, no heading",
+      "fieldFor": "What the column {heading} holds",
+      "notLoaded": "Not loaded",
+      "needName": "Match a column to a name first",
+      "tooMany": "One file can hold up to {count} rows. Split it and load each part.",
+      "typeFor": "Type, where the file gives none",
+      "needType": "Choose a type above to load",
+      "preview": "Preview",
+      "previewTitle": "What will happen",
+      "start": "{count, plural, one {Load # organisation} other {Load # organisations}}",
+      "chooseAll": "All rows with a number held by another organisation:",
+      "choiceFor": "What to do with row {row}",
+      "more": "Show more",
+      "showing": "{shown} of {total}",
+      "noName": "No name",
+      "inApp": "In the app: <name></name>",
+      "withRow": "Same organisation as row {row}",
+      "heldBy": "{kind} <value></value> already belongs to <name></name>",
+      "heldByRow": "{kind} <value></value> is also on row {row}, under another name",
+      "looksLike": "Looks like <name></name>",
+      "looksLikeRow": "Looks like row {row}: <name></name>",
+      "blocked": "{kind} <value></value> is on the blocked list and stays out",
+      "adds": "Adds: {list}",
+      "kept": "Different in the app and kept as it is: {list}",
+      "comma": ", ",
+      "running": "Loading: {done} of {total} organisations",
+      "stopped": "Stopped at {done} of {total} organisations",
+      "finished": "Loaded",
+      "done": "{count, plural, one {# organisation added} other {# organisations added}}",
+      "leftRow": "Row {row} was not loaded: {why}",
+      "changedSince": "it changed after the preview",
+      "continue": "Continue",
+      "openList": "Open {list}",
+      "undoAll": "Undo the whole load",
+      "another": "Load another file",
+      "problem": {
+        "empty": "This file has no rows.",
+        "too_big": "This file is too big. The limit is 20 MB.",
+        "old_excel": "This is an old Excel file (.xls). Save it as .xlsx and choose it again.",
+        "locked": "This file has a password. Remove it in Excel and choose the file again.",
+        "not_a_table": "This is not an Excel or CSV file.",
+        "broken": "This file could not be read. Open it in Excel, save it again and choose it."
+      },
+      "target": {
+        "trade_name_en": "Trade name",
+        "trade_name_ar": "Trade name (Arabic)",
+        "official_name_en": "Official name",
+        "official_name_ar": "Official name (Arabic)",
+        "client_id": "Client ID",
+        "client_kind": "Prepaid, postpaid or tender",
+        "vat": "VAT number",
+        "cr": "CR number",
+        "type": "Type",
+        "owner": "Account manager",
+        "client_since": "Partner since",
+        "website": "Website",
+        "city": "City",
+        "country": "Country",
+        "address": "Address",
+        "notes": "Notes",
+        "contact_name_en": "Contact name",
+        "contact_name_ar": "Contact name (Arabic)",
+        "contact_title": "Contact job title",
+        "contact_email": "Contact email",
+        "contact_phone": "Contact phone"
+      },
+      "view": {
+        "all": "All rows",
+        "new": "New",
+        "add": "Adds details",
+        "look": "To decide",
+        "held": "Nothing new",
+        "bad": "Cannot load",
+        "notes": "Cells left out"
+      },
+      "outcome": {
+        "new": "New",
+        "join": "New, same organisation",
+        "add": "Adds details",
+        "held": "Nothing new",
+        "look": "To decide",
+        "bad": "Cannot load",
+        "skip": "Left out"
+      },
+      "choice": {
+        "leave": "Leave out",
+        "same": "Same organisation",
+        "separate": "Another one, without the number",
+        "separateNew": "Another organisation",
+        "skip": "Leave out"
+      },
+      "added": {
+        "side": "this side",
+        "details": "details",
+        "names": "another name",
+        "client_ids": "client ID",
+        "numbers": "VAT or CR number",
+        "contact": "contact"
+      },
+      "why": {
+        "name_long": "The name is longer than 200 characters",
+        "name_blocked": "This name is on the blocked list",
+        "two_organisations": "The row points to two organisations in the app",
+        "no_name": "No name, and no number the app knows",
+        "archived": "This organisation is archived in the app",
+        "no_access": "You cannot change this organisation"
+      },
+      "note": {
+        "rounded": "{field} {value} was rounded by the spreadsheet and is left out",
+        "no_number": "{field}: {value} is not a number and is left out",
+        "placeholder": "{field} {value} looks like a filler number and is left out",
+        "bad_email": "{field}: {value} is not an email and is left out",
+        "bad_phone": "{field}: {value} is not a phone number and is left out",
+        "bad_date": "{field}: {value} is not a usable date and is left out",
+        "unknown_type": "{field}: {value} is not in the list; the type chosen above is used",
+        "unknown_owner": "{field}: {value} is not one person on the team; the one chosen above is used",
+        "unknown_kind": "{field}: {value} is none of these; the client ID goes in without it",
+        "only_first": "{field}: only the first of {value} is loaded",
+        "too_long": "{field} is too long and is left out"
+      },
+      "total": {
+        "created": "Organisations added",
+        "updated": "Organisations updated",
+        "contacts": "Contacts added",
+        "client_ids": "Client IDs added"
+      }
     }
   },
   "recentlyDeleted": {

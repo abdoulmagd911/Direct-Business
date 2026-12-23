@@ -334,7 +334,8 @@ export function LoadFromFile({
     [plan, view, choices, built],
   );
 
-  const targetWord = (x: Target) => t(`partners.load.target.${x}`);
+  const targetWord = (x: Target) =>
+    x === 'owner' && side !== 'client' ? t('partners.relationshipOwner') : t(`partners.load.target.${x}`);
   const locked = running || undoing;
 
   return (
