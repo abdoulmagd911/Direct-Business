@@ -81,9 +81,11 @@ export function measureName(
   return r.measure === 'value' || r.source === 'kpi_value' || r.unit === 'sar' ? t('inSar', { name: own }) : own;
 }
 
-/** What a typed KPI's figure still misses, in the same words on the sheet and in its files (V572); null for the rest. */
+/**
+ * What a figure still misses, in the same words on the sheet and in its files: a typed KPI's months nobody typed (V572),
+ * and any figure that may still change, Finance's money too (V362). Null when it misses nothing.
+ */
 export function typedNote(r: Pick<KpiRow, 'unit' | 'measured' | 'months' | 'provisional'>, t: Speak): string | null {
-  if (!r.unit) return null;
   const measured = r.measured ?? 0;
   const months = r.months ?? 0;
   const parts = [

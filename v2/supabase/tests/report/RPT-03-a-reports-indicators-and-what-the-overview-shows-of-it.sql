@@ -3,7 +3,7 @@
 -- both. A challenge still open comes along to the next report. A draft whose period is over waits on its Responsible, and
 -- the Overview's Reports block shows the last issued of each kind and the open drafts. Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-report-waits-on-everyone.sql, a-finance-figure-is-typed-into-a-report.sql,
---            a-solved-challenge-comes-along.sql.
+--            a-solved-challenge-comes-along.sql, an-indicators-money-hides-that-it-is-provisional.sql.
 select set_config('v2.test_now', '2026-12-03 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
@@ -57,6 +57,30 @@ select test.raises(format('select pg_temp.figures(%L)', jsonb_build_array(jsonb_
   'id', pg_temp.ind(current_setting('t.q3')::uuid, 'kpi_count') ->> 'id', 'target', 1))), 'P0001', 'nor a KPI''s', 'report.figures_invalid');
 select test.eq((select jsonb_agg(jsonb_build_array(r -> 'target', r -> 'actual')) from jsonb_array_elements(
   pg_temp.section(api.report(current_setting('t.q3')::uuid), 'kpi_pace') #> '{data,rows}') r), '[[6, 3]]'::jsonb, 'KPI pace reads the same');
+
+-- money whose cost is not all known says so (V362), and the number of bookings, which waits on no cost, does not
+create function pg_temp.marked() returns jsonb language sql as $$
+  select coalesce(jsonb_agg(i ->> 'source' order by i ->> 'source'), '[]') from jsonb_array_elements(
+    pg_temp.section(api.report(current_setting('t.q3')::uuid), 'plan_indicators') #> '{data,rows}') i where i -> 'provisional' = 'true' $$;
+create function pg_temp.paid(p_ref text, p_cost numeric) returns void language sql as $$
+  insert into work.import_record (partner_id, batch_id, kind, transaction_ref, invoice_ref, record_date, amount_sar, revenue_sar, cost_sar, profit_sar, fully_paid, created_by)
+  values (current_setting('t.org')::uuid, current_setting('t.batch')::uuid, 'transaction', p_ref, p_ref, '2026-08-10', 500, 500, p_cost, 500 - p_cost, true, current_setting('t.admin')::uuid) $$;
+grant execute on function pg_temp.marked() to authenticated;
+select test.as_person(current_setting('t.admin')::uuid);
+select set_config('t.org', api.partner_create('{"trade_name_en": "Made-up Report Org", "sides": [{"side": "client", "type": "corporate"}]}') ->> 'id', true);
+select test.as_owner();
+with b as (insert into work.import_batch (partner_id, signature, file_name, created_by)
+  values (current_setting('t.org')::uuid, 'invoice_export', 'made-up.csv', current_setting('t.admin')::uuid) returning id)
+select set_config('t.batch', (select id::text from b), true);
+select pg_temp.paid('TX-990001', 300);
+select test.as_person(current_setting('t.head')::uuid);
+select test.eq(pg_temp.ind(current_setting('t.q3')::uuid, 'revenue') ->> 'actual', '500.00', 'the quarter''s revenue is read');
+select test.eq(pg_temp.marked(), '[]'::jsonb, 'every cost is known, so nothing is marked');
+select test.as_owner();
+select pg_temp.paid('TX-990002', null);
+select test.as_person(current_setting('t.head')::uuid);
+select test.ok(pg_temp.marked() ?& array['revenue', 'profit'], 'a cost still to come marks the money Provisional');
+select test.ok(not pg_temp.marked() ? 'bookings', 'and not the bookings');
 
 -- ---------------------------------------------------------------- open challenges come along
 select set_config('t.sep', api.report_add(current_setting('t.monthly')::uuid, '2026-09-01') ->> 'id', true);

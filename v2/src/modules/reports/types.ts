@@ -81,7 +81,7 @@ export type IndicatorRow = Named & {
   id: string;
   source: IndicatorSource;
   percent: boolean;
-  /** As a KPI's row, when it reads a typed KPI. */
+  /** As a KPI's row, when it reads a typed KPI; `provisional` also on Finance's money while a cost is not known. */
   unit?: TypedUnit | null;
   measured?: number | null;
   months?: number | null;

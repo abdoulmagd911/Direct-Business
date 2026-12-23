@@ -341,7 +341,7 @@ function Bar({ status, pace, label }: { status: KpiRow['status']; pace: number |
   );
 }
 
-/** Beside a typed KPI's name: the months nobody typed, and a figure that may still change. */
+/** Beside a name: the months nobody typed, and a figure that may still change. */
 function TypedNote({ r }: { r: KpiRow | IndicatorRow }) {
   const { t } = useReportWords();
   const note = typedNote(r, t);
