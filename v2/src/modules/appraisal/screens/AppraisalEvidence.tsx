@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
+import { appraisalLabel } from '@/modules/overview/types';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Select } from '@/ui/Select';
@@ -45,7 +46,7 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
         cycle={{ name: answer.cycle.label, from: answer.cycle.start, to: answer.cycle.end }}
         cycles={answer.cycles.map((c) => ({
           key: c,
-          name: `${c.slice(0, 4)}-${String(Number(c.slice(0, 4)) + 1).slice(2)}`,
+          name: appraisalLabel(Number(c.slice(0, 4)), c),
           href: hrefOf(c, person),
           on: c === answer.cycle.start,
         }))}

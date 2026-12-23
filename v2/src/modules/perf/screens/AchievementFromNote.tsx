@@ -1,5 +1,6 @@
 'use client';
 import { X } from 'lucide-react';
+import { useRules } from '@/core/settings/app-flags';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -42,6 +43,7 @@ export function AchievementFromNoteDialog({
   /** The colleagues the turn can name as participants (FIX-06) — the note's mentions carry over on their own. */
   people?: { id: string; name: string }[];
 }) {
+  const firstYear = useRules().first_year;
   const t = useTranslations('pages.achievements');
   const tc = useTranslations('common');
   const tt = useTranslations('pages.myDay.turn');
@@ -201,7 +203,7 @@ export function AchievementFromNoteDialog({
                 describedBy={p['aria-describedby']}
                 invalid={p['aria-invalid']}
                 value={f.on || undefined}
-                min="2024-01-01"
+                min={`${firstYear}-01-01`}
                 max={riyadhToday()}
                 onChange={(v) => setF({ ...f, on: v ?? '' })}
                 className="font-data"

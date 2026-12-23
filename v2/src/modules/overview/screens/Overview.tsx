@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRules } from '@/core/settings/app-flags';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
@@ -119,6 +120,7 @@ export function Overview({
   const locale = useLocale() as 'en' | 'ar';
   const nameOfBlock = useBlockName(asked.view);
   const now = quarterOf(today);
+  const start = useRules().appraisal_start;
   return (
     <>
       <DayBanner
@@ -128,7 +130,7 @@ export function Overview({
           year: String(now.year),
           quarter: now.quarter,
           // kept left to right inside an Arabic line, where it would otherwise read 27-2026
-          appraisal: `\u2066${appraisalLabel(appraisalYearOf(today))}\u2069`,
+          appraisal: `\u2066${appraisalLabel(appraisalYearOf(today, start), start)}\u2069`,
         })}
       >
         {layout.can_team ? (
@@ -267,7 +269,7 @@ function headOf(
       return { sub: t('departmentYear', { from: day(`${read.data.year}-01-01`), to: day(`${read.data.year}-12-31`) }) };
     case 'my_kpis':
       return {
-        sub: t('appraisalYear', { from: day(`${read.data.year}-04-01`), to: day(`${read.data.year + 1}-03-31`) }),
+        sub: t('appraisalYear', { from: day(read.data.from), to: day(read.data.to) }),
       };
     case 'board':
       return { sub: t('openCards', { count: read.data.count }) };
@@ -467,7 +469,7 @@ const WAIT_ICON: Record<WaitKind, LucideIcon> = {
 function useReportName(): (r: ReportHead) => string {
   const { t, locale } = useReportWords();
   return (r) =>
-    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true)}`;
+    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}`;
 }
 
 /** The last report issued of each kind, then the drafts. */
@@ -646,7 +648,7 @@ function MyKpis({ a, asked, rows }: { a: MyKpisAnswer; asked: Asked; rows: numbe
           label={t('appraisalYearLabel')}
           items={a.years.map((y) => ({
             key: `a${y}`,
-            label: appraisalLabel(y),
+            label: appraisalLabel(y, a.starts[y]),
             href: hrefOf({ ...asked, appraisal: y }),
             on: y === a.year,
           }))}

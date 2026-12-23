@@ -113,6 +113,7 @@ const report: Report = {
   from: '2026-11-01',
   to: '2026-11-30',
   year: 2026,
+  year_start: '2026-01-01',
   due_on: '2026-12-05',
   number: 'RPT-2026-014',
   issued_on: '2026-12-03',

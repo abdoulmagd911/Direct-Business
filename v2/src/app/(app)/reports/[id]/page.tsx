@@ -77,9 +77,9 @@ export default async function ReportPage({
     <Page page="reports" title={title}>
       <DayBanner
         eyebrow={`${title} · ${reportName(report.kind, locale, t)}`}
-        heading={periodName(report.kind, report.from, locale, t)}
+        heading={periodName(report.kind, report.from, locale, t, false, report.year_start)}
         line={`${day(report.from, locale)} – ${day(report.to, locale)} · ${t(`yearLine.${report.kind.follows}`, {
-          year: placeOf(report.kind, report.from).year,
+          year: placeOf(report.kind, report.from, report.year_start).year,
         })}`}
       >
         <StatusChip tone="neutral" className="bg-raised text-strong">

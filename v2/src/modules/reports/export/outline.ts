@@ -38,10 +38,12 @@ export function periodName(
   locale: 'en' | 'ar',
   t: Speak,
   short = false,
+  /** The first day of the year it stands in, for a kind that follows the appraisal year. */
+  yearStart?: string,
 ): string {
   if (kind.months === 1)
     return formatDate(noon(from), locale, { day: undefined, month: short ? 'short' : 'long', year: 'numeric' });
-  const { year, nth } = placeOf(kind, from);
+  const { year, nth } = placeOf(kind, from, yearStart);
   return kind.months === 12
     ? t('period.year', { year })
     : t(kind.months === 3 ? 'period.quarter' : 'period.half', { nth, year });
@@ -205,7 +207,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
     rtl: locale === 'ar',
     number: r.number ?? t('draft'),
     title: reportName(r.kind, locale, t),
-    period: periodName(r.kind, r.from, locale, t),
+    period: periodName(r.kind, r.from, locale, t, false, r.year_start),
     facts: [
       [t('number'), r.number ?? t('noNumber')],
       [t('periodWord'), `${day_(r.from)} – ${day_(r.to)}`],

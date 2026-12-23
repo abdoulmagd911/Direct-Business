@@ -28,6 +28,8 @@ export type ReportRow = {
   from: string;
   to: string;
   year: number;
+  /** The first day of the year it stands in: January, or the appraisal year's own. */
+  year_start: string;
   status: 'draft' | 'issued';
   number: string | null;
   due_on: string;
@@ -39,6 +41,8 @@ export type ReportRow = {
 export type ReportsAnswer = {
   year: number;
   years: number[];
+  /** The day each appraisal year starts. */
+  starts: Record<string, string>;
   can_write: boolean;
   can_set_up: boolean;
   kinds: Kind[];
@@ -106,6 +110,7 @@ export type Report = {
   from: string;
   to: string;
   year: number;
+  year_start: string;
   due_on: string;
   number: string | null;
   issued_on: string | null;
@@ -161,20 +166,37 @@ export function addMonths(day: string, by: number): string {
   return `${Math.floor(at / 12)}-${two((at % 12) + 1)}-01`;
 }
 
-/** The first day of each period a kind has in a year: the year starts in January, or April for the appraisal's. */
-export function periodsOf(kind: Pick<Kind, 'months' | 'follows'>, year: number): string[] {
-  const first = `${year}-${kind.follows === 'appraisal' ? '04' : '01'}-01`;
-  return Array.from({ length: 12 / kind.months }, (_, i) => addMonths(first, i * kind.months));
+/**
+ * The first day of each period a kind has in a year: the year starts in January, or on the day the database answers for
+ * the appraisal's (`starts` of `api.reports`, V743) and runs to the day the next one starts.
+ */
+export function periodsOf(
+  kind: Pick<Kind, 'months' | 'follows'>,
+  year: number,
+  starts: Record<string, string> = {},
+): string[] {
+  const own = kind.follows === 'appraisal';
+  const first = (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
+  const next = (own && starts[year + 1]) || addMonths(first, 12);
+  const out: string[] = [];
+  for (let day = first; day < next; day = addMonths(day, kind.months)) out.push(day);
+  return out;
 }
 
 /** Where a period stands: its year's name, and its place in it (1 for the first quarter or half). */
-export function placeOf(kind: Pick<Kind, 'months' | 'follows'>, from: string): { year: string; nth: number } {
-  const start = kind.follows === 'appraisal' ? 4 : 1;
+export function placeOf(
+  kind: Pick<Kind, 'months' | 'follows'>,
+  from: string,
+  /** The first day of the year the period stands in, as the database answers it. */
+  yearStart?: string,
+): { year: string; nth: number } {
+  const start = Number(yearStart?.slice(5, 7) ?? (kind.follows === 'appraisal' ? 4 : 1));
   const month = Number(from.slice(5, 7));
-  const year = Number(from.slice(0, 4)) - (month < start ? 1 : 0);
+  const year = yearStart ? Number(yearStart.slice(0, 4)) : Number(from.slice(0, 4)) - (month < start ? 1 : 0);
+  const months = (Number(from.slice(0, 4)) - year) * 12 + month - start;
   return {
-    year: kind.follows === 'appraisal' ? `\u2066${appraisalLabel(year)}\u2069` : String(year),
-    nth: Math.floor(((month - start + 12) % 12) / kind.months) + 1,
+    year: kind.follows === 'appraisal' ? `\u2066${appraisalLabel(year, yearStart)}\u2069` : String(year),
+    nth: Math.floor(months / kind.months) + 1,
   };
 }
 

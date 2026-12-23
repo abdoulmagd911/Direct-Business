@@ -74,9 +74,9 @@ select test.eq((api.achievement_log(jsonb_build_object('category', 'AWARD', 'tit
 -- the database refuses a day before 1 January 2024 whatever door writes it (V506)
 select test.as_owner();
 select test.raises(format($$update perf.achievement set happened_on = '2023-12-31' where id = %L$$, current_setting('t.a')),
-  'P0001', 'nothing is dated before 1 January 2024', 'achievement.no_plan');
+  'P0001', 'nothing is dated before 1 January 2024', 'achievement.before_first_year');
 select test.raises(format($$insert into perf.plan (department_id, year, name) values (%L, 2023, 'Made up')$$,
-  test.department('commercial')), '23514', 'and no plan is opened for a year before 2024');
+  test.department('commercial')), 'P0001', 'and no plan is opened for a year before 2024', 'plan.year_invalid');
 
 -- a project or task it names must exist (V376: work.project and work.task landed first, #140)
 select test.raises(format($$update perf.achievement set project_id = gen_random_uuid() where id = %L$$,

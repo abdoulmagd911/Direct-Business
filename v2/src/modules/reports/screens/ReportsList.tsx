@@ -85,7 +85,7 @@ export function ReportsList({
       (!asked.by || (r.status === 'issued' && r.person_id === asked.by)),
   );
   const nameOfRow = (r: ReportRow, k: Kind) =>
-    `${reportName(k, locale, t)} · ${periodName(k, r.from, locale, t, true)}`;
+    `${reportName(k, locale, t)} · ${periodName(k, r.from, locale, t, true, r.year_start)}`;
   const valueOf = (r: ReportRow, key: SortKey): string => {
     if (key === 'number') return r.number ?? '';
     if (key === 'report') return `${kindOf.get(r.kind_id)?.months.toString().padStart(2, '0')}${r.from}`;
