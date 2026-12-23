@@ -2,7 +2,8 @@
 -- Breaks: sql:PCE-04
 -- Expect: a draft plan has no KPI in pace
 -- KPI pace ignores the plan's status: a draft plan's targets are KPIs.
-create or replace function perf.kpi_pace(p_month date default null) returns jsonb
+create or replace function perf.kpi_pace(p_month date DEFAULT NULL::date)
+returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
 declare
@@ -93,9 +94,8 @@ begin
   return pg_catalog.jsonb_build_object(
     'month', m, 'today', today, 'working_days', total, 'days_passed', passed, 'share', pg_catalog.round(share, 4),
     'bands', perf.pace_bands(),
-    'years', pg_catalog.jsonb_build_array(pg_catalog.date_part('year', today)::int - 2,
-                                           pg_catalog.date_part('year', today)::int - 1,
-                                           pg_catalog.date_part('year', today)::int),
+    'years', (select pg_catalog.jsonb_agg(pg_catalog.date_part('year', today)::int - b order by b desc)
+              from pg_catalog.generate_series(0, (core.setting_at('perf.years_back', null, today) ->> 'kpis')::int) b),
     'can_edit', authz.level('settings.performance') = 'full',
     'can_see_projects', authz.level('projects') <> 'none',
     'draft_hidden', hidden,

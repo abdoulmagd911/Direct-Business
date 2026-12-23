@@ -2,8 +2,9 @@
 -- Breaks: sql:ACH-05
 -- Expect: an undated row takes the report's last day
 -- An undated row takes today instead of its report's last day (V504).
-create or replace function perf.backfill_achievements(p_request jsonb) returns jsonb
-language plpgsql volatile security definer set search_path = ''
+create or replace function perf.backfill_achievements(p_request jsonb)
+returns jsonb
+language plpgsql security definer set search_path = ''
 as $$
 declare
   me uuid := authz.require('kpis', 'own');
@@ -93,8 +94,8 @@ begin
       continue;
     end if;
     day := coalesce(nullif(r ->> 'happened_on', '')::date, core.riyadh_today());
-    if day < date '2024-01-01' then
-      raise exception using errcode = 'P0001', message = 'backfill.before_2024', detail = i::text;
+    if day < pg_catalog.make_date(core.first_year(), 1, 1) then
+      raise exception using errcode = 'P0001', message = 'backfill.before_first_year', detail = i::text;
     end if;
     if day > core.riyadh_today() then
       raise exception using errcode = 'P0001', message = 'common.date_in_future', detail = i::text;

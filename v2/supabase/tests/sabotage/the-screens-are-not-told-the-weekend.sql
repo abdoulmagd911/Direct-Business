@@ -2,7 +2,8 @@
 -- Breaks: sql:DAYS-01
 -- Expect: until an admin sets them, the weekend is Friday and Saturday
 -- The screens count from the start value for ever.
-create or replace function core.app_settings() returns jsonb
+create or replace function core.app_settings()
+returns jsonb
 language sql stable security definer set search_path = ''
 as $$
   select pg_catalog.jsonb_build_object(
@@ -16,6 +17,15 @@ as $$
     -- the sign-in page's own words (the other numbers of the lock stay with the admins)
     'work.review_day', core.setting_at('work.review_day', null, core.riyadh_today()),
     'auth.sign_in_lock_minutes', core.setting_at('auth.sign_in_lock', null, core.riyadh_today()) -> 'minutes',
+    -- Landing 84: the values the screens count with, one source each
+    'work.todays_three_each', core.setting_at('work.todays_three_each', null, core.riyadh_today()),
+    'work.urgent_within_days', core.setting_at('work.urgent_within_days', null, core.riyadh_today()),
+    'work.achievement_nudge', core.setting_at('work.achievement_nudge', null, core.riyadh_today()),
+    'work.quick_times', core.setting_at('work.quick_times', null, core.riyadh_today()),
+    'notify.snooze', core.setting_at('notify.snooze', null, core.riyadh_today()),
+    'overview.first_year', core.setting_at('overview.first_year', null, core.riyadh_today()),
+    'finance.payments_stale_days', core.setting_at('finance.payments_stale_days', null, core.riyadh_today()),
+    'perf.appraisal_start', perf.appraisal_cycle_start(core.riyadh_today()),
     -- Landing 72: whether the door gives one answer
     'auth.sign_in_one_answer', core.sign_in_one_answer(),
     -- Landing 80: the modes and accents offered

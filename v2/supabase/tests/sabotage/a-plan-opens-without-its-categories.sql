@@ -2,8 +2,9 @@
 -- Breaks: sql:ACH-07
 -- Expect: the first plan starts with the starting categories
 -- A first plan opens empty, without the starting categories (V66, V90, V99, V505).
-create or replace function perf.plan_open(p_department uuid, p_year int, p_name text default null) returns jsonb
-language plpgsql volatile security definer set search_path = ''
+create or replace function perf.plan_open(p_department uuid, p_year integer, p_name text DEFAULT NULL::text)
+returns jsonb
+language plpgsql security definer set search_path = ''
 as $$
 declare
   me uuid := authz.require('settings.performance', 'full');
@@ -15,7 +16,7 @@ begin
   if p_department is null or not exists (select 1 from core.department d where d.id = p_department and d.deleted_at is null) then
     raise exception using errcode = 'P0002', message = 'common.not_found';
   end if;
-  if p_year is null or p_year < 2024 or p_year > pg_catalog.date_part('year', core.riyadh_today())::int + 1 then
+  if p_year is null or p_year < core.first_year() or p_year > pg_catalog.date_part('year', core.riyadh_today())::int + 1 then
     raise exception using errcode = 'P0001', message = 'plan.year_invalid', detail = p_year::text;
   end if;
   held := perf.plan_of(p_department, p_year);
