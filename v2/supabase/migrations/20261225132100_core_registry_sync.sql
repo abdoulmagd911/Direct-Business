@@ -188,7 +188,7 @@ insert into core.entity (key, table_name, page_key, owners, is_list, private, vi
   ('contract', 'partner.contract', 'clients', 'partner.contract_owners', false, false, null, 'partner.row_level', false, false, true),
   ('contract_term', 'partner.term', 'settings.partners', null, true, false, null, null, false, false, true),
   ('contract_terms', 'partner.contract_term', 'clients', 'partner.contract_term_owners', false, false, null, 'partner.row_level', false, false, true),
-  ('credit_limit', 'partner.credit_limit', 'clients', 'partner.credit_limit_owners', false, false, null, 'partner.row_level', false, false, true),
+  ('credit_limit', 'partner.credit_limit', 'clients', null, false, false, null, 'partner.credit_limit_level', false, false, true),
   ('credit_split', 'finance.credit_split', 'finance', 'finance.credit_split_owners', false, false, null, null, false, false, true),
   ('deal', 'pipeline.deal', 'pipeline', 'pipeline.deal_owners', false, false, null, 'pipeline.row_level', false, false, true),
   ('department', 'core.department', 'settings.org', 'head_person_id', false, false, null, null, false, false, true),
