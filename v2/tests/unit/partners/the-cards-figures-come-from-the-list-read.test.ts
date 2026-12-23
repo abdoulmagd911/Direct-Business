@@ -106,15 +106,15 @@ describe('the cards’ figures come from the list read', () => {
       supplier_partner: null,
     });
     expect((await tab({ view: 'made-up-view' })).client, 'a saved view’s name alone narrows nothing').toBe(ROWS.length);
-    for (const q of [
+    const narrowing: Record<string, string>[] = [
       { q: 'najd' },
       { status: 'active' },
       { stale: '1' },
       { quiet: '1' },
       { archived: '1' },
       { key: '1' },
-    ])
-      expect((await tab(q as Record<string, string>)).client, JSON.stringify(q)).toBeNull();
+    ];
+    for (const q of narrowing) expect((await tab(q)).client, JSON.stringify(q)).toBeNull();
   });
 
   it('past the row cap the figures are still the whole list’s, not the rows on screen', async () => {
