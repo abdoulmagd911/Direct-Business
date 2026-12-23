@@ -60,6 +60,9 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
   somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
 - **KPIs with typed monthly results** (Landing 62f, V570 to V574): a KPI such as revenue or satisfaction has its result typed
   each month, with a unit, a direction and an as-of day; it reads the same on KPI pace, the Overview and the reports.
+- **Backups and the go-live reset** (Landing 88, V560 to V566): a sealed copy of everything every night outside the app,
+  proven by a restore; the reset with its preview, its refusals and the steps of the day in `GO-LIVE-RUNBOOK.md` §4.
+  Both wait for the owner: the backup for its storage keys, the reset for his word.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
