@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineModule } from '../../core/registry/define-module';
+import { WEEK_DAYS } from '../../core/settings/week';
 
 // Tasks, and the Work settings (§3.2). Levels: TECH-SPEC §8.
 export default defineModule({
@@ -149,6 +150,25 @@ export default defineModule({
       label: 'setting.work.week_starts_on',
       schema: z.enum(['saturday', 'sunday', 'monday']),
       default: 'sunday',
+      effectiveDated: true,
+    },
+    {
+      // Landing 83: the days off. At least one day off and one working day stay; the database refuses the rest
+      // (core.fixed_numbers_check). Effective-dated: a past month's pace keeps the weekend it had.
+      key: 'work.weekend_days',
+      group: 'settings.work',
+      label: 'setting.work.weekend_days',
+      schema: z.array(z.enum(WEEK_DAYS)).min(1).max(6),
+      default: ['friday', 'saturday'],
+      effectiveDated: true,
+    },
+    {
+      // Landing 83: the day My day marks as review day and the weekly bell rings (at nudge.weekly_time).
+      key: 'work.review_day',
+      group: 'settings.work',
+      label: 'setting.work.review_day',
+      schema: z.enum(WEEK_DAYS),
+      default: 'thursday',
       effectiveDated: true,
     },
     {

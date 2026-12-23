@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { command } from '@/core/commands/command';
 import { withRefusal } from '@/core/commands/refusal';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekend } from '@/core/settings/app-flags';
+import type { Weekend } from '@/core/settings/week';
 import { nameOf, tradeName, type ListEntry } from '@/modules/partners/types';
 import { today, useWords } from '@/modules/partners/screens/record/words';
 import { DatePicker } from '@/ui/DatePicker';
@@ -216,9 +218,9 @@ export function LogFromNoteDialog({
 
 /**
  * The reminder's first answer: the next working day at nine, Riyadh time — Tomorrow as the When chips, Snooze and Wrap up
- * mean it (a Thursday's is the Sunday). It was the calendar's next day, so on a Thursday it fell on the weekend.
+ * mean it (over the weekend the workspace set). It was the calendar's next day, so on a Thursday it fell on the weekend.
  */
-const tomorrowAtNine = () => tomorrow(new Date());
+const tomorrowAtNine = (weekend: Weekend) => tomorrow(new Date(), weekend);
 
 /** A reminder from a note (V455: the five-minute job sends it once at its time, Riyadh's clock). */
 export function ReminderDialog({
@@ -233,7 +235,8 @@ export function ReminderDialog({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
-  const fresh = () => ({ ...tomorrowAtNine(), text: noteTitle(note) });
+  const weekend = useWeekend();
+  const fresh = () => ({ ...tomorrowAtNine(weekend), text: noteTitle(note) });
   const [f, setF] = useState(fresh);
   // the form is prefilled from the note as it stands when the dialog opens, not as it stood when the page mounted
   // (the dialog stays mounted while the note is edited — the same mount-time prefill as F059).

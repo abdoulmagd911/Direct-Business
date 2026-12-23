@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { errorKey } from '@/core/db/words';
 import { formatDate } from '@/core/i18n/format';
+import { useWeekend } from '@/core/settings/app-flags';
 import { shownItems } from '@/core/notify/shown';
 import { NOTIFICATION_TABS, type Notification, type NotificationTab } from '@/core/notify/useNotifications';
 import { snoozeForAWeek, snoozeUntilTomorrow, tomorrowDayName, weekOutDay } from '@/modules/my-day/when';
@@ -63,6 +64,7 @@ export function NotificationsPanel({
 }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
+  const weekend = useWeekend();
   const router = useRouter();
   const [picking, setPicking] = useState<string[] | null>(null);
   const [day, setDay] = useState('');
@@ -135,7 +137,7 @@ export function NotificationsPanel({
   // session's last_seen_at — frozen at page load — so a page left open past midnight grouped today's notices under
   // yesterday and snoozed until the wrong tomorrow (F237).
   const now = new Date();
-  const tomorrowName = tomorrowDayName(now, locale);
+  const tomorrowName = tomorrowDayName(now, locale, weekend);
   const groups = (['today', 'yesterday', 'earlier'] as const)
     .map((g) => ({
       key: g,
@@ -289,14 +291,18 @@ export function NotificationsPanel({
                                   />
                                 </MenuTrigger>
                                 <MenuContent>
-                                  <MenuItem onSelect={() => void act(() => snooze(s.ids, snoozeUntilTomorrow(now)))}>
+                                  <MenuItem
+                                    onSelect={() => void act(() => snooze(s.ids, snoozeUntilTomorrow(now, weekend)))}
+                                  >
                                     {tomorrowName
                                       ? t('notifications.snoozeDay', { day: tomorrowName })
                                       : t('notifications.snoozeTomorrow')}
                                   </MenuItem>
-                                  <MenuItem onSelect={() => void act(() => snooze(s.ids, snoozeForAWeek(now)))}>
+                                  <MenuItem
+                                    onSelect={() => void act(() => snooze(s.ids, snoozeForAWeek(now, weekend)))}
+                                  >
                                     {t('notifications.snoozeWeek', {
-                                      when: formatDate(weekOutDay(riyadhDay(now)), locale, {
+                                      when: formatDate(weekOutDay(riyadhDay(now), weekend), locale, {
                                         weekday: 'short',
                                         day: 'numeric',
                                         month: 'short',

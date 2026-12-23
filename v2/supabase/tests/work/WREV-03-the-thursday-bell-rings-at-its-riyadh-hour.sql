@@ -1,5 +1,5 @@
 -- WREV-03 — D-myday (13 Nov): the Thursday bell's job keeps Riyadh's Thursday. pg_cron reads its schedule in UTC, so the
--- hourly job runs over UTC's Wednesday and Thursday, which hold all of Riyadh's Thursday: a nudge time of 01:00 Riyadh
+-- hourly job runs every hour of every day (Landing 83: the review day is a setting) and the bell decides: a nudge time of 01:00 Riyadh
 -- (22:00 UTC on Wednesday) rings, once; Wednesday in Riyadh rings nothing. The job asks the weekly bell alone, never the
 -- app's daily alerts. Days come from the test clock (Riyadh, D20). Every value is made up.
 select set_config('v2.test_now', '2026-10-01 00:30:00+03', true);
@@ -28,14 +28,14 @@ select set_config('t.task', api.task_create(jsonb_build_object('title', 'Made-up
 select api.task_status_set(current_setting('t.task')::uuid, 'done');
 select test.as_owner();
 
--- the job's schedule, where pg_cron is installed: every hour of UTC's Wednesday and Thursday, asking the bell alone
+-- the job's schedule, where pg_cron is installed: every hour (the review day is a setting, Landing 83), asking the bell alone
 do $$
 declare
   job record;
 begin
   if exists (select 1 from pg_catalog.pg_namespace where nspname = 'cron') then
     execute 'select schedule, command from cron.job where jobname = ''notify-weekly-unlogged''' into job;
-    perform test.eq(job.schedule::text, '0 * * * 3,4', 'the job runs every hour of UTC''s Wednesday and Thursday');
+    perform test.eq(job.schedule::text, '0 * * * *', 'the job runs every hour, whichever day is the review day');
     perform test.eq(job.command::text, 'select notify.generate_weekly_unlogged()', 'and asks the weekly bell alone');
   end if;
 end $$;

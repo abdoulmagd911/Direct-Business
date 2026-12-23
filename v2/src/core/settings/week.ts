@@ -17,5 +17,30 @@ const DAY_OF: Record<WeekStart, WeekStartDay> = { saturday: 6, sunday: 0, monday
 export const readWeekStart = (stored: unknown): WeekStart =>
   WEEK_STARTS.find((d) => d === stored) ?? DEFAULT_WEEK_START;
 
+/** The days of the week by their weekday number, as the settings store them (Landing 83). */
+export const WEEK_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+export type WeekDay = (typeof WEEK_DAYS)[number];
+
+/** Settings › Work, "Weekend days" and "Weekly review day": the registry's own defaults, used until they are read. */
+export const DEFAULT_WEEKEND: readonly WeekDay[] = ['friday', 'saturday'];
+export const DEFAULT_REVIEW_DAY: WeekDay = 'thursday';
+
+export const weekDayNumber = (day: WeekDay): WeekStartDay => WEEK_DAYS.indexOf(day) as WeekStartDay;
+
+/** The weekend as stored, or the default when it holds no day, or leaves no working day. */
+export function readWeekend(stored: unknown): readonly WeekDay[] {
+  const days = Array.isArray(stored) ? WEEK_DAYS.filter((d) => stored.includes(d)) : [];
+  return days.length && days.length < WEEK_DAYS.length ? days : DEFAULT_WEEKEND;
+}
+
+export const readReviewDay = (stored: unknown): WeekDay => WEEK_DAYS.find((d) => d === stored) ?? DEFAULT_REVIEW_DAY;
+
+/** The weekend as weekday numbers, for the screens that count days. */
+export type Weekend = readonly WeekStartDay[];
+export const DEFAULT_WEEKEND_NUMBERS: Weekend = DEFAULT_WEEKEND.map(weekDayNumber);
+
+/** The minutes an e-mail stays locked (auth.sign_in_lock), as the sign-in page says them; the registry's default. */
+export const DEFAULT_LOCK_MINUTES = 15;
+
 /** The weekday number of the first day of the week. */
 export const weekStartDay = (start: WeekStart): WeekStartDay => DAY_OF[start];

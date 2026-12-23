@@ -12,6 +12,9 @@ import { Switch } from '@/ui/Switch';
 import type { SettingSchema } from '../schema';
 import { DAY_PATTERN, keyWord, nameLookup, valueText, valueWord, type ChoiceNames } from '../words';
 
+/** The settings whose boxes say how low and how high they go, read from the setting's own floor and ceiling. */
+const RANGED = ['auth.sign_in_lock'];
+
 /** A key in plain words (see keyWord). */
 export function useKeyWords() {
   const t = useTranslations();
@@ -228,7 +231,14 @@ export function SchemaEditor({
     return (
       <div className="grid gap-3 sm:grid-cols-2">
         {Object.entries(schema.properties).map(([k, s]) => (
-          <Field key={k} label={keyWords(k)}>
+          <Field
+            key={k}
+            label={
+              RANGED.includes(settingKey)
+                ? t('settings.setting.range', { label: keyWords(k), min: s.minimum ?? '', max: s.maximum ?? '' })
+                : keyWords(k)
+            }
+          >
             {(p) => (
               <SchemaEditor
                 {...p}

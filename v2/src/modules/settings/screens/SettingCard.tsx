@@ -20,6 +20,13 @@ import { SchemaEditor, SchemaValue } from './SchemaEditor';
 export const ARABIC_KEY = 'app.arabic_enabled';
 
 /**
+ * Settings that are one value for everyone (Landing 83): the week the team works, and the lock on the door — asked
+ * before anyone's department is known. The database refuses a department's own (core.fixed_numbers_check), so the
+ * dialog does not offer one.
+ */
+export const FOR_EVERYONE = ['work.weekend_days', 'work.review_day', 'auth.sign_in_lock'];
+
+/**
  * The line under a setting's value: "Applies from <date>" for a value someone set, the default's own words otherwise.
  * The reason stored with the change is deliberately not part of it — it is an internal note, read in the history.
  */
@@ -227,25 +234,29 @@ export function SettingCard({
         }
       >
         <div className="flex flex-col gap-4">
-          <Field label={t('settings.setting.department')}>
-            {(p) => (
-              <Select
-                {...p}
-                value={scope}
-                onValueChange={(v) => {
-                  setScope(v);
-                  setValue(v === 'all' ? def.value : (deptRows.find((r) => r.department_id === v)?.value ?? def.value));
-                }}
-                options={[
-                  { value: 'all', label: t('settings.setting.companyWide') },
-                  ...departments.map((d) => ({
-                    value: d.id,
-                    label: locale === 'ar' && d.name_ar ? d.name_ar : d.name_en,
-                  })),
-                ]}
-              />
-            )}
-          </Field>
+          {FOR_EVERYONE.includes(def.key) ? null : (
+            <Field label={t('settings.setting.department')}>
+              {(p) => (
+                <Select
+                  {...p}
+                  value={scope}
+                  onValueChange={(v) => {
+                    setScope(v);
+                    setValue(
+                      v === 'all' ? def.value : (deptRows.find((r) => r.department_id === v)?.value ?? def.value),
+                    );
+                  }}
+                  options={[
+                    { value: 'all', label: t('settings.setting.companyWide') },
+                    ...departments.map((d) => ({
+                      value: d.id,
+                      label: locale === 'ar' && d.name_ar ? d.name_ar : d.name_en,
+                    })),
+                  ]}
+                />
+              )}
+            </Field>
+          )}
           <Field
             label={t('settings.setting.newValue')}
             error={

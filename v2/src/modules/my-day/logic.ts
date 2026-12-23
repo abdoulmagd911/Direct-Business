@@ -1,3 +1,4 @@
+import { DEFAULT_WEEKEND_NUMBERS, type Weekend } from '@/core/settings/week';
 import { TURN_KINDS, type MyDayAnswer, type TodayTask, type MyNote, type NoteLink, type TurnKind } from './types';
 
 /** Every block on My day draws this many rows at most, then a "more" link (V433: 5–7 rows, Comfortable, never cramped). */
@@ -91,11 +92,17 @@ export function openCaptures(notes: MyNote[]): MyNote[] {
   return notes.filter((n) => n.mine && !n.finished_at && n.links.length === 0);
 }
 
-/** The next working day in Riyadh: Sunday after a Thursday (OLD-WRK-022; Friday and Saturday are the weekend). */
-export function nextWorkingDay(day: string): string {
+/** Whether a day (at noon UTC) is one of the weekend's. */
+export const isWeekend = (d: Date, weekend: Weekend): boolean => weekend.some((n) => n === d.getUTCDay());
+
+/**
+ * The next working day in Riyadh: the first day after `day` outside the weekend (Settings › Work, "Weekend days",
+ * Landing 83) — Sunday after a Thursday with Friday and Saturday off. Mirrors core.next_working_day.
+ */
+export function nextWorkingDay(day: string, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): string {
   const d = new Date(`${day}T12:00:00Z`);
   do d.setUTCDate(d.getUTCDate() + 1);
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6);
+  while (isWeekend(d, weekend));
   return d.toISOString().slice(0, 10);
 }
 

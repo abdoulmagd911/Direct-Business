@@ -60,7 +60,7 @@
         "invalid_email": "Enter your work email.",
         "not_listed": "This email isn't on the team list. Ask your admin to add you.",
         "switched_off": "Your account is switched off",
-        "rate_limited": "Too many attempts. Try again in 15 minutes or ask your admin.",
+        "rate_limited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}} or ask your admin.",
         "unavailable": "Can't reach the server. Check your connection and try again.",
         "email_required": "Enter your work email.",
         "password_required": "Enter your password.",
@@ -1374,7 +1374,7 @@
         "log": "Log achievement",
         "notAchievement": "Not an achievement",
         "later": "Later",
-        "laterDone": "Put off until next Thursday",
+        "laterDone": "Put off until next {day}",
         "empty": "Everything this week is logged.",
         "moreDetails": "More details",
         "result": "Result",
@@ -2533,7 +2533,9 @@
       "reminder_days_before_due": "Reminder, days before a due date",
       "pipeline_weekly_target": "Pipeline updates expected each week",
       "late_days": "Days after which an entry is logged late",
-      "project_update_days": "Days without a health update before a project's owner is reminded"
+      "project_update_days": "Days without a health update before a project's owner is reminded",
+      "weekend_days": "Weekend days",
+      "review_day": "Weekly review day"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2547,7 +2549,8 @@
     "auth": {
       "device_idle_days": "Days a device may go unused before it signs in again",
       "code_door_enabled": "Sign in with an emailed code as well as the password",
-      "sign_in_one_answer": "Sign-in gives one answer: it never says whether an email is on the team list"
+      "sign_in_one_answer": "Sign-in gives one answer: it never says whether an email is on the team list",
+      "sign_in_lock": "Sign-in lock"
     },
     "app": {
       "arabic_enabled": "Arabic",
@@ -3241,7 +3244,8 @@
       "rowAdd": "Add a row",
       "rowUp": "Move up row",
       "rowDown": "Move down row",
-      "rowHidden": "{name} (hidden)"
+      "rowHidden": "{name} (hidden)",
+      "range": "{label} ({min} to {max})"
     },
     "list": {
       "add": "Add entry",
@@ -3464,6 +3468,24 @@
           "saturday": "Saturday",
           "sunday": "Sunday",
           "monday": "Monday"
+        },
+        "weekend_days": {
+          "sunday": "Sunday",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday"
+        },
+        "review_day": {
+          "sunday": "Sunday",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday"
         }
       },
       "partner": {
@@ -3677,7 +3699,10 @@
       "name_ar": "Name in Arabic",
       "color": "Colour",
       "default_accent": "Accent for new people",
-      "may_change": "Each person may change"
+      "may_change": "Each person may change",
+      "tries": "Wrong passwords",
+      "minutes": "Minutes locked",
+      "checks": "Attempts at most"
     },
     "fileTypes": {
       "text": "Text"
@@ -3968,7 +3993,8 @@
     "setting": {
       "invalid": "That value is not allowed: {detail}",
       "unknown": "Unknown setting",
-      "reason_required": "A reason is required"
+      "reason_required": "A reason is required",
+      "for_everyone": "This setting has one value for everyone."
     },
     "undo": {
       "changed_since": "Someone changed this since; it cannot be undone",

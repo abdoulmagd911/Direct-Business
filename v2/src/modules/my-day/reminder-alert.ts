@@ -1,4 +1,4 @@
-import type { WeekStartDay } from '@/core/settings/week';
+import { DEFAULT_WEEKEND_NUMBERS, type WeekStartDay, type Weekend } from '@/core/settings/week';
 import { inOneHour, instantOf, whenFor, type When, type WhenKey } from './when';
 
 /** One row of api.reminders_due: a reminder whose time has come and whose alert is still open. */
@@ -18,9 +18,14 @@ export type DueAnswer = { due: DueReminder[]; next_at: string | null };
 export const SNOOZE_KEYS = ['one_hour', 'later_today', 'tomorrow', 'next_week'] as const;
 export type SnoozeKey = (typeof SNOOZE_KEYS)[number];
 
-export function snoozeChoices(now: Date, weekStart: WeekStartDay = 0): { key: SnoozeKey; when: When }[] {
+export function snoozeChoices(
+  now: Date,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): { key: SnoozeKey; when: When }[] {
   return SNOOZE_KEYS.flatMap((key) => {
-    const when = key === 'one_hour' ? inOneHour(now) : whenFor(key satisfies WhenKey, now, undefined, weekStart);
+    const when =
+      key === 'one_hour' ? inOneHour(now) : whenFor(key satisfies WhenKey, now, undefined, weekStart, weekend);
     return when ? [{ key, when }] : [];
   });
 }

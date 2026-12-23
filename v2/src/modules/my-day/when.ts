@@ -1,6 +1,6 @@
 import { formatDate } from '@/core/i18n/format';
-import type { WeekStartDay } from '@/core/settings/week';
-import { nextWorkingDay } from './logic';
+import { DEFAULT_WEEKEND_NUMBERS, type WeekStartDay, type Weekend } from '@/core/settings/week';
+import { isWeekend, nextWorkingDay } from './logic';
 
 /**
  * The "When" of a Reminder or a Follow up (productivity stage 2): three usual answers and a day of one's own, in
@@ -46,8 +46,11 @@ export function laterToday(now: Date): When | null {
   return target - minutes >= LATER_AT_LEAST ? { day, time: toHhmm(target) } : null;
 }
 
-/** The next working day (Sunday after a Thursday) at nine. */
-export const tomorrow = (now: Date): When => ({ day: nextWorkingDay(riyadhNow(now).day), time: MORNING });
+/** The next working day at nine: the first outside the weekend the workspace set (Landing 83). */
+export const tomorrow = (now: Date, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): When => ({
+  day: nextWorkingDay(riyadhNow(now).day, weekend),
+  time: MORNING,
+});
 
 /**
  * The first day of the week after the next working day, at nine (QA-566, the Architect's ruling of 14 Oct): Next week is
@@ -56,27 +59,31 @@ export const tomorrow = (now: Date): When => ({ day: nextWorkingDay(riyadhNow(no
  * Mirrors my.next_week_day, which reads the setting work.week_starts_on — so this takes the same day (Landing 71, R31:
  * it was always Sunday here, whatever the setting said).
  */
-export function nextWeek(now: Date, weekStart: WeekStartDay = 0): When {
-  return { day: nextWeekDay(riyadhNow(now).day, weekStart), time: MORNING };
+export function nextWeek(now: Date, weekStart: WeekStartDay = 0, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): When {
+  return { day: nextWeekDay(riyadhNow(now).day, weekStart, weekend), time: MORNING };
 }
 
 /**
  * The same day for a Riyadh day given as "2026-10-15": Wrap up names it on its Next week choice. A week that starts
  * on a weekend day (a Saturday) begins its work on the first working day after it, as the database says.
  */
-export function nextWeekDay(day: string, weekStart: WeekStartDay = 0): string {
-  const d = new Date(`${nextWorkingDay(day)}T12:00:00Z`);
+export function nextWeekDay(
+  day: string,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string {
+  const d = new Date(`${nextWorkingDay(day, weekend)}T12:00:00Z`);
   do d.setUTCDate(d.getUTCDate() + 1);
   while (d.getUTCDay() !== weekStart);
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
-/** Whether the next working day is the next calendar day (it is not from a Thursday: Friday and Saturday are the weekend). */
-export function tomorrowIsPlain(day: string): boolean {
+/** Whether the next working day is the next calendar day (it is not on the last working day before the weekend, nor inside it). */
+export function tomorrowIsPlain(day: string, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): boolean {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10) === nextWorkingDay(day);
+  return d.toISOString().slice(0, 10) === nextWorkingDay(day, weekend);
 }
 
 /**
@@ -85,9 +92,13 @@ export function tomorrowIsPlain(day: string): boolean {
  * `null`, and the word stays "Tomorrow". The date sits beside it as before. Used by the Wrap up sheet and its Save line,
  * the When chips and Snooze.
  */
-export function tomorrowDayNameOf(day: string, locale: 'en' | 'ar'): string | null {
-  if (tomorrowIsPlain(day)) return null;
-  return formatDate(`${nextWorkingDay(day)}T12:00:00+03:00`, locale, {
+export function tomorrowDayNameOf(
+  day: string,
+  locale: 'en' | 'ar',
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string | null {
+  if (tomorrowIsPlain(day, weekend)) return null;
+  return formatDate(`${nextWorkingDay(day, weekend)}T12:00:00+03:00`, locale, {
     weekday: 'long',
     day: undefined,
     month: undefined,
@@ -96,33 +107,43 @@ export function tomorrowDayNameOf(day: string, locale: 'en' | 'ar'): string | nu
 }
 
 /** The same, from an instant. */
-export const tomorrowDayName = (now: Date, locale: 'en' | 'ar'): string | null =>
-  tomorrowDayNameOf(riyadhNow(now).day, locale);
+export const tomorrowDayName = (
+  now: Date,
+  locale: 'en' | 'ar',
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): string | null => tomorrowDayNameOf(riyadhNow(now).day, locale, weekend);
 
 /** The bell's snooze "until tomorrow": 08:00 Riyadh on the next working day (the Architect's ruling of 15 Oct), so a Thursday lands on Sunday, not on the weekend. */
-export const snoozeUntilTomorrow = (now: Date): Date =>
-  new Date(`${nextWorkingDay(riyadhNow(now).day)}T08:00:00+03:00`);
+export const snoozeUntilTomorrow = (now: Date, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): Date =>
+  new Date(`${nextWorkingDay(riyadhNow(now).day, weekend)}T08:00:00+03:00`);
 
 /**
  * The Riyadh day "For a week" lands on (the Architect's ruling of 15 Oct): seven days from `day`, or the first working day
- * after it when that is a Friday or a Saturday, so a Friday or a Saturday snoozes to the Sunday after.
+ * after it when that falls on the weekend: with Friday and Saturday off, a Friday snoozes to the Sunday after.
  */
-export function weekOutDay(day: string): string {
+export function weekOutDay(day: string, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): string {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 7);
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  while (isWeekend(d, weekend)) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
 /** The bell's snooze "for a week": 08:00 Riyadh on that day. */
-export const snoozeForAWeek = (now: Date): Date => new Date(`${weekOutDay(riyadhNow(now).day)}T08:00:00+03:00`);
+export const snoozeForAWeek = (now: Date, weekend: Weekend = DEFAULT_WEEKEND_NUMBERS): Date =>
+  new Date(`${weekOutDay(riyadhNow(now).day, weekend)}T08:00:00+03:00`);
 
 /** The When a chip names; Pick a day takes the person's own day and time. Later today is null when it is not offered. */
-export function whenFor(key: WhenKey, now: Date, pick?: When, weekStart: WeekStartDay = 0): When | null {
+export function whenFor(
+  key: WhenKey,
+  now: Date,
+  pick?: When,
+  weekStart: WeekStartDay = 0,
+  weekend: Weekend = DEFAULT_WEEKEND_NUMBERS,
+): When | null {
   if (key === 'later_today') return laterToday(now);
-  if (key === 'tomorrow') return tomorrow(now);
-  if (key === 'next_week') return nextWeek(now, weekStart);
-  return pick ?? tomorrow(now);
+  if (key === 'tomorrow') return tomorrow(now, weekend);
+  if (key === 'next_week') return nextWeek(now, weekStart, weekend);
+  return pick ?? tomorrow(now, weekend);
 }
 
 /** The instant the server is sent: the Riyadh day and time at UTC+3. */

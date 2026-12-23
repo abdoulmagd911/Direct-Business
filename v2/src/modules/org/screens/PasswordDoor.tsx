@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react';
 import { signInWithPassword, type PasswordError } from '@/core/auth/password-actions';
+import { useLockMinutes } from '@/core/settings/lock-minutes';
 import { cn } from '@/ui/cn';
 
 /**
@@ -34,6 +35,7 @@ export function PasswordDoor({
   const [shown, setShown] = useState(false);
   const [caps, setCaps] = useState(false);
   const [missing, setMissing] = useState<{ email?: true; password?: true }>({});
+  const minutes = useLockMinutes();
   const [error, setError] = useState<PasswordError | null>(null);
   const [shownRefusal, setShownRefusal] = useState(refusal);
   const [pending, start] = useTransition();
@@ -69,7 +71,7 @@ export function PasswordDoor({
   };
 
   const capsOf = (e: KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState('CapsLock'));
-  const banner = error ? t(`sign_in.password.error.${error}`) : (shownRefusal ?? null);
+  const banner = error ? t(`sign_in.password.error.${error}`, { minutes }) : (shownRefusal ?? null);
 
   return (
     // method="post": a sign-in pressed before the page's script has loaded is the browser's own submit — a POST keeps
