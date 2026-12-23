@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -18,28 +17,15 @@ function job(name: string): string {
   const end = rest.slice(1).search(/\n {2}\S/);
   return end < 0 ? rest : rest.slice(0, end + 1);
 }
-/**
- * The names the runner would run with these arguments. It prints to a file, not a pipe: the runner exits right after its
- * last line, and the end of a long list can be lost in a pipe.
- */
+/** The names the runner would run with these arguments, in its order. */
 function planned(args: string[]): string[] {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sabotage-shards-'));
-  try {
-    const file = path.join(dir, 'plan.txt');
-    const out = fs.openSync(file, 'w');
-    execFileSync('node', ['scripts/sabotage.mjs', ...args, '--plan'], {
-      cwd: V2,
-      env: { ...process.env, GITHUB_OUTPUT: '' },
-      stdio: ['ignore', out, 'inherit'],
-    });
-    fs.closeSync(out);
-    const text = fs.readFileSync(file, 'utf8');
-    const names = [...text.matchAll(/^ {2}(\S+) — /gm)].map((m) => m[1]!);
-    expect(text, 'the whole plan was read').toContain(`\n${names.length} sabotage(s) would run.`);
-    return names;
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  const text = execFileSync('node', ['scripts/sabotage.mjs', ...args, '--plan'], {
+    cwd: V2,
+    env: { ...process.env, GITHUB_OUTPUT: '' },
+  }).toString();
+  const names = [...text.matchAll(/^ {2}(\S+) — /gm)].map((m) => m[1]!);
+  expect(text, 'the whole plan was read').toContain(`\n${names.length} sabotage(s) would run.`);
+  return names;
 }
 
 describe('the sharded sabotage jobs run every sabotage exactly once', () => {

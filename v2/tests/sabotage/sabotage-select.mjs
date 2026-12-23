@@ -2,6 +2,7 @@
 // and its test must go red.
 const target = 'unit:tests/unit/checks/the-sabotage-runner-runs-only-what-a-change-touches.test.ts';
 const shards = 'unit:tests/unit/checks/the-sharded-sabotage-jobs-run-every-sabotage-once.test.ts';
+const lastLines = 'unit:tests/unit/checks/the-sabotage-runner-loses-no-last-line.test.ts';
 const select = 'scripts/sabotage-select.mjs';
 const runner = 'scripts/sabotage.mjs';
 
@@ -72,5 +73,32 @@ export const sabotages = [
     breaks: [shards],
     expect: 'sabotage: together the shards run every sabotage once',
     edits: [{ file: runner, find: 'i % shards === shard - 1', replace: 'i % (shards + 1) === shard - 1' }],
+  },
+  // The runner's last lines: written whole when the log is a pipe, and the reds said once more at the very end.
+  {
+    name: 'the-runner-leaves-before-its-verdicts-are-written',
+    breaks: [lastLines],
+    expect: 'every verdict reaches a slow reader',
+    edits: [{ file: runner, find: 'process.exitCode = failures ? 1 : 0;', replace: 'process.exit(failures ? 1 : 0);' }],
+  },
+  {
+    name: 'the-runner-leaves-before-its-plan-is-written',
+    breaks: [lastLines],
+    expect: 'the whole plan reaches a slow reader',
+    edits: [
+      {
+        file: runner,
+        find: "await new Promise((done) => process.stdout.write('', () => done(undefined)));",
+        replace: '',
+      },
+    ],
+  },
+  {
+    name: 'the-runner-does-not-repeat-its-reds',
+    breaks: [lastLines],
+    expect: 'the red is said once more at the very end',
+    edits: [
+      { file: runner, find: 'if (failed.length) console.log', replace: 'if (failed.length > rows.length) console.log' },
+    ],
   },
 ];

@@ -335,6 +335,16 @@ function specImports(all) {
 
 // ---------------------------------------------------------------- main
 
+/**
+ * Ends early, after everything printed has been taken by the reader. On a pipe (CI's log) node writes in the
+ * background, and a bare process.exit throws away what is still waiting: 78 verdicts were lost that way, a red among them.
+ * @param {number} code
+ */
+async function leave(code) {
+  await new Promise((done) => process.stdout.write('', () => done(undefined)));
+  process.exit(code);
+}
+
 const argv = process.argv.slice(2);
 /** @type {string[]} */
 const only = [];
@@ -379,11 +389,11 @@ const ofKind = all.filter(
 );
 if (list) {
   for (const s of all) console.log(`${s.name.padEnd(34)} ${s.breaks.join(' ')}  (${s.source})`);
-  process.exit(0);
+  await leave(0);
 }
 if (showMap) {
   for (const [t, areas] of mapping(ofKind)) console.log(`${t}\n    ${areas.join('\n    ')}`);
-  process.exit(0);
+  await leave(0);
 }
 /** @type {Map<string, string> | null} why each sabotage was kept, under --changed-since */
 let why = null;
@@ -413,7 +423,7 @@ if (plan) {
   for (const s of chosen) console.log(`  ${s.name} — ${why?.get(s.name) ?? 'chosen'}`);
   console.log(`${chosen.length} sabotage(s) would run.`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `count=${chosen.length}\n`);
-  process.exit(0);
+  await leave(0);
 }
 if (only.some((n) => !all.some((s) => s.name === n))) {
   console.error(`unknown sabotage in --only: ${only.filter((n) => !all.some((s) => s.name === n)).join(', ')}`);
@@ -475,8 +485,13 @@ if (statusAfter !== statusBefore) {
   failures++;
   rows.push(['(tree)', '', `FAILED — the tree was not restored:\n${statusAfter}`]);
 }
+/** @param {string[]} row */
+const line = ([name = '', target = '', verdict = '']) => `${name.padEnd(34)} ${target.padEnd(70)} ${verdict}`;
 console.log('');
-for (const [name, target, verdict] of rows)
-  console.log(`${String(name).padEnd(34)} ${String(target).padEnd(70)} ${verdict}`);
+for (const row of rows) console.log(line(row));
 console.log(`\n${chosen.length} sabotage(s), ${rows.length} target run(s), ${failures} failure(s).`);
-process.exit(failures ? 1 : 0);
+// the reds once more, last, where a long log is read first
+const failed = rows.filter((row) => row[2]?.startsWith('FAILED'));
+if (failed.length) console.log(`\nFailed:\n${failed.map(line).join('\n')}`);
+// no process.exit here: node ends by itself once all of this is written (see leave)
+process.exitCode = failures ? 1 : 0;
