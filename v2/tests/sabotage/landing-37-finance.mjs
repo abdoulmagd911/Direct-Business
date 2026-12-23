@@ -87,7 +87,7 @@ export const sabotages = [
     name: 'new-invoice-opens-blank',
     breaks: [SAVED],
     expect: 'opened again, it shows the saved record',
-    edits: [{ file: NEW, find: '<SavedRecord turn={savedTurn} />', replace: '' }],
+    edits: [{ file: NEW, find: '<SavedRecord turn={savedTurn} />', replace: 'null' }],
   },
   {
     name: 'saved-record-reads-no-total-as-zero',

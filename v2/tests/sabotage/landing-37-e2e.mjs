@@ -54,7 +54,7 @@ export const sabotages = [
       {
         file: NEW,
         find: '<SavedRecord turn={savedTurn} />',
-        replace: '{savedTurn > 0 ? <SavedRecord turn={savedTurn} /> : null}',
+        replace: 'savedTurn > 0 ? <SavedRecord turn={savedTurn} /> : null',
       },
     ],
   },
