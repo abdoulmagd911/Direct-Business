@@ -1,6 +1,7 @@
 // Sabotages for the backup and the go-live reset (V560 to V566): each breaks one promise, and its test must go red.
 const backup = 'unit:tests/unit/ops/a-backup-is-sealed-and-kept-outside.test.ts';
 const reset = 'unit:tests/unit/ops/the-reset-refuses-until-everything-is-right.test.ts';
+const said = 'unit:tests/unit/ops/a-failure-names-what-failed-never-a-value.test.ts';
 
 export const sabotages = [
   {
@@ -58,5 +59,29 @@ export const sabotages = [
     breaks: [reset],
     expect: '> wants a backup that is fresh, restored once, and of the same content',
     edits: [{ file: 'scripts/ops/reset.mjs', find: 'if (!drill || drill.sha256 !== sealed)', replace: 'if (false)' }],
+  },
+  {
+    name: 'a-failed-restore-prints-the-row',
+    breaks: [said],
+    expect: "> leaves the refused row out of a tool's error, and keeps the table and the rule",
+    edits: [
+      {
+        file: 'scripts/ops/said.mjs',
+        find: "return new Said(`${tool} ${words.join(', ')}`);",
+        replace: "return new Said(`${tool} failed: ${said.trim().split('\\n').slice(-6).join(' ')}`);",
+      },
+    ],
+  },
+  {
+    name: 'a-refused-reset-prints-the-value',
+    breaks: [said],
+    expect: "> leaves values out of the database's own error, and keeps its code, table, rule and the app's key",
+    edits: [
+      {
+        file: 'scripts/ops/said.mjs',
+        find: "String(o.message).includes('.') ? name(o.message) : '',",
+        replace: 'String(o.message),',
+      },
+    ],
   },
 ];

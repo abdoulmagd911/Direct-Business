@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUCKETS, fileApi, inPrivate, openBackup } from './backup.mjs';
 import { appTables, connect, fingerprints, isLive, isLocal, q } from './database.mjs';
+import { errorCode, inLog, Said } from './said.mjs';
 import { PREFIX, stamps, storeFrom } from './store.mjs';
 
 const SCOPE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'reset-scope.json');
@@ -50,7 +51,7 @@ export function fates(scope) {
   for (const fate of /** @type {Fate[]} */ (['keep', 'people', 'wipe'])) {
     for (const [group, tables] of Object.entries(scope[fate])) {
       for (const t of tables) {
-        if (out.has(t)) throw new Error(`reset-scope.json has ${t} twice`);
+        if (out.has(t)) throw new Said(`reset-scope.json has ${t} twice`);
         out.set(t, { fate, group });
       }
     }
@@ -142,11 +143,11 @@ export async function preview(db, scope, emails) {
   const tables = await appTables(db);
   const links = (await readLinks(db)).filter((l) => map.has(l.table));
   const problems = scopeProblems(scope, tables, links);
-  if (problems.length) throw new Error(`reset-scope.json does not fit this database: ${problems.join(' · ')}`);
+  if (problems.length) throw new Said(`reset-scope.json does not fit this database: ${problems.join(' · ')}`);
 
   // ---- the accounts that stay
   const wanted = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean))];
-  if (!wanted.length) throw new Error('RESET_KEEP_EMAILS names no account: everyone would be locked out');
+  if (!wanted.length) throw new Said('RESET_KEEP_EMAILS names no account: everyone would be locked out');
   const { rows: found } = await db.query(
     `select p.id::text as id, pg_catalog.lower(e.email::text) as email, coalesce(r.is_admin, false) as admin,
        p.is_test or p.account = 'test_account' or p.full_name_en ~* '^\\s*test\\M' as test,
@@ -158,10 +159,10 @@ export async function preview(db, scope, emails) {
     [wanted],
   );
   const missing = wanted.length - new Set(found.map((f) => f.email)).size;
-  if (missing) throw new Error(`${missing} of the accounts to keep is not in the app`);
-  if (found.some((f) => f.test)) throw new Error('an account to keep is a TEST account: those all go');
+  if (missing) throw new Said(`${missing} of the accounts to keep is not in the app`);
+  if (found.some((f) => f.test)) throw new Said('an account to keep is a TEST account: those all go');
   if (!found.some((f) => f.admin && f.open && f.auth.length))
-    throw new Error('no account to keep is an admin who can sign in: everyone would be locked out');
+    throw new Said('no account to keep is an admin who can sign in: everyone would be locked out');
   const kept = [...new Map(found.map((f) => [f.id, f])).values()];
   const stay = [
     ...kept.map((k) => k.id),
@@ -218,7 +219,7 @@ export async function preview(db, scope, emails) {
     }
   }
   if (gone.get('core.person')?.size && stay.some((i) => gone.get('core.person')?.has(i)))
-    throw new Error('an account to keep stands in a department or on a role that goes: move it first');
+    throw new Said('an account to keep stands in a department or on a role that goes: move it first');
 
   // ---- links of the rows that stay to something that goes: blanked, or handed to the System account
   /** @type {Preview['blanked']} */
@@ -414,7 +415,7 @@ export async function apply(db, scope, p, goLiveOn) {
     );
     if (rows[0].n) wrong.push(`${rows[0].n} row(s) of ${t} still name something that went`);
   }
-  if (wrong.length) throw new Error(`nothing was wiped, because the result would be wrong: ${wrong.join(' · ')}`);
+  if (wrong.length) throw new Said(`nothing was wiped, because the result would be wrong: ${wrong.join(' · ')}`);
 
   // ---- the first line of the new log
   await db.query(`select audit.begin('system', 'golive.reset')`);
@@ -433,7 +434,7 @@ export async function apply(db, scope, p, goLiveOn) {
     const { rows } = await db.query(
       `select core.setting_at('app.go_live_on', null, core.riyadh_today()) #>> '{}' as day`,
     );
-    if (rows[0].day !== goLiveOn) throw new Error('nothing was wiped: the go-live date did not take');
+    if (rows[0].day !== goLiveOn) throw new Said('nothing was wiped: the go-live date did not take');
   }
   await db.query('select audit.end()');
 }
@@ -442,7 +443,7 @@ export async function apply(db, scope, p, goLiveOn) {
  * @param {import('pg').Client} db @param {string} apiUrl @param {string} key @returns {Promise<number>} */
 export async function emptyFiles(db, apiUrl, key) {
   const left = (await db.query('select count(*)::int as n from core.file')).rows[0].n;
-  if (left) throw new Error('the app still has file records: the stores are emptied only after a reset');
+  if (left) throw new Said('the app still has file records: the stores are emptied only after a reset');
   const api = fileApi(apiUrl, key);
   let removed = 0;
   for (const bucket of BUCKETS) {
@@ -452,8 +453,8 @@ export async function emptyFiles(db, apiUrl, key) {
       ).rows.map((r) => r.name);
       if (!names.length) break;
       const r = await api.from(bucket).remove(names);
-      if (r.error) throw new Error(`the files could not be removed (${r.error.message})`);
-      if (!r.data.length) throw new Error('the file store removed nothing');
+      if (r.error) throw new Said(`the files could not be removed (${errorCode(r.error)})`);
+      if (!r.data.length) throw new Said('the file store removed nothing');
       removed += r.data.length;
     }
   }
@@ -470,23 +471,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   /** @type {import('pg').Client | null} */
   let db = null;
   try {
-    if (!['preview', 'run', 'files'].includes(String(mode))) throw new Error('say preview, run or files');
+    if (!['preview', 'run', 'files'].includes(String(mode))) throw new Said('say preview, run or files');
     const need = ['RESET_DB_URL', ...(mode === 'preview' ? [] : ['RESET_API_URL', 'RESET_SECRET_KEY'])];
     const missing = need.filter((k) => !env[k]);
-    if (missing.length) throw new Error(`not set: ${missing.join(', ')}`);
+    if (missing.length) throw new Said(`not set: ${missing.join(', ')}`);
     const dbUrl = String(env.RESET_DB_URL);
     const apiUrl = String(env.RESET_API_URL);
     const live = isLive(dbUrl);
-    if (!live && !isLocal(dbUrl)) throw new Error('this is neither the live project nor a copy on this machine');
+    if (!live && !isLocal(dbUrl)) throw new Said('this is neither the live project nor a copy on this machine');
     if (mode !== 'preview' && (isLive(apiUrl) !== live || isLocal(apiUrl) === live))
-      throw new Error('the database and the file store are not of the same project');
+      throw new Said('the database and the file store are not of the same project');
     const goLiveOn = option('--go-live-on') ?? (env.RESET_GO_LIVE_ON || undefined);
-    if (goLiveOn && !/^\d{4}-\d{2}-\d{2}$/.test(goLiveOn)) throw new Error('--go-live-on is a day, YYYY-MM-DD');
+    if (goLiveOn && !/^\d{4}-\d{2}-\d{2}$/.test(goLiveOn)) throw new Said('--go-live-on is a day, YYYY-MM-DD');
     const scope = /** @type {Scope} */ (JSON.parse(fs.readFileSync(SCOPE, 'utf8')));
     db = await connect(dbUrl);
 
     if (mode === 'files') {
-      if (live && !env.RESET_OWNER_GO) throw new Error('the owner has not given his go: RESET_OWNER_GO is not set');
+      if (live && !env.RESET_OWNER_GO) throw new Said('the owner has not given his go: RESET_OWNER_GO is not set');
       console.log(`${await emptyFiles(db, apiUrl, String(env.RESET_SECRET_KEY))} files removed; the stores are empty`);
     } else {
       const emails = String(env.RESET_KEEP_EMAILS ?? '').split(',');
@@ -500,7 +501,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         // the backup first: everything about it is checked before the database is touched
         const store = storeFrom(env);
         const stamp = (await stamps(store)).at(-1);
-        if (!stamp) throw new Error('there is no backup: nothing is wiped without one');
+        if (!stamp) throw new Said('there is no backup: nothing is wiped without one');
         const taken = await inPrivate(async (dir) =>
           openBackup(store, stamp, String(env.BACKUP_PASSPHRASE ?? ''), dir),
         );
@@ -531,10 +532,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
           ),
           moving: scope.changes_by_itself,
         });
-        if (bad) throw new Error(`nothing was wiped: ${bad}`);
+        if (bad) throw new Said(`nothing was wiped: ${bad}`);
         const p = await preview(db, scope, emails);
         const no = unconfirmed({ live, code: p.code, argument: option('--confirm'), ownerGo: env.RESET_OWNER_GO });
-        if (no) throw new Error(no);
+        if (no) throw new Said(no);
         await apply(db, scope, p, goLiveOn);
         await db.query('commit');
         const rows = p.groups.flatMap((g) => g.tables).reduce((a, t) => a + t.go, 0);
@@ -547,7 +548,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
   } catch (e) {
     await db?.query('rollback').catch(() => {});
-    console.error(`::error title=Reset::${e instanceof Error ? e.message.replaceAll('\n', ' · ') : String(e)}`);
+    console.error(`::error title=Reset::${inLog(e)}`);
     process.exitCode = 1;
   } finally {
     await db?.end();

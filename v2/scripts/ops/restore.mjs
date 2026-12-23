@@ -30,6 +30,7 @@ import {
   structure,
 } from './database.mjs';
 import { PREFIX, sha256, stamps, storeFrom } from './store.mjs';
+import { errorCode, inLog, Said } from './said.mjs';
 
 /** Why this target is refused, or null. @param {string} dbUrl @param {string} apiUrl @param {string} [into]
  * @returns {string | null} */
@@ -51,9 +52,9 @@ const id = (s) => `"${s.replaceAll('"', '""')}"`;
  * @returns {Promise<{ manifest: import('./backup.mjs').Manifest, sealed: string }>} */
 export async function restore({ dbUrl, apiUrl, secretKey, passphrase, store, stamp, into, say = console.log }) {
   const refused = refusedTarget(dbUrl, apiUrl, into);
-  if (refused) throw new Error(refused);
+  if (refused) throw new Said(refused);
   const which = stamp ?? (await stamps(store)).at(-1);
-  if (!which) throw new Error('there is no backup in the store');
+  if (!which) throw new Said('there is no backup in the store');
   return inPrivate(async (dir) => {
     const { manifest, sealed } = await openBackup(store, which, passphrase, dir);
     const open = path.join(dir, 'open');
@@ -64,11 +65,11 @@ export async function restore({ dbUrl, apiUrl, secretKey, passphrase, store, sta
     try {
       const there = await appSchemas(db);
       const users = (await db.query('select count(*)::int as n from auth.users')).rows[0].n;
-      if (there.length || users) throw new Error('the target is not empty: a restore goes into an empty project only');
+      if (there.length || users) throw new Said('the target is not empty: a restore goes into an empty project only');
 
       for (const e of extras.extensions) {
         const known = await db.query('select 1 from pg_catalog.pg_available_extensions where name = $1', [e.name]);
-        if (!known.rowCount) throw new Error(`the target has no extension ${e.name}`);
+        if (!known.rowCount) throw new Said(`the target has no extension ${e.name}`);
         const place = e.schema === 'pg_catalog' ? '' : ` with schema ${id(e.schema)}`;
         await db.query(`create extension if not exists ${id(e.name)}${place}`);
       }
@@ -112,11 +113,19 @@ export async function restore({ dbUrl, apiUrl, secretKey, passphrase, store, sta
         );
       }
 
+      // the tables whose new rows reach an open screen by themselves
+      if (extras.live.length) {
+        const there = await db.query(`select 1 from pg_catalog.pg_publication where pubname = 'supabase_realtime'`);
+        if (!there.rowCount) await db.query('create publication supabase_realtime');
+        for (const l of extras.live)
+          await db.query(`alter publication supabase_realtime add table ${id(l.schemaname)}.${id(l.tablename)}`);
+      }
+
       const api = fileApi(apiUrl, secretKey);
       for (const f of manifest.files) {
         const body = fs.readFileSync(path.join(open, 'files', f.sha256));
         const put = await api.from(f.bucket).upload(f.name, body, { contentType: f.mime });
-        if (put.error) throw new Error(`a file could not be put back (${put.error.message})`);
+        if (put.error) throw new Said(`a file could not be put back (${errorCode(put.error)})`);
       }
 
       // the proof, before the schedules start writing
@@ -147,7 +156,7 @@ export async function restore({ dbUrl, apiUrl, secretKey, passphrase, store, sta
       }
       off.push(...differences(manifest.structure, await structure(db)).map((d) => `structure, ${d}`));
       if (off.length)
-        throw new Error(`the restore differs from the backup in ${off.length} place(s): ${off.join(' · ')}`);
+        throw new Said(`the restore differs from the backup in ${off.length} place(s): ${off.join(' · ')}`);
       say(
         `restore of ${which}: ${Object.keys(manifest.tables).length} tables, ${Object.values(manifest.auth)[0]} sign-ins and ` +
           `${manifest.files.length} files are the same as the backup, and so are the app's functions, rules and rights`,
@@ -165,7 +174,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const missing = ['RESTORE_DB_URL', 'RESTORE_API_URL', 'RESTORE_SECRET_KEY', 'BACKUP_PASSPHRASE'].filter(
       (n) => !env[n],
     );
-    if (missing.length) throw new Error(`not set: ${missing.join(', ')}`);
+    if (missing.length) throw new Said(`not set: ${missing.join(', ')}`);
     const i = process.argv.indexOf('--backup');
     const store = storeFrom(env);
     const { manifest, sealed } = await restore({
@@ -179,9 +188,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log('written in the store: this backup has been restored and compared');
     }
   } catch (e) {
-    console.error(
-      `::error title=Restore failed::${e instanceof Error ? e.message.replaceAll('\n', ' · ') : String(e)}`,
-    );
+    console.error(`::error title=Restore failed::${inLog(e)}`);
     process.exit(1);
   }
 }

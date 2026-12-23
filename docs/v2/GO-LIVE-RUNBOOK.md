@@ -69,7 +69,8 @@ owner's private knowledge base. Read `DECISIONS.md` for the rules and `BUILD-PLA
 ### The day of the reset, in order (V562, V566)
 
 Before the day: the owner has confirmed what stays (`v2/scripts/ops/reset-scope.json`); `go-live-reset.yml` stands on the
-default branch too, so that GitHub shows its button; the secret `RESET_KEEP_EMAILS` holds the owner's sign-in e-mail.
+default branch too, so that GitHub shows its button; the secret `RESET_KEEP_EMAILS` holds the sign-in e-mail of
+the Admin account the owner uses (their own person is not an admin, V656, and the reset refuses to run without one).
 
 1. Everybody stops working in the app. Nothing merges into `v2/main` until step 8.
 2. GitHub → Actions → **nightly backup** → Run workflow, on `v2/main`. Green means taken, sealed and restored once. The

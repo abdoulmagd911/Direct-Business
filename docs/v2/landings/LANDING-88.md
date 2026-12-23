@@ -1,7 +1,7 @@
 # Landing 88 — Backups, and the go-live reset
 
 23 Dec 2026 · branch `v2/c-landing-88-backup-and-reset`, from `v2/c-landing-86-reports-and-fast-boards` · decisions V560
-to V566. Nothing was run on the live database.
+to V567. Nothing was run on the live database.
 
 | Before                                                     | Now                                                                               |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |

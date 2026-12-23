@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { Said, toolSaid } from './said.mjs';
 
 /** Why a passphrase is refused, or null. @param {string | undefined} p @returns {string | null} */
 export function weakPassphrase(p) {
@@ -35,13 +36,7 @@ function gpg(args, passphrase) {
       ],
       { input: passphrase, encoding: 'utf8' },
     );
-    if (r.error || r.status !== 0)
-      throw new Error(
-        `gpg: ${String(r.error ?? r.stderr)
-          .trim()
-          .split('\n')
-          .at(-1)}`,
-      );
+    if (r.error || r.status !== 0) throw toolSaid('gpg', r);
   } finally {
     spawnSync('gpgconf', ['--homedir', home, '--kill', 'all']);
     fs.rmSync(home, { recursive: true, force: true });
@@ -51,7 +46,7 @@ function gpg(args, passphrase) {
 /** @param {string} from @param {string} to @param {string} passphrase */
 export function seal(from, to, passphrase) {
   const weak = weakPassphrase(passphrase);
-  if (weak) throw new Error(weak);
+  if (weak) throw new Said(weak);
   gpg(
     [
       '--cipher-algo',

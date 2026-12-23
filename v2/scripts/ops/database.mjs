@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import pg from 'pg';
+import { toolSaid } from './said.mjs';
 
 /** The live project (GO-LIVE-RUNBOOK §2). An address, not a secret. */
 export const LIVE_REF = 'kimadjvaxgiqzjaukuqg';
@@ -129,6 +130,8 @@ export async function structure(db) {
         union all select n.nspname, coalesce(n.nspacl, pg_catalog.acldefault('n', n.nspowner))
           from pg_catalog.pg_namespace n where ${mine} and n.nspname <> 'public') o, pg_catalog.aclexplode(o.acl) a`,
     schedules: `select pg_catalog.concat_ws('|', jobname, schedule, command, active::text) from cron.job`,
+    live_notices: `select pg_catalog.concat_ws('|', schemaname, tablename) from pg_catalog.pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = any ($1)`,
     file_stores: `select pg_catalog.concat_ws('|', id, public::text, file_size_limit::text, allowed_mime_types::text)
       from storage.buckets where id = any (array['files', 'images']) and $1::text[] is not null`,
   };
@@ -192,12 +195,7 @@ export function pgTool(tool, url, major, dir, args) {
     ],
     { env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 256 << 20 },
   );
-  if (r.error || r.status !== 0) {
-    const said = String(r.error ?? r.stderr)
-      .split(env.PGPASSWORD || '\0')
-      .join('***');
-    throw new Error(`${tool} failed: ${said.trim().split('\n').slice(-6).join('\n')}`);
-  }
+  if (r.error || r.status !== 0) throw toolSaid(tool, r);
   return r.stdout;
 }
 

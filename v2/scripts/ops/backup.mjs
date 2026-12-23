@@ -36,6 +36,7 @@ import {
 } from './database.mjs';
 import { seal, unseal, weakPassphrase } from './seal.mjs';
 import { expired, PREFIX, sha256, stamps, storeFrom } from './store.mjs';
+import { errorCode, inLog, Said, toolSaid } from './said.mjs';
 
 /** The app's own file stores. A bucket of another project in the same Supabase account is left alone. */
 export const BUCKETS = ['files', 'images'];
@@ -66,7 +67,7 @@ export const fileApi = (url, key) =>
 /** @param {string[]} args */
 function tar(args) {
   const r = spawnSync('tar', args, { encoding: 'utf8' });
-  if (r.error || r.status !== 0) throw new Error(`tar: ${String(r.error ?? r.stderr).trim()}`);
+  if (r.error || r.status !== 0) throw toolSaid('tar', r);
 }
 
 /** Fetches a backup, proves it is the one that was stored, and opens it into `dir`.
@@ -75,7 +76,7 @@ function tar(args) {
 export async function openBackup(store, stamp, passphrase, dir) {
   const note = JSON.parse((await store.get(`${PREFIX}${stamp}.json`)).toString('utf8'));
   const body = await store.get(`${PREFIX}${stamp}.tar.gpg`);
-  if (sha256(body) !== note.sha256) throw new Error(`the backup ${stamp} is not the file that was stored`);
+  if (sha256(body) !== note.sha256) throw new Said(`the backup ${stamp} is not the file that was stored`);
   const sealed = path.join(dir, 'backup.tar.gpg');
   const open = path.join(dir, 'open');
   fs.writeFileSync(sealed, body, { mode: 0o600 });
@@ -85,10 +86,10 @@ export async function openBackup(store, stamp, passphrase, dir) {
   fs.rmSync(sealed);
   fs.rmSync(path.join(dir, 'backup.tar'));
   const manifest = /** @type {Manifest} */ (JSON.parse(fs.readFileSync(path.join(open, 'manifest.json'), 'utf8')));
-  if (manifest.stamp !== stamp) throw new Error(`the backup ${stamp} says it is ${manifest.stamp}`);
+  if (manifest.stamp !== stamp) throw new Said(`the backup ${stamp} says it is ${manifest.stamp}`);
   for (const f of manifest.files) {
     if (sha256(fs.readFileSync(path.join(open, 'files', f.sha256))) !== f.sha256)
-      throw new Error('a file in the backup is damaged');
+      throw new Said('a file in the backup is damaged');
   }
   return { manifest, sealed: note.sha256 };
 }
@@ -97,8 +98,8 @@ export async function openBackup(store, stamp, passphrase, dir) {
  *   say?: (s: string) => void }} o @returns {Promise<Manifest>} */
 export async function takeBackup({ dbUrl, apiUrl, secretKey, passphrase, store, say = console.log }) {
   const weak = weakPassphrase(passphrase);
-  if (weak) throw new Error(weak);
-  if (isLive(dbUrl) !== isLive(apiUrl)) throw new Error('the database and the file store are not of the same project');
+  if (weak) throw new Said(weak);
+  if (isLive(dbUrl) !== isLive(apiUrl)) throw new Said('the database and the file store are not of the same project');
   const now = new Date();
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
   return inPrivate(async (dir) => {
@@ -110,7 +111,7 @@ export async function takeBackup({ dbUrl, apiUrl, secretKey, passphrase, store, 
       await db.query('begin isolation level repeatable read read only');
       const snapshot = (await db.query('select pg_catalog.pg_export_snapshot() as s')).rows[0].s;
       const schemas = await appSchemas(db);
-      if (!schemas.includes('core')) throw new Error('this database is not the app: it has no core schema');
+      if (!schemas.includes('core')) throw new Said('this database is not the app: it has no core schema');
       const major = await majorVersion(db);
       const tables = await fingerprints(db, await appTables(db));
       /** @type {Record<string, unknown[]>} */
@@ -126,6 +127,13 @@ export async function takeBackup({ dbUrl, apiUrl, secretKey, passphrase, store, 
           await db.query(
             'select id, name, public, file_size_limit, allowed_mime_types from storage.buckets where id = any ($1) order by id',
             [BUCKETS],
+          )
+        ).rows,
+        live: (
+          await db.query(
+            `select schemaname, tablename from pg_catalog.pg_publication_tables
+             where pubname = 'supabase_realtime' and schemaname = any ($1) order by 1, 2`,
+            [schemas],
           )
         ).rows,
         policies: (
@@ -155,7 +163,7 @@ export async function takeBackup({ dbUrl, apiUrl, secretKey, passphrase, store, 
       const api = fileApi(apiUrl, secretKey);
       for (const f of listed) {
         const got = await api.from(f.bucket).download(f.name);
-        if (got.error) throw new Error(`a stored file could not be read (${got.error.message})`);
+        if (got.error) throw new Said(`a stored file could not be read (${errorCode(got.error)})`);
         const body = Buffer.from(await got.data.arrayBuffer());
         const hash = sha256(body);
         fs.writeFileSync(path.join(inside, 'files', hash), body, { mode: 0o600 });
@@ -186,7 +194,7 @@ export async function takeBackup({ dbUrl, apiUrl, secretKey, passphrase, store, 
       fs.mkdirSync(check);
       const back = await openBackup(store, stamp, passphrase, check);
       const off = differences(tables, back.manifest.tables);
-      if (off.length) throw new Error('the backup read back is not the one taken');
+      if (off.length) throw new Said('the backup read back is not the one taken');
       say(
         `backup ${stamp}: ${Object.keys(tables).length} tables, ${files.length} files, ` +
           `${(body.length / 1048576).toFixed(1)} MB sealed, stored in ${store.name}, read back and opened`,
@@ -211,7 +219,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         BACKUP_API_URL: env.BACKUP_API_URL,
         SUPABASE_SECRET_KEY: env.SUPABASE_SECRET_KEY,
       }).filter(([, v]) => !v);
-      if (missing.length) throw new Error(`not set: ${missing.map(([k]) => k).join(', ')}`);
+      if (missing.length) throw new Said(`not set: ${missing.map(([k]) => k).join(', ')}`);
       await takeBackup({
         ...{ dbUrl, apiUrl: String(env.BACKUP_API_URL), secretKey: String(env.SUPABASE_SECRET_KEY) },
         ...{ passphrase: env.BACKUP_PASSPHRASE ?? '', store },
@@ -226,7 +234,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         );
     }
   } catch (e) {
-    console.error(`::error title=Backup failed::${e instanceof Error ? e.message.replaceAll('\n', ' · ') : String(e)}`);
+    console.error(`::error title=Backup failed::${inLog(e)}`);
     process.exit(1);
   }
 }

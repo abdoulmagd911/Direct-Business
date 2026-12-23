@@ -7,6 +7,7 @@ import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
 import { isLive, isLocal } from './database.mjs';
+import { Said } from './said.mjs';
 
 /** @typedef {{ name: string, put: (key: string, body: Buffer) => Promise<void>, get: (key: string) => Promise<Buffer>,
  *              list: (prefix: string) => Promise<string[]>, remove: (key: string) => Promise<void> }} Store */
@@ -58,7 +59,7 @@ export function sign({ method, url, body, id, secret, region, now = new Date() }
 /** @param {{ endpoint: string, bucket: string, id: string, secret: string, region?: string }} o @returns {Store} */
 export function s3Store({ endpoint, bucket, id, secret, region }) {
   const base = new URL(/^https?:\/\//.test(endpoint) ? endpoint : `https://${endpoint}`);
-  if (base.protocol !== 'https:' && !isLocal(base.href)) throw new Error('BACKUP_S3_ENDPOINT must be an https address');
+  if (base.protocol !== 'https:' && !isLocal(base.href)) throw new Said('BACKUP_S3_ENDPOINT must be an https address');
   const where = region || regionOf(base.host);
   /** @param {string} method @param {string} key @param {Record<string, string>} [query] @param {Buffer} [body] @returns {Promise<Buffer>} */
   const once = (method, key, query = {}, body = Buffer.alloc(0)) =>
@@ -85,11 +86,11 @@ export function s3Store({ endpoint, bucket, id, secret, region }) {
             const status = res.statusCode ?? 0;
             if (status >= 200 && status < 300) return resolve(out);
             const code = /<Code>([^<]+)<\/Code>/.exec(out.toString('utf8'))?.[1] ?? '';
-            reject(Object.assign(new Error(`the backup storage answered ${status} ${code} to ${method}`), { status }));
+            reject(Object.assign(new Said(`the backup storage answered ${status} ${code} to ${method}`), { status }));
           });
         },
       );
-      req.on('timeout', () => req.destroy(new Error('the backup storage did not answer in time')));
+      req.on('timeout', () => req.destroy(new Said('the backup storage did not answer in time')));
       req.on('error', reject);
       req.end(body);
     });
@@ -135,7 +136,7 @@ export function s3Store({ endpoint, bucket, id, secret, region }) {
 export function folderStore(dir) {
   const root = path.resolve(dir);
   for (let d = root; ; d = path.dirname(d)) {
-    if (fs.existsSync(path.join(d, '.git'))) throw new Error('a backup is never kept inside a git repository (rule 7)');
+    if (fs.existsSync(path.join(d, '.git'))) throw new Said('a backup is never kept inside a git repository (rule 7)');
     if (d === path.dirname(d)) break;
   }
   const at = (/** @type {string} */ key) => path.join(root, ...key.split('/'));
@@ -164,15 +165,15 @@ export function folderStore(dir) {
 export function storeFrom(env) {
   if (env.BACKUP_FOLDER) {
     if (isLive(env.BACKUP_DB_URL))
-      throw new Error('the live database is backed up to the outside storage, not to a folder');
+      throw new Said('the live database is backed up to the outside storage, not to a folder');
     return folderStore(env.BACKUP_FOLDER);
   }
   const need = ['BACKUP_S3_ENDPOINT', 'BACKUP_S3_BUCKET', 'BACKUP_S3_KEY_ID', 'BACKUP_S3_SECRET'];
   const missing = need.filter((n) => !env[n]);
-  if (missing.length) throw new Error(`not set: ${missing.join(', ')}`);
+  if (missing.length) throw new Said(`not set: ${missing.join(', ')}`);
   const [endpoint, bucket, id, secret] = need.map((n) => String(env[n]).trim());
   if (/supabase\.(co|com|in)\b/.test(String(endpoint)))
-    throw new Error('backups are kept outside the app: not in Supabase');
+    throw new Said('backups are kept outside the app: not in Supabase');
   return s3Store({
     endpoint: String(endpoint),
     bucket: String(bucket),
