@@ -71,6 +71,11 @@ select api.finance_row_add('invoice', jsonb_build_object('ref', '9900000001', 'k
   'client_id', '990571', 'created_on', '2026-11-05', 'total_sar', 1000), 'made up');
 select test.eq(pg_temp.sees(current_setting('t.m')::date, current_setting('t.e')::date),
   '4 1550 | ledger 4 1550 | by service 1550 | counted 4 1550 | agrees true', 'the kept row stays');
+-- nor once that later invoice is excluded: in an open month an excluded one still answers for its number (this is the case
+-- the break needs: since V544 a correction typed after the close does not count, so it takes nothing out by itself)
+select api.finance_row_exclude(current_setting('t.p')::uuid, '9900000001', 'made up: recorded twice');
+select test.eq(pg_temp.sees(current_setting('t.m')::date, current_setting('t.e')::date),
+  '4 1550 | ledger 4 1550 | by service 1550 | counted 4 1550 | agrees true', 'the kept row stays when the later one is excluded');
 
 select test.as_owner();
 select test.raises($$update finance.month_close set import_snapshot = '[]'::jsonb$$, 'P0001', 'what was kept never changes',
