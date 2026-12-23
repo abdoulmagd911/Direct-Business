@@ -65,6 +65,8 @@ _Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each chang
   Both wait for the owner: the backup for its storage keys, the reset for his word.
 - **Organisations loaded from a file** (Landing 90, V580 to V584): Partners and Suppliers › Load from a file reads Excel
   or CSV, matches its columns, shows what each row would do, loads and undoes it; see `landings/LANDING-90.md`.
+- **Achievements, KPIs and invoices linked** (Landing 92, V591 to V594): an achievement counts for the KPIs or says why not,
+  has an impact level and names its invoices; Finance and KPI pace read the link; see `landings/LANDING-92.md`.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on

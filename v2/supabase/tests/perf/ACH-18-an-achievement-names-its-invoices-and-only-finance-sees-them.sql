@@ -4,9 +4,9 @@
 -- month reads as it was closed. It stands beside a KPI and never in its actual. Without Finance nothing of it is seen
 -- anywhere, the change log and the owner's own achievement included. A link changes no Finance figure. Every value is
 -- made up.
--- Sabotages: supabase/tests/sabotage/an-owner-without-finance-sees-the-invoice-link.sql,
--- a-kpis-linked-revenue-counts-an-invoice-twice.sql, a-linked-unpaid-invoice-earns.sql,
--- an-achievements-invoices-read-without-finance.sql.
+-- Sabotages: supabase/tests/sabotage/{an-owner-without-finance-sees-the-invoice-link,
+-- a-kpis-linked-revenue-counts-an-invoice-twice,a-linked-unpaid-invoice-earns,the-linked-revenue-shows-without-finance,
+-- a-linked-invoice-of-a-closed-month-reads-the-later-news}.sql.
 select set_config('v2.test_now', '2026-11-25 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.own', test.person('Test Member', 'member')::text, true);
