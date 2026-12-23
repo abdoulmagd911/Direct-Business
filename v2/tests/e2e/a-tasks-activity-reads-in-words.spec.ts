@@ -5,6 +5,7 @@
  * - A line when a helper is added, naming them.
  * - A line when the reader sets a follow-up on it, with its time. Only its author sees that line.
  * - Undo on the reader's own newest action only.
+ * - A list of people by name, never by id: whom a note is shared with, in the note's own History.
  * At 1280 px and 375 px. Every value is made up.
  * Sabotages: tests/sabotage/activity-in-words.mjs; supabase/tests/sabotage/history-shows-every-follow-up.sql.
  */
@@ -98,5 +99,34 @@ for (const width of [1280, 375]) {
     ).toHaveCount(0);
     await expect(seen.locator('[data-undo-request]'), 'no Undo on what the reader did not do').toHaveCount(0);
     await other.close();
+  });
+
+  test(`a note's History names the people it is shared with, never their ids — at ${width} px`, async ({ page }) => {
+    const author = await makePerson({});
+    const mate = await makePerson({});
+    const mateName = (
+      await sql<{ name: string }>(`select full_name_en as name from core.person where id = $1`, [mate.id])
+    )[0]!.name;
+    await page.setViewportSize({ width, height: 1000 });
+    await signIn(page, author.email, '/my-day');
+    await hydrated(page);
+    const ctx = page.context();
+    const made = await callAs(ctx, 'note_capture', { p_kind: 'sticky', p_values: { title: 'Made-up shared note' } });
+    expect(made.status, JSON.stringify(made.body)).toBe(200);
+    const { id } = made.body as { id: string };
+    const shared = await callAs(ctx, 'note_update', {
+      p_id: id,
+      p_values: { visibility: 'person', shared_with: [mate.id] },
+      p_version: 1,
+    });
+    expect(shared.status, JSON.stringify(shared.body)).toBe(200);
+    await page.goto(`/my-day/notes/${id}`);
+    await hydrated(page);
+    const field = page.locator('[data-note-history] [data-history-field="shared_with"]');
+    await expect(field).toBeVisible();
+    expect(await field.innerText(), 'no id in a list of people is ever shown').not.toMatch(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i,
+    );
+    await expect(field, 'the people of a list by name').toHaveText(`Shared with: — → ${mateName}`);
   });
 }
