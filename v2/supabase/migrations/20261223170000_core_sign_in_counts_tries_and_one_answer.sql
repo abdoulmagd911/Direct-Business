@@ -7,8 +7,8 @@
 --     (core.sign_in_password_refused). Twenty tries sent together were all asked before any was written, so all twenty
 --     were checked: the lock after five wrong passwords (V172) held only for tries made one after the other. Now a try
 --     is written down the moment it is allowed — as a wrong password still waiting for its answer — and one e-mail's
---     checks are taken one at a time, so the sixth try made at the same moment is refused before any password is
---     checked. When the answer comes the waiting line is settled: a wrong password stays as one (with Supabase's own
+--     checks are taken one at a time (its answers too, so two answers never settle the same try), so the sixth try
+--     made at the same moment is refused before any password is checked. When the answer comes the waiting line is settled: a wrong password stays as one (with Supabase's own
 --     reason), a failure that is no wrong password is logged as the failure it was, and a sign-in takes the line away.
 --     A try whose answer never came (the server stopped in between) stays a wrong password: the safe side.
 --     The numbers are V172's, unchanged and still fixed here, as the sign-in page says them: five wrong passwords
@@ -117,7 +117,9 @@ declare
   wrong boolean := coalesce(p_detail in ('invalid_credentials', 'invalid_grant', 'Invalid login credentials'), false);
   waiting uuid;
 begin
-  -- Landing 72: the oldest try of this e-mail still waiting for its answer, if the door wrote one
+  -- Landing 72: one e-mail's answers one at a time, as its checks are: two answers never settle the same try
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('core.sign_in:' || pg_catalog.lower(p_email), 0));
+  -- the oldest try of this e-mail still waiting for its answer, if the door wrote one
   select w.id into waiting from core.sign_in_log w
   where w.email operator(extensions.=) p_email::extensions.citext
     and w.result = 'wrong_password' and w.method = 'password' and w.detail = 'waiting'
@@ -170,6 +172,7 @@ begin
   end if;
   -- Landing 72: this sign-in's own try is no wrong password
   if a.id is not null and m is distinct from 'code' then
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('core.sign_in:' || pg_catalog.lower(a.email::text), 0));
     perform core.sign_in_try_take(a.email::text);
   end if;
   if a.id is not null and core.sign_in_limited(a.email::text) = 'locked' then

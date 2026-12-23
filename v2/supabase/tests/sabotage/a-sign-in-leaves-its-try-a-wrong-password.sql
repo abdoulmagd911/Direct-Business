@@ -27,6 +27,9 @@ begin
     return 'code_off';
   end if;
   -- Landing 72: this sign-in's own try is no wrong password
+  if a.id is not null and m is distinct from 'code' then
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('core.sign_in:' || pg_catalog.lower(a.email::text), 0));
+  end if;
   if a.id is not null and core.sign_in_limited(a.email::text) = 'locked' then
     insert into core.sign_in_log (person_id, auth_user_id, auth_session_id, email, provider, result, user_agent, method)
     values (a.person_id, uid, sid, a.email, p_provider, 'locked', p_user_agent, m);
