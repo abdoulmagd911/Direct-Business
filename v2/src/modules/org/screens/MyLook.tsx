@@ -35,13 +35,17 @@ export function MyLook({
   const [theme, setTheme] = useState(inUse.theme);
   const [accent, setAccent] = useState(inUse.accent);
   const [busy, setBusy] = useState(false);
-  // an Undo, or a change made elsewhere: the picks start again from what is in use
-  const now = `${inUse.theme}|${inUse.accent}`;
-  const [seen, setSeen] = useState(now);
-  if (seen !== now) {
-    setSeen(now);
-    setTheme(inUse.theme);
-    setAccent(inUse.accent);
+  // What was applied last here, until the server has answered again; and the answer the picks were made on.
+  const [applied, setApplied] = useState<{ theme: Theme; accent: string } | null>(null);
+  const [seen, setSeen] = useState({ me, inUse });
+  // An Undo, or a change made elsewhere: a pick that is only what was in use, or what was applied here, follows the new
+  // answer. A pick made since then is the person's own and stays (V730): Apply's own re-read may land after it.
+  if (seen.me !== me) {
+    const follows = <V,>(pick: V, was: V, sent: V | undefined) => pick === was || pick === sent;
+    if (follows(theme, seen.inUse.theme, applied?.theme)) setTheme(inUse.theme);
+    if (follows(accent, seen.inUse.accent, applied?.accent)) setAccent(inUse.accent);
+    setSeen({ me, inUse });
+    setApplied(null);
   }
   const accents = offered(look);
   const nameOf = (key: string) => {
@@ -72,6 +76,7 @@ export function MyLook({
         });
         setPref('theme', theme, { cache: true });
         wearAccent(accent);
+        setApplied({ theme, accent });
         return r as { request_id?: string | null } | null;
       },
       () => router.refresh(),

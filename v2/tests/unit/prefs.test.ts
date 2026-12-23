@@ -52,6 +52,22 @@ describe('core/prefs — the only browser storage (A13)', () => {
     expect(notified).toBe(2);
   });
 
+  it('a cross-fade that paints late does not bring an older look back', () => {
+    const doc = document as unknown as { startViewTransition?: (run: () => void) => unknown };
+    const late: (() => void)[] = [];
+    document.documentElement.dataset.theme = 'light';
+    doc.startViewTransition = (run) => late.push(run);
+    try {
+      setPref('theme', 'dark');
+      setPref('theme', 'light'); // the Undo, before the first fade has painted
+      for (const run of late) run();
+    } finally {
+      delete doc.startViewTransition;
+    }
+    expect(late.length, 'the first change fades').toBe(1);
+    expect(document.documentElement.dataset.theme, 'the last look asked for is the one worn').toBe('light');
+  });
+
   it('direction follows the locale; the development override wins outside production', () => {
     expect(dirOf(prefsFrom(() => undefined))).toBe('ltr');
     expect(dirOf({ ...prefsFrom(() => undefined), locale: 'ar' })).toBe('rtl');

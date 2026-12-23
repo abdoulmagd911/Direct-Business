@@ -102,6 +102,68 @@ test('a person tries a mode and an accent, applies them, and wears them everywhe
   await expect(page.locator('[data-accent-pick="teal"]')).toHaveAttribute('aria-checked', 'true');
 });
 
+/** A slow server: the page's re-reads reach it only once `release` is called. */
+async function slowReRead(page: Page) {
+  let release = () => {};
+  const go = new Promise<void>((r) => (release = r));
+  let held = 0;
+  await page.route('**/profile/look*', async (route) => {
+    if (route.request().headers()['rsc']) {
+      held++;
+      await go;
+    }
+    await route.continue();
+  });
+  return { release, held: () => held };
+}
+
+test('an Undo pressed before the page has been read again still takes the look off the page', async ({ page }) => {
+  const member = await makePerson();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(DESKTOP);
+  await signIn(page, member.email, '/profile/look');
+  await hydrated(page);
+  // the re-read after Apply is answered after the Undo, so every answer says what the first one said, and no answer
+  // ever carries the look that was tried
+  const slow = await slowReRead(page);
+  await page.locator('[data-theme-card="dark"]').click();
+  await page.locator('[data-accent-pick="teal"]').click();
+  await page.locator('[data-look-apply]').click();
+  await expect.poll(async () => (await wears(page)).slice(0, 2)).toEqual(['dark', 'teal']);
+  await expect.poll(slow.held, 'the page is being read again').toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => stored(member.id)).toEqual({ theme: null, accent: null });
+  slow.release();
+  await expect
+    .poll(async () => (await wears(page)).slice(0, 2), 'the page follows an Undo that overtook its re-read')
+    .toEqual(['light', 'orange']);
+  await expect(page.locator('[data-theme-card="light"]'), 'and so do the picks').toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(page.locator('[data-accent-pick="orange"]')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('a mode picked while the page is still being read again after Apply stays picked', async ({ page }) => {
+  const member = await makePerson();
+  await page.setViewportSize(DESKTOP);
+  await signIn(page, member.email, '/profile/look');
+  await hydrated(page);
+  const slow = await slowReRead(page);
+  await page.locator('[data-theme-card="dark"]').click();
+  await page.locator('[data-look-apply]').click();
+  await expect.poll(slow.held, 'the page is being read again').toBeGreaterThan(0);
+  await page.locator('[data-theme-card="direct"]').click();
+  slow.release();
+  await expect(page.locator('[data-theme-card="dark"]'), 'the page has been read again').toContainText('In use');
+  await expect(page.locator('[data-theme-card="direct"]'), 'the later pick is kept').toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.locator('[data-look-cancel]').click();
+  await expect(page.locator('[data-theme-card="dark"]')).toHaveAttribute('aria-checked', 'true');
+});
+
 test('on a phone the page reads as one column, every pick is a 44 px target and nothing scrolls sideways', async ({
   page,
 }) => {

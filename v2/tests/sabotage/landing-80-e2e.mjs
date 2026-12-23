@@ -22,4 +22,29 @@ export const sabotages = [
     expect: 'a hidden accent gives way to the starting one',
     edits: [{ file: 'src/core/prefs/look.ts', find: 'offered(look).some((a)', replace: 'look.accents.some((a)' }],
   },
+  {
+    // V730: a server answer that equals the one before is not looked at, so an undone look stays on the page
+    name: 'e2e-l80-an-undone-look-stays-on-the-page',
+    breaks: [E2E],
+    expect: 'the page follows an Undo that overtook its re-read',
+    edits: [{ file: 'src/ui/shell/PrefsSync.tsx', find: ', accent, answer]);', replace: ', accent]);' }],
+  },
+  {
+    name: 'e2e-l80-the-re-read-throws-a-later-pick-away',
+    breaks: [E2E],
+    expect: 'the later pick is kept',
+    edits: [
+      {
+        file: 'src/modules/org/screens/MyLook.tsx',
+        find: 'pick === was || pick === sent;',
+        replace: 'pick === was || pick !== was;',
+      },
+    ],
+  },
+  {
+    name: 'l80-a-late-fade-brings-the-older-look-back',
+    breaks: ['unit:tests/unit/prefs.test.ts'],
+    expect: 'the last look asked for is the one worn',
+    edits: [{ file: 'src/core/prefs/index.ts', find: 'const now = wanted ?? prefs;', replace: 'const now = prefs;' }],
+  },
 ];
