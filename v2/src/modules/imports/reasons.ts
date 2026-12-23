@@ -48,6 +48,7 @@ export const WHY = {
   newer_status: 'A newer file already said {status}: not counted',
   // a file of the whole company: a row nobody can be named for (work.import_route, V548)
   org_client_unknown: 'Client number {client} is on no organisation: add it there, then read the file again',
+  org_clients: 'The file gives this invoice more than one client number ({client}): held for a person',
   org_nobody: 'No organisation has this number yet: import the invoice file, then the transaction list, first',
   org_several: 'More than one organisation has this number: held for a person',
   org_archived: 'Its organisation is archived: held for a person',

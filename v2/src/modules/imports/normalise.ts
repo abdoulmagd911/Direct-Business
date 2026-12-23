@@ -77,6 +77,8 @@ export type NormalisedRow = {
   /** Who and where, as the invoice file writes them (V547). */
   customer: string | null;
   client_id: string | null;
+  /** Every client number the file's rows give this invoice, each once: more than one may be two organisations (V548). */
+  client_ids: string[];
   branch: string | null;
   salesman: string | null;
   /** The invoice's own lines (invoice rows only). */
@@ -202,6 +204,7 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     direct_ref: null,
     customer: null,
     client_id: null,
+    client_ids: [],
     branch: null,
     salesman: null,
     items: [],
@@ -244,6 +247,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     items: InvoiceItem[];
     customer: string | null;
     clientId: string | null;
+    clientIds: string[];
     branch: string | null;
     salesman: string | null;
     receiptFullyApplied: boolean;
@@ -252,7 +256,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
   };
   const groups = new Map<string, Group>();
   const order: string[] = [];
-  const groupFor = (ref: string, rowNo: number): Group => {
+  const groupFor = (ref: string, rowNo: number, client: string): Group => {
     let group = groups.get(ref);
     if (!group) {
       group = {
@@ -269,6 +273,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         items: [],
         customer: null,
         clientId: null,
+        clientIds: [],
         branch: null,
         salesman: null,
         receiptFullyApplied: false,
@@ -278,6 +283,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       order.push(ref);
     }
     group.rowNos.push(rowNo);
+    if (client && !group.clientIds.includes(client)) group.clientIds.push(client);
     return group;
   };
 
@@ -286,12 +292,13 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     if (blankRow(row)) return;
     const type = read.get(row, 'Type').toLowerCase();
     const ref = read.get(row, 'Invoice Reference #');
+    const client = read.get(row, 'Client ID #');
     if (!ref) {
       held.push(hold(rowNo, { code: 'no_invoice_ref' }));
       return;
     }
     if (type === 'invoice' || type === 'credit_note') {
-      const group = groupFor(ref, rowNo);
+      const group = groupFor(ref, rowNo, client);
       group.copies += 1;
       const statusAt = parseStamp(read.get(row, 'Last Status At'));
       // A repeated copy of one invoice keeps the newer status, whichever comes last.
@@ -305,12 +312,12 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         group.statusAt = statusAt;
         group.total = parseMoney(read.get(row, 'Invoice Total'));
         group.customer = read.get(row, 'Customer Name') || group.customer;
-        group.clientId = read.get(row, 'Client ID #') || group.clientId;
+        group.clientId = client || group.clientId;
         group.branch = read.get(row, 'Sale Branch') || group.branch;
         group.salesman = read.get(row, 'Salesman') || group.salesman;
       }
     } else if (type === 'item') {
-      const group = groupFor(ref, rowNo);
+      const group = groupFor(ref, rowNo, client);
       const total = parseMoney(read.get(row, 'Item Total'));
       group.items.push({
         product: read.get(row, 'Product'),
@@ -321,7 +328,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         total: total ?? 0,
       });
     } else if (type === 'payment_receipt') {
-      const group = groupFor(ref, rowNo);
+      const group = groupFor(ref, rowNo, client);
       if (/fully applied/i.test(row.join(' '))) group.receiptFullyApplied = true;
     } else {
       held.push(hold(rowNo, { code: 'row_type', values: { type: read.get(row, 'Type') } }));
@@ -355,6 +362,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     record.status_at = group.statusAt;
     record.customer = group.customer;
     record.client_id = group.clientId;
+    record.client_ids = group.clientIds;
     record.branch = group.branch;
     record.salesman = group.salesman;
     record.items = group.items;

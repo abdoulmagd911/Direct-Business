@@ -5498,6 +5498,7 @@
       "stored_no_organisation": "Already recorded with no organisation yet: held, so it is not counted twice",
       "newer_status": "A newer file already said {status}: not counted",
       "org_client_unknown": "Client number {client} is on no organisation: add it there, then read the file again",
+      "org_clients": "The file gives this invoice more than one client number ({client}): held for a person",
       "org_nobody": "No organisation has this number yet: import the invoice file, then the transaction list, first",
       "org_several": "More than one organisation has this number: held for a person",
       "org_archived": "Its organisation is archived: held for a person",

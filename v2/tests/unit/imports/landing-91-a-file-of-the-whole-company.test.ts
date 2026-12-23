@@ -69,6 +69,33 @@ describe('whose each row is', () => {
     ]);
   });
 
+  it('says when the file gives one invoice to two organisations, and imports neither', () => {
+    const two = normaliseFile('invoice_export', HEADER, [
+      row('9900000007', '990571', '100'),
+      row('9900000007', '990572', '200'),
+      row('9900000008', '990571', '100', 'Cancelled'),
+      row('9900000008', '990572', '100', 'Cancelled'),
+      row('9900000009', '990571', '100'),
+      row('9900000009', '990571', '100'),
+    ]);
+    const asked = routeRows(two.records, two.held);
+    expect(asked.map((r) => [r.row_no, r.client_ids])).toEqual([
+      [2, ['990571', '990572']],
+      [6, undefined],
+      [4, ['990571', '990572']],
+    ]);
+    const s = splitByOrganisation(two.records, two.held, {
+      organisations: [ONE],
+      rows: [place(2, null, 'clients'), place(6, 'one'), place(4, null, 'clients')],
+    })!;
+    const why = { code: 'org_clients', values: { client: '990571, 990572' } };
+    expect(s.unplaced.map((h) => [h.row_no, h.why])).toEqual([
+      [2, why],
+      [4, why],
+    ]);
+    expect(s.parts.map((p) => p.records.map((r) => r.invoice_ref))).toEqual([['9900000009']]);
+  });
+
   it('never leaves a row out quietly: an answer that misses one is a failed read', () => {
     expect(splitByOrganisation(file.records, file.held, { ...ANSWER, rows: ANSWER.rows.slice(1) })).toBeNull();
     expect(splitByOrganisation(file.records, file.held, null)).toBeNull();

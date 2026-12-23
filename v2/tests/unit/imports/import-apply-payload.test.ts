@@ -31,6 +31,7 @@ function row(patch: Partial<NormalisedRow> & { rowNos: number[] }): NormalisedRo
     direct_ref: null,
     customer: null,
     client_id: null,
+    client_ids: [],
     branch: null,
     salesman: null,
     items: [],

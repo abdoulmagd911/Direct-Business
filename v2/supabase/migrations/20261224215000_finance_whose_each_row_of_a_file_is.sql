@@ -2,9 +2,11 @@
 -- each organisation's rows then go through that organisation's own import, preview and Confirm, with every rule of it.
 -- Forward only (V103); no table changes.
 
--- Whose each row is: by the client number the file gives, else by its number when one organisation already has it. A row
--- that says an invoice does not count goes to whoever has the invoice, so it stops counting there. A copy a person
--- excluded points at nobody. A row nobody can be named for is answered with why, and is never guessed.
+-- Whose each row is: by the client number the file gives; with none given, by its number when one organisation already has
+-- it. A client number is a whole number, "990571.0" being 990571; anything else is no client number. One nobody has is never
+-- replaced by whoever has the invoice. An invoice the file gives several client numbers fits only when they are all one
+-- organisation's. A row that says an invoice does not count goes to whoever has the invoice, so it stops counting there. A
+-- copy a person excluded points at nobody. A row that does not clearly fit one organisation is answered with why, never guessed.
 create function work.import_route(p_rows jsonb) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -15,13 +17,26 @@ begin
   end if;
   return (
     with f as materialized (
-      select (e ->> 'row_no')::int as row_no, norm.key('payments_client_id', e ->> 'client_id') as client,
+      select (e ->> 'row_no')::int as row_no,
+             case when pg_catalog.jsonb_typeof(e -> 'client_ids') = 'array' then e -> 'client_ids'
+                  else pg_catalog.jsonb_build_array(e -> 'client_id') end as clients,
              nullif(pg_catalog.btrim(e ->> 'transaction_ref'), '') as txn, nullif(pg_catalog.btrim(e ->> 'invoice_ref'), '') as inv,
              coalesce((e ->> 'only_stored')::boolean, false) as only_stored
       from pg_catalog.jsonb_array_elements(p_rows) e
+    ), given as materialized (
+      select f.row_no, c.raw, case when w.said ~ '^[0-9٠-٩۰-۹]+([.]0*)?$'
+                                   then norm.key('payments_client_id', pg_catalog.regexp_replace(w.said, '[.]0*$', '')) end as client
+      from f cross join lateral pg_catalog.jsonb_array_elements_text(f.clients) c(raw)
+      cross join lateral (select pg_catalog.btrim(pg_catalog.regexp_replace(pg_catalog.normalize(c.raw, 'NFKC'),
+                            '[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]', '', 'g')) as said) w
+      where w.said <> ''
     ), named as materialized (
-      select f.row_no, d.partner_id from f
-      join partner.identifier d on d.kind = 'payments_client_id' and d.value_key = f.client and d.deleted_at is null
+      select g.row_no, pg_catalog.count(distinct coalesce(g.client, g.raw)) as given,
+             case when pg_catalog.count(distinct d.partner_id) = 1 and pg_catalog.bool_and(d.partner_id is not null)
+                  then pg_catalog.min(d.partner_id::text)::uuid end as partner_id
+      from given g
+      left join partner.identifier d on d.kind = 'payments_client_id' and d.value_key = g.client and d.deleted_at is null
+      group by g.row_no
     ), held_by as materialized (
       select f.row_no, r.id, r.partner_id from f
       join work.import_record r on r.transaction_ref = f.txn
@@ -36,17 +51,19 @@ begin
       where not exists (select 1 from finance.import_unit_live u where u.id = h.id and u.excluded_by is not null)
       group by h.row_no
     ), who as (
-      select f.row_no, f.client,
-             case when f.only_stored and s.n = 1 then s.partner_id
+      select f.row_no, n.row_no is not null as client, n.given > 1 and n.partner_id is null as clients,
+             case when n.given > 1 and n.partner_id is null then null
+                  when f.only_stored and s.n = 1 then s.partner_id
                   when n.partner_id is not null then n.partner_id
-                  when s.n = 1 then s.partner_id end as partner_id,
+                  when n.row_no is null and s.n = 1 then s.partner_id end as partner_id,
              coalesce(s.n, 0) as n
       from f left join named n on n.row_no = f.row_no left join stored s on s.row_no = f.row_no
     )
     select pg_catalog.jsonb_build_object(
       'rows', coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('row_no', w.row_no, 'partner_id', p.id,
                 'why', case when p.id is not null then null when w.partner_id is not null then 'archived'
-                            when w.n > 1 then 'several' when w.client is not null then 'client_unknown' else 'nobody' end)
+                            when w.clients then 'clients' when w.client then 'client_unknown'
+                            when w.n > 1 then 'several' else 'nobody' end)
               order by w.row_no), '[]'::jsonb),
       'organisations', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', o.id,
                 'name_en', coalesce(o.trade_name_en, o.trade_name_ar, o.number), 'name_ar', coalesce(o.trade_name_ar, o.trade_name_en, o.number))

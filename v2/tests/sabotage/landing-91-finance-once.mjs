@@ -57,6 +57,12 @@ export const sabotages = [
     edits: [{ file: WHOLE, find: 'if (!p) return null;', replace: 'if (!p) continue;' }],
   },
   {
+    name: 'an-invoice-of-two-clients-goes-to-the-first',
+    breaks: [COMPANY],
+    expect: 'says when the file gives one invoice to two organisations, and imports neither',
+    edits: [{ file: WHOLE, find: 'r.client_ids.length > 1', replace: 'r.client_ids.length > 9' }],
+  },
+  {
     name: 'a-row-with-no-organisation-does-not-say-why',
     breaks: [COMPANY],
     expect: 'gives each organisation its rows, and holds the rest with why',

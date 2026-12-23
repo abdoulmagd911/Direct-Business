@@ -1,10 +1,11 @@
--- IMP-20 — each row of a whole-company file is somebody's (V548): by the client number the file gives, else by its number
+-- IMP-20 — each row of a whole-company file is somebody's (V548): by the client number the file gives; with none, by its number
 -- when one organisation already has it; a row that says an invoice does not count goes to whoever has it; a copy a person
 -- excluded points at nobody; the rest are answered with why. Importing is asked for as at every import door. Every value
 -- is made up.
 -- Sabotages: supabase/tests/sabotage/a-whole-company-row-ignores-its-client-number.sql,
 -- a-cancellation-goes-to-the-client-named.sql, an-excluded-copy-still-says-whose-a-row-is.sql,
--- a-row-of-two-organisations-is-guessed.sql, whose-a-row-is-needs-no-right-to-import.sql.
+-- a-row-of-two-organisations-is-guessed.sql, a-client-number-keeps-its-decimal.sql,
+-- an-unknown-client-goes-to-whoever-has-the-invoice.sql, an-invoice-of-two-clients-is-guessed.sql, whose-a-row-is-needs-no-right-to-import.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.member', test.person('Test Member', 'member')::text, true);
 create function pg_temp.imp(p text, rows jsonb) returns void language plpgsql as $$
@@ -27,13 +28,33 @@ select pg_temp.imp('t.a', pg_temp.inv('9900000001'));
 
 select test.eq(pg_temp.whose('{"client_id": "990572", "invoice_ref": "9900000009"}'), 'TEST Two Co', 'the client number says whose it is');
 select test.eq(pg_temp.whose('{"invoice_ref": "9900000001"}'), 'TEST One Co', 'with no client number, whoever has the invoice');
-select test.eq(pg_temp.whose('{"client_id": "990599", "invoice_ref": "9900000001"}'), 'TEST One Co', 'and so with one nobody has');
+select test.eq(pg_temp.whose('{"client_id": "990599", "invoice_ref": "9900000001"}'), 'client_unknown',
+  'a client number nobody has never falls back to whoever has the invoice');
 select test.eq(pg_temp.whose('{"client_id": "990572", "invoice_ref": "9900000001"}'), 'TEST Two Co',
   'a client number wins, and that import then says who has the invoice');
 select test.eq(pg_temp.whose('{"client_id": "990572", "invoice_ref": "9900000001", "only_stored": true}'), 'TEST One Co',
   'a cancelled invoice goes to whoever has it');
+select test.eq(pg_temp.whose('{"client_id": "990599", "invoice_ref": "9900000001", "only_stored": true}'), 'TEST One Co',
+  'a cancellation under a client number nobody has still reaches whoever has it');
 select test.eq(pg_temp.whose('{"client_id": "990599", "invoice_ref": "9900000009"}'), 'client_unknown', 'a client number nobody has is said');
 select test.eq(pg_temp.whose('{"transaction_ref": "TEST-T9"}'), 'nobody', 'and a number nobody has');
+
+-- a client number is a whole number: 990572.0 is 990572, never 9905720, and what is not one names nobody
+select api.identifier_add(current_setting('t.a')::uuid, 'payments_client_id', '9905720', 'made up', 'postpaid');
+select test.eq(pg_temp.whose('{"client_id": "990572.0", "invoice_ref": "9900000009"}'), 'TEST Two Co', 'a decimal nought is not part of a client number');
+select test.eq(pg_temp.whose('{"client_id": " ٩٩٠٥٧٢ ", "invoice_ref": "9900000009"}'), 'TEST Two Co', 'Arabic digits are the same number');
+select test.eq(pg_temp.whose('{"client_id": "99057.20", "invoice_ref": "9900000009"}'), 'client_unknown', 'any other decimal is no client number');
+select test.eq(pg_temp.whose('{"client_id": "9905 / 72", "invoice_ref": "9900000009"}'), 'client_unknown', 'nor are two numbers in one cell');
+
+-- several client numbers for one invoice fit only when they are one organisation's
+select test.eq(pg_temp.whose('{"client_id": "990572", "client_ids": ["990572", "9905720"], "invoice_ref": "9900000009"}'), 'clients',
+  'an invoice given to two organisations is a person’s to settle');
+select test.eq(pg_temp.whose('{"client_id": "990572", "client_ids": ["990572", "990599"], "invoice_ref": "9900000009"}'), 'clients',
+  'and so is one given to an organisation and to nobody');
+select test.eq(pg_temp.whose('{"client_id": "990572", "client_ids": ["990572", "9905720"], "invoice_ref": "9900000001", "only_stored": true}'), 'clients',
+  'even when it says cancelled');
+select test.eq(pg_temp.whose('{"client_id": "990572", "client_ids": ["990572", "990572.0"], "invoice_ref": "9900000009"}'), 'TEST Two Co',
+  'one number written two ways is one');
 
 select api.finance_row_exclude(current_setting('t.a')::uuid, '9900000001', 'made up');
 select pg_temp.imp('t.b', pg_temp.inv('9900000001'));

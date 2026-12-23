@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$when s.n = 1 then s.partner_id end$r$;
-  repl text := $r$when s.n >= 1 then s.partner_id end$r$;
+  cut text := $r$when n.row_no is null and s.n = 1 then$r$;
+  repl text := $r$when n.row_no is null and s.n >= 1 then$r$;
 begin
   select pg_catalog.pg_get_functiondef('work.import_route(jsonb)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

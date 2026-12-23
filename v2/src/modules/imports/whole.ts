@@ -35,7 +35,8 @@ export type OrganisationPlan = Part & {
 export function routeRows(records: NormalisedRow[], held: HeldRow[]): Record<string, unknown>[] {
   const one = (r: NormalisedRow, only: boolean) => ({
     row_no: r.rowNos[0] ?? 2,
-    client_id: r.client_id,
+    client_id: r.client_id ?? r.client_ids[0] ?? null,
+    ...(r.client_ids.length > 1 ? { client_ids: r.client_ids } : {}),
     transaction_ref: r.transaction_ref,
     invoice_ref: r.invoice_ref,
     ...(only ? { only_stored: true } : {}),
@@ -45,9 +46,20 @@ export function routeRows(records: NormalisedRow[], held: HeldRow[]): Record<str
 
 const WHY_CODE: Record<string, WhyCode> = {
   client_unknown: 'org_client_unknown',
+  clients: 'org_clients',
   several: 'org_several',
   archived: 'org_archived',
 };
+
+/** A row with no organisation, and why: a client number is named, so a person can find it. */
+function unplacedRow(row_no: number, answered: string | null, row: NormalisedRow): HeldRow {
+  const code = WHY_CODE[answered ?? ''] ?? 'org_nobody';
+  const why: Why =
+    code === 'org_client_unknown' || code === 'org_clients'
+      ? { code, values: { client: row.client_ids.join(', ') } }
+      : { code };
+  return { row_no, reason: whyText(why), why, row };
+}
 
 /** The file's rows by organisation, as the database answered; null when the answer is not one (a failed read). */
 export function splitByOrganisation(records: NormalisedRow[], held: HeldRow[], answer: unknown): Split | null {
@@ -69,14 +81,14 @@ export function splitByOrganisation(records: NormalisedRow[], held: HeldRow[], a
       part.records.push(r);
       continue;
     }
-    const code = WHY_CODE[p.why ?? ''] ?? 'org_nobody';
-    const why: Why = code === 'org_client_unknown' ? { code, values: { client: r.client_id ?? '' } } : { code };
-    out.unplaced.push({ row_no: rowNo, reason: whyText(why), why, row: r });
+    out.unplaced.push(unplacedRow(rowNo, p.why, r));
   }
   for (const h of held) {
-    const id = h.row ? placed.get(h.row_no)?.partner_id : null;
-    const part = id ? parts.get(id) : undefined;
+    const p = h.row ? placed.get(h.row_no) : undefined;
+    const part = p?.partner_id ? parts.get(p.partner_id) : undefined;
     if (part) part.held.push(h);
+    // a cancellation the file gives to two organisations may be of a stored invoice: a person settles it
+    else if (h.row && p?.why === 'clients') out.unplaced.push(unplacedRow(h.row_no, p.why, h.row));
     else out.held.push(h);
   }
   out.parts = [...parts.values()].filter((p) => p.records.length + p.held.length > 0);

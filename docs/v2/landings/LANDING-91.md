@@ -27,5 +27,5 @@ Menus: none added. Buttons: none added; one switch on the import, off at first.
 ## How it is proven
 
 Each new test of what was wrong fails on Landing 87 as it stands. Database: FCL-09, IMP-18, IMP-19, IMP-20, TWC-01, TWC-02,
-OWN-03 and D24-02, with 24 deliberate breaks. Without a browser: the import's reading, its lines and the whole-company
-split, with 10 more. Nothing here was opened in a browser, and no real export file was used.
+OWN-03 and D24-02, with 27 deliberate breaks. Without a browser: the import's reading, its lines and the whole-company
+split, with 11 more. Nothing here was opened in a browser, and no real export file was used.
