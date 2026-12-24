@@ -23,7 +23,7 @@
 
 Five migrations: `20261225135000_core_person_hr_number.sql`, `20261225135100_appraisal_item_category.sql`,
 `20261225135200_appraisal_result_kept_at_the_lock.sql`, `20261225180000_appraisal_a_record_is_its_readers_only.sql` and the
-registry sync `20261225180100`. New columns
+registry sync `20261225193100`. New columns
 only: `core.person.hr_number`, `appraisal.template_node.category_code`, `appraisal.cycle_node.category_code`,
 `appraisal.appraisal.evidence_locked` and `result_locked`. No new table, so the reset list does not change; no new door.
 
