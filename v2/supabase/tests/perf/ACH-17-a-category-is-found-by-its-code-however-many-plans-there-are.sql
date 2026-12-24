@@ -2,8 +2,8 @@
 -- database looks the id up in its index, and a code must not be read as an id on the way. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/a-category-code-is-read-as-an-id.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
-insert into core.department (name_en, name_ar, created_by)
-select 'TEST Dept ' || i, 'قسم تجريبي ' || i, current_setting('t.admin')::uuid from generate_series(1, 3) i;
+insert into core.department (code, name_en, name_ar, created_by)
+select 'test_dept_' || i, 'TEST Dept ' || i, 'قسم تجريبي ' || i, current_setting('t.admin')::uuid from generate_series(1, 3) i;
 insert into perf.plan (department_id, year, name, created_by)
 select d.id, y, 'TEST plan', current_setting('t.admin')::uuid
 from core.department d, generate_series(2041, 2100) y where d.name_en like 'TEST Dept %';
