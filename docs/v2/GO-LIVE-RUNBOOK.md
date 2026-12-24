@@ -106,6 +106,8 @@ Before the day: `go-live-reset.yml` stands on the default branch too, so that Gi
    (Partners › Load from a file), then the Finance files. The reset wipes
    the typed Finance exclusions, the KPI targets and each KPI's Responsible: type the exclusions before the first Finance
    file, and the targets and Responsibles before anybody reads KPI pace.
+   After the last file, and before anybody opens Finance › Checks, a builder refreshes the database's statistics (`analyze`
+   in the Supabase SQL editor; it changes no data): until then some reads can take minutes.
    After an Undo of Finance files, check in Activity that no line of that load still offers Undo; undo any that does,
    newest first (V830).
 
