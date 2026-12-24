@@ -3,7 +3,8 @@
 -- with no services covers them all; channels are named and do not split a service; the terms are read day by day; the
 -- setting switches the rule off; an import holds a row whose code shares a service with another. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/two-codes-share-a-service.sql, a-code-without-services-covers-nothing.sql,
--- the-terms-of-a-code-forget-their-days.sql, a-merge-drops-a-codes-terms.sql, an-overlapping-code-is-imported-in-silence.sql.
+-- the-terms-of-a-code-forget-their-days.sql, a-merge-drops-a-codes-terms.sql, an-overlapping-code-is-imported-in-silence.sql,
+-- two-older-codes-cannot-be-put-right.sql.
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.manager', test.person('Test Manager', 'manager')::text, true);
@@ -134,3 +135,17 @@ select test.done();
 select test.eq((select code_state from work.import_record where transaction_ref = 'C05-IN'), 'overlap',
   'a row on a day two codes cover the service is held');
 select test.eq((select code_state from work.import_record where transaction_ref = 'C05-BEFORE'), 'found', 'a row on another day is not');
+
+-- two codes that already share a service are put right by new terms or a last day, though days behind them still overlap;
+-- a change that gives a service or a day to both anew is refused as ever
+select test.as_person(current_setting('t.head')::uuid);
+select set_config('t.right', pg_temp.terms(current_setting('t.c5'), array[current_setting('t.s2')], '2027-06-01') ->> 'request_id', true);
+select test.ok(current_setting('t.right') <> '', 'new terms take one of two older codes off the shared service');
+select test.raises(format('select pg_temp.terms(%L, array[%L], %L)', current_setting('t.c5'), current_setting('t.s1'), '2027-07-01'),
+  'P0001', 'and cannot give it the shared service again', 'identifier.one_code_per_service');
+select test.ok(api.code_end(current_setting('t.c5')::uuid, '2027-06-15', 'made up: put right') ->> 'request_id' is not null,
+  'a last day is taken on it too');
+select test.raises(format('do $d$ begin perform api.undo(%L); set constraints all immediate; end $d$', current_setting('t.right')),
+  'P0001', 'an Undo does not bring the shared service back', 'identifier.one_code_per_service');
+select test.ok(api.code_end(current_setting('t.c5')::uuid, '2027-05-31', 'made up: earlier') ->> 'request_id' is not null,
+  'nor does an earlier last day meet the days behind it');

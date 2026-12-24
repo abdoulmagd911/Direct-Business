@@ -23,6 +23,12 @@ export const sabotages = [
     ],
   },
   {
+    name: 'l96-a-past-last-day-says-nothing',
+    breaks: [UNIT],
+    expect: 'warns when it takes days that have passed',
+    edits: [{ file: TERMS, find: '!!day && day < now &&', replace: '!!day && day > now &&' }],
+  },
+  {
     name: 'l96-e2e-the-services-picked-are-not-sent',
     breaks: [E2E],
     expect: 'a code for another service is taken',

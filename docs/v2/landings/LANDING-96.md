@@ -20,7 +20,7 @@
 
 ## Database
 
-`20261225191000_partner_one_code_per_service.sql` and the registry sync `20261225191100_core_registry_sync.sql`, which must
+`20261225193000_partner_one_code_per_service.sql` and the registry sync `20261225193100_core_registry_sync.sql`, which must
 stay last: make it again after joining. New table `partner.code_channel`, in the KEEP part of the reset list.
 `identifier_add` loses `p_second_code` and gains the terms; `code_terms_add` gains the channels; `code_end` is new.
 Newer versions of `partner.partner_merge`, `core.list_uses`, `finance.codes_detail`, `work.import_record_code`,
@@ -28,14 +28,17 @@ Newer versions of `partner.partner_merge`, `core.list_uses`, `finance.codes_deta
 
 ## Worth knowing
 
-- Codes already stored are not touched. Two that share a service today meet the rule the next time one of them changes.
+- Codes already stored are not touched. Two that share a service are put right by new terms or a last day on one of them:
+  a change is refused only for the services and days it newly gives to both.
+- A last day in the past can take invoices, and so revenue, off the partner (V28). The window says so.
+- Older, not changed: when two organisations are merged, the moved code's page shows no uses; they stay on the old record.
 - The rule waits for the end of a request, so a code and its terms are undone together. An Undo that breaks it is refused
   when it is saved, in words.
 - Two channels do not split a service: V471 speaks of services and dates only.
 
 ## Tests
 
-`CODE-05`, `CODE-01`, `tests/unit/codes/landing-96-…`, `tests/e2e/landing-96-….alone.spec.ts` (PC, phone, Arabic), and eight
+`CODE-05`, `CODE-01`, `tests/unit/codes/landing-96-…`, `tests/e2e/landing-96-….alone.spec.ts` (PC, phone, Arabic), and ten
 deliberate breaks.
 
 ## Not here

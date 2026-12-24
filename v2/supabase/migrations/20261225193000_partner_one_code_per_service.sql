@@ -4,7 +4,8 @@
 -- record's screen, its terms, a merge, an Undo. It replaces "one live code per partner, a second needs a manager"
 -- (V65, V135). A code's scope also names its channels, a list in Settings. An import says when the code it carries
 -- shares a service with another live one, and holds it for a person beside the unknown and the doubled ones.
--- Codes already in the database are left as they are; the rule meets them the next time their dates or terms change.
+-- Codes already in the database are left as they are. Two of them that share a service are put right by a last day or by
+-- new terms: a change is refused only for the days and services it newly gives to two codes.
 
 -- ================================================================ the channels a code is for (V471)
 create table partner.code_channel (
@@ -67,22 +68,31 @@ $$;
 
 -- A code's scope day by day: each of its terms covers from its own day to the next one's, the first from the code's own
 -- start. Of two terms of one day the later one counts. A code with no terms covers every service (an empty set).
-create function partner.code_spans(p_code uuid) returns table (services uuid[], span daterange)
+-- p_terms_off and p_terms_on read it as if one set of terms were not there, or still were: how it stood before a change.
+create function partner.code_terms_by_day(p_code uuid, p_terms_off uuid default null, p_terms_on uuid default null)
+returns table (services uuid[], term daterange)
 language sql stable security definer set search_path = ''
 as $$
-  with code as (
-    select i.id, pg_catalog.daterange(i.valid_from, i.valid_to, '[]') as live from partner.identifier i where i.id = p_code),
-  per_day as (
+  with per_day as (
     select distinct on (t.effective_from) t.effective_from, t.services from partner.code_terms t
-    where t.identifier_id = p_code and t.deleted_at is null
-    order by t.effective_from, t.created_at desc, t.id desc),
-  steps as (
-    select d.services, pg_catalog.daterange(
-             case when pg_catalog.lag(d.effective_from) over w is not null then d.effective_from end,
-             pg_catalog.lead(d.effective_from) over w, '[)') as term
-    from per_day d window w as (order by d.effective_from))
-  select coalesce(s.services, '{}'), coalesce(s.term, '(,)'::daterange) * c.live
-  from code c left join steps s on true
+    where t.identifier_id = p_code and (t.deleted_at is null or t.id = p_terms_on) and t.id is distinct from p_terms_off
+    order by t.effective_from, t.created_at desc, t.id desc)
+  select d.services, pg_catalog.daterange(
+           case when pg_catalog.lag(d.effective_from) over w is not null then d.effective_from end,
+           pg_catalog.lead(d.effective_from) over w, '[)')
+  from per_day d window w as (order by d.effective_from)
+  union all
+  select '{}'::uuid[], '(,)'::daterange where not exists (select 1 from per_day)
+$$;
+
+-- The same, within the code's own dates.
+create function partner.code_spans(p_code uuid, p_terms_off uuid default null, p_terms_on uuid default null)
+returns table (services uuid[], span daterange)
+language sql stable security definer set search_path = ''
+as $$
+  select x.services, x.term * pg_catalog.daterange(i.valid_from, i.valid_to, '[]')
+  from partner.identifier i cross join lateral partner.code_terms_by_day(i.id, p_terms_off, p_terms_on) x
+  where i.id = p_code
 $$;
 
 -- The live code of the same organisation that shares a service with this one on the same day (on p_on, when given), or
@@ -101,11 +111,38 @@ as $$
   order by o.created_at, o.id limit 1
 $$;
 
+-- The live code of the same organisation with which this one now shares a service on a day it did not cover before
+-- (p_before: its earlier spans, [{services, span}]; empty for a new code), or nothing. A scope with no services stands
+-- for every service, those still to come included (the last, made-up id).
+create function partner.code_new_clash(p_code uuid, p_before jsonb) returns text
+language sql stable security definer set search_path = ''
+as $$
+  with every_service as (
+    select pg_catalog.array_agg(s.id) || '00000000-0000-0000-0000-000000000000'::uuid as ids from finance.service s),
+  before as (
+    select case when b.services = '{}' then e.ids else b.services end as services, b.span
+    from pg_catalog.jsonb_to_recordset(p_before) b (services uuid[], span daterange) cross join every_service e)
+  select o.value_raw
+  from partner.identifier i
+  join partner.identifier o on o.partner_id = i.partner_id and o.kind = 'discount_code' and o.deleted_at is null and o.id <> i.id
+  cross join every_service e
+  where i.id = p_code and partner.code_clash(i.id) is not null
+    and exists (
+      select 1 from partner.code_spans(i.id) a
+      join partner.code_spans(o.id) b on a.span && b.span
+      cross join lateral pg_catalog.unnest(case when a.services = '{}' then e.ids else a.services end) s (id)
+      where (b.services = '{}' or s.id = any (b.services))
+        and not pg_catalog.datemultirange(a.span * b.span)
+                <@ coalesce((select pg_catalog.range_agg(w.span) from before w where s.id = any (w.services)), '{}'::datemultirange))
+  order by o.created_at, o.id limit 1
+$$;
+
 create function partner.code_per_service_guard() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 declare
   code partner.identifier;
+  before jsonb := '[]';
   other text;
 begin
   select * into code from partner.identifier i
@@ -117,7 +154,20 @@ begin
   end if;
   -- two people adding a code to one organisation at the same moment wait for each other
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('partner.codes:' || code.partner_id::text));
-  other := partner.code_clash(code.id);
+  -- what the code covered before: nothing when it is new or back, else its spans up to its old last day, or without
+  -- (with) the terms just written (taken away)
+  if tg_op = 'UPDATE' and tg_table_name = 'identifier' then
+    if old.deleted_at is null and old.partner_id = new.partner_id then
+      select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('services', x.services, 'span',
+               x.term * pg_catalog.daterange(old.valid_from, old.valid_to, '[]'))), '[]') into before
+      from partner.code_terms_by_day(code.id) x;
+    end if;
+  elsif tg_table_name = 'code_terms' then
+    select coalesce(pg_catalog.jsonb_agg(pg_catalog.to_jsonb(x)), '[]') into before
+    from partner.code_spans(code.id, case when new.deleted_at is null then new.id end,
+                            case when new.deleted_at is not null then new.id end) x;
+  end if;
+  other := partner.code_new_clash(code.id, before);
   if other is not null then
     raise exception using errcode = 'P0001', message = 'identifier.one_code_per_service', detail = other;
   end if;
@@ -288,7 +338,8 @@ revoke all on function partner.identifier_add(uuid, text, text, text, text, date
   api.identifier_add(uuid, text, text, text, text, date, date, text, uuid[], uuid[], numeric, uuid),
   api.code_terms_add(uuid, uuid, numeric, uuid, date, date, uuid[], text[], jsonb, date, uuid[]),
   partner.code_end(uuid, date, text), api.code_end(uuid, date, text),
-  partner.code_scope(text, uuid[]), partner.code_spans(uuid), partner.code_clash(uuid, date), partner.code_per_service_guard()
+  partner.code_scope(text, uuid[]), partner.code_terms_by_day(uuid, uuid, uuid),
+  partner.code_spans(uuid, uuid, uuid), partner.code_clash(uuid, date), partner.code_new_clash(uuid, jsonb), partner.code_per_service_guard()
   from public;
 grant execute on function partner.identifier_add(uuid, text, text, text, text, date, date, text, uuid[], uuid[], numeric, uuid),
   partner.code_terms_add(uuid, uuid, numeric, uuid, date, date, uuid[], text[], jsonb, date, uuid[]),

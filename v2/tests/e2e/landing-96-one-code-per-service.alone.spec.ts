@@ -128,6 +128,17 @@ test('codes are added by service, a shared service is refused, and a last day le
   await page.goto(`/codes?code=${ids[one]}`);
   await hydrated(page);
   await page.locator('[data-code-end]').click();
+  const end = page.locator('[data-code-end-form]');
+  await expect(end.locator('[data-code-end-warning]'), 'today is no past day').toHaveCount(0);
+  await end.getByLabel('Last day').fill(later(-3));
+  await end.getByLabel('Last day').press('Enter');
+  await expect(end.locator('[data-code-end-warning]'), 'a past day says revenue can change').toContainText(
+    'its revenue can change',
+  );
+  await look(page, 'end-past-day');
+  await end.getByLabel('Last day').fill(today());
+  await end.getByLabel('Last day').press('Enter');
+  await expect(end.locator('[data-code-end-warning]')).toHaveCount(0);
   await page.locator('[data-code-end-form]').getByLabel('Reason').fill('Made-up: replaced');
   await page.locator('[data-code-end-save]').click();
   await expect(page.locator('[data-code-validity]'), 'the last day is on the code').toBeVisible();

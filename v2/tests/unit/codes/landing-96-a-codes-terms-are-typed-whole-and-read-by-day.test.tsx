@@ -13,7 +13,8 @@ import type { CodeDetail, CodeTerms } from '../../../src/modules/codes/types';
 import { ImportRuleNotes, importCodeStateOf } from '../../../src/modules/finance/screens/ImportRuleNotes';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
-const { CodeTermsCard, NO_TERMS, percentOf, termsState } = await import('../../../src/modules/codes/screens/CodeTerms');
+const { CodeTermsCard, endsInThePast, NO_TERMS, percentOf, termsState } =
+  await import('../../../src/modules/codes/screens/CodeTerms');
 
 const render = (node: React.ReactNode, lang: 'en' | 'ar' = 'en') =>
   renderToStaticMarkup(
@@ -60,6 +61,16 @@ describe('what is typed', () => {
     expect(termsState({ ...NO_TERMS, services: ['s1'], fee: '5' })).toBe('partial');
     expect(termsState({ ...NO_TERMS, services: ['s1'], fee: '5', approver: 'p1' })).toBe('ready');
     expect(termsState({ ...NO_TERMS, fee: '5', approver: 'p1' }), 'every service').toBe('ready');
+  });
+});
+
+describe('a last day', () => {
+  it('warns when it takes days that have passed away from the code', () => {
+    expect(endsInThePast('2026-12-01', null, '2026-12-24')).toBe(true);
+    expect(endsInThePast('2026-12-01', '2026-12-10', '2026-12-24')).toBe(true);
+    expect(endsInThePast('2026-12-24', null, '2026-12-24'), 'today').toBe(false);
+    expect(endsInThePast('2026-12-10', '2026-12-01', '2026-12-24'), 'a later last day takes nothing away').toBe(false);
+    expect(endsInThePast('', null, '2026-12-24')).toBe(false);
   });
 });
 

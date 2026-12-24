@@ -910,6 +910,7 @@
         "endTitle": "Last day of {code}",
         "lastDay": "Last day",
         "ended": "Last day saved",
+        "pastDay": "This day has passed. Invoices after it that are matched to the partner only by this code will stop counting under the partner, so its revenue can change.",
         "listsFailed": "Services and channels could not be loaded."
       },
       "addUse": {

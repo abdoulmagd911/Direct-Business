@@ -194,6 +194,13 @@ export function CodeTermsFields({
   );
 }
 
+/**
+ * A last day that is already behind takes days the code covered away from it: an invoice of those days that is matched
+ * to the partner by this code alone stops counting under the partner (V28), so the window says it (V782).
+ */
+export const endsInThePast = (day: string, was: string | null, now: string) =>
+  !!day && day < now && (was === null || day < was);
+
 const FACT = 'text-xs leading-4 text-muted';
 
 /**
@@ -492,6 +499,11 @@ function EndDialog({
             />
           )}
         </Field>
+        {endsInThePast(on, detail.valid_to, today()) ? (
+          <p role="alert" className="rounded-lg bg-warning-soft px-3 py-2.5 text-sm text-text" data-code-end-warning>
+            {t('pages.codes.terms.pastDay')}
+          </p>
+        ) : null}
         <Field label={t('common.reason')}>
           {(p) => <Textarea {...p} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
