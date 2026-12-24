@@ -66,6 +66,7 @@ select test.as_owner();
 select set_config('t.appraisal', current_setting('t.ap'), true);
 select set_config('t.appraisal_score', (select id::text from appraisal.score where appraisal_id = current_setting('t.ap')::uuid), true);
 select set_config('t.appraisal_item_param', (select id::text from appraisal.item_param where appraisal_id = current_setting('t.ap')::uuid), true);
+select test.eq(pg_temp.log(w), '-', w || ' reads none of it in Activity, from the start') from unnest(array['t.head', 't.mgr', 't.mate']) w;
 select test.eq(pg_temp.log('t.me'), '7654 QQSELF', 'the person reads their own side in Activity');
 select test.eq(pg_temp.log('t.boss'), '7654 QQSELF', 'and so does who evaluates them');
 
