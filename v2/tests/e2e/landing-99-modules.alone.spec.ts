@@ -92,7 +92,9 @@ test('an admin switches Finance off and on; everyone loses it and finds it again
   await page.goto(`/people/${member.id}`);
   await hydrated(page);
   await page.locator('[data-access-all]').first().click();
-  await expect(page.locator('[data-page-off="finance"]'), 'switched off, not None to repair').toHaveText('Switched off');
+  await expect(page.locator('[data-page-off="finance"]'), 'switched off, not None to repair').toHaveText(
+    'Switched off',
+  );
   await shot(page, 'person-access-phone');
 
   await page.setViewportSize(DESKTOP);
