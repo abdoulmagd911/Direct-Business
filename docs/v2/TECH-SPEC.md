@@ -1694,7 +1694,7 @@ render for a reader with no View on Finance — the snapshot keeps them; the KPI
   name. The hash covers the tokens, so a rename never changes it. A test renames a partner and a helper and checks an
   issued report's screen and download.~~ **[SUPERSEDED — V715, as built: a person is kept by ID and shown with the
   current name; an organisation's name inside an achievement's line, and a KPI's or a section's name, stay as they stood
-  at issue. After a rename the report's page says what changed since it was issued, the line before and after (V773).
+  at issue. After an organisation's rename the report's page says what changed since it was issued, the line before and after (V773).
   Test RPT-09.]**
 - **The Reports landing is the archive** (V57): every issued monthly and quarterly report, newest first, filterable by
   kind and year — including the **legacy** reports of 2024–2026, loaded once from the department's issued PDFs in
