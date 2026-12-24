@@ -106,6 +106,8 @@ Before the day: `go-live-reset.yml` stands on the default branch too, so that Gi
    (Partners › Load from a file), then the Finance files. The reset wipes
    the typed Finance exclusions, the KPI targets and each KPI's Responsible: type the exclusions before the first Finance
    file, and the targets and Responsibles before anybody reads KPI pace.
+   After an Undo of Finance files, check in Activity that no line of that load still offers Undo; undo any that does,
+   newest first (V830).
 
 To go back: `restore.mjs` puts the backup of step 2 into a new, empty Supabase project, and the app is pointed there. It
 is never restored over the live one (V561).
