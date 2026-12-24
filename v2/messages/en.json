@@ -813,7 +813,7 @@
         "title": "Achievement from note",
         "noCategories": "No categories for {year} yet. Log achievement says how to open the plan."
       },
-      "valueNotNumber": "Enter a number",
+      "valueNotNumber": "Enter a number, like 1,250.50",
       "offerAction": "Log achievement",
       "steps": {
         "title": "Steps done on the task",
@@ -1509,7 +1509,7 @@
         },
         "issued": "This month is in an issued report. The report keeps the figure it was issued with.",
         "problem": {
-          "value": "Type a number",
+          "value": "Type a number, like 1,250.50",
           "asOf": "Choose a day from the start of the month to today",
           "reason": "A reason is needed"
         },
@@ -2083,7 +2083,7 @@
       "linesSaved": "{name} saved",
       "figuresSaved": "Figures saved",
       "noTyped": "No figure here is typed",
-      "notNumber": "Enter a number",
+      "notNumber": "Enter a number, like 1,250.50",
       "issue": "Issue report",
       "issueTitle": "Issue {name} as {number}?",
       "issueBody": "An issued report can no longer be changed.",
@@ -2224,7 +2224,7 @@
         "choose": "Choose",
         "inSar": "{name} (SAR)",
         "needed": "This is needed",
-        "notNumber": "Write a number",
+        "notNumber": "Write a number, like 1,250.50",
         "saved": "{number} saved",
         "added": "Card added",
         "openPartner": "Open {name}",
@@ -2381,7 +2381,7 @@
         "removed": "{number} removed",
         "problems": {
           "needed": "Needed",
-          "number": "Write a number",
+          "number": "Write a number, like 1,250.50",
           "dates": "The end is before the start"
         }
       },

@@ -1,6 +1,6 @@
 /**
  * The Architect's small ask of 16 Oct on Achievements, at phone (375 px) and desk (1,440 px) width:
- * (1) Log achievement's Deal value takes digits, one decimal point and commas only — anything else says "Enter a number"
+ * (1) Log achievement's Deal value takes one plain number (V841) — anything else says "Enter a number"
  * in place and does not save; (2) the Achievements page has one title, one All (the category filter reads "All
  * categories", the Mine / All switch keeps "All") and no breadcrumb that repeats the title; (3) after Done on a task, the
  * persistent strip offers "Log as achievement", pre-filled with the task's title, that can be waved off with
@@ -87,7 +87,7 @@ for (const [label, width, height] of WIDTHS) {
     const save = page.getByRole('button', { name: 'Save' });
     const saved = () => sql<{ n: number }>(`select count(*)::int as n from perf.achievement where title = $1`, [what]);
 
-    for (const bad of ['12abc', '1.2.3', 'SAR 5', '1e5', '1 000', '-5', ',', '.']) {
+    for (const bad of ['12abc', '1.2.3', 'SAR 5', '1e5', '1 00', '12,5', '1.250', '-5', ',', '.']) {
       await value.fill(bad);
       await expect(page.getByRole('alert').filter({ hasText: 'Enter a number' }), `"${bad}" is refused`).toBeVisible();
       await expect(save, `"${bad}" cannot be saved`).toBeDisabled();
@@ -95,7 +95,7 @@ for (const [label, width, height] of WIDTHS) {
     }
     expect((await saved())[0]!.n, 'nothing was saved with a bad value').toBe(0);
 
-    for (const good of ['125000', '1,250.50', '.5', '12,5']) {
+    for (const good of ['125000', '1,250.50', '.5', '12.5', '1 000']) {
       await value.fill(good);
       await expect(page.getByRole('alert').filter({ hasText: 'Enter a number' }), `"${good}" is accepted`).toHaveCount(
         0,

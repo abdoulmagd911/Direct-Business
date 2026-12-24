@@ -1,6 +1,7 @@
 // The Pipeline's sums and rules, apart from any screen: the filters, the funnel, what a move asks, and the Edit board
 // form. The database says what is true; everything here is worked out from what it answered (V700–V702).
 import { formatNumber } from '@/core/i18n/format';
+import { readNumber } from '@/core/numbers/read';
 import type { Board, BoardField, Card, FieldKind, FieldOption, Named, Stage } from './types';
 
 export const named = (x: Named, locale: string) => (locale === 'ar' && x.name_ar ? x.name_ar : x.name_en);
@@ -181,11 +182,11 @@ export function fieldValue(c: Card, f: BoardField): string {
   return f.kind === 'number' ? formatNumber(Number(v), 'en', { maximumFractionDigits: 2 }) : String(v);
 }
 
-/** A number as a person types it: "610,000" is 610000; undefined when it is not a number of zero or more. */
+/** A number as a person types it: "610,000" is 610000; undefined when it is not surely one (V841), or below 0. */
 export function typedNumber(v: string): number | null | undefined {
-  const s = v.replace(/[,٬\s]/g, '');
-  if (s === '') return null;
-  return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : undefined;
+  if (v.trim() === '') return null;
+  const n = readNumber(v);
+  return n === null || n.startsWith('-') ? undefined : Number(n);
 }
 
 const WRITES: Record<string, string> = { owner: 'owner_id', partner: 'partner_id' };

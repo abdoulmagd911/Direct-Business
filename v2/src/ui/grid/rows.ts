@@ -1,4 +1,5 @@
 import { readDay, type DateOrder } from './dates';
+import { readNumber } from '@/core/numbers/read';
 import { START_RULES } from '@/core/settings/rules';
 import { periodLastDay, reportIsNewer, type SourceReport } from './source';
 
@@ -236,16 +237,8 @@ export function guessMapping(table: readonly string[][], fields: readonly Field[
  * is not an amount — never a guess.
  */
 export function readAmount(cell: string): number | null {
-  const written = cell
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/(?:sar|ريال|ر\.\s?س)/gi, '')
-    .trim()
-    .replace('٫', '.');
-  if (!/^(?:\d+|\d{1,3}(?:[\s\u00a0,٬]\d{3})+)(?:\.\d{1,2})?$/.test(written)) return null;
-  const plain = written.replace(/[\s\u00a0,٬]/g, '');
-  if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(plain)) return null;
-  return Number(plain);
+  const plain = readNumber(cell.replace(/(?:sar|ريال|ر\.\s?س)/gi, ''));
+  return plain !== null && /^\d{1,12}(?:\.\d{1,2})?$/.test(plain) ? Number(plain) : null;
 }
 
 function choose(cell: string, choices: readonly Choice[]): string | null {

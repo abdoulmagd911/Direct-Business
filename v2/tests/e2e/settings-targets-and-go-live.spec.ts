@@ -87,6 +87,11 @@ test('a plan row opens its targets screen, where a target and a category are add
   await page.getByRole('option', { name: `March ${year}` }).click();
   await targetDialog.getByLabel('Category').click();
   await page.getByRole('option').first().click();
+  // typed key by key: the browser's own number box dropped the comma and kept 125 (V841)
+  await targetDialog.getByLabel('Count').pressSequentially('12,5');
+  await expect(targetDialog.getByLabel('Count'), 'the comma stays on screen').toHaveValue('12,5');
+  await expect(targetDialog.getByRole('alert').filter({ hasText: 'Type a number' })).toBeVisible();
+  await expect(targetDialog.locator('[data-target-save]'), 'a number read two ways cannot be saved').toBeDisabled();
   await targetDialog.getByLabel('Count').fill('5');
   await targetDialog.locator('[data-target-save]').click();
   await expect(toast(page, 'Target saved')).toBeVisible();

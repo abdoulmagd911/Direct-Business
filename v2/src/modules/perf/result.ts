@@ -1,5 +1,6 @@
 // The form a typed KPI's monthly result is entered with (Landing 62f, V573). The database decides; this only says early
 // what it would refuse, and sends no more than what changed.
+import { readNumber } from '@/core/numbers/read';
 import type { TypedResult } from './pace';
 
 export type ResultForm = { value: string; asOf: string | undefined; final: boolean; note: string; reason: string };
@@ -7,8 +8,8 @@ export type ResultForm = { value: string; asOf: string | undefined; final: boole
 const VALUE = /^-?\d{1,12}(\.\d{1,2})?$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** What was typed, with the commas and spaces people write in a long number taken out. */
-const plain = (v: string) => v.replace(/[,\s]/g, '');
+/** What was typed as plain digits; text that is not surely one number stays as it is, and is refused (V841). */
+const plain = (v: string) => readNumber(v) ?? v.trim();
 
 export function emptyResult(held: TypedResult | null, today: string): ResultForm {
   return {

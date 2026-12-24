@@ -8,6 +8,7 @@ import { command, type CommandWords } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { useSheetWords } from '@/core/export/use-sheet-words';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
+import { readNumber } from '@/core/numbers/read';
 import { Button } from '@/ui/Button';
 import { buttonVariants } from '@/ui/button-variants';
 import { StatusChip, type Tone } from '@/ui/Chip';
@@ -194,8 +195,9 @@ export function CodesScreen({
     return null;
   };
 
+  const discountRead = readNumber(discount);
   const addUse = async () => {
-    if (!detail) return;
+    if (!detail || discountRead === null) return;
     setBusy('use');
     await command(
       words(t('pages.codes.addUse.done')),
@@ -203,7 +205,7 @@ export function CodesScreen({
         rpc('code_use_add', {
           p_code: detail.id,
           p_invoice_ref: invoiceRef.trim(),
-          p_discount: Number(discount),
+          p_discount: Number(discountRead),
           p_direct_url: directUrl.trim() || undefined,
           p_reason: useReason.trim() || undefined,
         }) as Promise<{ request_id?: string | null } | null>,
@@ -555,7 +557,11 @@ export function CodesScreen({
                   />
                 )}
               </Field>
-              <Field label={t('pages.codes.addUse.discount')} required={t('common.required')}>
+              <Field
+                label={t('pages.codes.addUse.discount')}
+                required={t('common.required')}
+                error={discount.trim() && discountRead === null ? t('pages.achievements.valueNotNumber') : undefined}
+              >
                 {(p) => (
                   <Input {...p} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" />
                 )}
@@ -571,7 +577,7 @@ export function CodesScreen({
                 variant="primary"
                 className="self-start"
                 loading={busy === 'use'}
-                disabled={!invoiceRef.trim() || !discount || !useReason.trim()}
+                disabled={!invoiceRef.trim() || discountRead === null || !useReason.trim()}
               >
                 {t('pages.codes.addUse.save')}
               </Button>

@@ -204,7 +204,10 @@ export function formOf(n: SetupNode | null, kind: Kind, parentCode: string, cap:
 }
 
 const CODE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
-export const isNumber = (s: string) => s.trim() !== '' && Number.isFinite(Number(s));
+/** Digits and a point before at most two decimals: "1.250" may be meant as 1250, so it is refused (V841). */
+export const isNumber = (s: string) => /^-?\d+(\.\d{1,2})?$/.test(s.trim());
+/** A weight keeps three decimals, as the database does. */
+const isWeight = (s: string) => /^\d+(\.\d{1,3})?$/.test(s.trim());
 
 /** The boxes of a node's form that cannot be sent as they are, by name. `fixed` = an item of a cycle: its kind, code,
  * place and scoring rule are not asked. */
@@ -213,7 +216,7 @@ export function nodeProblems(f: NodeForm, fixed = false): (keyof NodeForm)[] {
   if (!fixed && !CODE.test(f.code.trim())) bad.push('code');
   if (f.title_en.trim() === '') bad.push('title_en');
   if (f.title_ar.trim() === '') bad.push('title_ar');
-  if (!isNumber(f.weight) || Number(f.weight) < 0) bad.push('weight');
+  if (!isWeight(f.weight)) bad.push('weight');
   if (f.unit.trim().length > 20) bad.push('unit');
   if (f.kind === 'item') {
     if (f.target.trim() !== '' && !isNumber(f.target)) bad.push('target');

@@ -417,11 +417,13 @@ describe('Landing 83 · 6. changing them', () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(reason, 'made up');
       reason.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const tries = dialog.querySelector('input[type="number"]')!;
+    const tries = dialog.querySelector('input[inputmode="decimal"]')!;
     for (const [value, off] of [
       ['4', false],
       ['2', true],
       ['11', true],
+      ['4,5', true], // the browser's number box made it 45
+      ['٤', false],
       ['', true],
     ] as const) {
       type(tries, value);
