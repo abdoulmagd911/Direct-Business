@@ -23,6 +23,14 @@ export const sabotages = [
     ],
   },
   {
+    name: 'a-wallet-top-up-with-no-amount-is-revenue',
+    breaks: [TEST],
+    expect: 'on a wallet top-up holds the invoice, by its product or by its name',
+    edits: [
+      { file, find: "group.unread ??= { rowNo, why: { code: 'wallet_blank' } };", replace: 'group.unread ??= null;' },
+    ],
+  },
+  {
     name: 'items-with-a-blank-stand-for-the-total',
     breaks: [TEST],
     expect: 'on an item and on its invoice leaves no amount to count',

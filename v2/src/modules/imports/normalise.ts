@@ -352,6 +352,9 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       const total = parseMoney(written);
       if (total === null && written) group.unread ??= unreadable('item_total', rowNo, written);
       if (total === null) group.blankItem = true;
+      // a top-up is taken off the revenue: with no amount, how much of the invoice is a sale is not known
+      if (!written && isWalletLine(read.get(row, 'Product'), read.get(row, 'Name')))
+        group.unread ??= { rowNo, why: { code: 'wallet_blank' } };
       group.items.push({
         product: read.get(row, 'Product'),
         name: read.get(row, 'Name'),

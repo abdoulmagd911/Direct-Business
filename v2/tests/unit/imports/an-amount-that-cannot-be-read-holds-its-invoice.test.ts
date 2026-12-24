@@ -51,6 +51,32 @@ describe('an amount that cannot be read', () => {
 });
 
 describe('an amount left blank', () => {
+  it('on a wallet top-up holds the invoice, by its product or by its name', () => {
+    const named = ['item', '9900000002', '', '', '', '', '', 'رصيد المحفظة', ''];
+    const file = read(
+      invoice('9900000001', '1000'),
+      item('9900000001', '700'),
+      item('9900000001', '', 'Direct Wallet'),
+      invoice('9900000002', '500'),
+      named,
+    );
+    expect(heldOf(file)).toEqual([
+      [4, 'wallet_blank', undefined],
+      [6, 'wallet_blank', undefined],
+    ]);
+    expect(file.records).toEqual([]);
+  });
+
+  it('is not a wallet top-up of 0', () => {
+    const file = read(
+      invoice('9900000001', '700'),
+      item('9900000001', '700'),
+      item('9900000001', '0', 'Direct Wallet'),
+    );
+    expect(file.held).toEqual([]);
+    expect(file.records[0]).toMatchObject({ amount: 700, wallet_topup: 0 });
+  });
+
   it('on an item does not hold an invoice that has its total', () => {
     const file = read(invoice('9900000001', '700'), item('9900000001', '700'), item('9900000001', ''));
     expect(file.held).toEqual([]);
