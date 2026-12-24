@@ -434,7 +434,7 @@ changes their own access; **only admins change access** (V97, V138 — the old M
 level" is retired). **Access comes from the role and the team level, never from the job title** (V512): a person titled
 BD Manager who holds the Team member role keeps Team member access — the title is a label on the card (V76).
 
-**Module switches** (V513; built in Landing 99, V847 to V849: who and when are the row's own stamps, and the database
+**Module switches** (V513; built in Landing 100, V847 to V849: who and when are the row's own stamps, and the database
 answers it in `authz.level_of`). `core.module_switch (module_key, enabled, changed_by, changed_at, reason)` — one row per
 module (Tasks, My day, KPIs, Past work, Payments, Pipeline, Reports **[SUPERSEDED — V515: Appraisal has its switch too]**); admins switch it in Settings, logged and
 undoable. `moduleOn(key)` is the only place it is read, with the registry's `built` flag: off hides the module from
@@ -1173,7 +1173,7 @@ finance.month_close    STD; month date pk (first day); closed_on; closed_by; sna
 | `finance.partner_month` | partner × month: revenue, cost, estimate, margin, counted units, outstanding |
 | `finance.partner_credit` | V70: per partner, the credit limit in force (with who approved it) and outstanding against it |
 | `finance.partner_wallet` | V70: per partner, paid wallet top-ups − the wallet part of its counted invoices = the prepaid balance — **[V617: an internal check only, never shown as money: Payments wallets hold drafts and cancelled transactions and are reconciled by hand]** |
-| `finance.sales_by_code` | V65: discount or campaign code × month: counted units, revenue, profit, the partner or campaign, the terms in force |
+| `finance.sales_by_code` | V65: discount or campaign code × month: counted units, revenue, profit, the partner or campaign, the terms in force; from `finance.code_sale` (V820), the one rule for which sales count for a code |
 | `finance.quiet_client` | V401: organisations with the Client side Active and no Fully Paid invoice in `finance.quiet_client_days` (60) — the alert `alert_quiet_client` to the account manager, the row chip Quiet |
 | `finance.not_invoiced` | V424: the Overview line **Not yet invoiced: Ready / Pending** — units not yet paid, **never in revenue** (only paid units count — V418): Ready = status maps to `draft`, Pending = status maps to `pending`; the oversight may re-point the feed (a one-line change); the line is switched by `finance.not_invoiced_line` (V434) |
 | `finance.health` | what is held back or doubtful, by reason, with the riyals at stake (M48, M52): unknown statuses, excluded/hidden rows, units with no partner or with an unknown client ID (V420), cost missing, estimates in use, Provisional units, **Losses** (V414), failed checks |

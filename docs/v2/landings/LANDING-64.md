@@ -46,7 +46,7 @@ My day sentence beside it now say **Partner** (eight sentences, English and Arab
   (`finance.codes_list`, `finance.codes_detail`, `finance.codes_by_company`, and Finance's sales by code with the
   partner's Finance tab). Changing `codes_detail` alone would make the code's own page disagree with the list beside
   it, so it was left as it is. It moves money figures on the Discount codes page, so it should be its own landing,
-  with the Finance builder.
+  with the Finance builder. *(24 Dec 2026: built as recommended, V820, Landing 100.)*
 - **B16 on live.** Remove a TEST note as a TEST member, open Recently deleted from the profile menu, and say whether it
   is listed. If it is not, the cause is not in the code this landing could test; the live database's log of that
   removal is the next place to look.

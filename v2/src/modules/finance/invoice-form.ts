@@ -150,8 +150,25 @@ export type Problem = { field: string; key: string };
 
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
+/**
+ * V821: may the total stay as it is beside lines that add up to something else? Only on a saved invoice, and only while
+ * the edit touched neither the total nor a line's amount: what a file brought, or what was stored before, is said on
+ * the form and never stands in the way of changing something else. An invoice that came from a file keeps its own total.
+ */
+export function totalMayDiffer(before: InvoiceDraft | null, after: InvoiceDraft, source: string | null): boolean {
+  if (!before) return false;
+  if (source === 'import') return true;
+  const typed = amountOf(before.total) === amountOf(after.total);
+  return typed && linesTotal(before.lines) === linesTotal(after.lines) && before.lines.length === after.lines.length;
+}
+
 /** What is missing or wrong, in the order the form is read; each key is a `finance.new.problem.*` line. */
-export function problemsOf(d: InvoiceDraft, lists: Lists, rules: EntryRules = STRICT_RULES): Problem[] {
+export function problemsOf(
+  d: InvoiceDraft,
+  lists: Lists,
+  rules: EntryRules = STRICT_RULES,
+  mayDiffer = false,
+): Problem[] {
   const out: Problem[] = [];
   // A1 (Landing 63): an amount is never below zero, unless the setting says it may be
   const below = (a: number | null | 'invalid') => typeof a === 'number' && a < 0 && !rules.negativeAmounts;
@@ -163,6 +180,8 @@ export function problemsOf(d: InvoiceDraft, lists: Lists, rules: EntryRules = ST
   if (hasRevenue(d.kind) || d.kind === 'billing') {
     if (amountOf(d.total) === 'invalid') out.push({ field: 'total', key: 'invalid' });
     else if (below(amountOf(d.total))) out.push({ field: 'total', key: 'negative' });
+    // V821: a total typed over lines that add up to something else is refused; left empty, it is the lines' sum
+    else if (!mayDiffer && draftSums(d, lists).totalDiffers) out.push({ field: 'total', key: 'notLines' });
   }
   // A7: a commission names itself and carries its proof — both, or neither
   if (commissionOf(d) && d.commissionProof.trim() === '') out.push({ field: 'commissionProof', key: 'required' });
@@ -296,7 +315,7 @@ export function numberIsUsed(hits: { ref: string; source?: string | null }[], ty
  * Profit is the database's to say once the invoice is saved (the panel beside the form reads its money row). The
  * total is the one typed, else the lines' sum; the approved (and issued) expenses are added apart from the ones still
  * waiting. An expense is cost — it is never added to the invoice's total. `totalDiffers` is a typed total that is not
- * the lines' sum: said on the form, so 500 typed over lines of 700 is never saved unseen.
+ * the lines' sum: said on the form as it is typed, and refused when it is saved (V821).
  */
 export type DraftSums = {
   total: number | null;

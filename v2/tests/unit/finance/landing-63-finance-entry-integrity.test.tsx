@@ -8,6 +8,8 @@
  *       saved record names the partner the invoice is under, or "No partner".
  *   A4  a saved invoice opens in the same form: an edit sends only what changed, a cleared value as empty; the form
  *       offers Remove and no "Save + new"; the number and the kind are not changed.
+ *   V821 a total typed over lines that add up to something else is refused when it is saved; a saved invoice whose
+ *       total and lines the edit leaves alone, or one that came from a file, never is.
  * Every value is made up. Sabotage: tests/sabotage/landing-63.mjs.
  */
 import { NextIntlClientProvider } from 'next-intl';
@@ -27,6 +29,7 @@ import {
   invoiceCardOf,
   problemsOf,
   STRICT_RULES,
+  totalMayDiffer,
   type InvoiceDraft,
   type Lists,
 } from '../../../src/modules/finance/invoice-form';
@@ -173,6 +176,26 @@ describe('A2 — what is typed adds up as it will count', () => {
     expect(s.lines).toBe(700);
     expect(s.totalDiffers).toBe(true);
   });
+  it('and is refused when it is saved; left empty, or equal, it is not (V821)', () => {
+    const seven = [line('500'), line('200')];
+    expect(problemsOf(draft({ total: '500', lines: seven }), lists)).toEqual([{ field: 'total', key: 'notLines' }]);
+    expect(problemsOf(draft({ kind: 'billing', total: '500', lines: seven }), lists)).toHaveLength(1);
+    expect(problemsOf(draft({ total: '', lines: seven }), lists), 'empty is the lines sum').toEqual([]);
+    expect(problemsOf(draft({ total: '700.00', lines: seven }), lists)).toEqual([]);
+    expect(problemsOf(draft({ total: '500' }), lists), 'with no lines the total stands alone').toEqual([]);
+    expect(problemsOf(draft({ kind: 'wallet_topup', total: '500', lines: seven }), lists), 'has no total').toEqual([]);
+    const tenths = [line('0.1'), line('0.2')];
+    expect(problemsOf(draft({ total: '0.30', lines: tenths }), lists), 'to the halala, no more').toEqual([]);
+  });
+  it('an edit that leaves the total and the lines alone is not refused for them; one that changes either is (V821)', () => {
+    const old = draft({ total: '500', lines: [line('700')] });
+    expect(totalMayDiffer(old, { ...old, customerName: 'Another name' }, 'manual')).toBe(true);
+    expect(totalMayDiffer(old, { ...old, total: '600' }, 'manual')).toBe(false);
+    expect(totalMayDiffer(old, { ...old, lines: [line('650')] }, 'manual')).toBe(false);
+    expect(totalMayDiffer(old, { ...old, lines: [] }, 'manual')).toBe(false);
+    expect(totalMayDiffer(old, { ...old, total: '600' }, 'import'), 'a file has its own total').toBe(true);
+    expect(totalMayDiffer(null, old, null), 'a new invoice is always held to it').toBe(false);
+  });
   it('nothing typed is no total, never 0', () => {
     expect(draftSums(draft(), lists).total).toBeNull();
   });
@@ -296,6 +319,35 @@ describe('the New invoice form (Landing 63)', () => {
     ).toEqual([]);
   });
 
+  for (const [locale, words] of [
+    ['en', 'Must equal the sum of the lines'],
+    ['ar', 'يجب أن يساوي مجموع البنود'],
+  ] as const)
+    it(`a total of 500 over a line of 700 stops the save in the total's box, until the two agree (${locale}, V821)`, async () => {
+      rpcMock.mockResolvedValue(null);
+      await open({}, locale);
+      await type(q('[data-new-ref]') as HTMLInputElement, 'TEST-6303');
+      await click(q('[data-add-line]'));
+      const inputs = q('[data-line-row]')!.querySelectorAll('input');
+      await type(inputs[0] as HTMLInputElement, 'Made-up line');
+      await type(inputs[2] as HTMLInputElement, '700');
+      const total = [...document.querySelectorAll('input')].find(
+        (i) => i.getAttribute('inputmode') === 'decimal' && !i.closest('[data-line-row]'),
+      )!;
+      await type(total, '500');
+      expect(document.body.textContent, 'nothing is refused while it is typed').not.toContain(words);
+      rpcMock.mockClear();
+      await click(q('[data-save]'));
+      expect(document.body.textContent, 'the box says why').toContain(words);
+      expect(total.getAttribute('aria-invalid')).toBe('true');
+      expect(
+        rpcMock.mock.calls.filter(([fn]) => fn === 'finance_row_add'),
+        'nothing was written',
+      ).toEqual([]);
+      await type(inputs[2] as HTMLInputElement, '500');
+      expect(document.body.textContent, 'the line put right clears it').not.toContain(words);
+    });
+
   it('the sums beside the form are plain sums of what is typed, and no figure is worked out before the save', async () => {
     rpcMock.mockResolvedValue(null);
     await open();
@@ -386,9 +438,14 @@ describe('the same form, opened on a saved invoice (A4)', () => {
     )!;
     await type(total, '650');
     rpcMock.mockClear();
+    // V821: the line still says 500, so 650 alone is refused; the line's price goes with it
+    await click(q('[data-save]'));
+    expect(rpcMock.mock.calls.filter(([fn]) => fn === 'finance_row_edit')).toEqual([]);
+    await type(q('[data-line-row]')!.querySelectorAll('input')[2] as HTMLInputElement, '650');
     await click(q('[data-save]'));
     const edits = rpcMock.mock.calls.filter(([fn]) => fn === 'finance_row_edit');
-    expect(edits).toHaveLength(1);
+    expect(edits).toHaveLength(2);
+    expect(edits[1]![1]).toMatchObject({ p_table: 'invoice_line', p_fields: { unit_price: 650, total_sar: 650 } });
     expect(edits[0]![1]).toMatchObject({
       p_table: 'invoice',
       p_id: CARD.id,
