@@ -18,6 +18,7 @@ create table partner.code_channel (
   deleted_at timestamptz, deleted_by uuid references core.person (id), delete_reason text
 );
 comment on table partner.code_channel is 'Where a discount code may be used (V471): website · app · corporate system. Admins add more.';
+create index code_channel_created_by_idx on partner.code_channel (created_by);
 alter table partner.code_channel enable row level security;
 select audit.track('partner.code_channel'::regclass);
 create trigger name_banned before insert or update on partner.code_channel for each row execute function core.name_banned();

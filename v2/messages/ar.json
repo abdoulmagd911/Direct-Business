@@ -899,7 +899,7 @@
         "channels": "القنوات",
         "allChannels": "كل القنوات",
         "fee": "نسبة الخصم %",
-        "feeInvalid": "رقم من 0 إلى 100",
+        "feeInvalid": "نسبة من 0 إلى 100",
         "approver": "اعتمده",
         "approvedBy": "اعتمده {name}",
         "from": "من",
