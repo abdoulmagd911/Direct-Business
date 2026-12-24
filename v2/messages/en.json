@@ -5700,12 +5700,15 @@
         "organisations": "{figure}: the partners' lines do not add up to the ledger's total",
         "row_profit": "{number}: profit is not revenue less cost",
         "counted_twice": "{number}: counts more than once",
-        "cost_lines": "{number}: cost is not the sum of its expense lines"
+        "cost_lines": "{number}: cost is not the sum of its expense lines",
+        "maybe_twice": "{number}: this sale and another invoice may be the same money"
       },
       "difference": "Difference",
       "failing": "1 SAR or more",
       "small": "Under 1 SAR",
-      "truncated": "The ledger's row list is cut: the row checks covered the listed rows only."
+      "truncated": "The ledger's row list is cut: the row checks covered the listed rows only.",
+      "look": "To check",
+      "lookLine": "A sale and its billing invoice may both be counted. Import the transaction list to settle it."
     },
     "ageing": {
       "title": "Outstanding and how old",
@@ -5732,13 +5735,17 @@
     },
     "held": {
       "title": "Held — to tie",
-      "source": "Still in the ledger, counted as before",
+      "source": "What waits for a person, and expenses in no figure yet",
       "failed": "the held rows",
       "empty": "Nothing is held in this period.",
       "reason": {
         "no_organisation": "No partner matched, counted or not",
         "no_client_id": "No client ID",
-        "same_number": "One number under more than one partner"
+        "same_number": "One number in more than one place",
+        "cost_no_sale": "Expense left out: its sale is not imported yet",
+        "cost_not_paid": "Expense left out: its sale is not fully paid",
+        "billing_alone": "Billing invoice whose sales are not found: not counted",
+        "billing_cancelled": "Sale counted, though its billing invoice is cancelled"
       },
       "total": "{count, plural, one {# row} other {# rows}} · SAR {amount}",
       "truncated": "The list is cut at 500 rows; the totals count them all."
@@ -5765,7 +5772,7 @@
     "nothingSavedYet": "Nothing is saved until you confirm.",
     "whole": {
       "switch": "One file for every organisation",
-      "body": "Each row goes to its organisation by its client number, or by an invoice or transaction already imported.",
+      "body": "Each row goes to its organisation by its client number, by an invoice or transaction already imported, or by a name you say is right.",
       "promo": "A discount code's file is imported for one organisation at a time.",
       "organisation": "Organisation",
       "revenue": "Revenue",
@@ -5778,7 +5785,13 @@
       "progress": "{done} of {total} organisations",
       "confirmed": "{count, plural, one {Imported for # organisation} other {Imported for # organisations}}",
       "failed": "Not imported for {organisation}: {reason}",
-      "again": "Read the same file again to finish. What is already in is not counted twice."
+      "again": "Read the same file again to finish. What is already in is not counted twice.",
+      "names": "Whose are these?",
+      "namesBody": "The file gives no client number for these rows. Tick each name that is right. Where one name is listed twice, tick one of them. The others are left out.",
+      "namesAll": "All of these are right",
+      "nameIs": "{customer} is {organisation} · {count, plural, one {# row} other {# rows}}",
+      "useNames": "Use the ticked names",
+      "unnamed": "No name"
     },
     "new": "New",
     "updated": "Updated",
@@ -5787,7 +5800,7 @@
     "needsLinking": "Needs linking",
     "unknownSignature": "This file is not a known Direct export",
     "unknownSignatureBody": "Its columns are shown below. Nothing was saved.",
-    "binaryFile": "This is not a text file (PDF, Excel, or zip). Export the report as CSV and try again.",
+    "binaryFile": "This is not an Excel or CSV file. Choose the file Direct Payments gave you.",
     "ownReport": "This is a file this app exported, not a Direct export. Choose the Direct export instead.",
     "noCodeForFile": "This file has no discount-code column. Say which code it belongs to before importing.",
     "confirmed": "Import confirmed",
@@ -5872,7 +5885,7 @@
       "newer_status": "A newer file already said {status}: not counted",
       "org_client_unknown": "Client number {client} is on no organisation: add it there, then read the file again",
       "org_clients": "The file gives this invoice more than one client number ({client}): held for a person",
-      "org_nobody": "No organisation has this number yet: import the invoice file, then the transaction list, first",
+      "org_nobody": "No organisation has this number or this name yet: add the name to its organisation, then read the file again",
       "org_several": "More than one organisation has this number: held for a person",
       "org_archived": "Its organisation is archived: held for a person",
       "duplicate_skipped": "Duplicate in this file, skipped",
@@ -5880,7 +5893,6 @@
       "group_fill": "Also fills the tax number and status on {count} transaction rows sharing this invoice",
       "total_differs": "Invoice total {total} differs from the stored transaction amount {stored}: transaction amount kept, held for a person",
       "shared_invoice": "Invoice number {invoice} covers {count} transactions, so no single row owns this code link: held for a person",
-      "invoice_elsewhere": "Invoice number {invoice} is already on another row: held for a person, nothing merged by guess",
       "other_code": "Already linked to another discount code, kept as it was",
       "wait_transaction": "Missing transaction number: fills in when the transaction list arrives",
       "wait_invoice": "Missing invoice number: fills in when the invoice arrives",
@@ -5894,7 +5906,11 @@
       "db_invoice_elsewhere": "Invoice number is already on another row: held for a person, nothing merged by guess",
       "db_shared_invoice": "Invoice number covers several transactions, so no single row owns this code link: held for a person",
       "expense_tax_ref": "Keyed to a tax invoice number ({ref}), not a transaction number: an expense is never matched to a tax invoice, held for a person",
-      "db_expense_tax_ref": "An expense is keyed to a transaction number, never to a tax invoice number: held for a person"
+      "db_expense_tax_ref": "An expense is keyed to a transaction number, never to a tax invoice number: held for a person",
+      "owed": "Not paid yet ({status}): shown in Owed, not counted",
+      "org_names": "More than one organisation has the name or email {customer}: held for a person",
+      "billing": "Billing invoice: the sales it bills count, not this row",
+      "billing_cancelled": "Only the billing invoice is cancelled ({status}): its sales still count, and Checks lists them"
     },
     "step": {
       "label": "Import steps",

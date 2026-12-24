@@ -334,7 +334,7 @@ describe('A11 — held, never dropped', () => {
     expect(none).toContain('No partner matched');
     expect(parts(none, 'data-held-reason-total')[0]).toContain('1 row · SAR 300');
     const same = parts(out, 'data-held-reason="same_number"')[0]!;
-    expect(same).toContain('One number under more than one partner');
+    expect(same).toContain('One number in more than one place');
     expect(parts(same, 'data-held-reason-total')[0]).toContain('2 rows · SAR 270');
     expect(parts(same, 'data-held-row')).toHaveLength(2);
     expect(out, 'a reason with no row draws no heading').not.toContain('data-held-reason="no_client_id"');

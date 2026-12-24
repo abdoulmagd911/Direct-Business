@@ -55,10 +55,16 @@ export function parseMoney(value: unknown): number | null {
   return negative ? -Math.abs(rounded) : rounded;
 }
 
+/** A date cell of an Excel file is a count of days since 30 Dec 1899, its time a part of a day: written here as text. */
+function excelDate(text: string): string {
+  if (!/^[3-7]\d{4}(\.\d+)?$/.test(text)) return text;
+  return new Date(Date.UTC(1899, 11, 30) + Math.round(Number(text) * 86400) * 1000).toISOString().slice(0, 19);
+}
+
 /** A date as YYYY-MM-DD, or null when it is not a real calendar day. */
 export function parseDate(value: unknown): string | null {
   if (value === null || value === undefined) return null;
-  const text = asciiDigits(String(value)).trim();
+  const text = excelDate(asciiDigits(String(value)).trim());
   if (text === '') return null;
   const datePart = text.split(/[ T]/)[0] ?? '';
   let year: number;
@@ -96,7 +102,9 @@ export function parseDate(value: unknown): string | null {
 export function parseStamp(value: unknown): string | null {
   const day = parseDate(value);
   if (day === null) return null;
-  const time = asciiDigits(String(value)).match(/[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(am|pm)?/i);
+  const time = excelDate(asciiDigits(String(value)).trim()).match(
+    /[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(am|pm)?/i,
+  );
   let hour = Number(time?.[1] ?? 0);
   const half = time?.[4]?.toLowerCase();
   if (half === 'pm' && hour < 12) hour += 12;

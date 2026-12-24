@@ -16,8 +16,18 @@ export type Ask = (name: string, args: Record<string, unknown>) => Promise<unkno
 
 export type Organisation = { id: string; name_en: string; name_ar: string };
 type Part = { organisation: Organisation; records: NormalisedRow[]; held: HeldRow[] };
+/** Rows whose organisation only their customer's name or email suggests: a person says yes before they are placed (V598).
+ * `choice`: the name and the email point to more than one organisation, so only one of them can be ticked. */
+export type Suggestion = {
+  key: string;
+  customer: string;
+  organisation: Organisation;
+  rows: NormalisedRow[];
+  choice: boolean;
+};
 export type Split = {
   parts: Part[];
+  suggested: Suggestion[];
   /** Rows that would be written if their organisation were known. */
   unplaced: HeldRow[];
   /** Rows the file itself holds (not approved, no number, cancelled and never stored …). */
@@ -31,14 +41,21 @@ export type OrganisationPlan = Part & {
   cost: number;
 };
 
-/** What the database is asked: each row's client number and its two numbers. */
-export function routeRows(records: NormalisedRow[], held: HeldRow[]): Record<string, unknown>[] {
+/** What the database is asked: each row's client number and its two numbers, and the customer's name and email, which the
+ * real invoice file carries in place of a client number (V598). */
+export function routeRows(
+  records: NormalisedRow[],
+  held: HeldRow[],
+  emails: Map<number, string> = new Map(),
+): Record<string, unknown>[] {
   const one = (r: NormalisedRow, only: boolean) => ({
     row_no: r.rowNos[0] ?? 2,
     client_id: r.client_id ?? r.client_ids[0] ?? null,
     ...(r.client_ids.length > 1 ? { client_ids: r.client_ids } : {}),
     transaction_ref: r.transaction_ref,
     invoice_ref: r.invoice_ref,
+    ...(r.customer ? { customer: r.customer } : {}),
+    ...(emails.has(r.rowNos[0] ?? 2) ? { email: emails.get(r.rowNos[0] ?? 2) } : {}),
     ...(only ? { only_stored: true } : {}),
   });
   return [...records.map((r) => one(r, false)), ...held.flatMap((h) => (h.row ? [one(h.row, true)] : []))];
@@ -48,6 +65,7 @@ const WHY_CODE: Record<string, WhyCode> = {
   client_unknown: 'org_client_unknown',
   clients: 'org_clients',
   several: 'org_several',
+  names: 'org_names',
   archived: 'org_archived',
 };
 
@@ -57,20 +75,34 @@ function unplacedRow(row_no: number, answered: string | null, row: NormalisedRow
   const why: Why =
     code === 'org_client_unknown' || code === 'org_clients'
       ? { code, values: { client: row.client_ids.join(', ') } }
-      : { code };
+      : code === 'org_names'
+        ? { code, values: { customer: row.customer ?? '' } }
+        : { code };
   return { row_no, reason: whyText(why), why, row };
 }
 
-/** The file's rows by organisation, as the database answered; null when the answer is not one (a failed read). */
-export function splitByOrganisation(records: NormalisedRow[], held: HeldRow[], answer: unknown): Split | null {
+/**
+ * The file's rows by organisation, as the database answered; null when the answer is not one (a failed read). A row only
+ * its customer's name suggests an organisation for is placed when a person ticked that name (`agreed` holds its key).
+ */
+export function splitByOrganisation(
+  records: NormalisedRow[],
+  held: HeldRow[],
+  answer: unknown,
+  agreed: ReadonlySet<string> = new Set(),
+): Split | null {
   const a = answer as { rows?: unknown; organisations?: unknown } | null;
   if (!a || !Array.isArray(a.rows) || !Array.isArray(a.organisations)) return null;
   const parts = new Map<string, Part>();
   for (const o of a.organisations as Organisation[]) parts.set(o.id, { organisation: o, records: [], held: [] });
   const placed = new Map(
-    (a.rows as { row_no: number; partner_id: string | null; why: string | null }[]).map((r) => [r.row_no, r]),
+    (a.rows as { row_no: number; partner_id: string | null; options?: string[]; why: string | null }[]).map((r) => [
+      r.row_no,
+      r,
+    ]),
   );
-  const out: Split = { parts: [], unplaced: [], held: [] };
+  const out: Split = { parts: [], suggested: [], unplaced: [], held: [] };
+  const suggested = new Map<string, Suggestion>();
   for (const r of records) {
     const rowNo = r.rowNos[0] ?? 2;
     const p = placed.get(rowNo);
@@ -81,6 +113,26 @@ export function splitByOrganisation(records: NormalisedRow[], held: HeldRow[], a
       part.records.push(r);
       continue;
     }
+    const options = (p.options ?? []).flatMap((id) => parts.get(id) ?? []);
+    const keyOf = (o: Part) => `${o.organisation.id}|${r.customer ?? ''}`;
+    const said = options.filter((o) => agreed.has(keyOf(o)));
+    if (said.length === 1) {
+      said[0]!.records.push(r);
+      continue;
+    }
+    for (const o of options) {
+      const s = suggested.get(keyOf(o)) ?? {
+        key: keyOf(o),
+        customer: r.customer ?? '',
+        organisation: o.organisation,
+        rows: [],
+        choice: false,
+      };
+      s.rows.push(r);
+      s.choice ||= options.length > 1;
+      suggested.set(s.key, s);
+    }
+    if (options.length > 0) continue;
     out.unplaced.push(unplacedRow(rowNo, p.why, r));
   }
   for (const h of held) {
@@ -91,6 +143,7 @@ export function splitByOrganisation(records: NormalisedRow[], held: HeldRow[], a
     else if (h.row && p?.why === 'clients') out.unplaced.push(unplacedRow(h.row_no, p.why, h.row));
     else out.held.push(h);
   }
+  out.suggested = [...suggested.values()];
   out.parts = [...parts.values()].filter((p) => p.records.length + p.held.length > 0);
   return out;
 }
@@ -117,7 +170,17 @@ export async function planOrganisation(ask: Ask, part: Part): Promise<Organisati
     if (found === null) throw new Error('import_elsewhere');
     ({ records, held } = applyElsewhere(records, held, found));
   }
-  const preview = buildPreview(existingFromImportLedger(ledger), records, held, {});
+  const existing = existingFromImportLedger(ledger);
+  const preview = buildPreview(existing, records, held, {});
+  // The billing invoice of transactions the list already named is the same money as their own rows (V549).
+  const known = new Set([...existing, ...records].flatMap((r) => (r.transaction_ref === null ? [r.invoice_ref] : [])));
+  const billing = new Set(
+    existing.flatMap((e) =>
+      e.transaction_ref !== null && e.invoice_ref !== e.transaction_ref && known.has(e.transaction_ref)
+        ? [e.invoice_ref]
+        : [],
+    ),
+  );
   const sum = (f: (r: NormalisedRow) => number) => roundMoney(records.reduce((n, r) => n + f(r), 0));
   return {
     organisation: part.organisation,
@@ -126,7 +189,11 @@ export async function planOrganisation(ask: Ask, part: Part): Promise<Organisati
     preview,
     count: countRuleExcluded(preview, check),
     excluded: check.excluded,
-    revenue: sum((r) => (r.kind === 'invoice' && r.fully_paid ? (r.amount ?? 0) - r.wallet_topup : 0)),
+    revenue: sum((r) =>
+      r.kind === 'invoice' && r.fully_paid && !r.billing && !billing.has(r.invoice_ref)
+        ? (r.amount ?? 0) - r.wallet_topup
+        : 0,
+    ),
     cost: sum((r) => r.cost ?? 0),
   };
 }

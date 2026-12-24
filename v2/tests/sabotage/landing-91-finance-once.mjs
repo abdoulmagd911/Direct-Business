@@ -30,7 +30,7 @@ export const sabotages = [
     name: 'a-number-counted-twice-is-not-shown',
     breaks: [AGREES],
     expect: 'names a number that counts more than once',
-    edits: [{ file: CHECKS, find: "'organisations', 'counted_twice'];", replace: "'organisations'];" }],
+    edits: [{ file: CHECKS, find: "  'counted_twice',\n", replace: '' }],
   },
   {
     name: 'an-invoice-is-sent-without-its-lines',

@@ -62,6 +62,7 @@ export function toApplyPayload(
             client_id: record.client_id,
             branch: record.branch,
             salesman: record.salesman,
+            ...(record.billing === null ? {} : { billing: record.billing }),
             items: record.items,
           }
         : {}),
