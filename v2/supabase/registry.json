@@ -984,9 +984,9 @@
       "effective_dated": false
     },
     {
-      "key": "partner.one_code_per_partner",
+      "key": "partner.one_code_per_service",
       "group": "settings.partners",
-      "label": "setting.partner.one_code_per_partner",
+      "label": "setting.partner.one_code_per_service",
       "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "boolean" },
       "default": true,
       "effective_dated": false
@@ -1790,6 +1790,18 @@
       "page": "codes",
       "owners": "created_by",
       "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "code_channel",
+      "table": "partner.code_channel",
+      "page": "settings.partners",
+      "owners": null,
+      "list": true,
       "private": false,
       "visible": null,
       "level": null,

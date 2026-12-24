@@ -23,6 +23,7 @@ import { codeLedgerHref, invoiceHrefOf } from '../links';
 import { filterCodes, searchCodes, sortCodes } from '../state';
 import { toggleOf, type RowToggle } from '../toggle';
 import type { CodeDetail, CodeReasons, CodeRow, CompanyCodeRow, CodeState, PartnerOption } from '../types';
+import { CodeTermsCard } from './CodeTerms';
 import { FilesSection, type RecordFile } from '@/ui/record/FilesSection';
 
 type Locale = 'en' | 'ar';
@@ -93,6 +94,7 @@ export function CodesScreen({
   reasons = null,
   people = {},
   financeOpen = false,
+  mayChangeTerms = false,
 }: {
   rows: CodeRow[];
   detail: CodeDetail | null;
@@ -114,6 +116,8 @@ export function CodesScreen({
   people?: Record<string, string>;
   /** The reader has a level on Finance: only then is an invoice's number, or the code itself, a link into it. */
   financeOpen?: boolean;
+  /** The reader may add and end codes (Full on Partners, with its identifiers): the terms offer Change and End. */
+  mayChangeTerms?: boolean;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -355,6 +359,15 @@ export function CodesScreen({
             className="max-sm:col-span-2"
           />
         </div>
+
+        <CodeTermsCard
+          detail={detail}
+          people={people}
+          mayChange={mayChangeTerms}
+          onDone={() => router.refresh()}
+          card={cn(CARD, 'overflow-hidden')}
+          title={CARD_TITLE}
+        />
 
         <section className={cn(CARD, 'overflow-hidden')} data-code-ledger>
           <div className={CARD_HEAD}>

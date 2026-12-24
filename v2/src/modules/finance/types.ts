@@ -142,7 +142,7 @@ export type LedgerRow = {
 };
 
 /** What a code text matched in the codes list; null when the row carries no code text. */
-export type CodeState = 'found' | 'not_found' | 'ambiguous' | null;
+export type CodeState = 'found' | 'not_found' | 'ambiguous' | 'overlap' | null;
 
 /** One month (or one year) of "Is it counted?" — api.finance_counted_by_month. */
 export type CountedFigures = {

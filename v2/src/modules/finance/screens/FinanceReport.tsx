@@ -173,12 +173,20 @@ export function FinanceReport({
         ? 'ambiguous'
         : r.code_state === 'not_found' || r.flags?.includes('code_not_found')
           ? 'not_found'
-          : null;
+          : r.code_state === 'overlap'
+            ? 'overlap'
+            : null;
     if (!state) return null;
     return (
       <span className="mt-1 block" data-ledger-code-state={state}>
         <StatusChip tone="warning" className="h-auto min-h-6 whitespace-normal py-0.5">
-          {t(state === 'not_found' ? 'finance.ledger.codeNotFound' : 'finance.ledger.codeHeld')}
+          {t(
+            state === 'not_found'
+              ? 'finance.ledger.codeNotFound'
+              : state === 'overlap'
+                ? 'finance.ledger.codeOverlaps'
+                : 'finance.ledger.codeHeld',
+          )}
         </StatusChip>
       </span>
     );

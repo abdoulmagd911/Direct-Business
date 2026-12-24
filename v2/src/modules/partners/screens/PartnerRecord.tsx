@@ -1217,6 +1217,7 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
         onOpenChange={setAddingId}
         partnerId={card.id}
         clientOn={!!sideOf('client')}
+        org={org}
         onDone={refresh}
       />
       <ReasonDialog
