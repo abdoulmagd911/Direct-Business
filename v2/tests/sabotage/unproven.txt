@@ -90,7 +90,6 @@ the-plus-covers-the-last-row
 the-who-picker-ignores-enter
 theme-own-cookie-beats-the-profile
 toast-sits-on-the-bottom-bar
-today-block-row-does-not-open-the-task
 today-block-says-nothing-when-empty
 today-partner-chip-opens-the-task
 watch-is-named-follow-again

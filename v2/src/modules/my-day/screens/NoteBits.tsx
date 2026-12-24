@@ -21,6 +21,7 @@ import { useWords } from '@/modules/partners/screens/record/words';
 import { Checkbox } from '@/ui/Checkbox';
 import { cn } from '@/ui/cn';
 import { cardCount, linkRoute, noteRoute, noteTitle } from '../logic';
+import { useTasksOpen } from './TaskTitle';
 import { tradeName } from '@/modules/partners/types';
 import type { FromNote, MyNote, NoteKind, NoteLink, Visibility } from '../types';
 
@@ -82,7 +83,9 @@ export function LinkChip({ link }: { link: NoteLink }) {
             : name
               ? t('pages.myDay.note.linkActivity', { type, name })
               : type;
-  const route = linkRoute(link);
+  const tasksOpen = useTasksOpen();
+  const to = linkRoute(link);
+  const route = to?.startsWith('/tasks/') && !tasksOpen ? null : to;
   // a long title never widens the note page on a phone (K, 26 Oct): the chip is at most its row, its words cut short
   const cls = cn(chipClass, 'max-w-full border-accent/40 text-text');
   const words = <span className="min-w-0 truncate">{label}</span>;

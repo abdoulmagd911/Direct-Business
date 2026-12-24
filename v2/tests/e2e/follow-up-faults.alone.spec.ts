@@ -45,6 +45,15 @@ async function seedFile(org: string, by: string): Promise<string> {
   return file!.id;
 }
 
+/** A made-up note of the person signed in there. */
+async function captured(page: Page): Promise<string> {
+  const made = await doorOf(page.context())('note_capture', {
+    p_kind: 'sticky',
+    p_values: { title: `Made up ${tag()}` },
+  });
+  return made.id!;
+}
+
 async function walk(
   page: Page,
   viewer: Page,
@@ -94,6 +103,18 @@ async function walk(
   await expect(viewer.locator('main [data-today-task] button'), 'nor a tick or a star that does nothing').toHaveCount(
     0,
   );
+  await expect(viewer.locator('main [data-turned-into="task"]').first(), 'the note says what it became').toBeVisible();
+
+  // Wrap up offers their notes alone, and saves
+  const note = await captured(viewer);
+  await viewer.reload();
+  await hydrated(viewer);
+  await viewer.locator('[data-wrap-open]').click();
+  await expect(viewer.locator(`[data-wrap-item="${note}"]`)).toBeVisible();
+  await expect(viewer.locator('[data-wrap-kind="task"]'), 'Wrap up offers a task it cannot save').toHaveCount(0);
+  await viewer.locator(`[data-wrap-item="${note}"] [data-wrap-choice="done"]`).click();
+  await viewer.locator('[data-wrap-save]').click();
+  await expect(viewer.locator('[data-wrap-up]'), 'the wrap-up is saved').toHaveCount(0);
 }
 
 test('the follow-up faults, in English on a PC and in Arabic on a phone', async ({ page, browser, context }) => {
@@ -105,6 +126,7 @@ test('the follow-up faults, in English on a PC and in Arabic on a phone', async 
   const other = await signedInAs(browser, lowered);
   const task = `Made-up visit ${tag()}`;
   await doorOf(other.context)('task_create', { p_values: { title: task, due_on: today() } });
+  await doorOf(other.context)('note_turn_into', { p_note: await captured(other.page), p_kind: 'task', p_values: {} });
   await sql(`update core.person set role_id = (select id from core.role where key = 'viewer') where id = $1`, [
     lowered.id,
   ]);
