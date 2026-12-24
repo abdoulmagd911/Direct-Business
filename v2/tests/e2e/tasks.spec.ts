@@ -243,7 +243,7 @@ for (const w of WIDTHS) {
         page.getByRole('button', { name: 'Add filter: Responsible' }),
         'the list filter says Responsible',
       ).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Add filter: Responsible' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Add filter: Owner' })).toHaveCount(0);
     }
     await ctx.close();
   });
