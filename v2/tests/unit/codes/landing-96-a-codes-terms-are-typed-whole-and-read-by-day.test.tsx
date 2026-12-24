@@ -87,7 +87,15 @@ describe('an import', () => {
   it('says when the code shares a service with another live one', () => {
     expect(importCodeStateOf({ state: 'overlap' })).toBe('overlap');
     const note = (lang: 'en' | 'ar') =>
-      render(<ImportRuleNotes check={null} checkFailed={false} count={{ rowNos: [], reasons: [] } as never} codeState="overlap" />, lang);
+      render(
+        <ImportRuleNotes
+          check={null}
+          checkFailed={false}
+          count={{ rowNos: [], reasons: [] } as never}
+          codeState="overlap"
+        />,
+        lang,
+      );
     expect(note('en')).toContain('Held: the partner has another live code for the same service');
     expect(note('ar')).toContain('معلّق: لدى الشريك كود آخر فعّال للخدمة نفسها');
   });
