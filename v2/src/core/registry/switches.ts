@@ -18,13 +18,25 @@ export function moduleOn(me: Pick<Me, 'modules_off'>, key: string): boolean {
   return !(me.modules_off ?? []).includes(key);
 }
 
-/** The addresses that are not a page's own route but stand for one: they send on to it. */
-const SHORT: Record<string, string> = { '/achievements': '/kpis' };
+/** Where the logo leads: My day, or the root (the start page) while My day is off. */
+export const homeOf = (me: Pick<Me, 'modules_off'>) => (moduleOn(me, 'my_day') ? '/my-day' : '/');
+
+/**
+ * Addresses that show another page's records: the short address of Achievements, the two views of Reports drawn from the
+ * achievements alone, and a plan with its targets. They go with the page they show.
+ */
+const SHOWS: Record<string, string> = {
+  '/achievements': '/kpis',
+  '/reports/summary': '/kpis',
+  '/reports/kpi-pace': '/kpis',
+  '/settings/performance/': '/kpis',
+};
 
 /** The page of a module that is off which this address belongs to, or null: the longest route that begins it. */
 export function offPageAt(me: Pick<Me, 'modules_off'>, pathname: string): { switch: string; label: string } | null {
   if (!me.modules_off?.length) return null;
-  const path = SHORT[pathname] ?? pathname;
+  const shows = Object.keys(SHOWS).find((a) => pathname === a || (a.endsWith('/') && pathname.startsWith(a)));
+  const path = shows ? SHOWS[shows]! : pathname;
   let best: { route: string; module: string; label: string } | null = null;
   for (const m of modules)
     for (const p of m.pages ?? []) {

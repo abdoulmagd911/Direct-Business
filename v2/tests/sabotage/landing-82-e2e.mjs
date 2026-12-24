@@ -47,7 +47,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/DataState.tsx',
-        find: "data-no-access-back={back ? '' : undefined}",
+        find: 'data-no-access-back=""',
         replace: 'data-no-access-back={undefined}',
       },
     ],

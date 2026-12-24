@@ -144,7 +144,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/MyDay.tsx',
-        find: "{scope === 'me' ? <TodaysThree three={three} statuses={data.statuses} /> : null}",
+        find: "{scope === 'me' && tasksOn ? <TodaysThree three={three} statuses={data.statuses} /> : null}",
         replace: '',
       },
     ],
@@ -235,7 +235,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/MyDay.tsx',
-        find: "{scope === 'team' ? <TeamStreaks /> : null}",
+        find: "{scope === 'team' && tasksOn ? <TeamStreaks /> : null}",
         replace: '',
       },
     ],

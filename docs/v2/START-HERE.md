@@ -98,7 +98,7 @@ in `DECISIONS.md`._
 - **The order of work (the owner, 23 Dec 2026):** finish what is open before anything new, with no new scope unless the
   owner asks. What is open, who holds it and when it finishes stands in one place only, the owner's tracker sheet (not in
   this repository).
-- **Agreed and not built:** a switch for every module (V513); Ask on a task (V624); the real figures and people.
+- **Agreed and not built:** Ask on a task (V624); the real figures and people.
 - **Arabic for everyone** stays off (V517) until the owner has approved the words; every screen has its Arabic.
 - **Later modules** are in `FUTURE-MODULES.md`.
 
