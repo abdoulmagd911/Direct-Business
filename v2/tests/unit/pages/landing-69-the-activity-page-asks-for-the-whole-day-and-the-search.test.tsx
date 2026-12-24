@@ -12,6 +12,7 @@ import type { Me } from '../../../src/core/auth/me';
 
 type Call = { fn: string; args: Record<string, unknown> };
 const calls = vi.hoisted(() => [] as Call[]);
+let log: unknown[] = [];
 
 const head = {
   status: 'ok',
@@ -28,7 +29,7 @@ vi.mock('@/core/db/server-rpc', () => ({
   serverRpc: vi.fn(async (fn: string, args: Record<string, unknown>) => {
     calls.push({ fn, args });
     if (fn === 'org') return { departments: [], teams: [], roles: [], people: [] };
-    if (fn === 'activity_total') return 0;
+    if (fn === 'activity') return log;
     return [];
   }),
 }));
@@ -47,7 +48,11 @@ const { default: ActivityPage } = await import('@/app/(app)/activity/page');
 /** The page for an address; answers the props it hands the screen. */
 const page = async (q: Record<string, string>) => {
   const el = (await ActivityPage({ searchParams: Promise.resolve(q) })) as {
-    props: { children: { props: { filters: Record<string, string>; sinceIso?: string } } };
+    props: {
+      children: {
+        props: { filters: Record<string, string>; sinceIso?: string; rows: unknown[]; earlier?: boolean };
+      };
+    };
   };
   return el.props.children.props;
 };
@@ -55,13 +60,13 @@ const asked = (fn: string) => calls.find((c) => c.fn === fn)!.args;
 
 beforeEach(() => {
   calls.length = 0;
+  log = [];
 });
 
 describe('F-19 — Since is asked from the first moment of that day in Riyadh', () => {
-  it('the rows and the total are both asked from 00:00 Riyadh of the day', async () => {
+  it('the rows are asked from 00:00 Riyadh of the day', async () => {
     const props = await page({ since: '2026-12-02' });
     expect(asked('activity').p_since).toBe('2026-12-01T21:00:00.000Z');
-    expect(asked('activity_total').p_since).toBe('2026-12-01T21:00:00.000Z');
     expect(props.sinceIso, 'and "Show earlier" is handed the same instant').toBe('2026-12-01T21:00:00.000Z');
   });
   it('half-typed text asks for no day at all, and the box keeps its text', async () => {
@@ -72,20 +77,36 @@ describe('F-19 — Since is asked from the first moment of that day in Riyadh', 
 });
 
 describe('F-18 — the search in the address is asked of the database', () => {
-  it('both reads take the typed words, with the other filters', async () => {
+  it('the read takes the typed words, with the other filters', async () => {
     const props = await page({ q: '  Made   up Org ', actor: 'made-up-actor' });
     expect(asked('activity').p_q).toBe('Made up Org');
-    expect(asked('activity_total').p_q, 'the total counts what was searched for').toBe('Made up Org');
     expect(asked('activity').p_actor).toBe('made-up-actor');
     expect(props.filters.q, 'the screen is handed the words the address holds').toBe('Made up Org');
   });
   it('no search in the address asks for none', async () => {
     await page({});
     expect(asked('activity').p_q).toBeUndefined();
-    expect(asked('activity_total').p_q).toBeUndefined();
   });
   it('one typed letter is no search', async () => {
     await page({ q: 'q' });
     expect(asked('activity').p_q).toBeUndefined();
+  });
+});
+
+describe('V790 — the page asks for one change more than it shows, and never for the log to be counted', () => {
+  const made = (n: number) => Array.from({ length: n }, (_, i) => ({ request_id: `r${i}` }));
+  it('a longer log shows five hundred and says that older ones wait', async () => {
+    log = made(501);
+    const props = await page({});
+    expect(asked('activity').p_limit, 'one more than a page').toBe(501);
+    expect(props.rows).toHaveLength(500);
+    expect(props.earlier, 'older ones wait').toBe(true);
+    expect(calls.map((c) => c.fn)).not.toContain('activity_total');
+  });
+  it('a log of exactly one page has nothing older', async () => {
+    log = made(500);
+    const props = await page({});
+    expect(props.rows).toHaveLength(500);
+    expect(props.earlier).toBe(false);
   });
 });

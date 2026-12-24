@@ -13,6 +13,6 @@ export const sabotages = [
     name: 'show-all-promises-the-whole-log',
     breaks: [UNIT],
     expect: 'the button says what it opens',
-    edits: [{ file, find: 'hasEarlier && totalCount !== undefined', replace: 'false' }],
+    edits: [{ file, find: 'hasEarlier\n              ?', replace: 'false\n              ?' }],
   },
 ];

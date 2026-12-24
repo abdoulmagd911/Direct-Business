@@ -83,3 +83,6 @@ select set_config('t.c', api.credit_limit_set(current_setting('t.a')::uuid, 6000
 select api.undo(current_setting('t.c')::uuid);
 select test.eq(jsonb_array_length(api.partner(current_setting('t.a')::uuid) -> 'credit_limits'), 1,
   'a person allowed on credit limits undoes the one they set');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('CRL-02''s own records and people');

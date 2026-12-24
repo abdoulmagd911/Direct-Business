@@ -139,3 +139,6 @@ select test.eq(pg_temp.inv('a'), '9900000701 paid 1000 provisional | TEST-71 pai
   'an invoice of a closed month earns what the month was closed with');
 select test.eq(pg_temp.beside(), '4 1550 provisional', 'and still once');
 select test.eq(pg_temp.money(), current_setting('t.money'), 'the closed month and the open one read as before the link');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('ACH-18''s own records and people');

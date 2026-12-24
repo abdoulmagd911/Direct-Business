@@ -110,3 +110,6 @@ select test.ok(api.activity(p_limit => 500)::text like '%Made-up cycle%', 'the c
 select test.as_owner();
 update core.role_page_level set level = 'none' where page_key = 'appraisal' and deleted_at is null and role_id = (select role_id from core.person where id = current_setting('t.me')::uuid);
 select test.eq(pg_temp.log('t.me'), '-', 'a role without the page reads none of it');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('APR-07''s own records and people');

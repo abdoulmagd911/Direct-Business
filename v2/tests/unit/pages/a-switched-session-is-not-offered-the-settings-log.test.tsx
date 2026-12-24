@@ -58,7 +58,6 @@ vi.mock('@/core/db/server-rpc', () => ({
     if (fn === 'settings_log' && state.switched) throw new DbError('PermissionDenied', 'test_switch.no_access_change');
     if (fn === state.refuse) throw new DbError('PermissionDenied', 'access.denied');
     if (fn === 'org') return { departments: [], teams: [], roles: [], people: [] };
-    if (fn === 'activity_total') return 0;
     return [];
   }),
 }));

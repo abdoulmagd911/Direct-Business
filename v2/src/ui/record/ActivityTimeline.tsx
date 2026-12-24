@@ -52,7 +52,7 @@ export function ActivityTimeline({
   entityWords?: Record<string, string>;
   /** The whole change log: Undo on every request not undone, not only on the reader's newest. */
   undoEvery?: boolean;
-  /** How many requests the log holds in all (the /activity page's true total): "Show all" names it, not the rows read so far. */
+  /** How many requests the log holds in all, once every one is read: "Show all" names it, not the grouped lines. */
   totalCount?: number;
   /** Older pages wait past the ones read: "Show earlier" loads them. */
   hasEarlier?: boolean;
@@ -305,12 +305,11 @@ export function ActivityTimeline({
         open={open}
         onOpenChange={setOpen}
         labels={{
-          // The count is the whole log's (F-B4-04), not the rows read so far: "Show all (484)" hid the 7 Nov
-          // entries while naming only the grouped rows of one page. While older pages wait, the button cannot open the
-          // whole log, so it says how many of it are read (V588).
+          // The count is the whole log's (F-B4-04), not its grouped lines. While older pages wait, the button cannot
+          // open the whole log, so it says that it opens the newest ones and how many (V588, V790).
           showAll: () =>
-            hasEarlier && totalCount !== undefined
-              ? t('activity.showRead', { count: rows.length, total: totalCount })
+            hasEarlier
+              ? t('activity.showRead', { count: rows.length })
               : t('record.showAll', { count: totalCount ?? items.length }),
           showLess: t('record.showLess'),
         }}

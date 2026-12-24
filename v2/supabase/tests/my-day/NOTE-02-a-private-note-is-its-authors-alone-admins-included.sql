@@ -118,3 +118,6 @@ select test.eq(api.my_day('workspace', 7, 0, now() + interval '1 day') -> 'since
 select test.as_owner();
 select test.raises($$update core.entity set visible = null where key = 'my_note'$$, '23514',
   'a record type whose own rule alone decides must name that rule');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('NOTE-02''s own records and people');
