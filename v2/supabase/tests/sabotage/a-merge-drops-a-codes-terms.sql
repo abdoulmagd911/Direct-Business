@@ -1,6 +1,6 @@
 -- Sabotage: a-merge-drops-a-codes-terms
 -- Breaks: sql:CODE-05
--- Expect: a merge keeps two codes of two services
+-- Expect: partner.partner_merge(uuid,uuid,text)
 -- A merge moves the code and leaves its terms behind.
 do $sab$
 declare d text := pg_get_functiondef('partner.partner_merge(uuid, uuid, text)'::regprocedure);
