@@ -6,9 +6,9 @@ do $$
 declare
   src text := pg_catalog.pg_get_functiondef('perf.linked_units(uuid[])'::regprocedure);
 begin
-  if pg_catalog.strpos(src, $f$u.source = 'import' and u.frozen and$f$) = 0 then
+  if pg_catalog.strpos(src, $f$u.source = 'import' and u.partner_id = m.partner_id and$f$) = 0 then
     raise exception 'sabotage out of date: the counting moved';
   end if;
-  execute pg_catalog.replace(src, $f$u.source = 'import' and u.frozen and$f$, $f$false and$f$);
+  execute pg_catalog.replace(src, $f$u.source = 'import' and u.partner_id = m.partner_id and$f$, $f$false and$f$);
 end
 $$;

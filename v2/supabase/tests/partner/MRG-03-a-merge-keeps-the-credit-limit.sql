@@ -2,7 +2,8 @@
 -- has none, one still to come with it; when both have one the kept one's stands, and the answer says the other to a reader of
 -- Finance only; one Undo takes it back, also for a person who may merge and may not set a limit. Everything is made up.
 -- Sabotage: supabase/tests/sabotage/a-merge-leaves-the-credit-limit.sql,
---           supabase/tests/sabotage/a-merge-overrules-the-kept-credit-limit.sql.
+--           supabase/tests/sabotage/a-merge-overrules-the-kept-credit-limit.sql,
+--           supabase/tests/sabotage/a-merge-with-a-limit-is-not-undone-without-finance.sql.
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
 select set_config('t.mgr', test.person('Test Merging Manager', 'manager')::text, true);
 select set_config('t.nofin', test.person('Test Merging Manager No Finance', 'manager')::text, true);
@@ -58,3 +59,20 @@ select test.as_person(current_setting('t.nofin')::uuid);
 select set_config('t.m', api.partner_merge(current_setting('t.kept')::uuid, current_setting('t.other')::uuid, 'made up')::text, true);
 select test.eq(current_setting('t.m')::jsonb ->> 'credit_limit_left', null::text,
   'a person without Finance is not told of a limit');
+select api.undo((current_setting('t.m')::jsonb ->> 'request_id')::uuid);
+
+-- and still takes back their own merge when a limit moved with it, not learning of one (V783)
+select set_config('t.m', api.partner_merge(current_setting('t.bare')::uuid, current_setting('t.gone')::uuid, 'made up')::text, true);
+select set_config('t.u', api.undo((current_setting('t.m')::jsonb ->> 'request_id')::uuid)::text, true);
+select test.ok(current_setting('t.u')::jsonb ? 'request_id', 'without Finance one takes back their own merge, a moved limit included');
+select test.ok(current_setting('t.m') || current_setting('t.u') || api.record_history('partner', current_setting('t.bare')::uuid)::text
+  || api.record_history('partner', current_setting('t.gone')::uuid)::text || api.partner(current_setting('t.gone')::uuid)::text
+  not like '%40000%', 'and no answer, history or record tells them the limit');
+select test.as_person(current_setting('t.head')::uuid);
+select test.eq(pg_temp.amounts(current_setting('t.bare')) || ' / ' || pg_temp.amounts(current_setting('t.gone')),
+  'none / 40000 45000', 'the limits are back where they were');
+-- setting a limit is still not theirs to take back
+select set_config('t.set', api.credit_limit_set(current_setting('t.bare')::uuid, 9000, core.riyadh_today(),
+  current_setting('t.head')::uuid, 'made up') ->> 'request_id', true);
+select test.as_person(current_setting('t.nofin')::uuid);
+select test.raises(format('select api.undo(%L)', current_setting('t.set')), '42501', 'a limit somebody set is not', 'undo.not_allowed');
