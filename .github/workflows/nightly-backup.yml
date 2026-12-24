@@ -1,0 +1,123 @@
+# Every night: the whole app (database, sign-ins, uploaded files) sealed and put in a storage outside it, then that same
+# backup opened, restored into an empty database on the runner and compared table by table (V560, V561, V565).
+# Switched off until its keys stand in GitHub → Settings → Environments → production; what they are and who enters
+# them: docs/v2/GO-LIVE-RUNBOOK.md §2. Nothing is kept here: no artifact, no cache, and the log holds counts only (this
+# repository is public).
+#
+# GitHub starts a schedule only from the default branch, and the production environment admits only v2/main. So this
+# file stands on both: on the default branch the clock asks for the run, on v2/main the run is made. The clock waits for
+# it and ends as it ends: GitHub mails a failed run to whoever it belongs to, and the run on v2/main belongs to a robot.
+name: nightly backup
+on:
+  schedule:
+    - cron: "17 22 * * *" # 01:17 in Riyadh
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clock:
+    name: the clock asks v2/main for tonight's backup and waits for it
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100 # the backup's own 45, and a run by hand that may stand before it
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/nightly-backup.yml/runs?event=workflow_dispatch&branch=v2/main&per_page=20
+        run: |
+          before=$(gh api "$RUNS" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run nightly-backup.yml --repo "$GITHUB_REPOSITORY" --ref v2/main
+          id=
+          for _ in $(seq 30); do
+            sleep 10
+            id=$(gh api "$RUNS" --jq "[.workflow_runs[].id | select(. > $before)] | min // empty") || id=
+            if [ -n "$id" ]; then break; fi
+          done
+          if [ -z "$id" ]; then echo "::error title=No backup tonight::the run on v2/main did not start"; exit 1; fi
+          echo "the run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
+          # a look that fails is only looked again; the job's own time limit ends it
+          end=
+          until [ -n "$end" ]; do
+            sleep 30
+            end=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq 'select(.status == "completed") | .conclusion') || end=
+          done
+          if [ "$end" != success ]; then echo "::error title=No backup tonight::the run on v2/main ended: $end"; exit 1; fi
+  backup:
+    name: back up, then prove it by a restore
+    if: github.ref == 'refs/heads/v2/main' && (github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    concurrency:
+      group: v2-nightly-backup
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: v2
+    env:
+      SUPABASE_PROJECT_REF: kimadjvaxgiqzjaukuqg
+      SUPABASE_REGION: eu-central-1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # none of the storage's keys: switched off, said and left. Some of them: an error, never a quiet night
+      - name: the keys are set
+        id: keys
+        env:
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: node scripts/ops/keys.mjs
+      - uses: pnpm/action-setup@v4
+        if: steps.keys.outputs.on == 'yes'
+        with:
+          package_json_file: v2/package.json
+      - uses: actions/setup-node@v4
+        if: steps.keys.outputs.on == 'yes'
+        with:
+          node-version-file: v2/.nvmrc
+      - run: pnpm install --frozen-lockfile
+        if: steps.keys.outputs.on == 'yes'
+      - uses: supabase/setup-cli@v1
+        if: steps.keys.outputs.on == 'yes'
+        with:
+          version: 2.118.0
+      - name: reach production through its region's pooler (a read)
+        if: steps.keys.outputs.on == 'yes'
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: node scripts/db/prod-url.mjs
+      - name: take the backup, seal it, store it, read it back
+        if: steps.keys.outputs.on == 'yes'
+        env:
+          BACKUP_API_URL: https://kimadjvaxgiqzjaukuqg.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node scripts/ops/backup.mjs
+      # the restore reaches the runner's own empty database and nothing else: production's address is taken away first
+      - name: an empty database on this runner
+        if: steps.keys.outputs.on == 'yes'
+        run: |
+          echo "SUPABASE_PROD_DB_URL=" >> "$GITHUB_ENV"
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          node scripts/ops/empty-stack.mjs "$RUNNER_TEMP/restore"
+      - name: restore the backup there and compare everything
+        if: steps.keys.outputs.on == 'yes'
+        env:
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node scripts/ops/restore.mjs --drill
