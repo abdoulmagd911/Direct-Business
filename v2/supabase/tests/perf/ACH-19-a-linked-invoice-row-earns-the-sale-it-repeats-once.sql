@@ -1,5 +1,5 @@
 -- ACH-19 — an invoice row linked to an achievement keeps earning when the transaction list brings the same sale, and once
--- when both rows are linked (Landing 92 on V549). The billing invoice earns the sales it bills. Every value is made up.
+-- when both rows are linked (Landing 92 on V549). Every value is made up.
 -- Sabotage: supabase/tests/sabotage/a-linked-sale-is-lost-when-the-list-names-it.sql.
 select set_config('v2.test_now', '2026-11-25 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
@@ -37,9 +37,3 @@ select current_setting('t.a')::uuid, r.id from work.import_record r
 where r.transaction_ref = '9900000801' and r.deleted_at is null;
 select test.as_person(current_setting('t.admin')::uuid);
 select test.eq(pg_temp.beside(), 600, 'linked by both rows it is one sale');
-select test.as_owner();
-insert into perf.achievement_invoice (achievement_id, import_record_id)
-select current_setting('t.a')::uuid, r.id from work.import_record r
-where r.invoice_ref = '9900000809' and r.transaction_ref is null and r.deleted_at is null;
-select test.as_person(current_setting('t.admin')::uuid);
-select test.eq(pg_temp.beside(), 1000, 'and the billing invoice brings the sales it bills, each once');

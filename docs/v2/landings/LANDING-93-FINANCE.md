@@ -29,6 +29,8 @@ Menus: none added. Buttons: one, "Use the ticked names", shown only when a file 
 - Products with no service yet read "No service" until Finance settings give them one.
 - Nothing stored is rewritten by the migrations: the figures are read differently, and rows held before come in when their file is read again.
 - An achievement's linked invoices read `finance.counted_unit` since the join (`perf.linked_units`, ACH-19).
+  Known: a billing invoice linked before the transaction list is in reads only the first sale it bills afterwards, because the
+  list takes over that row. Load the list first, then link.
 - No new table, setting or list, so no registry sync.
 
 ## How it is proven
