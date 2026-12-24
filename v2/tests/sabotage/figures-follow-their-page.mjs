@@ -23,9 +23,8 @@ export const sabotages = [
       { file: CODES, find: '  moneyOpen = true,\n', replace: '  moneyOpen: _asked = true,\n' },
       {
         file: CODES,
-        find: '  const t = useTranslations();\n  const locale = useLocale() as Locale;\n  const router = useRouter();',
-        replace:
-          '  const moneyOpen = !_asked;\n  const t = useTranslations();\n  const locale = useLocale() as Locale;\n  const router = useRouter();',
+        find: "  const router = useRouter();\n  const sar = t('common.sar');",
+        replace: "  const moneyOpen = !_asked;\n  const router = useRouter();\n  const sar = t('common.sar');",
       },
     ],
   },

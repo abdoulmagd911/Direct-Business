@@ -19,9 +19,9 @@ import { DataState } from '@/ui/DataState';
 import { DatePicker } from '@/ui/DatePicker';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
-import { FollowButton } from '@/ui/FollowButton';
+import { useWatch, WatchButton, WatchMenuItem } from '@/ui/FollowButton';
 import { Input } from '@/ui/Input';
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/ui/Menu';
 import { PersonChip } from '@/ui/PersonChip';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ActivityTimeline } from '@/ui/record/ActivityTimeline';
@@ -912,32 +912,41 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   );
 
   const sw = useTestSwitch();
-  const follow = !self ? <FollowButton entity="person" id={person.id} /> : null;
+  const watch = useWatch('person', self ? null : person.id);
   // V656, Landing 30: Sign in as test user, for the owner on a TEST person. Landing 34 (item 29): while this device is
   // already switched, every OTHER test person's page offers the direct switch instead — for whoever the device is
   // signed in as (a test Admin or a test Member), so nobody goes back to the real account just to change test user.
-  const switchButton = offersSwitch(me, row ?? person) ? (
-    <Button onClick={() => void sw.start(person.id)} disabled={sw.busy} data-test-switch-start={person.id}>
-      {t('testSwitch.start')}
-    </Button>
-  ) : offersSwitchOver(me, row ?? person) ? (
-    <Button onClick={() => void sw.over(person.id)} disabled={sw.busy} data-test-switch-over={person.id}>
-      {t('testSwitch.overTo')}
-    </Button>
-  ) : null;
+  const switchTo = offersSwitch(me, row ?? person)
+    ? {
+        label: t('testSwitch.start'),
+        go: () => void sw.start(person.id),
+        attrs: { 'data-test-switch-start': person.id },
+      }
+    : offersSwitchOver(me, row ?? person)
+      ? {
+          label: t('testSwitch.overTo'),
+          go: () => void sw.over(person.id),
+          attrs: { 'data-test-switch-over': person.id },
+        }
+      : null;
   const actions =
     admin && !self ? (
       <>
         <Button variant="primary" onClick={openEdit} data-person-edit>
           {t('common.edit')}
         </Button>
-        {follow}
-        <Button onClick={openSwitch} data-person-switch>
+        {/* V816: on a phone the row holds Edit and the ⋯; Watch, Switch off and the test switch stand behind the dots */}
+        <WatchButton watch={watch} className="max-sm:hidden" />
+        <Button className="max-sm:hidden" onClick={openSwitch} data-person-switch>
           {row?.can_sign_in ? t('settings.people.switchOff') : t('settings.people.switchOn')}
         </Button>
         {/* V656, Landing 30: Sign in as test user — the door the People table's wide rows no longer carry (its
             column pushed the table past its box, QA-592). Same gate, same call, same words as the phone cards. */}
-        {switchButton}
+        {switchTo ? (
+          <Button className="max-sm:hidden" {...switchTo.attrs} onClick={switchTo.go} disabled={sw.busy}>
+            {switchTo.label}
+          </Button>
+        ) : null}
         <Menu>
           <MenuTrigger asChild>
             <Button aria-label={t('common.more')} data-person-more>
@@ -945,6 +954,18 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
             </Button>
           </MenuTrigger>
           <MenuContent>
+            <WatchMenuItem watch={watch} />
+            <MenuItem className="sm:hidden" onSelect={openSwitch} data-menu-person-switch>
+              {row?.can_sign_in ? t('settings.people.switchOff') : t('settings.people.switchOn')}
+            </MenuItem>
+            {switchTo ? (
+              <MenuItem className="sm:hidden" onSelect={switchTo.go} disabled={sw.busy} data-menu-test-switch>
+                {switchTo.label}
+              </MenuItem>
+            ) : null}
+            <div className="sm:hidden">
+              <MenuSeparator />
+            </div>
             <MenuItem onSelect={() => setGenerating(true)} data-password-generate>
               {t('settings.people.password.generate')}
             </MenuItem>
@@ -963,8 +984,12 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
       </Button>
     ) : (
       <>
-        {follow}
-        {switchButton}
+        <WatchButton watch={watch} />
+        {switchTo ? (
+          <Button {...switchTo.attrs} onClick={switchTo.go} disabled={sw.busy}>
+            {switchTo.label}
+          </Button>
+        ) : null}
       </>
     );
 

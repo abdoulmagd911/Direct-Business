@@ -237,7 +237,9 @@ export function ActivityScreen({
       entity: (key) => names.get(key) ?? plainWords(key),
       value: (r, field, v) => {
         const named = typeof v === 'string' ? r.names?.[v] : undefined;
-        return named?.en ? sheetWords.pick(named.en, named.ar) : valueWords(field, v);
+        if (named?.en) return sheetWords.pick(named.en, named.ar);
+        // the marks that keep a figure's order on an Arabic screen are no part of a cell
+        return valueWords(field, v).replace(/[\u2066-\u2069]/g, '');
       },
     });
   };

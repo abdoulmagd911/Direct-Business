@@ -89,7 +89,12 @@ for (const role of ['admin', 'manager', 'member', 'viewer'])
         );
         if (await entry.count()) await expect(entry, 'its entry is lit').toHaveAttribute('aria-current', 'true');
         await back.click();
-        const door = page.locator(`[data-page-door="${u.page}"]`);
+        // V816: on a phone, Achievements keeps one action beside its title and the others behind the ⋯
+        const dots = page.locator('[data-achievements-more]');
+        await hydrated(page);
+        const behind = phone && u.above === '/kpis' && (await dots.isVisible());
+        if (behind) await dots.click();
+        const door = page.locator(behind ? `[data-menu-page-door="${u.page}"]` : `[data-page-door="${u.page}"]`);
         await expect(door, `${u.above} has a button to ${u.route}`).toBeVisible();
         if (phone) expect((await door.boundingBox())!.height, 'a full touch target').toBeGreaterThanOrEqual(44);
         expect(await sideways(page), `${u.above} does not scroll sideways`).toBe(0);
