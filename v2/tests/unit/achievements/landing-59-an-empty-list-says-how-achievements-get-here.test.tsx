@@ -79,7 +79,7 @@ describe('an empty list says how an achievement gets here', () => {
     expect(h).toContain('Or opens a done task and picks Log achievement from its ⋯ menu.');
     expect(h).toContain('Work from before the app went live is added in');
     expect(h).toMatch(
-      /<a(?=[^>]*href="\/tasks\?view=past")(?=[^>]*data-achievements-how-past)[^>]*>Tasks → Past work</,
+      /<a(?=[^>]*href="\/kpis\/achievements\/past")(?=[^>]*data-achievements-how-past)[^>]*>Add past work</,
     );
     expect(h).toContain('Finishing a task does not log an achievement by itself.');
   });
