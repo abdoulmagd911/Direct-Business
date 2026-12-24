@@ -13,6 +13,8 @@ export const WHY = {
   row_type: 'Row type "{type}" is not invoice, item, or payment receipt',
   credit_note: 'Credit note, not a sale: not counted',
   no_amount: 'No amount on this invoice, so it cannot be counted',
+  item_total: 'Item total "{written}" cannot be read, so its invoice is not counted',
+  invoice_total: 'Invoice total "{written}" cannot be read, so it is not counted',
   wallet_only: 'Wallet top-up only, not a sale: not counted',
   no_date: 'No date on this invoice, so it cannot be placed',
   not_paid: 'Not fully paid ({status}): not counted',

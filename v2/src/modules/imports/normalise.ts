@@ -225,6 +225,12 @@ function isWalletLine(product: string, name: string): boolean {
   return product === 'Direct Wallet' || /Wallet Balance|رصيد المحفظة/i.test(name);
 }
 
+/** An amount that is written and is not a number: which row, and what it says (V837). */
+const unreadable = (code: 'item_total' | 'invoice_total', rowNo: number, written: string) => ({
+  rowNo,
+  why: { code, values: { written: written.slice(0, 40) } } satisfies Why,
+});
+
 /** An invoice a file carries twice, whole, brings each of its lines twice: they are its lines once (V547). */
 function onceOnly(items: InvoiceItem[], copies: number): InvoiceItem[] {
   if (copies < 2) return items;
@@ -264,6 +270,10 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     receiptFullyApplied: boolean;
     /** How many times the file carries the invoice's own row. */
     copies: number;
+    /** An amount of the invoice that is written and cannot be read: it is never taken as 0 (V837). */
+    unread: { rowNo: number; why: Why } | null;
+    /** An item with no amount at all: the items cannot stand for a missing invoice total. */
+    blankItem: boolean;
   };
   const groups = new Map<string, Group>();
   const order: string[] = [];
@@ -289,6 +299,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         salesman: null,
         receiptFullyApplied: false,
         copies: 0,
+        unread: null,
+        blankItem: false,
       };
       groups.set(ref, group);
       order.push(ref);
@@ -325,7 +337,10 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         group.paid = parseDate(read.get(row, 'Last Payment Date'));
         group.status = read.get(row, 'Invoice Status') || null;
         group.statusAt = statusAt;
-        group.total = parseMoney(read.get(row, 'Invoice Total'));
+        const written = read.get(row, 'Invoice Total');
+        group.total = parseMoney(written);
+        if (group.unread?.why.code === 'invoice_total') group.unread = null;
+        if (group.total === null && written) group.unread ??= unreadable('invoice_total', rowNo, written);
         group.customer = read.get(row, 'Customer Name') || group.customer;
         group.clientId = client || group.clientId;
         group.branch = read.get(row, 'Sale Branch') || group.branch;
@@ -333,7 +348,10 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       }
     } else if (type === 'item') {
       const group = groupFor(ref, rowNo, client);
-      const total = parseMoney(read.get(row, 'Item Total'));
+      const written = read.get(row, 'Item Total');
+      const total = parseMoney(written);
+      if (total === null && written) group.unread ??= unreadable('item_total', rowNo, written);
+      if (total === null) group.blankItem = true;
       group.items.push({
         product: read.get(row, 'Product'),
         name: read.get(row, 'Name'),
@@ -360,7 +378,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       continue;
     }
     const itemTotal = group.items.reduce((sum, item) => sum + item.total, 0);
-    const total = group.total ?? (group.items.length > 0 ? Math.round(itemTotal * 100) / 100 : null);
+    const total =
+      group.total ?? (group.items.length > 0 && !group.blankItem ? Math.round(itemTotal * 100) / 100 : null);
     let wallet = 0;
     let serviceItems = 0;
     for (const item of group.items) {
@@ -398,11 +417,18 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     const verdict = fullyPaidVerdict(statusText, null);
     // An invoice whose status does not count travels with its hold, whatever else the row lacks: if it is already
     // stored, the preview writes the status over it (V541).
-    const holdRow = (why: Why) =>
+    const holdRow = (why: Why, rowNo = group.rowNos[0] ?? 2) =>
       held.push({
-        ...hold(group.rowNos[0] ?? 2, why),
+        ...hold(rowNo, why),
         ...(verdict.outcome === 'ignored' && !waiting ? { row: record } : {}),
       });
+    if (group.unread) {
+      record.amount = null;
+      record.wallet_topup = 0;
+      record.items = [];
+      holdRow(group.unread.why, group.unread.rowNo);
+      continue;
+    }
     if (total === null) {
       holdRow({ code: 'no_amount' });
       continue;
