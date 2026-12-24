@@ -17,6 +17,7 @@ import { DataState } from '@/ui/DataState';
 import { DatePicker } from '@/ui/DatePicker';
 import { KpiTile } from '@/ui/KpiTile';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageDoors } from '@/ui/shell/PageGroup';
 import { Tabs } from '@/ui/Tabs';
 import { toast } from '@/ui/Toast';
 import {
@@ -174,16 +175,19 @@ export function FinanceOverview({
         actions={
           // Own or Full on Finance types an invoice here (Landing 56: at Own, for their own clients); on a phone the
           // bar's Create already offers it, one main action (V630)
-          mayType ? (
-            <Link
-              href="/finance/new"
-              className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
-              data-new-invoice-link
-            >
-              <Plus aria-hidden="true" />
-              {t('createNew.invoice')}
-            </Link>
-          ) : null
+          <>
+            <PageDoors of="finance" />
+            {mayType ? (
+              <Link
+                href="/finance/new"
+                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
+                data-new-invoice-link
+              >
+                <Plus aria-hidden="true" />
+                {t('createNew.invoice')}
+              </Link>
+            ) : null}
+          </>
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">

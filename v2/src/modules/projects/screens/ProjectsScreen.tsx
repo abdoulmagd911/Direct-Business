@@ -25,6 +25,7 @@ import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
+import { PageTrail } from '@/ui/shell/PageGroup';
 import { projectsSheet } from '../export';
 import type { ProjectsData } from '../load';
 import {
@@ -111,6 +112,7 @@ export function ProjectsScreen({
 
   return (
     <div className="flex min-w-0 flex-col gap-5 max-sm:gap-4" data-projects>
+      <PageTrail page="projects" label={tn('projects')} />
       <PipelineBanner
         eyebrow={tn('projects')}
         title={tn('projects')}

@@ -39,7 +39,7 @@ export type NavEntry = {
   route: string;
   label: string;
   icon: LucideIcon;
-  /** The main page this one is a tab of (Suppliers → Partners); never in the menu itself. */
+  /** The main page this one stands under (Suppliers → Partners, Projects → Tasks); not in the menu while that page is. */
   tabOf: string | null;
   /** Kept out of the phone bar's four places while other pages can fill them. */
   barSkip?: boolean;
@@ -131,7 +131,7 @@ export function isManageTier(me: Me): boolean {
 
 /**
  * Whether an entry is in this person's menu: the page is open to them (any level above none), whatever their role (V238).
- * A tab (Suppliers) is reached from the page it is a tab of (Partners) — unless the person cannot see that page, and then
+ * A page under another one (Suppliers under Partners, Projects under Tasks: V803) is reached from that page — unless the person cannot see that page, and then
  * it is their own door (QA-504). Settings is not here: it is the admin's door at the foot (`menuFor`).
  */
 export function inMenu(me: Me, e: NavEntry): boolean {
@@ -161,17 +161,43 @@ export function barFor(me: Me): { bar: NavEntry[]; rest: NavEntry[]; more: boole
   return { bar, rest, more: rest.length > 0 || me.person.role?.key !== 'viewer' };
 }
 
+/** The main pages open to this person, those under another page included: also what they may start on (F207, V803). */
+export function openTo(me: Me): NavEntry[] {
+  return NAV_ENTRIES.filter((e) => canSee(me, e.page));
+}
+
 /**
  * Every main page this person may open, in or out of the menu — Ctrl K's pages. Out of the menu is never locked: the
  * address, search and links keep working at the person's level (V217).
  */
 export function reachableFor(me: Me): NavEntry[] {
-  return [...NAV_ENTRIES.filter((e) => canSee(me, e.page)), ...(isAdmin(me) ? [SETTINGS_ENTRY] : [])];
+  return [...openTo(me), ...(isAdmin(me) ? [SETTINGS_ENTRY] : [])];
 }
 
 /** Settings shows for admins only (owner, 29 Sep); My profile is reached from the profile chip. */
 export function isAdmin(me: Me): boolean {
   return me.person.role?.is_admin === true;
+}
+
+/** The pages that stand under this one (`nav.tabOf`) and open to this person: what the page itself leads to (V803). */
+export function groupOf(me: Me, page: string): NavEntry[] {
+  return NAV_ENTRIES.filter((e) => e.tabOf === page && canSee(me, e.page));
+}
+
+/** The entry of the menu this page stands under; none when the page has its own place in this person's menu. */
+export function parentOf(me: Me, page: string): NavEntry | null {
+  const above = NAV_ENTRIES.find((e) => e.page === page)?.tabOf;
+  return (above && canSee(me, above) && NAV_ENTRIES.find((e) => e.page === above)) || null;
+}
+
+/**
+ * What an entry says of the page on screen (`aria-current`): `page` when it is that page, `true` when that page stands
+ * under it (Projects under Tasks), so the menu is never without a lit entry; nothing otherwise.
+ */
+export function currentOf(entry: NavEntry, pathname: string, view: string | null): 'page' | 'true' | undefined {
+  if (isActiveEntry(entry, pathname, view)) return 'page';
+  const under = NAV_ENTRIES.some((e) => e.tabOf === entry.page && isActiveEntry(e, pathname, view));
+  return under ? 'true' : undefined;
 }
 
 /** Whether an entry is the one on screen: its path, and its `?view=` when it names one. */

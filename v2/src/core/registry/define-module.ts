@@ -46,7 +46,11 @@ export interface PageDef {
     tier?: 'work' | 'manage';
     viewer?: boolean;
     from?: 'head';
-    /** Shown as a tab of another main page, never in the menu itself (Suppliers is the second tab of Partners). */
+    /**
+     * Stands under another main page and is reached from it, by a tab (Suppliers under Partners) or a button in its
+     * header (Projects under Tasks), so the menu keeps to nine entries (V633, V803). It is in the menu itself only for a
+     * person who cannot open that page.
+     */
     tabOf?: string;
     /** Never one of the phone bar's four places: it sits in the bar's More with the rest of the menu (Landing 78). */
     barSkip?: boolean;

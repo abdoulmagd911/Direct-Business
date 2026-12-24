@@ -22,6 +22,7 @@ import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
+import { useGroupCrumb } from '@/ui/shell/PageGroup';
 import { codeLedgerHref, invoiceHrefOf } from '../links';
 import { codesSheet } from '../export';
 import { CODE_SORTS, codesView, filterCodes, searchCodes, sortCodes, type CodeSort } from '../state';
@@ -124,6 +125,8 @@ export function CodesScreen({
   mayChangeTerms?: boolean;
 }) {
   const t = useTranslations();
+  // V803: this page stands under another one, which leads here
+  const up = useGroupCrumb('codes');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const sar = t('common.sar');
@@ -670,6 +673,7 @@ export function CodesScreen({
   const listView = () => (
     <>
       <PageHeader
+        crumbs={up ? [up, { label: t('nav.codes') }] : undefined}
         title={t('nav.codes')}
         meta={listFailed ? undefined : <span data-codes-count>{t('pages.codes.count', { count: rows.length })}</span>}
       />

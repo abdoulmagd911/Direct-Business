@@ -5,6 +5,7 @@ import { formatDate } from '@/core/i18n/format';
 import { cn } from '@/ui/cn';
 import { AppraisalBanner } from './AppraisalBanner';
 import { AppraisalTabs } from './AppraisalTabs';
+import { PageTrail } from '@/ui/shell/PageGroup';
 
 const day = (d: string, locale: 'en' | 'ar') =>
   formatDate(`${d}T12:00:00+03:00`, locale, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -31,6 +32,7 @@ export function AppraisalHeader({
   const locale = useLocale() as 'en' | 'ar';
   return (
     <>
+      <PageTrail page="appraisal" label={tc('nav.appraisal')} />
       <AppraisalBanner
         eyebrow={<bdi data-appraisal-who>{who}</bdi>}
         title={tc('nav.appraisal')}

@@ -26,7 +26,7 @@ import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
 import { PageHeader } from '@/ui/PageHeader';
 import { personOf } from '@/ui/person';
-import { navFor } from '@/ui/shell/nav';
+import { openTo } from '@/ui/shell/nav';
 import { Select } from '@/ui/Select';
 import { ThemeCards } from '@/ui/ThemePicker';
 import { Switch } from '@/ui/Switch';
@@ -322,12 +322,12 @@ export function MyProfile({
               )}
             </Field>
           ) : null}
-          {/* Start page (F207): the pages this person can see (navFor — the same list startRoute honours), plus
-              Default, which clears the choice (the admin's default, else My day). A stored page outside the menu
+          {/* Start page (F207): the pages this person can see (openTo — the same list startRoute honours), plus
+              Default, which clears the choice (the admin's default, else My day). A stored page closed to them
               reads as Default, because that is what startRoute does with it. */}
           <Field label={t('profile.startPage')}>
             {(p) => {
-              const pages = navFor(me);
+              const pages = openTo(me);
               const stored = state.profile?.start_page ?? null;
               const value = stored && pages.some((e) => e.page === stored) ? stored : '';
               return (

@@ -104,9 +104,9 @@ test('every drawer entry is a link and the active one is marked', async ({ page,
   await page.setViewportSize({ width: 1500, height: 900 });
   await open(page, '/kpis');
   const links = page.locator('[data-drawer] a[href]');
-  // logo, the admin's 12 built entries (Suppliers is a tab of Partners — V217; Appraisal is built since Landing 62c —
-  // V668 —, Pipeline since 76, Projects since 77 and Overview since 78), Settings; My profile is in the avatar menu only (daily use 10)
-  await expect(links).toHaveCount(14);
+  // logo, the admin's eight entries and Settings, nine at most (V633, V803: Projects, Discount codes, Appraisal and
+  // Activity stand under another page); My profile is in the avatar menu only (daily use 10)
+  await expect(links).toHaveCount(10);
   await expect(page.locator('[data-drawer] a[aria-current="page"]')).toHaveAttribute('href', '/kpis');
 });
 
@@ -131,12 +131,9 @@ test('the drawer comes from the registry: a team member sees no Settings and no 
     'Overview',
     'Tasks',
     'Partners',
-    'Projects',
     'Finance',
     'Achievements',
     'Reports',
-    'Discount codes',
-    'Appraisal',
   ]);
   await expect(page.locator('[data-drawer]').getByRole('link', { name: 'Pipeline' }), 'none for a member').toHaveCount(
     0,

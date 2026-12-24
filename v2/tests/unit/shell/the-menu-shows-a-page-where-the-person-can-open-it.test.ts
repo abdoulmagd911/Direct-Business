@@ -5,14 +5,26 @@
  * a Viewer whose four fill it. Ctrl K's pages are the same list. A page whose screen is not built is in none of them
  * (QA3-002); every main page is built since Landing 78, so that is proven on a made-up one. Every person and level is
  * made up. Sabotage: tests/sabotage/nav-access.mjs "menu-ignores-the-access-list", "menu-shows-unbuilt-pages";
- * landing-77.mjs; landing-78.mjs.
+ * landing-77.mjs; landing-78.mjs; landing-98-menu.mjs.
  * Reports is built now (its monthly summary is live), so it is in the menu where access opens it.
  */
 import { describe, expect, it } from 'vitest';
 import type { Me } from '../../../src/core/auth/me';
-import { barFor, entriesOf, menuFor, NAV_ENTRIES, navFor, reachableFor } from '../../../src/ui/shell/nav';
+import {
+  barFor,
+  currentOf,
+  entriesOf,
+  groupOf,
+  menuFor,
+  NAV_ENTRIES,
+  navFor,
+  parentOf,
+  reachableFor,
+} from '../../../src/ui/shell/nav';
 
 const ALL = ['my_day', 'tasks', 'clients', 'suppliers_partners', 'pipeline', 'overview', 'projects', 'finance'].concat([
+  'codes',
+  'career',
   'kpis',
   'reports',
   'appraisal',
@@ -33,7 +45,7 @@ const keys = (m: Me) => navFor(m).map((e) => e.page);
 describe('the menu (V238)', () => {
   it('shows a member every page their access opens, in order — Finance and KPIs included', () => {
     const member = me('member', everywhere('own', { pipeline: 'none', overview: 'none', activity: 'none' }));
-    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'projects', 'finance', 'kpis', 'reports', 'appraisal']);
+    expect(keys(member)).toEqual(['my_day', 'tasks', 'clients', 'finance', 'kpis', 'reports']);
   });
 
   it('shows no page the access closes, whatever the role', () => {
@@ -45,25 +57,49 @@ describe('the menu (V238)', () => {
   });
 
   it('follows the level, not the role: a member with Activity gets it, a head without it does not', () => {
-    expect(keys(me('member', everywhere('own', { activity: 'view' })))).toContain('activity');
-    expect(keys(me('head', everywhere('full', { activity: 'none' })))).not.toContain('activity');
+    expect(keys(me('member', everywhere('own', { overview: 'none', activity: 'view' })))).toContain('activity');
+    expect(keys(me('head', everywhere('full', { overview: 'none', activity: 'none' })))).not.toContain('activity');
   });
 
-  it('shows Activity to anyone whose access opens it', () => {
-    const levels = everywhere('full', { overview: 'view', activity: 'view' });
-    expect(keys(me('manager', levels))).toEqual([
-      'my_day',
-      'overview',
-      'tasks',
-      'clients',
-      'pipeline',
-      'projects',
-      'finance',
-      'kpis',
-      'reports',
-      'appraisal',
-      'activity',
-    ]);
+  it('gives a manager the eight pages of the menu, and the pages under them from there (V803)', () => {
+    const manager = me('manager', everywhere('full', { overview: 'view', activity: 'view' }));
+    expect(keys(manager)).toEqual(['my_day', 'overview', 'tasks', 'clients', 'pipeline', 'finance', 'kpis', 'reports']);
+    expect(groupOf(manager, 'tasks').map((e) => e.page)).toEqual(['projects']);
+    expect(groupOf(manager, 'finance').map((e) => e.page)).toEqual(['codes']);
+    expect(groupOf(manager, 'kpis').map((e) => e.page)).toEqual(['career', 'appraisal']);
+    expect(groupOf(manager, 'overview').map((e) => e.page)).toEqual(['activity']);
+  });
+
+  it('keeps every menu to nine entries, Settings included, and leaves no open page without a way in (V633, V803)', () => {
+    const main = [...new Set(NAV_ENTRIES.map((e) => e.page))];
+    // an admin opens everything, whatever is typed (V97); anyone else may have any set of pages, and no Settings
+    expect(menuFor(me('admin', everywhere('full'), true))).toHaveLength(9);
+    for (let set = 0; set < 2 ** main.length; set++) {
+      const levels = Object.fromEntries(main.map((p, i) => [p, set & (2 ** i) ? 'view' : 'none']));
+      const person = me('member', levels);
+      const menu = menuFor(person);
+      if (menu.length > 9) expect(menu.map((e) => e.page)).toHaveLength(9);
+      const inOrUnder = new Set(menu.flatMap((e) => [e.page, ...groupOf(person, e.page).map((g) => g.page)]));
+      const lost = main.filter((p) => levels[p] === 'view' && !inOrUnder.has(p));
+      if (lost.length) expect(lost).toEqual([]);
+    }
+  });
+
+  it('gives a page its own entry when the page it stands under is closed, and then it leads nowhere up (V803)', () => {
+    const noTasks = me('viewer', everywhere('view', { tasks: 'none' }));
+    expect(keys(noTasks)).toContain('projects');
+    expect(parentOf(noTasks, 'projects')).toBeNull();
+    // and on the phone it still leaves the bar to Finance (V709)
+    expect(barFor(noTasks).bar.map((e) => e.page)).toEqual(['my_day', 'clients', 'finance', 'kpis']);
+    expect(parentOf(me('viewer', everywhere('view')), 'projects')?.page).toBe('tasks');
+  });
+
+  it('lights the entry a page stands under, and calls only the page itself the page on screen (V803)', () => {
+    const entry = (page: string) => NAV_ENTRIES.find((e) => e.page === page)!;
+    expect(currentOf(entry('tasks'), '/projects/12', null)).toBe('true');
+    expect(currentOf(entry('tasks'), '/tasks', null)).toBe('page');
+    expect(currentOf(entry('finance'), '/projects', null)).toBeUndefined();
+    expect(currentOf(entry('overview'), '/activity', null)).toBe('true');
   });
 
   it('never shows a page whose screen is not built, in the one list the menu, the bar, More and Ctrl K are cut from (QA3-002)', () => {
@@ -117,7 +153,7 @@ describe('the menu (V238)', () => {
   it('keeps the Overview out of the phone bar while four other pages fill it, and first in More (V710)', () => {
     const { bar, rest } = barFor(me('member', everywhere('own')));
     expect(bar.map((e) => e.page)).toEqual(['my_day', 'tasks', 'clients', 'finance']);
-    expect(rest.slice(0, 3).map((e) => e.page)).toEqual(['overview', 'pipeline', 'projects']);
+    expect(rest.slice(0, 3).map((e) => e.page)).toEqual(['overview', 'pipeline', 'kpis']);
     const few = me('viewer', everywhere('none', { my_day: 'view', overview: 'view', clients: 'view' }));
     expect(
       barFor(few).bar.map((e) => e.page),
@@ -128,14 +164,13 @@ describe('the menu (V238)', () => {
   it('the bar, More and Ctrl K are cut from the same list', () => {
     const member = me('member', everywhere('own', { pipeline: 'none', overview: 'none', activity: 'none' }));
     const { bar, rest } = barFor(member);
-    // the same pages; Projects gives its place on the bar to Finance and stands first under More (V709)
     expect([...bar, ...rest].map((e) => e.key).sort()).toEqual(
       menuFor(member)
         .map((e) => e.key)
         .sort(),
     );
     expect(bar.map((e) => e.page)).toEqual(['my_day', 'tasks', 'clients', 'finance']);
-    expect(rest[0]?.page).toBe('projects');
+    expect(rest[0]?.page).toBe('kpis');
     expect(reachableFor(member).map((e) => e.page)).toEqual(expect.arrayContaining(keys(member)));
   });
 

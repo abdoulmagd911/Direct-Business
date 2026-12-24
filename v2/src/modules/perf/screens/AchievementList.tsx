@@ -14,6 +14,7 @@ import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { MonthPicker } from '@/ui/MonthPicker';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageDoors } from '@/ui/shell/PageGroup';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { cn } from '@/ui/cn';
@@ -56,7 +57,6 @@ export function AchievementList({
 }) {
   const t = useTranslations('pages.achievements');
   const levels = useMaybeMe()?.levels;
-  const seesCareer = (levels?.career ?? 'none') !== 'none';
   const sheetWords = useSheetWords();
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -108,15 +108,7 @@ export function AchievementList({
         }
         actions={
           <>
-            {seesCareer ? (
-              <Link
-                href="/kpis/career"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
-                data-achievements-career
-              >
-                {tc('nav.career')}
-              </Link>
-            ) : null}
+            <PageDoors of="kpis" />
             {canLog ? (
               <Link
                 href="/kpis/achievements/past"
