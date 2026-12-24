@@ -49,4 +49,6 @@ pipeline (V777).
 - Unit: 2,565 of 2,565, with a new file; 5 deliberate breaks, each caught. Lint, types and the repository's checks green.
 - Browser, on a production build: the new spec on PC and phone, its Arabic half, and the specs of reports, the Overview,
   KPI pace, the gallery and taps: 32 passed, 1 skipped (it skips itself).
+- The follow-up: the seven report tests (RPT-08 is new) and the 25 others that read a history, 8 new deliberate breaks in
+  the database, 1 in the files and 1 in the browser, each caught; the specs of corrected reports, reports and Activity.
 - Not run here: the full browser suite; the pull request's checks run it.
