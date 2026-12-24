@@ -1,7 +1,13 @@
 {
   "about": "What the go-live reset keeps and what it wipes (V562). To change it, move a table's line from one list to another: every table of the app stands in exactly one list, and the reset refuses to run while one is missing, or while something kept would point at something wiped. keep = the rows stay. wipe = every row goes. people = the rows of the accounts that stay are kept, everyone else's go. not_ours = tables of another app in the same database: never touched.",
   "keep": {
-    "Settings and wording": ["core.setting", "core.setting_def", "core.wording", "core.file_kind"],
+    "Settings and wording": [
+      "core.setting",
+      "core.setting_def",
+      "core.wording",
+      "core.file_kind",
+      "core.module_switch"
+    ],
     "Pages, roles and access levels": [
       "core.page",
       "core.entity",

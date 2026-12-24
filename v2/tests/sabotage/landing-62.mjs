@@ -40,7 +40,7 @@ export const sabotages = [
     name: 'l62-every-achievement-is-a-link',
     breaks: [UNIT],
     expect: '> links an achievement only when the reader may open it',
-    edits: [{ file: SCREEN, find: '{r.linkable ? (', replace: '{true ? (' }],
+    edits: [{ file: SCREEN, find: '{r.linkable && opens ? (', replace: '{true ? (' }],
   },
   {
     name: 'l62-the-choice-of-person-always-shows',

@@ -434,7 +434,8 @@ changes their own access; **only admins change access** (V97, V138 — the old M
 level" is retired). **Access comes from the role and the team level, never from the job title** (V512): a person titled
 BD Manager who holds the Team member role keeps Team member access — the title is a label on the card (V76).
 
-**Module switches** (V513). `core.module_switch (module_key, enabled, changed_by, changed_at, reason)` — one row per
+**Module switches** (V513; built in Landing 99, V847 to V849: who and when are the row's own stamps, and the database
+answers it in `authz.level_of`). `core.module_switch (module_key, enabled, changed_by, changed_at, reason)` — one row per
 module (Tasks, My day, KPIs, Past work, Payments, Pipeline, Reports **[SUPERSEDED — V515: Appraisal has its switch too]**); admins switch it in Settings, logged and
 undoable. `moduleOn(key)` is the only place it is read, with the registry's `built` flag: off hides the module from
 the menu, the +, Ctrl K, My day's blocks and other modules' tabs, chips, buttons and notifications; its routes show

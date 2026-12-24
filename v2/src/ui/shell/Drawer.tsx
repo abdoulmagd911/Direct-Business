@@ -10,6 +10,7 @@ import { BrandLockup } from '../BrandLogo';
 import { cn } from '../cn';
 import { IconButton } from '../IconButton';
 import { Tooltip } from '../Tooltip';
+import { homeOf } from '@/core/registry/switches';
 import { useMediaQuery } from '../useMediaQuery';
 import { SETTINGS_ENTRY, currentOf, isAdmin, navFor, type NavEntry } from './nav';
 import { NavPending } from './NavPending';
@@ -35,6 +36,8 @@ import { NavPending } from './NavPending';
 export function Drawer() {
   const t = useTranslations();
   const me = useMe();
+  // the logo leads to My day, or to the start page while My day is switched off (V847)
+  const home = homeOf(me);
   const { prefs, set } = usePrefs();
   const pathname = usePathname();
   const view = useSearchParams().get('view');
@@ -127,8 +130,8 @@ export function Drawer() {
         data-drawer-head
       >
         <Link
-          href="/my-day"
-          aria-label={t('nav.my_day')}
+          href={home}
+          aria-label={t(home === '/' ? 'state.toStart' : 'nav.my_day')}
           className="rounded-sm focus-visible:outline-2 focus-visible:outline-focus"
         >
           {expanded ? (

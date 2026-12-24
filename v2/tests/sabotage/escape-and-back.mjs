@@ -11,7 +11,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/org/screens/PersonRecord.tsx',
-        find: "back={{ href: admin ? '/settings/org?tab=people' : '/my-day'",
+        find: "back={{ href: admin ? '/settings/org?tab=people' : homeOf(me)",
         replace: "back={{ href: '/settings/org?tab=people'",
       },
     ],

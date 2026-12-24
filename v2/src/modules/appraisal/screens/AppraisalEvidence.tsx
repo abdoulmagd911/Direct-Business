@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useMaybeMe } from '@/core/auth/me-context';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { appraisalLabel } from '@/modules/overview/types';
 import { StatusChip } from '@/ui/Chip';
@@ -25,6 +26,8 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
   const tk = useTranslations('pages.kpiPace');
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  // the records of Achievements open while the module is on (V848)
+  const opens = (useMaybeMe()?.levels.kpis ?? 'view') !== 'none';
   const measured = (k: AppraisalKpi): Measured => ({ measure: k.unit ? 'typed' : 'count', unit: k.unit });
   const figure = (k: AppraisalKpi, v: number | null) => kpiFigure(v, measured(k), locale);
   const name = (p: { full_name_en: string; full_name_ar: string | null }) =>
@@ -108,7 +111,7 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
                         data-counted={r.counted ? 'true' : 'false'}
                       >
                         <div className="flex min-w-0 flex-col">
-                          {r.linkable ? (
+                          {r.linkable && opens ? (
                             <Link href={`/kpis/achievements/${r.id}`} className="truncate text-link hover:underline">
                               {r.title}
                             </Link>

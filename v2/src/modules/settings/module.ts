@@ -81,6 +81,15 @@ export default defineModule({
       defaults: { admin: 'full' },
     },
     {
+      // Modules (V513, V847): one on/off switch per module.
+      key: 'settings.modules',
+      route: '/settings/modules',
+      label: 'nav.settings.modules',
+      nav: { group: 'settings', order: 74 },
+      levels: ['none', 'full'],
+      defaults: { admin: 'full' },
+    },
+    {
       // Activity is its own page (V97): the change log, the settings log with Revert, the sign-in log.
       key: 'activity',
       route: '/activity',
@@ -101,6 +110,7 @@ export default defineModule({
     },
     { key: 'setting', table: 'core.setting', page: 'settings.app', label: 'entity.setting' },
     { key: 'setting_def', table: 'core.setting_def', page: 'settings.app', label: 'entity.setting_def' },
+    { key: 'module_switch', table: 'core.module_switch', page: 'settings.modules', label: 'entity.module_switch' },
     { key: 'wording', table: 'core.wording', page: 'settings.app', label: 'entity.wording' },
     { key: 'saved_view', table: 'core.saved_view', page: null, label: 'entity.saved_view', owners: 'owner_id' },
     // Files and notes belong to whatever record they are linked to: seen and changed as it allows (V150, V152).

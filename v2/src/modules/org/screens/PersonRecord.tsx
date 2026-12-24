@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import type { Me } from '@/core/auth/me';
+import { homeOf, pageOff } from '@/core/registry/switches';
 import { command, run, type ConflictField } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
 import { DbError, type DbErrorKind } from '@/core/db/errors';
@@ -849,7 +850,12 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
                   return (
                     <RailField key={page} label={pageLabel(page)}>
                       <span className="flex items-center gap-2">
-                        {editable ? (
+                        {/* while its module is off every page answers None: that is no choice to repair here (V848) */}
+                        {pageOff(me, page) ? (
+                          <span className="text-muted" data-page-off={page}>
+                            {t('settings.people.moduleOff')}
+                          </span>
+                        ) : editable ? (
                           <Select
                             value={access.levels[page] ?? 'none'}
                             onValueChange={(v) => setLevelChange({ page, level: v as Level })}
@@ -997,7 +1003,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     <RecordPage
       // the People list opens for an admin only: anyone else would land on No access
       crumbs={admin ? [{ label: t('settings.tabs.people'), href: '/settings/org?tab=people' }] : undefined}
-      back={{ href: admin ? '/settings/org?tab=people' : '/my-day', label: t('record.back') }}
+      back={{ href: admin ? '/settings/org?tab=people' : homeOf(me), label: t('record.back') }}
       avatar={<Avatar person={avatarOf(person, locale)} size="xl" />}
       title={shownName}
       subtitle={[shownTitle, account ? null : pick(team) || pick(dept)].filter(Boolean).join(' · ')}

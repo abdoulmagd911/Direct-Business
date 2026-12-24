@@ -116,7 +116,8 @@
       "finance": "Finance",
       "work": "Work",
       "app": "App",
-      "look": "Look"
+      "look": "Look",
+      "modules": "Modules"
     },
     "settings_home": "Settings",
     "clients": "Partners",
@@ -269,7 +270,11 @@
     "noAccess": "You do not have access to {what}",
     "empty": "Nothing here yet",
     "notMeasured": "Not measured",
-    "loading": "Loading {what}"
+    "loading": "Loading {what}",
+    "switchedOff": "{what} is switched off for now. Nothing in it was deleted.",
+    "switchedOffAdmin": "{what} is switched off for everyone. Nothing in it was deleted.",
+    "toModules": "Open Modules",
+    "toStart": "Go to the start page"
   },
   "confirm": {
     "title": "Remove {item}?",
@@ -2610,7 +2615,8 @@
     "commission_kind": "Commission kind",
     "achievement_invoice": "Achievement invoice",
     "impact_level": "Impact level",
-    "ask_kind": "What can be asked for"
+    "ask_kind": "What can be asked for",
+    "module_switch": "Module switch"
   },
   "status": {
     "done": "Done",
@@ -3085,6 +3091,10 @@
       },
       "partner": {
         "imported": "Organisations loaded from a file"
+      },
+      "module": {
+        "switched_on": "{module, select, my_day {My day} overview {Overview} tasks {Tasks} projects {Projects} pipeline {Pipeline} finance {Finance} codes {Discount codes} perf {Achievements} appraisal {Appraisal} reports {Reports} vision {Vision board} other {{module}}} switched on",
+        "switched_off": "{module, select, my_day {My day} overview {Overview} tasks {Tasks} projects {Projects} pipeline {Pipeline} finance {Finance} codes {Discount codes} perf {Achievements} appraisal {Appraisal} reports {Reports} vision {Vision board} other {{module}}} switched off"
       }
     },
     "signIn": {
@@ -3606,6 +3616,7 @@
       },
       "accessChanged": "{role} + {count, plural, one {# change} other {# changes}}",
       "accessShowAll": "Show all",
+      "moduleOff": "Switched off",
       "adminHasAll": "An admin has every page at its top level — the role decides it, not a choice here",
       "accessHide": "Show less",
       "emailInvalid": "Enter a valid email address.",
@@ -4132,6 +4143,19 @@
         "too_light": "Too light: white words on a button in this colour are hard to read. Pick a darker one.",
         "too_dark": "Too dark: words in this colour are hard to read in Dark. Pick a lighter one."
       }
+    },
+    "modules": {
+      "lead": "A module that is off disappears for everyone, admins too. Its records stay as they are and come back when you switch it on. Partners, People & access, Settings and Activity are always on.",
+      "on": "On",
+      "off": "Off",
+      "with": "With {names}",
+      "offSince": "Off since {day}, by {name}: {reason}",
+      "isOn": "{name} is on",
+      "isOff": "{name} is off",
+      "offTitle": "Switch off {name}?",
+      "offBody": "It leaves the menu, search, the notifications and the other pages for everyone. Nobody can add or change anything in it. Nothing is deleted, and totals already counted on other pages stay.",
+      "switchOff": "Switch off",
+      "reasonRequired": "Say why"
     }
   },
   "errors": {
@@ -4612,6 +4636,11 @@
       "health_line_required": "Write one line about it",
       "owner_has_no_department": "The responsible person is in no department yet",
       "partner_fixed": "Its tasks are for this partner, so the partner stays"
+    },
+    "module": {
+      "switched_off": "This is switched off for now",
+      "no_switch": "This part of the app is always on",
+      "reason_too_long": "A reason is 500 characters at most"
     }
   },
   "notifications": {

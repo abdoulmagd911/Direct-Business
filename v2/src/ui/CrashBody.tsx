@@ -1,9 +1,9 @@
 'use client';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { Button, buttonVariants } from './Button';
+import { HomeLink } from './HomeLink';
 
 /**
  * What a crash says, wherever it is caught (V216 item 11, QA-164, QA-184): the app's words in the app font, Try again
@@ -36,9 +36,9 @@ export function CrashBody({ reset, body = 'body' }: { reset: () => void; body?: 
         >
           {t('common.tryAgain')}
         </Button>
-        <Link href="/my-day" className={buttonVariants({ variant: 'secondary', size: 'md' })} data-crash-home>
+        <HomeLink className={buttonVariants({ variant: 'secondary', size: 'md' })} data-crash-home>
           {t('errors.crash.goMyDay')}
-        </Link>
+        </HomeLink>
       </div>
     </div>
   );
