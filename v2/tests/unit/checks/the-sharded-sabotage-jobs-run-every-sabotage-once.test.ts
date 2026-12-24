@@ -41,7 +41,7 @@ it('every sabotage runs in one of the jobs', () => {
 });
 
 describe('the sharded sabotage jobs run every sabotage exactly once', () => {
-  it.each(['sabotage', 'e2e-sabotage'])('%s', (name) => {
+  it.each(['sabotage', 'db-plain', 'e2e-sabotage'])('%s', (name) => {
     const text = job(name);
     const runners = (/^ {8}shard: \[([\d, ]+)\]$/m.exec(text)?.[1] ?? '').split(',').map(Number);
     const counts = [...text.matchAll(/\$\{\{ matrix\.shard \}\}\/(\d+)/g)].map((m) => Number(m[1]));
