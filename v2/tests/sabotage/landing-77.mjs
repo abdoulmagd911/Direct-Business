@@ -66,7 +66,7 @@ export const sabotages = [
   {
     name: 'l77-projects-takes-finances-place-on-the-phone-bar',
     breaks: [MENU],
-    expect: 'the bar, More and Ctrl K are cut from the same list',
+    expect: 'gives a page its own entry when the page it stands under is closed',
     edits: [
       {
         file: 'src/modules/projects/module.ts',

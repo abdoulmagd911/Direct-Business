@@ -223,7 +223,7 @@ test('5 · a viewer: the built pages their access opens, Reports in More; Create
   await hydrated(page);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Partners', 'Finance', 'Achievements', 'More', 'Create']);
-  expect(await morePages(page), 'More holds the rest of the same list').toEqual(['Overview', 'Reports']);
+  expect(await morePages(page), 'More holds the rest of the same list').toEqual(['Overview', 'Projects', 'Reports']);
   await page.locator('[data-create-bar]').click();
   await expect(page.getByRole('menuitem')).toHaveText(['Capture', 'Idea']);
 });
