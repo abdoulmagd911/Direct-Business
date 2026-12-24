@@ -303,7 +303,7 @@ export const sabotages = [
       {
         file: 'src/modules/tasks/screens/TaskBulkAssign.tsx',
         find: "<Field label={t('pages.tasks.fields.responsible')}>",
-        replace: "<Field label={t('pages.tasks.fields.owner')}>",
+        replace: "<Field label={t('pages.tasks.fields.helpers')}>",
       },
     ],
   },
@@ -315,7 +315,7 @@ export const sabotages = [
       {
         file: 'src/modules/tasks/screens/TaskListScreen.tsx',
         find: "label: t('pages.tasks.bulkAssign.open'),",
-        replace: "label: t('pages.tasks.fields.owner'),",
+        replace: "label: t('pages.tasks.fields.helpers'),",
       },
     ],
   },
@@ -327,7 +327,7 @@ export const sabotages = [
       {
         file: 'src/modules/tasks/screens/TaskListScreen.tsx',
         find: "  const fOwner = t('pages.tasks.fields.responsible');",
-        replace: "  const fOwner = t('pages.tasks.fields.owner');",
+        replace: "  const fOwner = t('pages.tasks.fields.helpers');",
       },
     ],
   },
@@ -339,7 +339,7 @@ export const sabotages = [
       {
         file: 'src/modules/tasks/screens/QuickAdd.tsx',
         find: "<Field label={t('pages.tasks.fields.responsible')} error={ownerError}>",
-        replace: "<Field label={t('pages.tasks.fields.owner')} error={ownerError}>",
+        replace: "<Field label={t('pages.tasks.fields.helpers')} error={ownerError}>",
       },
     ],
   },

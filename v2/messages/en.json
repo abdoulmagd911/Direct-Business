@@ -632,7 +632,7 @@
         "month": "Month",
         "backfilled": "Added later",
         "past": "Past work",
-        "needsOwner": "Needs owner",
+        "needsOwner": "Nobody Responsible",
         "clear": "Clear filters",
         "allCategories": "All categories",
         "anyMonth": "Any month",
@@ -644,14 +644,14 @@
         "meaning": {
           "backfilled": "Added later from earlier records, not logged at the time.",
           "past": "From before the app went live: every backfilled entry and anything dated earlier.",
-          "needsOwner": "No owner is named yet."
+          "needsOwner": "Nobody is Responsible yet."
         },
         "clearMonth": "Clear month"
       },
       "cols": {
         "achievement": "Achievement",
         "category": "Category",
-        "owner": "Owner",
+        "owner": "Responsible",
         "date": "Date",
         "value": "Value"
       },
@@ -677,7 +677,7 @@
         "valueLabel": "Value",
         "notes": "Notes",
         "count": "Count",
-        "owner": "Owner",
+        "owner": "Responsible",
         "participants": "Participants",
         "reference": "Reference",
         "system": "Where the reference came from",
@@ -754,7 +754,7 @@
           "category_retired": "This category is retired",
           "category_not_in_plan": "This category is not in the {detail} plan",
           "move_earlier_only": "Only to an earlier month",
-          "owner_required": "An owner is needed",
+          "owner_required": "Pick who is Responsible",
           "before_first_year": "Dates start with the first year in Settings › Targets",
           "date_required": "A dated achievement keeps a date",
           "title_required": "Say what was achieved",
@@ -829,9 +829,9 @@
       "dealValue": "Value",
       "withDealValue": "with a deal value",
       "byCategory": "By category",
-      "byOwner": "By owner",
+      "byOwner": "By Responsible",
       "byPartner": "By organisation",
-      "unknownOwner": "No owner listed",
+      "unknownOwner": "Nobody Responsible listed",
       "unknownPartner": "No organisation listed",
       "hiddenPartner": "An organisation you cannot open",
       "download": "Download as spreadsheet",
@@ -954,7 +954,7 @@
       "more": "Showing the first {shown} of {total}",
       "emptyFiltered": "No tasks match these filters",
       "empty": {
-        "owned": "You own no tasks yet",
+        "owned": "You are Responsible for no tasks yet",
         "helping": "You are not helping on any task",
         "team": "Your team has no tasks yet",
         "my_work": "No tasks yet.",
@@ -973,7 +973,7 @@
         "starred": "Starred",
         "escalated": "Need help",
         "my_work": "My work",
-        "owned": "Owned",
+        "owned": "Responsible",
         "helping": "Helping",
         "team": "Team",
         "past": "Past work",
@@ -1013,7 +1013,7 @@
       },
       "fields": {
         "title": "Title",
-        "owner": "Owner",
+        "owner": "Responsible",
         "helpers": "Helpers",
         "priority": "Priority",
         "due": "Due",
@@ -1100,7 +1100,7 @@
         "note": "What do they need to know?",
         "note_required": "Write what they need to know",
         "notify": "Your manager {name} will be told",
-        "noManager": "This task's owner has no manager set, so there is no one to tell.",
+        "noManager": "The person Responsible for this task has no manager set, so there is no one to tell.",
         "send": "Send",
         "done": "Your manager {name} has been told",
         "flag": "Needs help",
@@ -1139,7 +1139,7 @@
       "errors": {
         "task": {
           "title_required": "A title is required",
-          "owner_required": "Live work needs an owner",
+          "owner_required": "Live work needs someone Responsible",
           "open_action_items": "Action items still open: {detail}",
           "only_in_progress_blocks": "Only a task in progress can be blocked",
           "blocked_needs_reason": "Blocked needs a reason",
@@ -1178,7 +1178,7 @@
         },
         "action_item": {
           "text_required": "Write the action item",
-          "not_yours": "Only its owner, a helper or the task's owner can tick this",
+          "not_yours": "Only the person it is given to, a helper or the person Responsible for the task can tick this",
           "done_before_raised": "That day is before the item was added"
         },
         "escalation": {
@@ -1216,7 +1216,7 @@
           "kind": "Status",
           "organisation": "Partner",
           "notes": "Notes",
-          "person": "Owner"
+          "person": "Responsible"
         },
         "noColumn": "Not included",
         "column": "Column {letter}",
@@ -1242,22 +1242,22 @@
           "organisation_ambiguous": "More than one partner has this name",
           "organisation_checking": "Checking the partner",
           "person_checking": "Checking the name",
-          "owner_needed": "Pick an owner",
+          "owner_needed": "Pick who is Responsible",
           "repeated": "The same row twice",
           "already_saved": "Saved before",
           "saved_checking": "Checking whether it was saved before"
         },
         "ownerUnknown": {
-          "missing": "Owner unknown: no name",
-          "none": "Owner unknown: no one has this name",
-          "many": "Owner unknown: more than one person has this name"
+          "missing": "Responsible unknown: no name",
+          "none": "Responsible unknown: no one has this name",
+          "many": "Responsible unknown: more than one person has this name"
         },
         "summary": "{ready} rows ready · {refused} refused",
         "save": "Save {rows} rows",
         "saved": "{rows} rows saved as past work",
         "failed": "Could not check or save the rows. Try again.",
-        "ownerLine": "Add an Owner column, or pick an owner for these rows",
-        "ownerFor": "Owner for these rows"
+        "ownerLine": "Add a Responsible column, or pick who is Responsible for these rows",
+        "ownerFor": "Responsible for these rows"
       },
       "layout": {
         "label": "View",
@@ -1920,8 +1920,8 @@
         "profit": "Profit (SAR)"
       },
       "figures": {
-        "sign_ups": "New clients",
-        "onboarded": "Clients onboarded",
+        "sign_ups": "New partners",
+        "onboarded": "Partners onboarded",
         "tenders_submitted": "Tenders submitted",
         "awarded_value": "Awarded value (SAR)",
         "partnerships_signed": "Partnerships signed",
@@ -2495,10 +2495,10 @@
     "identifier_block": "Blocked ID or code",
     "contract_term": "Contract term",
     "priority": "Priority",
-    "partner_side": "Client or supplier side",
-    "side_status": "Client or supplier status",
-    "side_owner": "Responsible for a client or supplier",
-    "side_field": "Client or supplier field",
+    "partner_side": "Partner or supplier side",
+    "side_status": "Partner or supplier status",
+    "side_owner": "Responsible for a partner or supplier",
+    "side_field": "Partner or supplier field",
     "side_type": "Side type",
     "side_tier": "Side tier",
     "side_status_reason": "Status reason",
@@ -2600,16 +2600,16 @@
       "assign": "Give tenders and opportunities to others"
     },
     "clients": {
-      "identify": "Change client identifiers and decide matches",
+      "identify": "Change Client IDs and other identifiers, and decide matches",
       "merge": "Merge organisations",
-      "assign": "Set the Partner side's status, owner and priority",
-      "assign_own": "Bulk-assign partners I own"
+      "assign": "Set the Partner side's status, Responsible and priority",
+      "assign_own": "Bulk-assign partners I am Responsible for"
     },
     "suppliers_partners": {
       "identify": "Change identifiers and decide matches",
       "merge": "Merge organisations",
-      "assign": "Set the Supplier side's status, owner and priority",
-      "assign_own": "Bulk-assign suppliers I own"
+      "assign": "Set the Supplier side's status, Responsible and priority",
+      "assign_own": "Bulk-assign suppliers I am Responsible for"
     },
     "finance": {
       "credit_control": "Credit limits and Sent to legal",
@@ -2618,7 +2618,7 @@
     },
     "tasks": {
       "assign": "Assign tasks to others",
-      "assign_own": "Assign a task I own or created"
+      "assign_own": "Assign a task I am Responsible for or created"
     },
     "org": {
       "sign_out": "Sign a person out of every device"
@@ -2638,14 +2638,14 @@
   },
   "setting": {
     "work": {
-      "handover_follow_days": "Days the previous owner follows an organisation after a hand-over",
+      "handover_follow_days": "Days the person Responsible before follows an organisation after a hand-over",
       "no_update_days": "Days without an update before a task goes stale",
       "week_starts_on": "The week starts on",
       "meeting_note_on_time_days": "Days to write meeting notes on time",
       "reminder_days_before_due": "Reminder, days before a due date",
       "pipeline_weekly_target": "Pipeline updates expected each week",
       "late_days": "Days after which an entry is logged late",
-      "project_update_days": "Days without a health update before a project's owner is reminded",
+      "project_update_days": "Days without a health update before the person Responsible for a project is reminded",
       "weekend_days": "Weekend days",
       "review_day": "Weekly review day",
       "todays_three_each": "Today's Three: tasks in each group",
@@ -3086,7 +3086,7 @@
       "restore": "Restore",
       "restored": "{what} restored",
       "blocked": {
-        "has_owner": "Already has an owner",
+        "has_owner": "Someone is already Responsible",
         "needs_capability": "Only someone who manages this can restore it",
         "not_allowed": "You can't restore this",
         "other": "Can't be restored"
@@ -3155,7 +3155,7 @@
       "trade_name_en": "Trade name",
       "trade_name_ar": "Trade name (Arabic)",
       "status": "Status",
-      "owner_id": "Owner",
+      "owner_id": "Responsible",
       "priority_id": "Priority",
       "key_partner": "Key partner",
       "type_id": "Type",
@@ -3929,7 +3929,7 @@
     "noAccessAsk": "Settings is for admins. Ask an admin to change a setting.",
     "credit": {
       "title": "Credit limit",
-      "help": "SAR · applies to every postpaid client unless their record sets its own. Managers and heads of department can change it.",
+      "help": "SAR · applies to every postpaid partner unless their record sets its own. Managers and heads of department can change it.",
       "readOnly": "Only managers and heads of department can change this.",
       "invalid": "Enter a whole amount in riyals, above zero.",
       "saved": "Credit limit saved",
@@ -4300,7 +4300,7 @@
       "name_ar_required": "An Arabic name is required"
     },
     "view": {
-      "not_yours": "Only its owner removes a saved view",
+      "not_yours": "Only the person who made a saved view removes it",
       "shared_needs_full": "Sharing a view needs the Full level on this page",
       "name_taken": "A view with this name already exists on this page"
     },
@@ -4308,7 +4308,7 @@
       "not_removable": "{detail} records are never removed, so nothing to restore",
       "not_removed": "This record is not removed",
       "too_late": "Removed more than {detail} days ago — ask an admin",
-      "not_allowed": "Only who removed it, its owners or an admin restore it",
+      "not_allowed": "Only who removed it, the people Responsible or an admin restore it",
       "blocked_by_duplicate": "Another record now holds the same value: {detail}",
       "via_admin_route": "A sign-in record is restored from Settings, so the sign-in follows at once — try Restore there",
       "system_removal": "The app removed this itself when it was updated, so it is not restored"
@@ -4326,7 +4326,7 @@
       "last_side": "The last side stays on",
       "side_off_before_on": "A side cannot be switched off before it was on",
       "side_fixed": "A side never changes once set",
-      "owner_has_its_own_door": "The owner is set from the record's Set owner",
+      "owner_has_its_own_door": "The Responsible is set from the record's Set Responsible",
       "status_reason_required": "At risk and Lost need a reason",
       "trade_name_required": "A trade name is required",
       "unknown_field": "Unknown field: {detail}",
@@ -4441,7 +4441,7 @@
       "commission_needs_type": "Say which commission it is",
       "commission_needs_proof": "A commission needs its proof",
       "edit_at_transaction_level": "A monthly invoice is not edited or removed by hand: change its transactions ({detail})",
-      "own_clients_only": "You add and change Finance entries for your own clients only ({detail})",
+      "own_clients_only": "You add and change Finance entries for your own partners only ({detail})",
       "amount_negative": "An amount cannot be below zero.",
       "partner_differs": "This invoice's Client ID or email belongs to another partner ({detail}). Change it, or pick that partner. Nothing was saved.",
       "partner_unclear": "This invoice's Client ID or email matches more than one partner, or a person. Check them. Nothing was saved.",
@@ -4454,7 +4454,7 @@
       "not_open": "This item is already closed"
     },
     "test_switch": {
-      "not_allowed": "Only the owner's account can sign in as a test user.",
+      "not_allowed": "Only the workspace owner's account can sign in as a test user.",
       "not_a_test_user": "This person is not a test user.",
       "already_switched": "You are already signed in as a test user. Go back to your account first.",
       "no_access_change": "Access and settings cannot be changed while you are signed in as a test user."
@@ -4688,12 +4688,12 @@
     "tier": "Tier",
     "priority": "Priority",
     "accountManager": "Account manager",
-    "relationshipOwner": "Relationship owner",
+    "relationshipOwner": "Responsible",
     "columns": {
       "name": "Organisation",
       "type": "Type",
       "status": "Status",
-      "owner": "Owner",
+      "owner": "Responsible",
       "lastActivity": "Last activity",
       "flags": "Flags",
       "title": "Columns"
@@ -4719,10 +4719,10 @@
       "quiet": "Quiet"
     },
     "bulk": {
-      "assign": "Assign owner and priority",
+      "assign": "Assign Responsible and priority",
       "assigned": "{count} assigned",
       "title": "{count, plural, one {Assign # organisation} other {Assign # organisations}}",
-      "keepOwner": "Keep the owner",
+      "keepOwner": "Keep the Responsible",
       "keepPriority": "Keep the priority"
     },
     "fields": {
@@ -4858,7 +4858,7 @@
       },
       "postpaidNoTopUp": "Postpaid: no wallet top-up. It is settled by hand with the Finance team.",
       "contractPayments": "Contract payments",
-      "contractNone": "No contract on the client side yet.",
+      "contractNone": "No contract on the partner side yet.",
       "contractShow": "Show payments",
       "contractGrain": {
         "month": "By month",
@@ -5011,22 +5011,22 @@
       "prepaidOnly": "Prepaid only",
       "from": "From {day}",
       "approvedBy": "approved by {name}",
-      "shared": "The limit for every postpaid client",
+      "shared": "The limit for every postpaid partner",
       "next": "From {day}:",
       "change": "Change limit",
       "set": "Set its own limit",
-      "title": "This client's credit limit",
+      "title": "This partner's credit limit",
       "amount": "Limit in SAR (0 is Prepaid only)",
       "approver": "Approved by",
       "invalid": "Enter a whole amount in riyals, or 0."
     },
     "ownerDialog": {
       "titleClient": "Set the account manager",
-      "titleSupplier": "Set the relationship owner",
-      "set": "Owner set to {name}",
+      "titleSupplier": "Set the Responsible",
+      "set": "Responsible set to {name}",
       "from": "From",
-      "action": "Set owner",
-      "history": "Owners"
+      "action": "Set Responsible",
+      "history": "Responsible over time"
     },
     "identifier": {
       "title": "Identifiers",
@@ -5036,7 +5036,7 @@
       "remove": "Remove identifier",
       "removeTitle": "Remove {value}?",
       "kind": "Kind",
-      "subkind": "Kind of client",
+      "subkind": "Kind of partner",
       "value": "Value",
       "validFrom": "Valid from",
       "validTo": "Valid to",
@@ -5179,7 +5179,7 @@
       "refused": "You do not have access to this.",
       "again": "{count, plural, one {Tried again once} other {Tried again # times}}: it still did not load.",
       "record": "This organisation could not load.",
-      "partial": "Owners and types did not load."
+      "partial": "The Responsible and types did not load."
     },
     "load": {
       "title": "Load from a file",
@@ -5762,7 +5762,7 @@
       "removeBody": "The invoice, its lines and its expenses leave every figure. Nothing is deleted: it is archived with your reason, and Undo brings it back.",
       "reason": "Changed on the edit screen",
       "notFound": "This invoice is not here. It may have been removed.",
-      "notYours": "You cannot change this invoice: it is another person's client's, or a monthly invoice, which is changed at its transactions."
+      "notYours": "You cannot change this invoice: it is another person's partner's, or a monthly invoice, which is changed at its transactions."
     }
   },
   "import": {

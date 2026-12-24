@@ -47,7 +47,7 @@ describe('Recently deleted offers Restore only where it works', () => {
       </NextIntlClientProvider>,
     );
     expect(out).not.toContain('data-deleted-restore');
-    expect(out).toContain('Already has an owner');
+    expect(out).toContain('Someone is already Responsible');
     expect(out).toContain('Only someone who manages this can restore it');
     expect(out).toContain('You can&#x27;t restore this');
     expect(out).toContain('Can&#x27;t be restored');

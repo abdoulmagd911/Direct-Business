@@ -456,13 +456,13 @@ for (const w of WIDTHS) {
     // no owner yet: the line says what to do, every row waits, and Save is off
     const picker = page.locator('[data-past-owner]');
     await expect(picker, 'the panel says how to give the rows an owner').toContainText(
-      'Add an Owner column, or pick an owner for these rows',
+      'Add a Responsible column, or pick who is Responsible for these rows',
     );
     await expect(grid.locator('[data-past-work-summary]')).toContainText('0 rows ready · 3 refused');
-    await expect(grid.getByText('Pick an owner').first()).toBeVisible();
+    await expect(grid.getByText('Pick who is Responsible').first()).toBeVisible();
     await expect(grid.locator('[data-past-work-save]'), 'no Save without an owner').toBeDisabled();
 
-    await picker.getByRole('combobox', { name: 'Owner for these rows' }).click();
+    await picker.getByRole('combobox', { name: 'Responsible for these rows' }).click();
     // the open list stays on the screen: its bottom edge sits inside the viewport, so every owner can be reached (QA-555)
     const open = await page.getByRole('listbox').boundingBox();
     expect(open, 'the owner list is open').not.toBeNull();

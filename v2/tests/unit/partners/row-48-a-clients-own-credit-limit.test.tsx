@@ -115,7 +115,7 @@ describe('on the record', () => {
   it('a postpaid client with none shows the limit of every postpaid client, and says so', async () => {
     const box = await draw([], { identifiers: [number('postpaid')] });
     expect(box.textContent).toContain('750,000');
-    expect(box.textContent).toContain('The limit for every postpaid client');
+    expect(box.textContent).toContain('The limit for every postpaid partner');
   });
   it('a prepaid client with none shows no figure', async () => {
     const box = await draw([], { identifiers: [number('prepaid')] });
