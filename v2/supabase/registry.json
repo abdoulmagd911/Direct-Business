@@ -2374,7 +2374,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "month_close",
