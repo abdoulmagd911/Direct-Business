@@ -66,7 +66,25 @@ export const sabotages = [
     name: 'a-sabotage-shard-is-missing-from-the-matrix',
     breaks: [shards],
     expect: 'sabotage: one runner for each shard',
-    edits: [{ file: '../.github/workflows/v2.yml', find: '        shard: [1, 2]\n', replace: '        shard: [1]\n' }],
+    edits: [
+      {
+        file: '../.github/workflows/v2.yml',
+        find: '        shard: [1, 2]\n    steps:\n',
+        replace: '        shard: [1]\n    steps:\n',
+      },
+    ],
+  },
+  {
+    name: 'an-sql-shard-is-missing-from-the-matrix',
+    breaks: [shards],
+    expect: 'db-plain: one runner for each shard',
+    edits: [
+      {
+        file: '../.github/workflows/v2.yml',
+        find: '        shard: [1, 2]\n    services:\n',
+        replace: '        shard: [1]\n    services:\n',
+      },
+    ],
   },
   {
     name: 'the-shards-leave-sabotages-out',
