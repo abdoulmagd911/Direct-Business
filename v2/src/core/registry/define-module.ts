@@ -126,6 +126,11 @@ export interface EntityDef {
    * note is its author's alone. Needs `visible`.
    */
   ruleOnly?: boolean;
+  /**
+   * Its owners see it with its page only (V844): the person who typed an invoice reads it while they have View on Finance.
+   * Without this a record's owner always sees it (V143). Needs `owners` and `page`.
+   */
+  ownersNeedPage?: boolean;
 }
 
 export interface ModuleDef {

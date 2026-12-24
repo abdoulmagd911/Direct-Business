@@ -1,6 +1,7 @@
 // The shapes api.codes_list, api.codes_detail and api.codes_by_company answer in. Nothing here is computed:
 // every figure comes from the database, from the Finance report's own counted units (finance.money_row), so the
 // codes report is the same report as Finance, filtered to a code's invoices — never a second calculation.
+// Without Finance the database leaves out revenue (collected), cost and profit: they arrive as null (V843).
 
 export type CodeState = 'active' | 'inactive' | 'expired';
 
