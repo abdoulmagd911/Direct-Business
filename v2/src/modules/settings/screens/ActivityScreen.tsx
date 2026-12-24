@@ -25,7 +25,7 @@ import type { HistoryRow } from '@/ui/record/history';
 import { Select } from '@/ui/Select';
 import { PageFrame } from '@/ui/shell/AppShell';
 import { Tabs } from '@/ui/Tabs';
-import { saysAll, searchAsked, searchWords } from '../activity-filters';
+import { ACTIVITY_PAGE, activityPage, saysAll, searchAsked, searchWords } from '../activity-filters';
 import type { SettingsAnswer } from '../schema';
 import { RecentlyDeleted, type DeletedRow } from './RecentlyDeleted';
 
@@ -96,7 +96,7 @@ export function ActivityScreen({
   deleted,
   filters,
   priorities,
-  total,
+  earlier = false,
   sinceIso,
   readFailed = false,
   readError = null,
@@ -111,8 +111,8 @@ export function ActivityScreen({
   filters: { actor: string; entity: string; since: string; person: string; q?: string };
   /** The priority list, for the History diff (F119, D36(a)): a priority id reads as its name, never as an id. */
   priorities: { id: string; key?: string; name_en: string; name_ar: string | null }[];
-  /** How many requests the Changes feed holds in all (the true total, F-B4-04): "Show all" names it. */
-  total?: number;
+  /** Older changes wait beyond the page read (V790): "Show earlier" is offered. */
+  earlier?: boolean;
   /** The Since filter as the instant the page's read used, so "Show earlier" asks for the same slice. */
   sinceIso?: string | null;
   /** The tab's own read failed (Landing 28): the tab row stays, and the tab says so instead of the page falling. */
@@ -179,18 +179,21 @@ export function ActivityScreen({
   const filterKey = [current, filters.actor, filters.entity, filters.since, search].join('|');
   const [extraRows, setExtraRows] = useState<HistoryRow[]>([]);
   const [extraKey, setExtraKey] = useState(filterKey);
+  // what the last older page said of the ones before it; until one is read, the page's own answer stands
+  const [extraEarlier, setExtraEarlier] = useState<boolean | null>(null);
   if (extraKey !== filterKey) {
     setExtraKey(filterKey);
     setExtraRows([]);
+    setExtraEarlier(null);
   }
   // the pages count as read: what the What filter hides inside an entry never makes "Show earlier" ask again
   const merged = mergeActivityRows(rows, extraRows);
   const allRows = onlyWhat(merged, current === 'changes' ? filters.entity : '');
-  const hasEarlier = total !== undefined && merged.length < total;
+  const hasEarlier = extraEarlier ?? earlier;
   const loadEarlier = async () => {
     const last = merged[merged.length - 1];
     if (!last || !hasEarlier) return;
-    const page = (await rpc('activity', {
+    const read = (await rpc('activity', {
       p_actor: filters.actor || undefined,
       p_entities: filters.entity
         ? filters.entity
@@ -203,9 +206,11 @@ export function ActivityScreen({
       p_q: searchAsked(search),
       p_before: last.at,
       p_before_id: last.request_id,
-      p_limit: 500,
+      p_limit: ACTIVITY_PAGE + 1,
     })) as unknown as HistoryRow[];
-    setExtraRows((prev) => mergeActivityRows(prev, page));
+    const page = activityPage(read);
+    setExtraRows((prev) => mergeActivityRows(prev, page.rows));
+    setExtraEarlier(page.earlier);
   };
   const setFilter = (patch: Partial<typeof filters>) => {
     const q = new URLSearchParams({ tab: current });
@@ -454,7 +459,7 @@ export function ActivityScreen({
             describe={describe}
             summarize={summarize}
             undoEvery
-            totalCount={total}
+            totalCount={merged.length}
             hasEarlier={hasEarlier}
             onLoadEarlier={loadEarlier}
           />

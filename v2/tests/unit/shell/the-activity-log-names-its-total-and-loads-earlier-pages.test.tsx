@@ -139,10 +139,10 @@ describe('the log names its true total and loads earlier pages', () => {
     act(() => document.querySelector<HTMLButtonElement>('[data-show-all-toggle]')!.click());
     expect(document.querySelectorAll('[data-history-row]'), 'Show less folds it again').toHaveLength(1);
   });
-  it('says how many of the log are read while older pages wait, never "Show all"', () => {
-    draw({ rows, totalCount: 1200, hasEarlier: true, onLoadEarlier: async () => {}, initial: 1 });
+  it('says that it opens the newest ones while older pages wait, never "Show all"', () => {
+    draw({ rows, totalCount: 2, hasEarlier: true, onLoadEarlier: async () => {}, initial: 1 });
     expect(document.querySelector('[data-show-all-toggle]')?.textContent, 'the button says what it opens').toBe(
-      'Show 2 of 1200',
+      'Show the newest 2',
     );
   });
   it('offers no "Show earlier" once everything is read', () => {

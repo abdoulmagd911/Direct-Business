@@ -57,8 +57,8 @@ beforeEach(() => {
 describe('a tab asks for all its data in one round after me', () => {
   it('Activity: the organisation and the tab read together, on every tab', async () => {
     for (const [tab, reads] of [
-      // F-B4-04: the changes tab also asks for the true total, in the same round
-      ['changes', ['activity', 'activity_total']],
+      // V790: the changes tab never asks for the log to be counted
+      ['changes', ['activity']],
       ['deleted', ['recently_deleted']],
       ['signIns', ['sign_in_log']],
       ['settings', ['settings_log']],

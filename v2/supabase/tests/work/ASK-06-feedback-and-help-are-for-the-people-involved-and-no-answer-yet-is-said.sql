@@ -129,3 +129,6 @@ select test.as_person(current_setting('t.admin')::uuid);
 select test.ok(api.recently_deleted()::text !~ 'zebrafeedback', 'Recently deleted keeps it from an admin');
 select test.raises(format('select api.restore(%L, %L)', 'comment', current_setting('t.f')::jsonb ->> 'id'), '42501',
   'and an admin does not bring it back');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('ASK-06''s own records and people');

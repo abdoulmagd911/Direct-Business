@@ -3079,7 +3079,7 @@
       }
     },
     "loadMore": "Show earlier",
-    "showRead": "Show {count} of {total}",
+    "showRead": "Show the newest {count}",
     "startPage": {
       "my_day": "My day",
       "overview": "Overview",

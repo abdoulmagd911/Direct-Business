@@ -60,3 +60,6 @@ select test.eq(jsonb_path_exists(api.record_history('report', current_setting('t
 select test.eq(jsonb_array_length(api.record_history('report', current_setting('t.nov')::uuid)) >= 2, true, 'and is not empty');
 select test.as_person(current_setting('t.head')::uuid);
 select test.eq(position('7654321' in api.activity(p_limit => 200)::text) > 0, true, 'who has Finance reads the target');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('RPT-08''s own records and people');

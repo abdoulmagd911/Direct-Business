@@ -22,7 +22,7 @@ export const sabotages = [
   {
     name: 'l69-the-page-works-its-own-since-out',
     breaks: [PAGE_TEST],
-    expect: '> the rows and the total are both asked from 00:00 Riyadh of the day',
+    expect: '> the rows are asked from 00:00 Riyadh of the day',
     edits: [
       {
         file: PAGE,
@@ -50,20 +50,21 @@ export const sabotages = [
   {
     name: 'l69-the-page-forgets-the-search',
     breaks: [PAGE_TEST],
-    expect: '> both reads take the typed words, with the other filters',
+    expect: '> the read takes the typed words, with the other filters',
     edits: [
       { file: PAGE, find: '    const asked = searchAsked(filters.q);', replace: "    const asked = searchAsked('');" },
     ],
   },
   {
-    name: 'l69-the-total-counts-the-whole-log',
+    // V790: it was "the total counts the whole log"; the page no longer counts it at all
+    name: 'l69-the-page-counts-the-whole-log-again',
     breaks: [PAGE_TEST],
-    expect: '> both reads take the typed words, with the other filters',
+    expect: '> a longer log shows five hundred and says that older ones wait',
     edits: [
       {
         file: PAGE,
-        find: '        ...entityFilter,\n        p_since: sinceIso,\n        p_q: asked,\n      }),',
-        replace: '        ...entityFilter,\n        p_since: sinceIso,\n      }),',
+        find: '    return { ...activityPage(read ?? []), sinceIso };',
+        replace: "    await serverRpc('activity_total', {});\n    return { ...activityPage(read ?? []), sinceIso };",
       },
     ],
   },

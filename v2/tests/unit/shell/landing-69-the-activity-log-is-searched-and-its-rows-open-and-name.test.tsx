@@ -117,7 +117,7 @@ const draw = (
     rows?: HistoryRow[];
     tab?: string;
     filters?: Partial<{ actor: string; entity: string; since: string; person: string; q: string }>;
-    total?: number;
+    earlier?: boolean;
     locale?: 'en' | 'ar';
   } = {},
 ) => {
@@ -137,7 +137,7 @@ const draw = (
           deleted={[]}
           filters={{ actor: '', entity: '', since: '', person: '', q: '', ...over.filters }}
           priorities={[]}
-          total={over.total}
+          earlier={over.earlier}
           sinceIso={null}
         />
       </NextIntlClientProvider>,
@@ -185,13 +185,15 @@ describe('F-18 — the Activity page has a search', () => {
     expect(params(seen.pushed[0]!), 'the search is off the address').toEqual({ tab: 'changes' });
   });
   it('"Show earlier" asks for older pages of the same search', async () => {
-    draw({ rows: [aTask], filters: { q: 'made up' }, total: 900 });
+    draw({ rows: [aTask], filters: { q: 'made up' }, earlier: true });
     await act(async () => {
       (q('[data-activity-load-earlier]') as HTMLButtonElement).click();
     });
     const asked = seen.calls.find((c) => c.fn === 'activity');
     expect(asked?.args.p_q).toBe('made up');
     expect(asked?.args.p_before_id).toBe('r-task');
+    expect(asked?.args.p_limit, 'one more than a page: it says whether older ones wait (V790)').toBe(501);
+    expect(q('[data-activity-load-earlier]'), 'the last page was read, so nothing older is offered').toBeNull();
   });
   it('filters that leave nothing say so, with the way back to the whole log', () => {
     draw({ rows: [], filters: { q: 'nothing says this', actor: PERSON } });
