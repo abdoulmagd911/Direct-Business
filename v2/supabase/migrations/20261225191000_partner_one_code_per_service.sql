@@ -39,6 +39,8 @@ from core.setting_def d where d.key = 'partner.one_code_per_partner';
 insert into core.setting (key, department_id, value, valid_from, reason)
 select 'partner.one_code_per_service', s.department_id, s.value, s.valid_from, s.reason
 from core.setting s where s.key = 'partner.one_code_per_partner' and s.deleted_at is null;
+update core.setting set deleted_at = pg_catalog.now(), delete_reason = 'renamed partner.one_code_per_service'
+where key = 'partner.one_code_per_partner' and deleted_at is null;
 update core.setting_def set active = false where key = 'partner.one_code_per_partner';
 select audit.end();
 
@@ -493,9 +495,13 @@ end
 $$;
 
 -- ================================================================ the code's page shows its terms
--- finance.codes_detail of 20261119110000, plus terms
-create or replace function finance.codes_detail(p_code uuid) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+-- finance.codes_detail of 20261122090200, plus terms
+CREATE OR REPLACE FUNCTION finance.codes_detail(p_code uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 declare
   code_row partner.identifier;
   owner_row partner.partner;
@@ -507,7 +513,9 @@ begin
     raise exception using errcode = 'P0002', message = 'common.not_found';
   end if;
   select * into owner_row from partner.partner p where p.id = code_row.partner_id and p.deleted_at is null;
-  return pg_catalog.jsonb_build_object(
+  return (
+  with mr as materialized (select m.* from finance.money_row m)
+  select pg_catalog.jsonb_build_object(
     'id', code_row.id,
     -- Landing 32: whether the reader may Exclude / Include a use's row (admins)
     'can_toggle', authz.is_admin(),
@@ -537,38 +545,38 @@ begin
       'total_discount', (
         select sum(u.discount_sar) from finance.code_use u
         where u.code_id = code_row.id and u.deleted_at is null
-          and exists (select 1 from finance.money_row m where m.invoice_id = u.invoice_id and m.counted)),
+          and exists (select 1 from mr m where m.invoice_id = u.invoice_id and m.counted)),
       'total_collected', (
         select sum(m.revenue) from finance.code_use u
-        join finance.money_row m on m.invoice_id = u.invoice_id and m.counted
+        join mr m on m.invoice_id = u.invoice_id and m.counted
         where u.code_id = code_row.id and u.deleted_at is null),
       'total_cost', (
         -- Landing 32: a unit whose cost is not known yet (provisional) has no cost — empty, never 0
         select sum(m.cost) filter (where not m.provisional) from finance.code_use u
-        join finance.money_row m on m.invoice_id = u.invoice_id and m.counted
+        join mr m on m.invoice_id = u.invoice_id and m.counted
         where u.code_id = code_row.id and u.deleted_at is null),
       'total_profit', (
         select sum(m.profit) filter (where not m.provisional) from finance.code_use u
-        join finance.money_row m on m.invoice_id = u.invoice_id and m.counted
+        join mr m on m.invoice_id = u.invoice_id and m.counted
         where u.code_id = code_row.id and u.deleted_at is null),
       'units', (
         select pg_catalog.count(*)::int from finance.code_use u
-        join finance.money_row m on m.invoice_id = u.invoice_id and m.counted
+        join mr m on m.invoice_id = u.invoice_id and m.counted
         where u.code_id = code_row.id and u.deleted_at is null)),
     'ledger', coalesce((select pg_catalog.jsonb_agg(pg_catalog.to_jsonb(l) order by l.counted desc, l.created_on)
       from (
         select u.id as use_id, u.invoice_id, u.invoice_ref as ref, i.created_on, i.status_raw as status_word,
                u.discount_sar, u.source, u.direct_url,
-               (select coalesce(pg_catalog.bool_and(m.counted), false) from finance.money_row m where m.invoice_id = u.invoice_id) as counted,
-               (select sum(m.revenue) from finance.money_row m where m.invoice_id = u.invoice_id and m.counted) as revenue,
-               (select sum(m.cost) filter (where not m.provisional) from finance.money_row m where m.invoice_id = u.invoice_id and m.counted) as cost,
-               (select sum(m.profit) filter (where not m.provisional) from finance.money_row m where m.invoice_id = u.invoice_id and m.counted) as profit,
-               (select min(m.excluded_reason) from finance.money_row m where m.invoice_id = u.invoice_id) as excluded_reason,
+               (select coalesce(pg_catalog.bool_and(m.counted), false) from mr m where m.invoice_id = u.invoice_id) as counted,
+               (select sum(m.revenue) from mr m where m.invoice_id = u.invoice_id and m.counted) as revenue,
+               (select sum(m.cost) filter (where not m.provisional) from mr m where m.invoice_id = u.invoice_id and m.counted) as cost,
+               (select sum(m.profit) filter (where not m.provisional) from mr m where m.invoice_id = u.invoice_id and m.counted) as profit,
+               (select min(m.excluded_reason) from mr m where m.invoice_id = u.invoice_id) as excluded_reason,
                -- Landing 32: what Exclude / Include takes — the organisation the invoice is recorded under and its
                -- own number — and whether it is excluded by hand (Include undoes that) or by a list rule
-               (select m.partner_id from finance.money_row m where m.invoice_id = u.invoice_id limit 1) as partner_id,
+               (select m.partner_id from mr m where m.invoice_id = u.invoice_id limit 1) as partner_id,
                i.ref as number,
-               (select min(m.excluded_by) from finance.money_row m where m.invoice_id = u.invoice_id) as excluded_by,
+               (select min(m.excluded_by) from mr m where m.invoice_id = u.invoice_id) as excluded_by,
                coalesce((select x.partner_id is not null from finance.exclusion_of(u.invoice_id) x where x.id is not null), false)
                  as excluded_row_level
         from finance.code_use u
@@ -581,6 +589,8 @@ begin
         order by p.trade_name_en)
       from finance.code_attribution a
       join partner.partner p on p.id = a.partner_id
-      where a.code_id = code_row.id and a.deleted_at is null), '[]'::jsonb));
+      where a.code_id = code_row.id and a.deleted_at is null), '[]'::jsonb))
+  );
 end
-$$;
+$function$;
+alter function finance.codes_detail(uuid) set jit = off;

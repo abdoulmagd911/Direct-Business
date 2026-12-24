@@ -729,6 +729,7 @@ partner.identifier  id; partner_id not null; kind ('payments_client_id','vat','c
                   exclude using gist (value_key with =, daterange(valid_from, valid_to, '[]') with &&)
                           where kind = 'discount_code' and deleted_at is null
                   -- a value is never rewritten or moved: remove it and add it to the right organisation (ident branch rule);
+                  -- only a discount code's last day may be set (V782);
                   -- put back only while no other organisation holds it
                   -- CLIENT SIDE ONLY (V98): payments_client_id and discount_code need the Client side on (trigger); the
                   -- rest are shared

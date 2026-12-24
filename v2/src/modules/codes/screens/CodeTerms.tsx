@@ -96,7 +96,7 @@ function ScopePicks({
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1.5" data-code-scope={name}>
       <span className="text-sm font-medium leading-[18px] text-strong">{label}</span>
-      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 sm:gap-y-2">
+      <div className="grid grid-cols-2 gap-x-4 sm:gap-y-2">
         {row('all', all, picked.length === 0, () => onChange([]))}
         {entries.map((e) =>
           row(e.id, nameOf(e, locale), picked.includes(e.id), (v) =>
@@ -260,7 +260,9 @@ export function CodeTermsCard({
             </span>
             <span className="flex min-w-0 flex-col">
               <span className={FACT}>{t('fee')}</span>
-              <bdi className="font-data text-sm tabular text-text">{x ? `${Number(x.fee_percent)}%` : '—'}</bdi>
+              <bdi className="self-start font-data text-sm tabular text-text">
+                {x ? `${Number(x.fee_percent)}%` : '—'}
+              </bdi>
             </span>
             <span className="flex min-w-0 flex-col">
               <span className={FACT}>{t('from')}</span>
