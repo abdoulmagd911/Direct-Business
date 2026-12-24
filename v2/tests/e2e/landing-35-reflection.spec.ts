@@ -172,7 +172,7 @@ test('1 · a Client ID added on the client page shows on Finance, and an invoice
   const dialog = page.getByRole('dialog', { name: 'Add identifier' });
   await dialog.getByLabel('Kind', { exact: true }).click();
   await page.getByRole('option', { name: 'Client ID', exact: true }).click();
-  await dialog.getByLabel('Kind of partner', { exact: true }).click();
+  await dialog.getByLabel('Payment kind', { exact: true }).click();
   await page.getByRole('option', { name: 'Postpaid', exact: true }).click();
   await dialog.getByLabel('Value', { exact: true }).fill(cid);
   await dialog.getByLabel('Reason', { exact: true }).fill('made up: the client’s own ID');

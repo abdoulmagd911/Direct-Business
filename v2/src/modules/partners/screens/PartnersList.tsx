@@ -899,6 +899,7 @@ function ColumnsMenu({
           align="start"
           sideOffset={6}
           className="z-50 max-h-[320px] w-[260px] overflow-y-auto rounded-lg border border-border bg-raised p-2 shadow-2"
+          aria-label={t('partners.columns.title')}
           data-columns-menu
         >
           <ul className="flex flex-col">
@@ -980,6 +981,7 @@ function ChipPicker({
           align="start"
           sideOffset={6}
           className="z-50 max-h-[320px] w-[260px] overflow-y-auto rounded-lg border border-border bg-raised p-2 shadow-2"
+          aria-label={field}
           data-chip-picker
         >
           <ul className="flex flex-col">

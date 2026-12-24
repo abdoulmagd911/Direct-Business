@@ -251,6 +251,7 @@
     "breadcrumb": "مسار التنقل"
   },
   "datePicker": {
+    "calendar": "التقويم",
     "thisMonth": "هذا الشهر",
     "clear": "مسح",
     "clearMonth": "مسح الشهر",
@@ -4875,7 +4876,7 @@
       "remove": "إزالة المعرّف",
       "removeTitle": "إزالة {value}؟",
       "kind": "النوع",
-      "subkind": "نوع الشريك",
+      "subkind": "نوع الدفع",
       "value": "القيمة",
       "validFrom": "صالح من",
       "validTo": "صالح حتى",

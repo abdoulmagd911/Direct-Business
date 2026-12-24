@@ -79,8 +79,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/TodaysThree.tsx',
-        find: '{threeMore(three, g) > 0 ? (',
-        replace: '{threeMore(three, g) > 99 ? (',
+        find: '{tasksOpen && threeMore(three, g) > 0 ? (',
+        replace: '{tasksOpen && threeMore(three, g) > 99 ? (',
       },
     ],
   },

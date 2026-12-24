@@ -12,6 +12,7 @@ import { IconButton } from '@/ui/IconButton';
 import { Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
+import { useChanged } from '@/ui/use-changed';
 import { saveLines } from '../save';
 import { step, type Line, type Report, type Section } from '../types';
 import { useReportWords } from './words';
@@ -44,6 +45,7 @@ export function LinesDialog({
   const [list, setList] = useState<(Line & { key: number })[]>(() =>
     (lines.length ? lines : [BLANK]).map((l, key) => ({ ...l, key })),
   );
+  const changed = useChanged('open', list);
   const [next, setNext] = useState(list.length);
   const [busy, setBusy] = useState(false);
   const change = (key: number, c: Partial<Line>) =>
@@ -69,7 +71,7 @@ export function LinesDialog({
   return (
     <Dialog
       open
-      dirty
+      dirty={changed}
       onOpenChange={(o) => (o ? undefined : onClose())}
       title={name}
       footer={

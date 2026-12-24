@@ -48,6 +48,7 @@ import {
 } from '../logic';
 import { markReminderDone } from '../reminder-done';
 import { card, CardHead, cardLink, emptyInCard, groupHead, pill } from './look';
+import { TaskTitle, useTasksOpen } from './TaskTitle';
 import { laterReminders, todayReminders, type TodayReminder } from '../today-reminders';
 import type { DueAnswer } from '../reminder-alert';
 import type { PendingReminder, TodayTask } from '../types';
@@ -522,6 +523,7 @@ export function TodayRow({
   three?: boolean;
 }) {
   const locale = useLocale() as 'en' | 'ar';
+  const tasksOpen = useTasksOpen();
   // overdue is the red day on the row; the heading no longer says it (V661: the boxes replace Overdue · Due today · Next 7 days)
   const overdue = task.group === 'overdue' && !task.done;
   const kind = (locale === 'ar' ? (task.type_ar ?? task.type_en) : (task.type_en ?? task.type_ar)) ?? null;
@@ -545,18 +547,16 @@ export function TodayRow({
       {...(three ? { 'data-three-row': task.number } : {})}
       {...(task.done ? { 'data-row-done': '' } : {})}
     >
-      {helping ? null : <DoneTick task={tick} statuses={statuses} title={task.title} />}
+      {helping || !tasksOpen ? null : <DoneTick task={tick} statuses={statuses} title={task.title} />}
       <div className="min-w-0 flex-1">
-        <Link
-          href={`/tasks/${task.number}`}
-          className={cn(
-            "block break-words after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-focus",
-            task.done && 'text-muted line-through',
-          )}
+        <TaskTitle
+          number={task.number}
+          className={cn('block break-words', task.done && 'text-muted line-through')}
+          linkClassName="after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-focus"
           data-today-open
         >
           <bdi>{task.title}</bdi>
-        </Link>
+        </TaskTitle>
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 empty:hidden">
           {/* the task's kind: its own type from Settings, as a tag (the boards) */}
           {kindTag && kind ? (
@@ -582,8 +582,8 @@ export function TodayRow({
           ) : null}
         </span>
       </div>
-      {/* the importance star (V661): a 44 px tap for whoever may change the task, a plain mark for one who only helps */}
-      {helping || task.done ? (
+      {/* the importance star (V661): a 44 px tap for whoever may change the task, a plain mark for one who only helps or may not open Tasks */}
+      {helping || task.done || !tasksOpen ? (
         <StarMark starred={!!task.starred} />
       ) : (
         <StarToggle

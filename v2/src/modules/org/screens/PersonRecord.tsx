@@ -30,6 +30,7 @@ import type { KeyFigure } from '@/ui/record/KeyFigures';
 import { RailField, RailSection } from '@/ui/record/Rail';
 import { RecordPage } from '@/ui/record/RecordPage';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import {
   LEVELS,
   avatarOf,
@@ -247,6 +248,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     left_on: row?.left_on ?? '',
   };
   const [f, setF] = useState(stored);
+  const changed = useChanged(editing ? 'open' : null, f);
   // a leaving day of today or earlier, typed for someone who has not left: that is Mark as left's (hand-over, sign-out)
   const leaveTooEarly =
     !hasLeft && f.left_on !== stored.left_on && /^\d{4}-\d{2}-\d{2}$/.test(f.left_on) && f.left_on <= today;
@@ -1131,7 +1133,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           onOpenChange={setEditing}
           title={`${t('common.edit')} · ${shownName}`}
           closeLabel={t('common.close')}
-          dirty
+          dirty={changed}
           footer={
             <>
               <Button onClick={() => setEditing(false)}>{t('common.cancel')}</Button>

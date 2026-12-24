@@ -18,6 +18,7 @@ import {
   type TodaysThree as Three,
 } from '../logic';
 import { card, CardHead } from './look';
+import { useTasksOpen } from './TaskTitle';
 import { TodayRow } from './TodayBlock';
 
 /**
@@ -39,6 +40,7 @@ const ask = rpc as unknown as (fn: string, args: Record<string, never>, opts?: {
  */
 export function TodaysThree({ three, statuses }: { three: Three; statuses: TaskStatus[] }) {
   const t = useTranslations('pages.myDay.three');
+  const tasksOpen = useTasksOpen();
   const [streak, setStreak] = useState<Streak | null>(null);
   const { urgent_days } = useRules();
   const progress = threeProgress(three);
@@ -115,7 +117,7 @@ export function TodaysThree({ three, statuses }: { three: Three; statuses: TaskS
                 {t(`empty.${g}`)}
               </p>
             )}
-            {threeMore(three, g) > 0 ? (
+            {tasksOpen && threeMore(three, g) > 0 ? (
               // the group holds more than three: the others are in the block below or on Tasks, never lost
               <p className="py-2 text-sm" data-three-more={threeMore(three, g)}>
                 <Link href="/tasks" className="text-link hover:underline">

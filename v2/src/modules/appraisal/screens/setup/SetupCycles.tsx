@@ -13,6 +13,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import { isNumber, type Setup, type SetupCycle, type SetupNode } from '../../setup';
 import { NodeDialog, SetupTree, useAct, type NodeAsk } from './SetupTree';
 
@@ -45,6 +46,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
   const locale = useLocale() as 'en' | 'ar';
   const { busy, act } = useAct();
   const [form, setForm] = useState<CycleForm | null>(null);
+  const changed = useChanged(form === null ? null : 'open', form);
   const [tried, setTried] = useState(false);
   const [openTree, setOpenTree] = useState<string | null>(null);
   const [ask, setAsk] = useState<{ what: 'refresh' | 'remove'; cycle: SetupCycle } | null>(null);
@@ -265,7 +267,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
         title={form?.id ? ts('editCycle', { name: form.name }) : ts('openCycle')}
         closeLabel={tc('close')}
         size="md"
-        dirty
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setForm(null)}>{tc('cancel')}</Button>
