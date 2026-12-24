@@ -32,7 +32,7 @@ On a local copy with 47,000 made-up actions (100,000 changes), reading 500, othe
 
 ## Database
 
-`20261225190000_audit_activity_opens_fast.sql`: one index on `audit.request`, functions only otherwise. No table, setting or
+`20261225192000_audit_activity_opens_fast.sql`: one index on `audit.request`, functions only otherwise. No table, setting or
 row changes. `audit.request_says` is gone. `api.activity_total` stays for a page still open from the version before; it
 counts to 501 and may be dropped in a later landing.
 
