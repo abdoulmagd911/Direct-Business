@@ -1,6 +1,6 @@
 # Landing 97 — Every list has views, filters, sorting and a full export
 
-24 Dec 2026 · branch `v2/c-landing-97-views-and-export`, from `v2/c-next-joined-after-445` (04171eeb) · tracker row 110 ·
+24 Dec 2026 · branch `v2/c-landing-97-views-and-export`, from `v2/c-next-joined-after-445` (04171eeb, then joined with its 9b116718) · tracker row 110 ·
 no pull request of its own. Decisions V800 to V802; V803 to V809 were not used. **No migration, no setting, no new
 table**: neither the registry nor the reset list changes.
 
