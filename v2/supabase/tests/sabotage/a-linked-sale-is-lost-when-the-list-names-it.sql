@@ -9,6 +9,6 @@ begin
   if pg_catalog.strpos(src, $f$or u.transaction_ref = w.invoice_ref$f$) = 0 then
     raise exception 'sabotage out of date: the counting moved';
   end if;
-  execute pg_catalog.replace(src, $f$or u.transaction_ref = w.invoice_ref$f$, $f$$f$);
+  execute pg_catalog.replace(src, $f$or u.transaction_ref = w.invoice_ref$f$, $f$or false$f$);
 end
 $$;
