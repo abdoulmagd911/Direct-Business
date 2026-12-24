@@ -9,7 +9,7 @@ const ROWS = 'unit:tests/unit/codes/landing-32-an-admin-excludes-and-includes-a-
 
 export const sabotages = [
   {
-    name: 'l98-a-total-that-is-not-its-lines-is-saved',
+    name: 'l99-a-total-that-is-not-its-lines-is-saved',
     breaks: [ENTRY],
     expect: '> and is refused when it is saved; left empty, or equal, it is not (V821)',
     edits: [
@@ -21,7 +21,7 @@ export const sabotages = [
     ],
   },
   {
-    name: 'l98-an-old-total-blocks-every-edit',
+    name: 'l99-an-old-total-blocks-every-edit',
     breaks: [ENTRY],
     expect:
       '> an edit that leaves the total and the lines alone is not refused for them; one that changes either is (V821)',
@@ -30,7 +30,7 @@ export const sabotages = [
     ],
   },
   {
-    name: 'l98-the-refusal-stays-once-the-lines-agree',
+    name: 'l99-the-refusal-stays-once-the-lines-agree',
     breaks: [ENTRY],
     expect: "> a total of 500 over a line of 700 stops the save in the total's box, until the two agree (en, V821)",
     edits: [
@@ -42,7 +42,7 @@ export const sabotages = [
     ],
   },
   {
-    name: 'l98-a-carried-code-offers-a-use-to-remove',
+    name: 'l99-a-carried-code-offers-a-use-to-remove',
     breaks: [ROWS],
     expect: '> is a counted row with no discount and no use to remove (en)',
     edits: [

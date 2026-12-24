@@ -2,8 +2,12 @@
 -- the code, held on its booking day, or when a use of the code was recorded on it by hand; once for each code. The
 -- codes list, the code's page, the companies view, sales by code and the partner's Finance tab all give the same
 -- answer, and Finance's own totals do not move. Every value is made up.
+-- Its review of 24 Dec: the copy is followed whatever its kind (I), also by a code typed on the invoice (J), a code two
+-- organisations held in turn counts once (K), and an unknown cost is no profit on any page (L).
 -- Sabotages: supabase/tests/sabotage/a-carried-code-is-not-counted.sql, a-recorded-use-is-not-counted.sql,
--- a-sale-with-code-and-use-counts-twice.sql, a-code-counts-outside-its-days.sql, a-use-is-lost-to-the-imported-copy.sql.
+-- a-sale-with-code-and-use-counts-twice.sql, a-code-counts-outside-its-days.sql, a-use-is-lost-to-the-imported-copy.sql,
+-- a-sale-leaves-its-code-when-the-list-comes.sql, a-typed-code-is-lost-to-the-imported-copy.sql,
+-- a-code-held-in-turn-counts-twice.sql, an-unknown-cost-is-a-profit.sql.
 select set_config('t.head', test.person('Test Codes Head', 'admin')::text, true);
 select test.as_person(current_setting('t.head')::uuid);
 create function pg_temp.org(name text) returns text language sql as $$
@@ -100,3 +104,44 @@ select test.eq((select concat_ws(' ', l ->> 'counted', l ->> 'excluded_row_level
                 where l ->> 'ref' = '9900077006'), 'false true', 'and stays on the code''s page, where it can be included again');
 select api.finance_row_include(current_setting('t.x')::uuid, '9900077006', 'made up');
 select test.eq(pg_temp.says('TESTSUMMER'), '6 3500 250 | 6 3500 250 | 3500 250 | 6 3500 | 6 3500', 'included again, it is back');
+
+-- I: the transaction list turns the imported copy into a transaction; the use stays with it
+select pg_temp.imp('corporate_transaction_list', '[{"row_no": 2, "kind": "transaction", "transaction_ref": "9900077007",
+  "invoice_ref": "9900077099", "record_date": "2026-07-10", "amount": 600, "status_text": "Fully Paid", "fully_paid": true}]');
+select test.eq(pg_temp.finance(), '6 3500', 'the list adds nothing to Finance');
+select test.eq(pg_temp.says('TESTSUMMER'), '6 3500 250 | 6 3500 250 | 3500 250 | 6 3500 | 6 3500', 'I: the sale keeps its code when the list comes');
+-- J: the code typed on the unpaid invoice itself follows the paid copy as a use does
+select pg_temp.imp('invoice_export', '[{"row_no": 2, "kind": "invoice", "invoice_ref": "9900077008", "record_date": "2026-07-11",
+  "amount": 100, "wallet_topup": 0, "status_text": "Fully Paid", "fully_paid": true}]');
+select pg_temp.sale('9900077008', '2026-07-11', 100, 'TESTSUMMER', 'Draft');
+select test.eq(pg_temp.says('TESTSUMMER'), '7 3600 250 | 7 3600 250 | 3600 250 | 7 3600 | 7 3600', 'J: a code typed on the invoice follows the copy Finance counts');
+select test.eq((select string_agg(l ->> 'counted', ' ') from jsonb_array_elements(api.codes_detail(current_setting('t.code')::uuid) -> 'ledger') l
+                where l ->> 'ref' = '9900077008'), 'true', 'and the page lists it once, counted');
+
+-- K: another organisation holds the same text in August. Its sale carries it; a person records the use on July's code
+select set_config('t.z', pg_temp.org('TEST Next Holder'), true);
+select set_config('t.code2', api.identifier_add(current_setting('t.z')::uuid, 'discount_code', 'TESTSUMMER', 'made up', null,
+                                                '2026-08-10'::date, '2026-08-31'::date) ->> 'id', true);
+select pg_temp.sale('9900077009', '2026-08-15', 50, 'TESTSUMMER');
+create function pg_temp.august() returns text language sql as $$
+  select string_agg(concat_ws(' ', x ->> 'partner_name', x ->> 'units', trunc((x ->> 'revenue')::numeric)), ', ' order by x ->> 'partner_name')
+  from jsonb_array_elements(api.finance_sales_by_code('2026-08-01', '2026-08-31')) x $$;
+grant execute on function pg_temp.august() to public;
+select test.eq(pg_temp.august(), 'TEST Code Holder 1 700, TEST Next Holder 1 50', 'the sale is the code''s holder''s that day');
+select api.code_use_add(current_setting('t.code')::uuid, '9900077009', 5, 'manual', null, 'made up');
+select test.eq(pg_temp.august(), 'TEST Code Holder 2 750', 'K: a sale is once under one code text, for the holder a person named');
+select test.eq(jsonb_array_length(api.codes_detail(current_setting('t.code2')::uuid) -> 'ledger'), 0, 'and is on that holder''s page only');
+select test.eq((select string_agg(x ->> 'code', ' ' order by x ->> 'code') from jsonb_array_elements(api.finance_sales_by_code('2026-07-01', '2026-07-31')) x),
+  'TESTSUMMER', 'July names one code');
+
+-- N5: a use of one code leaves the other code, that nobody holds, where it was
+select pg_temp.sale('9900077010', '2026-07-12', 10, 'TESTNOBODY');
+select api.code_use_add(current_setting('t.code')::uuid, '9900077010', 1, 'manual', null, 'made up');
+select test.eq((select string_agg(concat_ws(' ', x ->> 'code', x ->> 'held_by'), ', ' order by x ->> 'code')
+                from jsonb_array_elements(api.finance_sales_by_code('2026-07-01', '2026-07-31')) x),
+  'TESTNOBODY unknown, TESTSUMMER partner', 'a code nobody holds is still named beside the use of another');
+
+-- L: none of these sales has a known cost
+select test.eq((select bool_and(x -> 'profit' = 'null'::jsonb) from jsonb_array_elements(api.finance_sales_by_code('2026-07-01', '2026-08-31')) x), true,
+  'L: sales by code gives no profit while no cost is known');
+select test.eq((api.company_summary(current_setting('t.x')::uuid) -> 'codes' -> 0 -> 'profit')::text, 'null', 'nor does the partner''s tab');

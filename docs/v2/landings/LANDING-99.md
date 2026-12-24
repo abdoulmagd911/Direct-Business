@@ -1,4 +1,4 @@
-# Landing 98 — One rule for a code's sales, and a typed total that must match its lines
+# Landing 99 — One rule for a code's sales, and a typed total that must match its lines
 
 24 Dec 2026 · base `v2/c-next-joined-after-445` (`700a63cd`) · target `v2/main` · branch
 `v2/c-code-count-and-typed-total` · tracker rows 49 and 71 · decisions V820, V821. Both are built on the recommended answer;
@@ -33,7 +33,11 @@ this table. Row G without the code's organisation in Settings is counted by nobo
 - Reading "the invoice itself carries the code" to take in imported sales is mine; look at it in the review.
 - Finance's Ledger filtered by a code still lists only the sales that carry it, not the ones with a use alone.
 - Campaign codes still have no row on the Discount codes page. Sales by code lists them.
-- In the companies view a sale whose cost is not known yet no longer enters the profit, as on the code's page.
+- A sale whose cost is not known yet enters no profit on any of the five, as on the code's page. Sales by code, the partner's
+  tab and the companies view took its whole revenue as profit before.
+- The same code text held by two organisations in turn: a sale counts once under it, for the holder a person's use names
+  (V820). It then leaves the page of the other holder.
+- The partner's tab shows every sale of the codes it holds, also one recorded under another organisation.
 
 ## Row 71 — a typed total that differs from its lines
 
@@ -48,5 +52,5 @@ to the shape of an `api.*` function, no registry sync. Compare these five when a
 
 ## Tests
 
-`CODE-06` with five breaks; `landing-63` and `landing-32` unit files with four breaks (`tests/sabotage/landing-98.mjs`); the
-browser tests of Landing 63 and Landing 66, and `landing-98-arabic.alone.spec.ts` on a PC and a phone.
+`CODE-06` with nine breaks (rows I to L came with the review); `landing-63` and `landing-32` unit files with four breaks (`tests/sabotage/landing-99.mjs`); the
+browser tests of Landing 63 and Landing 66, and `landing-99-arabic.alone.spec.ts` on a PC and a phone.

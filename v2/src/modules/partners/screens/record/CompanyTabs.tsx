@@ -102,7 +102,7 @@ export function CodesTab({ card, summary }: { card: PartnerCard; summary: Compan
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const codes = card.identifiers.filter((i) => i.kind === 'discount_code');
-  const totals = new Map<string, { units: number; revenue: number; profit: number }>();
+  const totals = new Map<string, { units: number; revenue: number; profit: number | null }>();
   for (const row of summary?.codes ?? []) {
     const key = row.code.trim().toLowerCase();
     totals.set(key, { units: row.units, revenue: row.revenue, profit: row.profit });
@@ -146,7 +146,11 @@ export function CodesTab({ card, summary }: { card: PartnerCard; summary: Compan
                     </span>
                     <span className="flex flex-col items-end">
                       <span className="text-xs text-muted">{t('partners.companyCodes.profit')}</span>
-                      <Money value={formatMoney(total.profit, locale)} currency={t('common.sar')} />
+                      {total.profit === null ? (
+                        <span className="text-muted">—</span>
+                      ) : (
+                        <Money value={formatMoney(total.profit, locale)} currency={t('common.sar')} />
+                      )}
                     </span>
                   </span>
                 ) : (

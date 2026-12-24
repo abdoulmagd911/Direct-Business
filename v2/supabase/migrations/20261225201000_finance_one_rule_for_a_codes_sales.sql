@@ -7,51 +7,61 @@ create view finance.code_sale with (security_invoker = true) as
 with cu as materialized (select * from finance.counted_unit),
 -- the code of an imported sale, as Finance reads it: its own row's or its invoice row's, a closed month's as it was kept
 coded as materialized (select u.id, u.source_promo, u.promo_discount_sar from finance.import_unit u where u.source_promo is not null),
-carried as materialized (
-  select u.*, k.code_key, k.code, d.id as code_id, d.value_raw as held_code, d.partner_id as holder_id, c.id as campaign_code_id, r.promo_discount_sar
-  from cu u
-  left join finance.invoice i on u.source = 'recorded' and i.id = u.id
-  left join coded r on u.source = 'import' and r.id = u.id
-  cross join lateral (
-    select case u.source when 'recorded' then i.code_key else norm.code_key(r.source_promo) end as code_key,
-           case u.source when 'recorded' then i.discount_code_raw else r.source_promo end as code) k
+-- an invoice recorded here that Finance counts by its imported copy instead (it is not paid here, or its month was closed
+-- before): what a person typed on it is the copy's. The copy is found by its number and organisation; its kind changes
+-- when the transaction list arrives, so it only breaks a tie
+stands_for as materialized (
+  select distinct on (i.id) i.id as invoice_id, i.code_key, i.discount_code_raw, u.id as unit_id, u.unit_kind
+  from finance.invoice i
+  join cu u on u.source = 'import' and u.number = i.ref
+  where i.deleted_at is null and i.kind in ('transaction', 'standalone', 'billing')
+    and (i.code_key is not null or exists (select 1 from finance.code_use s where s.invoice_id = i.id and s.deleted_at is null))
+    and not exists (select 1 from cu x where x.source = 'recorded' and x.id = i.id)
+    and exists (select 1 from finance.partner_match(i.id) q where q.partner_id = u.partner_id)
+  order by i.id, (u.unit_kind = case when i.kind = 'transaction' then 'transaction' else 'standalone' end) desc, u.id
+),
+carries as (
+  select u.source, u.id, u.unit_kind, i.code_key, i.discount_code_raw as code, null::numeric as discount_sar
+  from cu u join finance.invoice i on i.id = u.id where u.source = 'recorded' and i.code_key is not null
+  union all
+  select u.source, u.id, u.unit_kind, norm.code_key(r.source_promo), r.source_promo, r.promo_discount_sar
+  from cu u join coded r on r.id = u.id where u.source = 'import' and norm.code_key(r.source_promo) is not null
+  union all
+  select 'import', t.unit_id, t.unit_kind, t.code_key, t.discount_code_raw, null from stands_for t where t.code_key is not null
+),
+uses as (
+  select u.source, u.id, u.unit_kind, s.id as use_id, s.code_id, s.discount_sar, s.created_at
+  from finance.code_use s join cu u on u.source = 'recorded' and u.id = s.invoice_id where s.deleted_at is null
+  union all
+  select 'import', t.unit_id, t.unit_kind, s.id, s.code_id, s.discount_sar, s.created_at
+  from finance.code_use s join stands_for t on t.invoice_id = s.invoice_id where s.deleted_at is null
+),
+named as (
+  select k.source, k.id, k.unit_kind, k.code_key, coalesce(d.value_raw, k.code) as code, d.id as code_id, d.partner_id as holder_id,
+         c.id as campaign_code_id, null::uuid as use_id, k.discount_sar, null::timestamptz as used_at
+  from carries k
+  join cu u on u.source = k.source and u.id = k.id and u.unit_kind = k.unit_kind
   left join partner.identifier d on d.kind = 'discount_code' and d.value_key = k.code_key and d.deleted_at is null
     and (d.valid_from is null or d.valid_from <= u.day) and (d.valid_to is null or u.day <= d.valid_to)
   left join partner.campaign_code c on c.code_key = k.code_key and c.deleted_at is null
     and (c.valid_from is null or c.valid_from <= u.day) and (c.valid_to is null or u.day <= c.valid_to)
-  where k.code_key is not null
-),
--- a use is recorded on an invoice recorded here; while Finance counts the imported copy of that invoice instead (it is not
--- paid here, or its month was closed before), the use is the copy's
-used as materialized (
-  select s.id as use_id, s.code_id, s.discount_sar, u.*
-  from finance.code_use s join cu u on u.source = 'recorded' and u.id = s.invoice_id
-  where s.deleted_at is null
   union all
-  select s.id, s.code_id, s.discount_sar, u.*
-  from finance.code_use s
-  join finance.invoice i on i.id = s.invoice_id and i.deleted_at is null
-  join cu u on u.source = 'import' and u.number = i.ref
-    and u.unit_kind = case when i.kind = 'transaction' then 'transaction' else 'standalone' end
-  where s.deleted_at is null
-    and not exists (select 1 from cu x where x.source = 'recorded' and x.id = i.id)
-    and exists (select 1 from finance.partner_match(i.id) q where q.partner_id = u.partner_id)
+  select s.source, s.id, s.unit_kind, d.value_key, d.value_raw, d.id, d.partner_id, null, s.use_id, s.discount_sar, s.created_at
+  from uses s join partner.identifier d on d.id = s.code_id and d.kind = 'discount_code' and d.deleted_at is null
+),
+-- once for each code: a use a person recorded says whose the code was, before the day does; of several, the newest
+once as (
+  select distinct on (n.source, n.id, n.unit_kind, n.code_key) n.*,
+         pg_catalog.max(n.discount_sar) filter (where n.use_id is null)
+           over (partition by n.source, n.id, n.unit_kind, n.code_key) as carried_discount
+  from named n
+  order by n.source, n.id, n.unit_kind, n.code_key, (n.use_id is not null) desc, n.used_at desc, n.use_id, (n.code_id is not null) desc,
+           n.code_id, n.campaign_code_id
 )
-select c.source, c.id, c.unit_kind, c.number, c.partner_id, c.day, c.month_on, c.revenue, c.cost, c.provisional,
-       c.code_key, coalesce(c.held_code, c.code) as code, c.code_id, c.holder_id, c.campaign_code_id, s.use_id,
-       coalesce(s.discount_sar, c.promo_discount_sar) as discount_sar
-from carried c
-left join used s on s.code_id = c.code_id and s.source = c.source and s.id = c.id and s.unit_kind = c.unit_kind
--- a code nobody held that day is settled by the use a person recorded on the sale
-where c.code_id is not null or c.campaign_code_id is not null
-   or not exists (select 1 from used x where x.source = c.source and x.id = c.id)
-union all
-select s.source, s.id, s.unit_kind, s.number, s.partner_id, s.day, s.month_on, s.revenue, s.cost, s.provisional,
-       d.value_key, d.value_raw, d.id, d.partner_id, null::uuid, s.use_id, s.discount_sar
-from used s
-join partner.identifier d on d.id = s.code_id and d.kind = 'discount_code' and d.deleted_at is null
-where not exists (select 1 from carried c where c.code_id = s.code_id and c.source = s.source and c.id = s.id
-                  and c.unit_kind = s.unit_kind);
+select u.source, u.id, u.unit_kind, u.number, u.partner_id, u.day, u.month_on, u.revenue, u.cost, u.provisional,
+       o.code_key, o.code, o.code_id, o.holder_id, o.campaign_code_id, o.use_id,
+       coalesce(o.discount_sar, o.carried_discount) as discount_sar
+from once o join cu u on u.source = o.source and u.id = o.id and u.unit_kind = o.unit_kind;
 revoke all on finance.code_sale from public;
 comment on view finance.code_sale is
   'V820: every counted sale of every discount code, once for each code. The one place that says which sales count for a code: read it, never copy it.';
@@ -60,13 +70,17 @@ create or replace view finance.sales_by_code with (security_invoker = true) as
 select h.code_key, pg_catalog.min(h.code) as code, h.month_on,
        case when h.holder_id is not null then 'partner' when h.campaign_code_id is not null then 'campaign' else 'unknown' end as held_by,
        h.holder_id as partner_id, h.campaign_code_id, pg_catalog.count(*)::int as units,
-       pg_catalog.sum(h.revenue) as revenue, pg_catalog.sum(h.revenue - coalesce(h.cost, 0)) as profit,
+       pg_catalog.sum(h.revenue) as revenue,
+       -- a sale whose cost is not known yet has no profit, as on the code's own page
+       pg_catalog.sum(h.revenue - h.cost) filter (where not h.provisional) as profit,
        (select t.fee_percent from partner.code_terms t
         where t.deleted_at is null and t.effective_from <= (h.month_on + interval '1 month' - interval '1 day')::date
           and (t.identifier_id = h.code_id or t.campaign_code_id = h.campaign_code_id)
         order by t.effective_from desc, t.created_at desc limit 1) as fee_percent
 from finance.code_sale h
 group by h.code_key, h.month_on, h.holder_id, h.campaign_code_id, h.code_id;
+
+alter function finance.sales_by_code_list(date, date) set jit = off;
 
 CREATE OR REPLACE FUNCTION finance.codes_list()
  RETURNS jsonb
@@ -119,7 +133,8 @@ begin
   end if;
   select * into owner_row from partner.partner p where p.id = code_row.partner_id and p.deleted_at is null;
   return (
-  with sale as materialized (
+  with every as materialized (select s.* from finance.code_sale s where s.code_key = code_row.value_key),
+  sale as materialized (
     -- the code's counted sales, one row for each invoice (one can carry more than one counted unit)
     select s.source, s.id, pg_catalog.min(s.number) as number, pg_catalog.min(s.partner_id::text)::uuid as partner_id,
            pg_catalog.min(s.day) as day, pg_catalog.min(s.use_id::text)::uuid as use_id, pg_catalog.max(s.discount_sar) as discount_sar,
@@ -127,7 +142,7 @@ begin
            -- Landing 32: a unit whose cost is not known yet (provisional) has no cost — empty, never 0
            pg_catalog.sum(s.cost) filter (where not s.provisional) as cost,
            pg_catalog.sum(s.revenue - s.cost) filter (where not s.provisional) as profit
-    from finance.code_sale s where s.code_id = code_row.id group by s.source, s.id)
+    from every s where s.code_id = code_row.id group by s.source, s.id)
   select pg_catalog.jsonb_build_object(
     'id', code_row.id,
     -- Landing 32: whether the reader may Exclude / Include a use's row (admins)
@@ -184,6 +199,8 @@ begin
                    and x.mode is distinct from 'hide'))
           and not exists (select 1 from sale s where (s.source = 'recorded' and s.id = i.id) or s.use_id = u.id
                           or (s.source = 'import' and s.number = i.ref))
+          -- the same code, another holder's: a use says so, and the sale is on that holder's page
+          and (u.id is not null or not exists (select 1 from every s where s.source = 'recorded' and s.id = i.id))
         union all
         -- the imported sale that carries it and that an exclusion keeps out
         select null, r.id, r.number, r.record_date, r.status_text, r.promo_discount_sar, 'invoice', r.direct_url, false,
@@ -325,7 +342,7 @@ begin
                order by g.revenue desc)
       -- V820: the sales of the codes this organisation holds, by the one rule every screen reads
       from (select pg_catalog.min(s.code) as code, pg_catalog.count(*)::int as units,
-                   pg_catalog.sum(s.revenue) as revenue, pg_catalog.sum(s.revenue - coalesce(s.cost, 0)) as profit
+                   pg_catalog.sum(s.revenue) as revenue, pg_catalog.sum(s.revenue - s.cost) filter (where not s.provisional) as profit
             from finance.code_sale s
             where s.holder_id = p_partner
             group by s.code_key) g), '[]'::jsonb) end,

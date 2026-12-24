@@ -195,7 +195,7 @@ test('a code’s page links to its invoices in Finance and says why a use was re
   await expect(me.page.locator('#finance-ledger'), 'on the Ledger itself, not the Overview').toBeVisible();
 
   // V820: an invoice that only carries the code counts too, once, with no discount known and no use to remove; the
-  // code's page and the list say the same (in Arabic too: landing-98-arabic.alone.spec.ts)
+  // code's page and the list say the same (in Arabic too: landing-99-arabic.alone.spec.ts)
   await call('finance_row_add', {
     p_table: 'invoice',
     p_fields: {

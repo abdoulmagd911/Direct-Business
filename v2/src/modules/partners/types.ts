@@ -348,7 +348,7 @@ export type CompanyFinanceTotals = {
 };
 
 /** One discount code's counted totals for a company, as api.company_summary answers it. */
-export type CompanyCodeTotal = { code: string; units: number; revenue: number; profit: number };
+export type CompanyCodeTotal = { code: string; units: number; revenue: number; profit: number | null };
 
 /** One tender of a company, as api.company_summary answers it. Expected cost and expected profit stay null:
  *  a tender carries no expected-cost field, so they are never guessed. */

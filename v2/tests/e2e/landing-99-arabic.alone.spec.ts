@@ -1,5 +1,5 @@
 /**
- * Landing 98 in Arabic, wide and on a phone — it runs alone (Arabic is one setting for everyone).
+ * Landing 99 in Arabic, wide and on a phone — it runs alone (Arabic is one setting for everyone).
  *   V820  a code's page counts the invoice that only carries the code beside the one with a recorded use, with no use
  *         to remove on it;
  *   V821  a total typed over lines that add up to something else is refused in its own box, in words.
@@ -53,7 +53,7 @@ test('Arabic: a code counts the invoice that carries it, and a total that is not
     p_reason: 'made up',
   });
 
-  await withArabicOn(admin.id, 'made up: Landing 98 in Arabic', async () => {
+  await withArabicOn(admin.id, 'made up: Landing 99 in Arabic', async () => {
     await readsArabic(admin.id);
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 900 });
@@ -67,7 +67,7 @@ test('Arabic: a code counts the invoice that carries it, and a total that is not
       const remove = ar.pages.codes.detail.remove;
       await expect(carried.getByRole('button', { name: remove }), 'no use to remove').toHaveCount(0);
       await expect(page.locator('[data-code-use]').getByRole('button', { name: remove })).toHaveCount(1);
-      await page.screenshot({ path: `test-results/l98-code-ar-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/l99-code-ar-${width}.png`, fullPage: true });
       expect(await sideways(page), `the code's page keeps to the screen at ${width}`).toBeLessThanOrEqual(1);
 
       await page.goto('/finance/new');
@@ -82,7 +82,7 @@ test('Arabic: a code counts the invoice that carries it, and a total that is not
       const words = page.getByText(ar.finance.new.problem.notLines);
       await expect(words, `it says why at ${width}`).toBeVisible();
       await expect(total, 'on the total itself').toHaveAttribute('aria-invalid', 'true');
-      await page.screenshot({ path: `test-results/l98-total-ar-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/l99-total-ar-${width}.png`, fullPage: true });
       expect(await sideways(page), `the form keeps to the screen at ${width}`).toBeLessThanOrEqual(1);
       await total.fill('700');
       await expect(words, 'right again once they agree').toHaveCount(0);
