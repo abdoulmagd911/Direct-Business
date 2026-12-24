@@ -1,6 +1,6 @@
 // The shapes api.codes_list, api.codes_detail and api.codes_by_company answer in. Nothing here is computed:
-// every figure comes from the database, from the Finance report's own counted units (finance.money_row), so the
-// codes report is the same report as Finance, filtered to a code's invoices — never a second calculation.
+// every figure comes from the database, from the Finance report's own counted units, by the one rule
+// for which of them count for a code (finance.code_sale, V820) — never a second calculation.
 
 export type CodeState = 'active' | 'inactive' | 'expired';
 
@@ -10,7 +10,7 @@ export type CodeRow = {
   valid_from: string | null;
   valid_to: string | null;
   state: CodeState;
-  /** Counted uses only; empty when the code has no counted use, never 0. */
+  /** Counted sales only; empty when the code has none, never 0. */
   total_discount: number | null;
   total_collected: number | null;
   units: number;
@@ -21,13 +21,15 @@ export type CodeRow = {
 };
 
 export type CodeLedgerRow = {
-  use_id: string;
+  /** The use recorded by hand or by a list of uses; null when the sale only carries the code (V820). */
+  use_id: string | null;
   invoice_id: string;
   ref: string;
   created_on: string;
   status_word: string | null;
-  discount_sar: number;
-  source: 'promo' | 'manual';
+  /** Null when nobody recorded what the discount was. */
+  discount_sar: number | null;
+  source: 'promo' | 'manual' | 'invoice';
   direct_url: string | null;
   counted: boolean;
   revenue: number | null;

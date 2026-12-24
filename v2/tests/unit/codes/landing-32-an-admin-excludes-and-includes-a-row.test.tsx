@@ -156,6 +156,22 @@ const typeReason = (value: string) => {
   });
 };
 
+describe('a sale that only carries the code (V820)', () => {
+  const carried = aUse({ use_id: null, invoice_id: 'inv-carried', source: 'invoice', discount_sar: null });
+  for (const locale of ['en', 'ar'] as const)
+    it(`is a counted row with no discount and no use to remove (${locale})`, async () => {
+      const recorded = aUse({ use_id: 'u-1', ref: '9002', number: '9002' });
+      await draw({ ...detailOf(true), ledger: [carried, recorded] }, { full: true, locale });
+      const remove = (locale === 'ar' ? ar : en).pages.codes.detail.remove;
+      const buttons = (id: string) => [...rowOf(id).querySelectorAll('button')].map((b) => b.textContent);
+      expect(rowOf('inv-carried').getAttribute('data-counted')).toBe('true');
+      expect(rowOf('inv-carried').textContent, 'an unknown discount is a dash, never 0').toContain('—');
+      expect(buttons('inv-carried'), 'there is no use to remove').not.toContain(remove);
+      expect(buttons('u-1'), 'a recorded use still has its Remove').toContain(remove);
+      expect(excludeOn('inv-carried'), 'an admin can take it out of the count').not.toBeNull();
+    });
+});
+
 describe('the one action a row offers an admin', () => {
   it('a counted row can be excluded, a row excluded by hand can be included, and nothing else is offered', () => {
     expect(toggleOf(aUse({}))).toEqual({ kind: 'exclude', partnerId: ORG, number: '9001' });

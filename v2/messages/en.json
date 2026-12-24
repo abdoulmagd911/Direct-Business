@@ -5657,7 +5657,8 @@
         "invalid": "Not valid",
         "too_long": "Too long",
         "used": "Already used",
-        "negative": "Cannot be below zero"
+        "negative": "Cannot be below zero",
+        "notLines": "Must equal the sum of the lines"
       },
       "lists": "The word lists",
       "lastSaved": "Last saved",

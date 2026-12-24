@@ -194,6 +194,34 @@ test('a code’s page links to its invoices in Finance and says why a use was re
   await hydrated(me.page);
   await expect(me.page.locator('#finance-ledger'), 'on the Ledger itself, not the Overview').toBeVisible();
 
+  // V820: an invoice that only carries the code counts too, once, with no discount known and no use to remove; the
+  // code's page and the list say the same (in Arabic too: landing-98-arabic.alone.spec.ts)
+  await call('finance_row_add', {
+    p_table: 'invoice',
+    p_fields: {
+      ref: `${ref}7`,
+      kind: 'transaction',
+      status: 'Fully Paid',
+      created_on: day,
+      total_sar: 250,
+      customer_name: 'Made Up Code Org',
+      discount_code: text.toLowerCase(),
+    },
+    p_reason: 'made up',
+  });
+  await me.page.goto(`/codes?code=${code.id!}`);
+  await hydrated(me.page);
+  await expect(me.page.locator('[data-code-use]'), 'both invoices are listed').toHaveCount(2);
+  await expect(me.page.locator('[data-code-totals]'), '400 and 250 are collected').toContainText('650');
+  const carried = me.page.locator('[data-code-use]').filter({ hasText: `${ref}7` });
+  await expect(carried, 'the one that only carries it is counted').toHaveAttribute('data-counted', 'true');
+  await expect(carried.getByRole('button', { name: 'Remove' }), 'with no use to remove').toHaveCount(0);
+  await me.page.goto('/codes');
+  await hydrated(me.page);
+  await expect(me.page.locator('tr, li').filter({ hasText: text }).first(), 'the list says the same 650').toContainText(
+    '650',
+  );
+
   // nothing scrolls sideways on a phone
   await me.page.setViewportSize({ width: 375, height: 800 });
   await me.page.goto(`/codes?code=${code.id!}`);

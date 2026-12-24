@@ -72,7 +72,7 @@ const nameIn = (o: { partner_name?: string | null; partner_name_ar?: string | nu
  * different ids, so the text is never the key), sorted by total discount first, each naming the organisation
  * it belongs to. The state filter is active / inactive / expired, and the search box narrows the list by the
  * code's text, in the same order (F-B3-04). A code's detail (`?code=<id>`, Landing 31: drawn as its own page, with
- * the way back in its trail) is its totals as the Finance page's cards and its own ledger — recorded uses, each with
+ * the way back in its trail) is its totals as the Finance page's cards and its own ledger — the sales that carry it and its recorded uses (V820), each with
  * the invoice's created date, its counted revenue, cost and profit from the Finance report's own units, and its stored
  * Direct link — where a use that is not counted says so on its row and carries no figure, never in the totals. The
  * per-partner table is promo attribution only, apart from a partner's own totals. Only Full records a use or an
@@ -430,8 +430,10 @@ export function CodesScreen({
                   // a list rule (Settings → Finance) keeps the row out: it says so, and offers no button here
                   const byListRule = !l.counted && Boolean(l.excluded_by) && l.excluded_row_level !== true;
                   const rowToggle = canToggle ? toggleOf(l) : null;
+                  // a sale that only carries the code has no use of its own: the row goes by its invoice
+                  const rowId = l.use_id ?? l.invoice_id;
                   return (
-                    <tr key={l.use_id} className={TR_4} data-code-use={l.use_id} data-counted={l.counted}>
+                    <tr key={rowId} className={TR_4} data-code-use={rowId} data-counted={l.counted}>
                       <td className={TD_4}>
                         {/* Landing 66 (F-12): the invoice's number opens that invoice's day in the Finance Ledger */}
                         {financeOpen ? (
@@ -457,7 +459,7 @@ export function CodesScreen({
                             <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
                           </a>
                         ) : null}
-                        {reasonLine(useReasons.get(l.use_id))}
+                        {l.use_id ? reasonLine(useReasons.get(l.use_id)) : null}
                       </td>
                       <td className={cn(TD_4, 'whitespace-nowrap text-muted')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.date')}</span>
@@ -478,11 +480,7 @@ export function CodesScreen({
                       </td>
                       <td className={cn(TD_4, '@4xl:text-end')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.discount')}</span>
-                        {l.counted ? (
-                          <Money value={formatMoney(l.discount_sar, locale)} currency={sar} />
-                        ) : (
-                          <span className="text-sm text-muted">—</span>
-                        )}
+                        {moneyOrDash(l.counted ? l.discount_sar : null, locale, sar)}
                       </td>
                       <td className={cn(TD_4, '@4xl:text-end')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.revenue')}</span>
@@ -506,8 +504,8 @@ export function CodesScreen({
                               variant="secondary"
                               onClick={() => askToggle(rowToggle)}
                               {...(rowToggle.kind === 'exclude'
-                                ? { 'data-code-exclude': l.use_id }
-                                : { 'data-code-include': l.use_id })}
+                                ? { 'data-code-exclude': rowId }
+                                : { 'data-code-include': rowId })}
                             >
                               {t(
                                 rowToggle.kind === 'exclude'
@@ -519,10 +517,12 @@ export function CodesScreen({
                         </td>
                       ) : null}
                       {full ? (
-                        <td className={cn(TD_4, '@4xl:text-end')}>
-                          <Button size="sm" variant="ghost" onClick={() => setRemoveUseId(l.use_id)}>
-                            {t('pages.codes.detail.remove')}
-                          </Button>
+                        <td className={cn(TD_4, '@4xl:text-end', !l.use_id && '@max-4xl:hidden')}>
+                          {l.use_id ? (
+                            <Button size="sm" variant="ghost" onClick={() => setRemoveUseId(l.use_id)}>
+                              {t('pages.codes.detail.remove')}
+                            </Button>
+                          ) : null}
                         </td>
                       ) : null}
                     </tr>

@@ -71,6 +71,7 @@ login.
    V611 and needs his word; nothing here moves a figure.
 3. **A typed total that differs from the lines' sum is said, not refused.** A Payments invoice can carry a total its
    lines do not add up to; blocking it would stop real entries. Say the word and it becomes a refusal.
+   *(24 Dec 2026: a refusal now, on what is typed by hand only: V821, Landing 98.)*
 4. **No partner picked is allowed** (an individual is a real customer, V613) but is always said on the form.
 5. **Taking the partner off an invoice on the edit screen does not un-match it**: its Client ID or email still decide.
    To move it, change the Client ID, or pick the other partner.
