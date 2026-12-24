@@ -7,7 +7,13 @@
 //   ENRICH_API_URL=…  ENRICH_PUBLISHABLE_KEY=…  ENRICH_EMAIL=…  ENRICH_PASSWORD=…  node scripts/fixtures/enrich-test-data.mjs
 //       → says what it WOULD add, and the exact change to each Finance figure. Writes nothing.
 //   … node scripts/fixtures/enrich-test-data.mjs --write    → adds what is missing, then checks the Finance figures.
-//   … node scripts/fixtures/enrich-test-data.mjs --clean    → removes exactly what a --write made.
+//   … node scripts/fixtures/enrich-test-data.mjs --clean    → removes every record named "TEST · " on its pages,
+//         whoever added it, and the script's own invoices and drafts. Where others add TEST records too, as in the live
+//         workspace, use --pages --clean: it removes only the names listed here.
+//   … node scripts/fixtures/enrich-test-data.mjs --pages [--write | --clean]
+//       → Pipeline, Projects and Reports alone (V815): cards on every board, projects with a few steps, two drafts of
+//         reports. It hangs them on the TEST organisations that are there, whoever added them, adds no organisation, no
+//         invoice and no achievement, and its --clean removes only the names listed here.
 //
 // ENRICH_EMAIL and ENRICH_PASSWORD are the Admin account's. The rules it keeps:
 //   · it signs in as the Admin account, reads who the TEST users are, then switches this one sign-in to the TEST Admin
@@ -18,9 +24,9 @@
 //   · it writes only through the app's own doors (api.*), so every rule, log entry and notification is the real one —
 //     no migration, no direct database write, no file import, no setting, role or access change;
 //   · it creates no people: the TEST Admin, Head, Member and Viewer must exist (it stops and says which is missing);
-//   · every record it makes is made up and its title or name starts with "TEST · "; it never touches a record it did
-//     not make;
-//   · a second --write adds only what is missing; --clean removes what it finds under its own names.
+//   · every record it makes is made up and its title or name starts with "TEST · "; it never changes a
+//     record it did not make (what --clean removes is said above);
+//   · a second --write adds only what is missing; --clean leaves a draft or a project in which somebody has begun their own work.
 // Not in it: files. An upload goes to file storage, which the local stack this was proven on does not run — so the two
 // test files of the approved list are added by hand in the browser, on the first TEST client.
 // The password is read from the environment and never printed. Every value is made up (rule 7).
@@ -28,6 +34,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const MARK = 'TEST · ';
 const REASON = 'TEST data: enrichment of 23 Nov';
+/** Pipeline, Projects and Reports alone (V815). */
+const pagesOnly = process.argv.includes('--pages');
 const mode = process.argv.includes('--clean') ? 'clean' : process.argv.includes('--write') ? 'write' : 'plan';
 
 /** A stop with a reason: caught by the runner at the end of this file, which switches back before it exits. */
@@ -148,7 +156,45 @@ async function main() {
   const prio = (/** @type {number} */ n) =>
     lists.priority.length ? lists.priority[n % lists.priority.length] : undefined;
 
+  /** Everything on one board of the Pipeline: its stages in order, its cards, its reasons for losing one. */
+  const screenOf = async (/** @type {string} */ board) => {
+    const s = await api('pipeline_screen', { p_board: board });
+    return { stages: s.board.stages, cards: s.cards, lost: s.lost_reasons };
+  };
+  /**
+   * The drafts of reports this script made. A report has no name, so its lines tell: one of this script's is among its
+   * Next targets or Notes. Never its challenges: the app copies an open one into the next report, which is somebody's own.
+   * `kept` when somebody has typed a line or a figure of their own beside them: --clean leaves such a draft where it is.
+   */
+  async function exampleReports() {
+    const out = [];
+    const year = Number(today.slice(0, 4));
+    const { years } = await api('reports', {});
+    for (const y of [year - 1, year].filter((n) => years.includes(n)))
+      for (const row of (await api('reports', { p_year: y })).rows) {
+        if (row.status !== 'draft') continue;
+        const whole = await api('report', { p_id: row.id });
+        const lines = whole.sections.flatMap((/** @type {any} */ s) =>
+          (s.data?.lines ?? []).map((/** @type {any} */ l) => ({ type: s.type, body: l.body })),
+        );
+        if (!lines.some((/** @type {any} */ l) => l.type !== 'challenges' && reportWords.has(l.body))) continue;
+        const figures = whole.sections
+          .filter((/** @type {any} */ s) => s.type === 'plan_indicators')
+          .flatMap((/** @type {any} */ s) => s.data?.rows ?? []);
+        // a KPI's target and result come from its own page; every other target, and a typed row's result, is typed here
+        const typed = figures.some(
+          (/** @type {any} */ f) =>
+            !['kpi_count', 'kpi_value'].includes(f.source) &&
+            (f.target !== null || (f.source === 'typed' && f.actual !== null)),
+        );
+        out.push({ ...whole, kept: typed || lines.some((/** @type {any} */ l) => !reportWords.has(l.body)) });
+      }
+    return out;
+  }
+
   async function existing() {
+    const listed = (/** @type {any[]} */ rows, /** @type {string} */ field, /** @type {string[]} */ names) =>
+      pagesOnly ? rows.filter((r) => names.includes(r[field])) : rows;
     const partners = [
       ...(await allOf('partners', { p_filters: { side: 'client', q: 'TEST' } }, 'trade_name_en')),
       ...(await allOf('partners', { p_filters: { side: 'supplier_partner', q: 'TEST' } }, 'trade_name_en')),
@@ -161,32 +207,28 @@ async function main() {
     const seen = new Set();
     return {
       partners: partners.filter((p) => !seen.has(p.id) && seen.add(p.id)),
-      tasks: await allOf('tasks', { p_filter: { q: 'TEST', scope: 'all', status: 'all' } }, 'title'),
-      projects: await allOf('projects', { p_filter: { q: 'TEST' } }, 'name'),
-      achievements: await allOf('achievements', { p_filter: { q: 'TEST' } }, 'title'),
-      opportunities: mine(cardsOf(await api('pipeline_board', { p_entity: 'opportunity' })), 'title'),
-      tenders: mine(cardsOf(await api('pipeline_board', { p_entity: 'tender' })), 'title'),
+      tasks: listed(
+        await allOf('tasks', { p_filter: { q: 'TEST', scope: 'all', status: 'all' } }, 'title'),
+        'title',
+        STEPS.map((s) => s.title),
+      ),
+      projects: listed(
+        await allOf('projects', { p_filter: { q: 'TEST' } }, 'name'),
+        'name',
+        PROJECTS.map((p) => p.name),
+      ),
+      achievements: pagesOnly ? [] : await allOf('achievements', { p_filter: { q: 'TEST' } }, 'title'),
+      opportunities: listed(mine((await screenOf('partnership')).cards, 'title'), 'title', cardTitles),
+      tenders: listed(mine((await screenOf('tender')).cards, 'title'), 'title', cardTitles),
+      deals: listed(mine((await screenOf('corporate')).cards, 'title'), 'title', cardTitles),
+      reports: await exampleReports(),
       // the search names an invoice by `invoice_id`; a row without one is not a typed invoice of this script
-      invoices: rowsOf(await api('finance_search', { p_text: 'TESTENR', p_limit: 50 }))
+      invoices: rowsOf(pagesOnly ? [] : await api('finance_search', { p_text: 'TESTENR', p_limit: 50 }))
         .filter(
           (/** @type {any} */ r) => typeof r.ref === 'string' && r.ref.startsWith('TESTENR-') && r.source === 'manual',
         )
         .map((/** @type {any} */ r) => ({ ...r, id: r.invoice_id })),
     };
-  }
-  /** Every card of a pipeline board, whatever column it sits in. */
-  function cardsOf(/** @type {any} */ board) {
-    /** @type {any[]} */
-    const out = [];
-    const walk = (/** @type {any} */ v) => {
-      if (Array.isArray(v)) v.forEach(walk);
-      else if (v && typeof v === 'object') {
-        if (typeof v.title === 'string' && typeof v.id === 'string') out.push(v);
-        Object.values(v).forEach(walk);
-      }
-    };
-    walk(board);
-    return out;
   }
 
   // ---------------------------------------------------------------- the list (approved 23 Nov)
@@ -268,7 +310,62 @@ async function main() {
       done: true,
     })),
   ]);
-  const PROJECT = `${MARK}Spring partner programme`;
+  /** The projects, with a few steps each: `status` is the kind of state it is in, whatever the workspace calls it. */
+  const PROJECTS = [
+    {
+      name: `${MARK}Spring partner programme`,
+      who: 'head',
+      org: 'c1',
+      start: -10,
+      due: 40,
+      status: 'active',
+      health: 'on_track',
+      line: 'on track',
+      steps: [],
+    },
+    {
+      name: `${MARK}Regional events season`,
+      who: 'member',
+      org: 'c2',
+      start: -45,
+      due: 12,
+      status: 'active',
+      health: 'at_risk',
+      line: 'two venues are not confirmed yet',
+      steps: ['Agree the list of venues', 'Confirm the transport plan'],
+    },
+    {
+      name: `${MARK}Hotel rates refresh`,
+      who: 'head',
+      org: 's1',
+      start: 14,
+      due: 75,
+      status: 'planned',
+      health: null,
+      line: '',
+      steps: ['Ask for the new season rates'],
+    },
+    {
+      name: `${MARK}Travel desk handbook`,
+      who: 'member',
+      org: 'c1',
+      start: -90,
+      due: -15,
+      status: 'done',
+      health: null,
+      line: '',
+      steps: ['Send the handbook for reading'],
+    },
+  ];
+  const STEPS = PROJECTS.flatMap((p) =>
+    p.steps.map((words, n) => ({
+      title: `${MARK}Project step · ${words}`,
+      project: p.name,
+      who: p.who,
+      due: Math.min(p.due, p.start + 20 + n * 7),
+      done: p.status === 'done',
+    })),
+  );
   const ACHIEVEMENTS = [
     { who: 'member', title: `${MARK}Renewal agreed with the travel desk`, back: 0, org: 'c1' },
     { who: 'member', title: `${MARK}New route added to the offer`, back: 0 },
@@ -277,11 +374,125 @@ async function main() {
     { who: 'head', title: `${MARK}Supplier terms improved`, back: 1 },
     { who: 'head', title: `${MARK}Team training completed`, back: 1 },
   ];
-  const OPPS = [
-    { title: `${MARK}Corporate travel account`, org: 'c1', stage: 0 },
-    { title: `${MARK}Events package`, org: 'c2', stage: 1 },
+  /**
+   * The Pipeline's cards. `at` is how far along the board: a number counts its open stages from the first one, 'won' and
+   * 'lost' are what those stages mean — so a board whose stages were renamed in Settings is filled all the same. No card
+   * is signed, handed over or onboarded: those write a contract or a status on the organisation as well.
+   */
+  const CARDS = [
+    {
+      board: 'corporate',
+      title: `${MARK}Annual travel account`,
+      org: 'c1',
+      at: 0,
+      value: 120000,
+      due: 21,
+      who: 'member',
+    },
+    {
+      board: 'corporate',
+      title: `${MARK}Staff training trips`,
+      org: 'c2',
+      at: 1,
+      value: 45000,
+      due: 10,
+      who: 'member',
+    },
+    { board: 'corporate', title: `${MARK}Quarterly hotel block`, org: 'c1', at: 2, value: 86000, due: 5, who: 'head' },
+    {
+      board: 'corporate',
+      title: `${MARK}Conference transport`,
+      org: 'c3',
+      at: 3,
+      value: 64000,
+      due: -2,
+      who: 'member',
+    },
+    { board: 'corporate', title: `${MARK}Team retreat`, org: 'c2', at: 'won', value: 38000, due: -6, who: 'head' },
+    {
+      board: 'corporate',
+      title: `${MARK}Seasonal flights`,
+      org: 'c3',
+      at: 'lost',
+      value: 52000,
+      due: -9,
+      who: 'member',
+    },
+    {
+      board: 'tender',
+      title: `${MARK}Ministry travel services tender`,
+      org: 'c3',
+      at: 0,
+      value: 400000,
+      due: 30,
+      who: 'head',
+    },
+    {
+      board: 'tender',
+      title: `${MARK}University travel tender`,
+      org: 'c1',
+      at: 1,
+      value: 250000,
+      due: 14,
+      who: 'member',
+    },
+    {
+      board: 'tender',
+      title: `${MARK}Health forum transport tender`,
+      org: 'c2',
+      at: 2,
+      value: 180000,
+      due: -4,
+      who: 'head',
+    },
+    {
+      board: 'partnership',
+      title: `${MARK}Corporate travel account`,
+      org: 'c1',
+      at: 0,
+      value: 60000,
+      due: 7,
+      who: 'member',
+    },
+    { board: 'partnership', title: `${MARK}Events package`, org: 'c2', at: 1, value: 75000, due: 9, who: 'member' },
+    {
+      board: 'partnership',
+      title: `${MARK}Shared booking offer`,
+      org: 'c3',
+      at: 'lost',
+      value: 30000,
+      due: -5,
+      who: 'head',
+    },
   ];
-  const TENDER = { title: `${MARK}Ministry travel services tender`, org: 'c3' };
+  const cardTitles = CARDS.map((c) => c.title);
+  /** Two drafts, for the last month and the last quarter that ended. None is issued: an issued report stays for good. */
+  const REPORTS = [{ months: 1 }, { months: 3 }];
+  /**
+   * The first day of the latest period of a kind that is over and has no report yet, within the last year.
+   * @param {number} months @param {any} kind @param {any} board
+   */
+  function freePeriod(months, kind, board) {
+    const [y, m] = today.split('-').map(Number);
+    const own =
+      kind.follows === 'appraisal' ? (board.starts?.[String(y)] ?? board.starts?.[String((y ?? 0) - 1)]) : null;
+    const first = Number((own ?? '2000-01-01').slice(5, 7)) - 1;
+    for (let back = months; back <= 12; back++) {
+      const d = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1 - back, 1));
+      const day = d.toISOString().slice(0, 10);
+      const starts = (d.getUTCMonth() - first + 12) % months === 0;
+      const taken = board.taken.some((/** @type {any} */ x) => x.kind_id === kind.id && x.from === day);
+      if (starts && !taken) return day;
+    }
+    return null;
+  }
+  /** The lines typed in each of a report's typed sections; a section the workspace hides is passed over. */
+  const REPORT_LINES = {
+    challenges: [`${MARK}Two venues answered late`, `${MARK}The new price list waits for one supplier`],
+    next_targets: [`${MARK}Close the hotel block`, `${MARK}Hold the partner meeting`],
+    notes: [`${MARK}Example report: every line typed here is made up.`],
+  };
+  const reportWords = new Set(Object.values(REPORT_LINES).flat());
   /** Finance, option A: six typed invoices on the two TEST clients, across the last three months. */
   const INVOICES = [
     { ref: 'TESTENR-0001', org: 'c1', back: 2, status: 'Fully Paid', total: 4000 },
@@ -319,15 +530,35 @@ async function main() {
       await write('pipeline_remove', { p_entity: 'opportunity', p_ids: ids(had.opportunities), p_reason: REASON });
     if (had.tenders.length)
       await write('pipeline_remove', { p_entity: 'tender', p_ids: ids(had.tenders), p_reason: REASON });
+    if (had.deals.length) await write('pipeline_remove', { p_entity: 'deal', p_ids: ids(had.deals), p_reason: REASON });
+    for (const x of had.reports.filter((d) => !d.kept))
+      await write('report_remove', { p_id: x.id, p_version: x.version });
     if (had.tasks.length) await write('tasks_remove', { p_ids: ids(had.tasks), p_reason: REASON });
-    if (had.projects.length) await write('projects_remove', { p_ids: ids(had.projects), p_reason: REASON });
-    for (const p of had.partners) await write('partner_remove', { p_id: p.id, p_reason: REASON });
+    // one by one: a project in which somebody has put a task of their own stays, and so does its organisation
+    /** @type {any[]} */
+    const keptProjects = [];
+    for (const p of had.projects) {
+      const args = { p_ids: ids([p]), p_reason: REASON };
+      const r = await client.rpc('projects_remove', args);
+      if (!r.error) writes++;
+      else if (r.error.message === 'project.has_tasks') keptProjects.push(p);
+      else fail(`api.projects_remove: ${r.error.message} ${r.error.details ?? ''}`);
+    }
+    const goes = pagesOnly ? [] : had.partners.filter((o) => !keptProjects.some((p) => p.partner_id === o.id));
+    for (const p of goes) await write('partner_remove', { p_id: p.id, p_reason: REASON });
     const after = await figures();
+    const kept = had.reports.filter((d) => d.kept).length;
     const left = await existing();
     console.log(
-      `enrich --clean: removed ${had.tasks.length} tasks, ${had.projects.length} projects, ${had.partners.length} organisations, ${had.achievements.length} achievements, ${had.opportunities.length + had.tenders.length} pipeline cards, ${had.invoices.length} invoices.`,
+      `enrich --clean: removed ${had.tasks.length} tasks, ${had.projects.length - keptProjects.length} projects, ${goes.length} organisations, ${had.achievements.length} achievements, ${had.opportunities.length + had.tenders.length + had.deals.length} pipeline cards, ${had.reports.length - kept} reports, ${had.invoices.length} invoices.`,
     );
-    const remaining = Object.values(left).reduce((n, a) => n + a.length, 0);
+    if (kept) console.log(`  left where they are, somebody has typed in them since: ${kept} draft reports`);
+    if (keptProjects.length)
+      console.log(
+        `  left where they are, somebody has a task of their own in them: ${keptProjects.map((p) => p.name).join(', ')}`,
+      );
+    const keptPartners = had.partners.length - goes.length;
+    const remaining = Object.values(left).reduce((n, a) => n + a.length, 0) - kept - keptProjects.length - keptPartners;
     console.log(`  still there under this script's names: ${remaining}`);
     for (const k of /** @type {const} */ (['revenue', 'cost', 'profit']))
       console.log(
@@ -341,23 +572,31 @@ async function main() {
   const had = await existing();
   const has = (/** @type {any[]} */ rows, /** @type {string} */ field, /** @type {string} */ value) =>
     rows.find((r) => r[field] === value);
+  const allCards = [...had.deals, ...had.tenders, ...had.opportunities];
   const todo = {
-    orgs: ORGS.filter((o) => !has(had.partners, 'trade_name_en', o.name)),
-    tasks: TASKS.filter((t) => !has(had.tasks, 'title', t.title)),
-    project: has(had.projects, 'name', PROJECT) ? 0 : 1,
-    achievements: ACHIEVEMENTS.filter((a) => !has(had.achievements, 'title', a.title)),
-    opps: OPPS.filter((o) => !has(had.opportunities, 'title', o.title)),
-    tender: has(had.tenders, 'title', TENDER.title) ? 0 : 1,
-    invoices: INVOICES.filter((i) => !has(had.invoices, 'ref', i.ref)),
+    orgs: pagesOnly ? [] : ORGS.filter((o) => !has(had.partners, 'trade_name_en', o.name)),
+    tasks: pagesOnly ? [] : TASKS.filter((t) => !has(had.tasks, 'title', t.title)),
+    steps: STEPS.filter((s) => !has(had.tasks, 'title', s.title)),
+    projects: PROJECTS.filter((p) => !has(had.projects, 'name', p.name)),
+    achievements: pagesOnly ? [] : ACHIEVEMENTS.filter((a) => !has(had.achievements, 'title', a.title)),
+    cards: CARDS.filter((c) => !has(allCards, 'title', c.title)),
+    reports: REPORTS.filter((x) => !had.reports.some((h) => h.kind.months === x.months)),
+    invoices: pagesOnly ? [] : INVOICES.filter((i) => !has(had.invoices, 'ref', i.ref)),
   };
+  const clients = had.partners.filter(
+    (p) => !p.archived_at && p.sides?.some((/** @type {any} */ s) => s.side === 'client'),
+  );
+  if (pagesOnly && todo.cards.length + todo.projects.length && !clients.length)
+    fail('no TEST client was found to hang the cards and projects on: run without --pages first');
   const before = await figures();
-  const partial = todo.invoices.length !== 0 && todo.invoices.length !== INVOICES.length;
-  const change = todo.invoices.length === INVOICES.length ? FINANCE_CHANGE : { revenue: 0, cost: 0, profit: 0 };
+  const partial = !pagesOnly && todo.invoices.length !== 0 && todo.invoices.length !== INVOICES.length;
+  const change =
+    !pagesOnly && todo.invoices.length === INVOICES.length ? FINANCE_CHANGE : { revenue: 0, cost: 0, profit: 0 };
   console.log(
     `enrich (${mode}) as ${self.full_name_en}; for ${WHO.head.full_name_en}, ${WHO.member.full_name_en}, ${WHO.viewer.full_name_en}`,
   );
   console.log(
-    `  to add: ${todo.orgs.length} organisations (of ${ORGS.length}), ${todo.tasks.length} tasks (of ${TASKS.length}), ${todo.project} project, ${todo.achievements.length} achievements (of ${ACHIEVEMENTS.length}), ${todo.opps.length + todo.tender} pipeline cards (of 3), ${todo.invoices.length} invoices (of ${INVOICES.length}); with them a discount code, contacts, notes, steps and comments`,
+    `  to add: ${todo.orgs.length} organisations (of ${ORGS.length}), ${todo.tasks.length} tasks (of ${TASKS.length}), ${todo.projects.length} projects (of ${PROJECTS.length}) with ${todo.steps.length} steps (of ${STEPS.length}), ${todo.achievements.length} achievements (of ${ACHIEVEMENTS.length}), ${todo.cards.length} pipeline cards (of ${CARDS.length}), ${todo.reports.length} reports (of ${REPORTS.length}), ${todo.invoices.length} invoices (of ${INVOICES.length})${pagesOnly ? ' — Pipeline, Projects and Reports alone' : '; with them a discount code, contacts, notes, steps and comments'}`,
   );
   if (partial)
     fail('some of the six test invoices are there and some are not: run --clean first, so the Finance change is exact');
@@ -366,9 +605,10 @@ async function main() {
     console.log(
       `    ${k.padEnd(8)} ${money(before[k]).padStart(12)} → ${money(before[k] + change[k]).padStart(12)}   (+${money(change[k])})`,
     );
-  console.log(
-    '    (revenue: the 4 fully paid invoices, 4,000 + 6,000 + 2,500 + 3,500; cost: the one approved cost, 2,400; profit: only the invoice whose cost is known, 6,000 − 2,400; the Pending 5,000 and the Draft 1,500 count in no figure)',
-  );
+  if (!pagesOnly)
+    console.log(
+      '    (revenue: the 4 fully paid invoices, 4,000 + 6,000 + 2,500 + 3,500; cost: the one approved cost, 2,400; profit: only the invoice whose cost is known, 6,000 − 2,400; the Pending 5,000 and the Draft 1,500 count in no figure)',
+    );
   if (mode === 'plan') {
     console.log('  Nothing was written. Run again with --write to add it.');
     return;
@@ -379,6 +619,8 @@ async function main() {
   const org = Object.fromEntries(
     had.partners.map((p) => [ORGS.find((o) => o.name === p.trade_name_en)?.key ?? p.id, p.id]),
   );
+  // --pages: a name of this list that is not there gives way to the TEST organisations that are, in turn
+  if (pagesOnly) for (const [n, o] of ORGS.entries()) org[o.key] ??= clients[n % clients.length]?.id;
   for (const o of todo.orgs) {
     // the type comes from the workspace's own list: the one named, else the first of that side
     const types = lists.sideType.filter((/** @type {any} */ x) => x.side === o.side && x.active !== false);
@@ -442,18 +684,40 @@ async function main() {
       });
   }
 
-  let projectId = has(had.projects, 'name', PROJECT)?.id;
-  if (!projectId) {
-    const p = await write('project_save', {
+  /** @type {Record<string, string>} */
+  const projectId = Object.fromEntries(had.projects.map((p) => [p.name, p.id]));
+  const projectStates = rowsOf(await api('list', { p_list: 'project_status' }));
+  for (const p of todo.projects) {
+    const status = projectStates.find((/** @type {any} */ x) => x.category === p.status && x.active !== false)?.key;
+    const made = await write('project_save', {
       p_id: null,
-      p_values: { name: PROJECT, owner_id: WHO.head.id, partner_id: org.c1, start_on: riyadh(-10), due_on: riyadh(40) },
+      p_values: {
+        name: p.name,
+        owner_id: WHO[/** @type {'member'|'head'} */ (p.who)].id,
+        partner_id: org[p.org],
+        start_on: riyadh(p.start),
+        due_on: riyadh(p.due),
+        ...(status ? { status } : {}),
+      },
     });
-    projectId = p.id;
-    await write('project_health_set', {
-      p_project: projectId,
-      p_health: 'on_track',
-      p_line: 'TEST: a made-up health note — on track.',
+    projectId[p.name] = made.id;
+    if (p.health)
+      await write('project_health_set', {
+        p_project: made.id,
+        p_health: p.health,
+        p_line: `TEST: a made-up health note — ${p.line}.`,
+      });
+  }
+  for (const s of todo.steps) {
+    const made = await write('task_create', {
+      p_values: {
+        title: s.title,
+        owner_id: WHO[/** @type {'member'|'head'} */ (s.who)].id,
+        due_on: riyadh(s.due),
+        project_id: projectId[s.project],
+      },
     });
+    if (s.done) await write('task_status_set', { p_id: made.id, p_status: statusOf('done') });
   }
 
   /** @type {Record<string, string>} */
@@ -465,7 +729,7 @@ async function main() {
     const p = prio(t.n);
     if (p) values.priority = p;
     if (t.n === 3) values.partner_id = org.c1;
-    if (t.who === 'head' && t.n >= 5 && t.n <= 8) values.project_id = projectId;
+    if (t.who === 'head' && t.n >= 5 && t.n <= 8) values.project_id = projectId[PROJECTS[0]?.name ?? ''];
     const made = await write('task_create', { p_values: values });
     taskId[t.title] = made.id;
     if (t.done) await write('task_status_set', { p_id: made.id, p_status: statusOf('done') });
@@ -519,43 +783,86 @@ async function main() {
     });
   }
 
-  const stages = rowsOf(await api('list', { p_list: 'pipeline_stage' }));
+  if (todo.cards.length && !lists.source.length) fail('no pipeline source is set up');
   const clientTypes = lists.sideType.filter((/** @type {any} */ x) => x.side === 'client' && x.active !== false);
   const clientType = (clientTypes.find((/** @type {any} */ x) => x.key === 'corporate') ?? clientTypes[0])?.key;
-  if ((todo.opps.length || todo.tender) && !lists.source.length) fail('no pipeline source is set up');
-  for (const o of todo.opps) {
-    const made = await write('opportunity_save', {
-      p_id: null,
-      p_values: {
-        title: o.title,
-        partner_id: org[o.org],
-        side: 'client',
-        type: clientType,
-        source: lists.source[0]?.key,
-        owner_id: WHO.member.id,
-        next_step: 'TEST: a made-up next step',
-        next_step_on: riyadh(7),
-      },
-    });
+  for (const board of [...new Set(todo.cards.map((c) => c.board))]) {
+    const { stages, lost } = await screenOf(board);
+    // the stages a card walks through before anything is decided, in the board's own order
     const open = stages.filter(
-      (/** @type {any} */ s) => s.kind === 'partnership' && s.meaning === 'open' && !s.optional,
+      (/** @type {any} */ s) => ['open', 'identified', 'preparing', 'submitted'].includes(s.meaning) && !s.optional,
     );
-    if (o.stage > 0 && open[o.stage])
-      await write('pipeline_move', { p_entity: 'opportunity', p_id: made.id, p_stage: open[o.stage].key });
+    for (const [n, c] of todo.cards.filter((x) => x.board === board).entries()) {
+      const stage =
+        typeof c.at === 'number'
+          ? open[Math.min(c.at, open.length - 1)]
+          : stages.find((/** @type {any} */ s) => s.meaning === c.at);
+      const made = await write('pipeline_card_save', {
+        p_board: board,
+        p_id: null,
+        p_values: {
+          title: c.title,
+          partner_id: org[c.org],
+          owner_id: WHO[/** @type {'member'|'head'} */ (c.who)].id,
+          source: lists.source[n % lists.source.length]?.key,
+          value: c.value,
+          due: riyadh(c.due),
+          next_step: 'TEST: a made-up next step',
+          ...(board === 'partnership' ? { side: 'client', type: clientType } : {}),
+          ...(board === 'tender' ? { segment_reason: 'TEST: a made-up tender, no project yet' } : {}),
+        },
+      });
+      if (stage && stage.key !== open[0]?.key)
+        await write('pipeline_move', {
+          p_entity: board === 'corporate' ? 'deal' : board === 'tender' ? 'tender' : 'opportunity',
+          p_id: made.id,
+          p_stage: stage.key,
+          ...(c.at === 'lost' ? { p_values: { lost_reason: lost[0]?.key, note: 'TEST: a made-up reason' } } : {}),
+        });
+    }
   }
-  if (todo.tender)
-    await write('tender_save', {
-      p_id: null,
-      p_values: {
-        title: TENDER.title,
-        partner_id: org[TENDER.org],
-        source: lists.source[0]?.key,
-        owner_id: WHO.head.id,
-        submission_due_on: riyadh(30),
-        tender_no: 'TESTENR-T1',
-        segment_reason: 'TEST: a made-up tender, no project yet',
-      },
-    });
+
+  if (todo.reports.length) {
+    const board = await api('reports', {});
+    for (const x of todo.reports) {
+      const kind = board.kinds.find((/** @type {any} */ k) => k.months === x.months && k.shown);
+      if (!kind) {
+        console.log(`  no report of ${x.months} month(s) is set up: none was added`);
+        continue;
+      }
+      const start = freePeriod(x.months, kind, board);
+      if (!start) {
+        console.log(`  every recent period of ${x.months} month(s) has a report already: none was added`);
+        continue;
+      }
+      const person = board.people.includes(WHO.head.id) ? WHO.head.id : self.id;
+      const made = await write('report_add', { p_kind: kind.id, p_start: start, p_person: person });
+      let whole = await api('report', { p_id: made.id });
+      for (const [type, lines] of Object.entries(REPORT_LINES)) {
+        const section = whole.sections.find((/** @type {any} */ s) => s.type === type);
+        if (!section) continue;
+        await write('report_lines_save', {
+          p_id: whole.id,
+          p_version: whole.version,
+          p_section: section.id,
+          p_lines: lines.map((body) => ({
+            id: null,
+            body,
+            person_id: type === 'notes' ? null : person,
+            on: type === 'next_targets' ? riyadh(20) : null,
+            // solved: the app copies an open challenge into the next report, which would be somebody's own
+            open: type !== 'challenges',
+          })),
+        });
+        whole = await api('report', { p_id: made.id });
+      }
+      if (!whole.sections.some((/** @type {any} */ s) => s.type !== 'challenges' && s.type in REPORT_LINES)) {
+        // nothing typed in it could tell the next run that the draft is this script's
+        await write('report_remove', { p_id: whole.id, p_version: whole.version });
+        console.log(`  the report of ${x.months} month(s) shows neither Next targets nor Notes: none was added`);
+      }
+    }
+  }
 
   for (const i of todo.invoices) {
     const o = ORGS.find((x) => x.key === i.org);
@@ -581,7 +888,7 @@ async function main() {
         p_reason: REASON,
       });
   }
-  if (!has(had.partners, 'trade_name_en', ORGS[3]?.name ?? '') && org.c4)
+  if (!pagesOnly && !has(had.partners, 'trade_name_en', ORGS[3]?.name ?? '') && org.c4)
     await write('partner_archive', { p_id: org.c4, p_reason: REASON });
 
   const after = await figures();
