@@ -14,7 +14,7 @@ opened with Save, as if it had never been removed.
 
 ## What changes
 
-- Migration `20261225196500_my_day_a_removed_note_reads_as_not_there.sql`: one line of `my.note_get`. No table, setting,
+- Migration `20261225195500_my_day_a_removed_note_reads_as_not_there.sql`: one line of `my.note_get`. No table, setting,
   row or permission.
 - No screen or wording changes: the page and its button are Landing 64's.
 
