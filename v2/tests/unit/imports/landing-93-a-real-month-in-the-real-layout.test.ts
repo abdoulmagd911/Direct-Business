@@ -19,6 +19,7 @@ import {
 } from '@/modules/imports';
 import { readExport } from '@/modules/finance/read-export';
 import { workbook } from '../partners/xlsx-of';
+import { wholeFile } from './whole-file';
 
 const HEADER = ['Type', 'Invoice Reference #', 'Customer Name', 'Customer Email', 'Item Is Taxable', 'Invoice Create Date',
   'Product', 'Item Total Before Discount', 'Item Total After Discount', 'Item Total Tax', 'Item Total', 'Invoice Total',
@@ -28,7 +29,7 @@ const invoice = (ref: string, customer: string, total: string, status = 'Fully P
   ['group', ref, '', '', '', '', '', '', '', '', '', '', '', '', ''],
   ['item', ref, '', '', 'Yes', '', 'Direct Visa', total, total, '0', total, '', '', '', ''],
 ]; // prettier-ignore
-const read = (...rows: string[][][]) => normaliseFile('invoice_export', HEADER, rows.flat());
+const read = (...rows: string[][][]) => wholeFile('invoice_export', HEADER, rows.flat());
 const stored = (over: Partial<ExistingRecord>): ExistingRecord => ({
   transaction_ref: null, invoice_ref: null, tax_no: null, record_date: '2026-10-06', amount: 1000, wallet_topup: 0,
   cost: null, status_text: 'Fully Paid', status_at: '2026-10-06T10:00:00+03:00', fully_paid: true, provisional: false,
@@ -165,7 +166,7 @@ describe('one file for every organisation, with no client number (V598)', () => 
 describe('a billing invoice the file marks: a tax invoice number and no sale branch (V549)', () => {
   const WITH = [...HEADER, 'Invoice Number', 'Sale Branch'];
   const marked = (header: string[], ...rows: [string, string, string, string?][]) =>
-    normaliseFile(
+    wholeFile(
       'invoice_export',
       header,
       rows.map(([ref, number, branch, status]) => [
@@ -188,11 +189,13 @@ describe('a billing invoice the file marks: a tax invoice number and no sale bra
     expect(toApplyPayload(p, file.records, {}).rows.map((r) => r.billing)).toEqual([true, false, false, false]);
   });
 
-  it('is not guessed in a file without those columns', () => {
-    const file = marked(HEADER, ['9900000013', '', '']);
-    expect(file.records[0]!.billing).toBeNull();
-    const sent = toApplyPayload(buildPreview([], file.records, []), file.records, {}).rows[0];
-    expect(sent).not.toHaveProperty('billing');
+  it('is not guessed in a file without those columns: the file is not read (V852)', () => {
+    const file = normaliseFile('invoice_export', HEADER, invoice('9900000013', 'TEST One Co', '1000'));
+    expect(file.records).toEqual([]);
+    expect(file.fileWhy).toMatchObject({
+      code: 'file_columns',
+      values: { columns: 'Name, Invoice Number, Sale Branch' },
+    });
   });
 
   it('adds nothing to the revenue shown before Confirm, and takes nothing off it when cancelled', async () => {
@@ -235,7 +238,7 @@ describe('the Excel file itself (V598)', () => {
     ]);
     const got = await readExport(asFile('made-up.xlsx', book));
     if ('problem' in got) throw new Error(got.problem);
-    const file = normaliseFile('invoice_export', got.rows[0]!, got.rows.slice(1));
+    const file = wholeFile('invoice_export', got.rows[0]!, got.rows.slice(1));
     expect(file.records.map((r) => [r.invoice_ref, r.amount, r.record_date])).toEqual([
       ['9900000001', 100, '2026-10-06'],
     ]);

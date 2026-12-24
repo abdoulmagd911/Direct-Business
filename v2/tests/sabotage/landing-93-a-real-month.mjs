@@ -118,9 +118,9 @@ export const sabotages = [
     expect: 'is not guessed in a file without those columns',
     edits: [
       {
-        file: NORMALISE,
-        find: '? group.taxNo !== null && group.branch === null : null',
-        replace: '? group.taxNo !== null && group.branch === null : false',
+        file: 'src/modules/imports/signatures.ts',
+        find: "      ['Sale Branch'],\n",
+        replace: '',
       },
     ],
   },

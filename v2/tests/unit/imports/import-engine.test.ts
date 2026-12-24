@@ -7,10 +7,11 @@ import {
   fullyPaidVerdict,
   ledgerBuckets,
   mergedRecord,
-  normaliseFile,
   parseMoney,
   type ExistingRecord,
 } from '@/modules/imports';
+import { normaliseFile } from '@/modules/imports/normalise';
+import { wholeFile } from './whole-file';
 
 const INVOICE_HEADER = [
   'Type',
@@ -166,7 +167,7 @@ describe('invoice normalising', () => {
   }
 
   it('groups lines into one invoice, keyed by the 10-digit reference, never by DPIN', () => {
-    const { records, held, fileProblem } = normaliseFile('invoice_export', INVOICE_HEADER, paidInvoice());
+    const { records, held, fileProblem } = wholeFile('invoice_export', INVOICE_HEADER, paidInvoice());
     expect(fileProblem).toBeNull();
     expect(held).toEqual([]);
     expect(records).toHaveLength(1);
@@ -215,7 +216,7 @@ describe('invoice normalising', () => {
         '250.00',
       ],
     ]);
-    const { records } = normaliseFile('invoice_export', INVOICE_HEADER, rows);
+    const { records } = wholeFile('invoice_export', INVOICE_HEADER, rows);
     expect(records).toHaveLength(1);
     expect(records[0]!.wallet_topup).toBe(250);
     expect(records[0]!.amount).toBe(1250);
@@ -242,7 +243,7 @@ describe('invoice normalising', () => {
       ],
       ['invoice', '1160000136', 'A company', '', '', '2026-01-05', '', '', 'Draft', '', '700.00', '', '', ''],
     ]);
-    const { records, held } = normaliseFile('invoice_export', INVOICE_HEADER, rows);
+    const { records, held } = wholeFile('invoice_export', INVOICE_HEADER, rows);
     expect(records).toHaveLength(0);
     expect(held).toHaveLength(2);
     expect(held.map((h) => h.reason).join(' ')).toMatch(/Wallet top-up only/);
@@ -268,7 +269,7 @@ describe('invoice normalising', () => {
         '',
       ],
     ]);
-    const { records, held } = normaliseFile('invoice_export', INVOICE_HEADER, rows);
+    const { records, held } = wholeFile('invoice_export', INVOICE_HEADER, rows);
     expect(held).toEqual([]);
     expect(records).toHaveLength(1);
     expect(records[0]!.provisional).toBe(true);
@@ -302,7 +303,7 @@ describe('invoice normalising', () => {
         'Settled',
       ],
     ]);
-    const { records } = normaliseFile('invoice_export', header, rows);
+    const { records } = wholeFile('invoice_export', header, rows);
     expect(records).toHaveLength(1);
     expect(records[0]!.amount).toBe(1000);
     expect(JSON.stringify(records[0]!)).not.toMatch(/150|Settled/);
@@ -338,11 +339,11 @@ describe('duplicate re-import idempotence', () => {
       ],
       ['item', '1160000133', 'A company', 'Yes', '', '', '', '', '', '', '', 'Visa', 'Visa fee', '1000.00'],
     ]);
-    const first = normaliseFile('invoice_export', INVOICE_HEADER, rows);
+    const first = wholeFile('invoice_export', INVOICE_HEADER, rows);
     const firstPreview = buildPreview([], first.records, first.held);
     expect(firstPreview.counts.needs_linking).toBe(1); // missing transaction number
     const existing = toExisting(first.records);
-    const second = normaliseFile('invoice_export', INVOICE_HEADER, rows);
+    const second = wholeFile('invoice_export', INVOICE_HEADER, rows);
     const secondPreview = buildPreview(existing, second.records, second.held);
     expect(secondPreview.counts).toEqual({ new: 0, updated: 0, unchanged: 1, excluded: 0, needs_linking: 0 });
   });
@@ -353,7 +354,7 @@ describe('duplicate re-import idempotence', () => {
       ['TXN-1', 'Visa', '1000.00', 'Need to issue', '2026-01-05', 'Ready'],
       ['TXN-1', 'Visa', '1200.00', 'Need to issue', '2026-01-05', 'Ready'],
     ];
-    const { records } = normaliseFile('corporate_transaction_list', header, rows);
+    const { records } = wholeFile('corporate_transaction_list', header, rows);
     expect(records).toHaveLength(2);
     const skipped = buildPreview([], records, []);
     expect(skipped.rows.map((r) => r.outcome)).toEqual(['needs_linking', 'unchanged']);
@@ -365,7 +366,7 @@ describe('duplicate re-import idempotence', () => {
   it('an updated row names the stored record it matched and the change, old to new (F182)', () => {
     // 'Fully Paid as receivable' is not a wording the file normaliser names yet (it holds the row), so the
     // before-status here is the other Fully Paid wording the normaliser does name.
-    const first = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const first = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -384,7 +385,7 @@ describe('duplicate re-import idempotence', () => {
       ],
     ]);
     const existing = toExisting(first.records);
-    const second = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const second = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -413,7 +414,7 @@ describe('progressive fill', () => {
   const listHeader = ['RECEIPT REF.', 'PRODUCT', 'AMOUNT (SAR)', 'INVOICE ISSUING', 'CREATED AT', 'EXPENSE STATUS'];
 
   it('an invoice-only row completes when the transaction list arrives', () => {
-    const invoice = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const invoice = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -433,7 +434,7 @@ describe('progressive fill', () => {
     ]);
     const existing = toExisting(invoice.records);
     expect(existing[0]!.transaction_ref).toBeNull();
-    const list = normaliseFile('corporate_transaction_list', listHeader, [
+    const list = wholeFile('corporate_transaction_list', listHeader, [
       ['TXN-9', 'Visa', '1000.00', 'Issued 1160000133', '2026-01-04', ''],
     ]);
     // Blank expense status with an issued invoice means the expenses are done.
@@ -446,11 +447,11 @@ describe('progressive fill', () => {
   });
 
   it('a transaction-only row completes when the invoice arrives', () => {
-    const list = normaliseFile('corporate_transaction_list', listHeader, [
+    const list = wholeFile('corporate_transaction_list', listHeader, [
       ['TXN-9', 'Visa', '1000.00', 'Need to issue', '2026-01-04', 'Ready'],
     ]);
     const existing = toExisting(list.records);
-    const invoice = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const invoice = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -476,7 +477,7 @@ describe('progressive fill', () => {
 
   it('approved expenses only become cost, and a missing cost stays empty, never 0', () => {
     const expenseHeader = ['Invoice#', 'Amount (SAR)', 'Expense Type', 'Status', 'Created At'];
-    const { records, held } = normaliseFile('transaction_expense_export', expenseHeader, [
+    const { records, held } = wholeFile('transaction_expense_export', expenseHeader, [
       ['TXN-9', '200.00', 'Hotel Cost', 'Approved', '2026-01-06'],
       ['TXN-9', '50.00', 'Hotel Cost', 'Pending', '2026-01-06'],
       ['TXN-9', '200.00', 'Hotel Cost', 'Approved', '2026-01-07'],
@@ -494,12 +495,12 @@ describe('progressive fill', () => {
 describe('grouped invoices: one invoice, several transactions', () => {
   it('an invoice filling grouped transactions never overwrites their amounts', () => {
     const listHeader = ['RECEIPT REF.', 'PRODUCT', 'AMOUNT (SAR)', 'INVOICE ISSUING', 'CREATED AT', 'EXPENSE STATUS'];
-    const list = normaliseFile('corporate_transaction_list', listHeader, [
+    const list = wholeFile('corporate_transaction_list', listHeader, [
       ['TXN-1', 'Visa', '600.00', 'Issued 1160000133', '2026-01-04', 'Ready'],
       ['TXN-2', 'Visa', '400.00', 'Issued 1160000133', '2026-01-04', 'Ready'],
     ]);
     const existing = toExisting(list.records);
-    const invoice = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const invoice = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -531,7 +532,7 @@ describe('promo matching by invoice number only', () => {
   const promoHeader = ['Invoice Number', 'Before Discount', 'Discount', 'After Discount', 'Product', 'Payment Status'];
 
   it('matches an invoice by its 10-digit number and records the code given at import', () => {
-    const invoice = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const invoice = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -550,7 +551,7 @@ describe('promo matching by invoice number only', () => {
       ],
     ]);
     const existing = toExisting(invoice.records);
-    const promo = normaliseFile(
+    const promo = wholeFile(
       'promo_code_invoice_export',
       promoHeader,
       [['1160000133', '1200.00', '200.00', '1000.00', 'Visa', 'Fully Paid']],
@@ -564,7 +565,7 @@ describe('promo matching by invoice number only', () => {
   });
 
   it('never matches by DPIN, TTIN, or a receipt reference alone', () => {
-    const invoice = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const invoice = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -584,7 +585,7 @@ describe('promo matching by invoice number only', () => {
     ]);
     const existing = toExisting(invoice.records);
     // Same tax number, different 10-digit number: must NOT match.
-    const promo = normaliseFile(
+    const promo = wholeFile(
       'promo_code_invoice_export',
       promoHeader,
       [['1160000999', '1200.00', '200.00', '1000.00', 'Visa', 'Fully Paid']],
@@ -595,7 +596,7 @@ describe('promo matching by invoice number only', () => {
   });
 
   it('stops a promo file with no code given: the link would otherwise be lost', () => {
-    const promo = normaliseFile('promo_code_invoice_export', promoHeader, [
+    const promo = wholeFile('promo_code_invoice_export', promoHeader, [
       ['1160000133', '1200.00', '200.00', '1000.00', 'Visa', 'Fully Paid'],
     ]);
     expect(promo.fileProblem).toMatch(/no discount-code column/);
@@ -603,7 +604,7 @@ describe('promo matching by invoice number only', () => {
   });
 
   it('excludes a promo row that is not fully paid, and rejects a non-10-digit number', () => {
-    const promo = normaliseFile(
+    const promo = wholeFile(
       'promo_code_invoice_export',
       promoHeader,
       [
@@ -619,7 +620,7 @@ describe('promo matching by invoice number only', () => {
 
 describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
   it('an unmatched invoice row shows its own values and no matched record', () => {
-    const { records } = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const { records } = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -666,7 +667,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
       'Product',
       'Payment Status',
     ];
-    const { records } = normaliseFile(
+    const { records } = wholeFile(
       'promo_code_invoice_export',
       promoHeader,
       [['1160000999', '1200.00', '200.00', '1000.00', 'Visa', 'Fully Paid']],
@@ -690,7 +691,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
 
   it('an unmatched expense row shows its cost and transaction number', () => {
     const expenseHeader = ['Invoice#', 'Amount (SAR)', 'Expense Type', 'Status', 'Created At'];
-    const { records } = normaliseFile('transaction_expense_export', expenseHeader, [
+    const { records } = wholeFile('transaction_expense_export', expenseHeader, [
       ['TXN-9', '200.00', 'Hotel Cost', 'Approved', '2026-01-06'],
     ]);
     const preview = buildPreview([], records, []);
@@ -707,7 +708,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
 
   it('an unmatched transaction row shows its amount, service and refs', () => {
     const listHeader = ['RECEIPT REF.', 'PRODUCT', 'AMOUNT (SAR)', 'INVOICE ISSUING', 'CREATED AT', 'EXPENSE STATUS'];
-    const { records } = normaliseFile('corporate_transaction_list', listHeader, [
+    const { records } = wholeFile('corporate_transaction_list', listHeader, [
       ['TXN-9', 'Visa', '1000.00', 'Need to issue', '2026-01-04', 'Ready'],
     ]);
     const preview = buildPreview([], records, []);
@@ -724,7 +725,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
   });
 
   it('a matched row still names its stored record and its changes, with its values alongside', () => {
-    const first = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const first = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -743,7 +744,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
       ],
     ]);
     const existing = toExisting(first.records);
-    const second = normaliseFile('invoice_export', INVOICE_HEADER, [
+    const second = wholeFile('invoice_export', INVOICE_HEADER, [
       [
         'invoice',
         '1160000133',
@@ -772,7 +773,7 @@ describe('needs-linking rows carry their own values (F182, L14 #6)', () => {
 describe('five counts', () => {
   it('counts sum to the rows in, with plain reasons and row numbers', () => {
     const header = ['RECEIPT REF.', 'PRODUCT', 'AMOUNT (SAR)', 'INVOICE ISSUING', 'CREATED AT', 'EXPENSE STATUS'];
-    const { records, held } = normaliseFile('corporate_transaction_list', header, [
+    const { records, held } = wholeFile('corporate_transaction_list', header, [
       ['TXN-1', 'Visa', '1000.00', 'Need to issue', '2026-01-05', 'Ready'],
       ['', 'Visa', '1000.00', 'Need to issue', '2026-01-05', 'Ready'],
     ]);

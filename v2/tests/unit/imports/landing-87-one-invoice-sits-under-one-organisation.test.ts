@@ -5,15 +5,8 @@
  * Sabotages: tests/sabotage/landing-87-finance-import.mjs.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  applyElsewhere,
-  buildPreview,
-  elsewhereOf,
-  elsewhereRows,
-  normaliseFile,
-  toApplyPayload,
-  whyOf,
-} from '@/modules/imports';
+import { applyElsewhere, buildPreview, elsewhereOf, elsewhereRows, toApplyPayload, whyOf } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const HEADER = [
   'Type',
@@ -25,7 +18,7 @@ const HEADER = [
   'Invoice Total',
 ];
 const line = (ref: string) => ['invoice', ref, 'Made Up Co', '', '2026-10-05', 'Fully Paid', '1000'];
-const file = normaliseFile('invoice_export', HEADER, [line('9900000001'), line('9900000002')]);
+const file = wholeFile('invoice_export', HEADER, [line('9900000001'), line('9900000002')]);
 
 describe('one invoice under one organisation', () => {
   it('asks about every row by its two numbers', () => {
@@ -71,7 +64,7 @@ describe('one invoice under one organisation', () => {
   });
 
   it('sends the number of a billing invoice it held, so Checks can name the sale recorded under it (V810)', () => {
-    const marked = normaliseFile(
+    const marked = wholeFile(
       'invoice_export',
       [...HEADER, 'Invoice Number', 'Sale Branch'],
       [

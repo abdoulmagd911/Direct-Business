@@ -41,6 +41,9 @@ export type Signature = {
   headersCaptured: boolean;
   /** Columns the file must carry (all of them) for detection. Empty when not captured. */
   requiredColumns: string[];
+  /** Columns a figure is worked out from, each with the names Direct Payments gives it. Without one of them the figure
+   * would be a guess, so the file is not read (V852). */
+  figureColumns: string[][];
   /** Other columns the normaliser knows how to read when they are present. */
   knownColumns: string[];
   /** The natural key rows are matched on. Null when the shape has no usable key yet. */
@@ -56,11 +59,23 @@ export const SIGNATURES: Signature[] = [
     kind: 'invoice',
     headersCaptured: true,
     requiredColumns: ['Type', 'Invoice Reference #', 'Customer Name', 'Item Is Taxable'],
+    figureColumns: [
+      ['Invoice Create Date', 'Proforma Date'],
+      ['Invoice Status'],
+      ['Last Status At'],
+      ['Invoice Total'],
+      ['Item Total'],
+      ['Product'],
+      ['Name'],
+      ['Invoice Number'],
+      ['Sale Branch'],
+    ],
     knownColumns: [
       'Invoice Number',
       'Customer Email',
       'Email',
       'Invoice Create Date',
+      'Proforma Date',
       'Invoice Generate Date',
       'Last Payment Date',
       'Invoice Status',
@@ -100,6 +115,7 @@ export const SIGNATURES: Signature[] = [
     kind: 'expense',
     headersCaptured: true,
     requiredColumns: ['Invoice#', 'Amount (SAR)', 'Expense Type', 'Status'],
+    figureColumns: [['Created At'], ['Approval/Rejection Date']],
     knownColumns: [
       'Created At',
       'Submission Date',
@@ -118,6 +134,7 @@ export const SIGNATURES: Signature[] = [
     kind: 'promo',
     headersCaptured: true,
     requiredColumns: ['Invoice Number', 'Before Discount', 'Discount', 'After Discount', 'Product', 'Payment Status'],
+    figureColumns: [],
     knownColumns: [],
     naturalKey: 'Invoice Number (the 10-digit number)',
     note: 'This file has NO code column, so the discount code it belongs to must be recorded at import time (the person uploading says which code it is) or the link is lost. Code text is not unique, so rows are keyed by the code id given at import, never by the code text. Matching to an invoice is by the 10-digit Invoice Number only, never by DPIN, TTIN, or a receipt reference.',
@@ -128,6 +145,7 @@ export const SIGNATURES: Signature[] = [
     kind: 'transaction',
     headersCaptured: true,
     requiredColumns: ['RECEIPT REF.', 'INVOICE ISSUING', 'EXPENSE STATUS'],
+    figureColumns: [['AMOUNT (SAR)'], ['CREATED AT']],
     knownColumns: ['PRODUCT', 'AMOUNT (SAR)', 'CREATED AT'],
     naturalKey: 'RECEIPT REF. (the transaction number)',
     note: 'There is no literal Corporate Transactions export and the list page has no download button, so this shape is the list saved by hand. It carries no client column: the company is the one chosen at upload. INVOICE ISSUING says "Issued <number>" or "Need to issue"; a blank EXPENSE STATUS together with "Issued <number>" means the expenses are done, not unknown.',
@@ -138,6 +156,7 @@ export const SIGNATURES: Signature[] = [
     kind: 'client',
     headersCaptured: false,
     requiredColumns: [],
+    figureColumns: [],
     knownColumns: [],
     naturalKey: null,
     note: 'Known by name only: no real header row has been captured, so this shape is not detected yet. A file that looks like it stops on the unknown path, showing its own columns, until its headers are captured and added here.',
@@ -148,6 +167,7 @@ export const SIGNATURES: Signature[] = [
     kind: 'revenue',
     headersCaptured: false,
     requiredColumns: [],
+    figureColumns: [],
     knownColumns: [],
     naturalKey: null,
     note: 'Known by name only: no real header row has been captured, so this shape is not detected yet. When it is captured, remember its labels are Direct labels, not workspace figures: its "Total Revenue" is workspace PROFIT (amount less expenses), its Invoice Amount is workspace revenue, its Invoice Expenses are a fallback cost only, and its VAT column is dropped at import.',
@@ -165,6 +185,14 @@ export function headerKey(header: string): string {
     .trim();
   const bracketed = trimmed.match(/\(([A-Za-z0-9_ #]+)\)\s*$/);
   return (bracketed ? (bracketed[1] ?? trimmed) : trimmed).toLowerCase();
+}
+
+/** The columns a figure needs that a file of this kind does not have, each with every name it is known by (V852). */
+export function missingColumns(key: SignatureKey, header: string[]): string[] {
+  const has = new Set(header.map(headerKey));
+  return signatureByKey(key)
+    .figureColumns.filter((names) => !names.some((n) => has.has(headerKey(n))))
+    .map((names) => names.join(' / '));
 }
 
 function looksBinary(headers: string[]): boolean {

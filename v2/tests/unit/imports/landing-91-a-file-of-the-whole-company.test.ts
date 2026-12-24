@@ -4,22 +4,15 @@
  * not stop the others. Every value is made up. Sabotages: tests/sabotage/landing-91-finance-once.mjs.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  confirmAll,
-  normaliseFile,
-  planAll,
-  routeRows,
-  splitByOrganisation,
-  totalsOf,
-  type Ask,
-} from '@/modules/imports';
+import { confirmAll, planAll, routeRows, splitByOrganisation, totalsOf, type Ask } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const HEADER = ['Type', 'Invoice Reference #', 'Customer Name', 'Client ID #', 'Item Is Taxable', 'Invoice Create Date',
   'Invoice Status', 'Last Status At', 'Invoice Total']; // prettier-ignore
 const row = (ref: string, client: string, total: string, status = 'Fully Paid') => [
   'invoice', ref, 'Made Up Co', client, '', '2026-10-05', status, '2026-10-06 10:00', total,
 ]; // prettier-ignore
-const file = normaliseFile('invoice_export', HEADER, [
+const file = wholeFile('invoice_export', HEADER, [
   row('9900000001', '990571', '1000'),
   row('9900000002', '990572', '200'),
   row('9900000003', '990571', '50'),
@@ -76,7 +69,7 @@ describe('whose each row is', () => {
   });
 
   it('says when the file gives one invoice to two organisations, and imports neither', () => {
-    const two = normaliseFile('invoice_export', HEADER, [
+    const two = wholeFile('invoice_export', HEADER, [
       row('9900000007', '990571', '100'),
       row('9900000007', '990572', '200'),
       row('9900000008', '990571', '100', 'Cancelled'),

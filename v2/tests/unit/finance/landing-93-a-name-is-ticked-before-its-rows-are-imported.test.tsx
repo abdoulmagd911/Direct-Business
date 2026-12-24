@@ -25,9 +25,10 @@ vi.mock('@/core/db/rpc', () => ({ rpc: rpcMock }));
 const { WholeCompanyImport } = await import('../../../src/modules/finance/screens/WholeCompanyImport');
 
 const CSV = [
-  'Type,Invoice Reference #,Customer Name,Item Is Taxable,Invoice Create Date,Invoice Status,Invoice Total',
-  'invoice,9900000001,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,100',
-  'invoice,9900000002,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,50',
+  'Type,Invoice Reference #,Customer Name,Item Is Taxable,Invoice Create Date,Invoice Status,Invoice Total,' +
+    'Last Status At,Item Total,Product,Name,Invoice Number,Sale Branch',
+  'invoice,9900000001,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,100,,,,,,',
+  'invoice,9900000002,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,50,,,,,,',
 ].join('\n');
 let csv = CSV;
 let options = ['one'];
@@ -74,6 +75,25 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root?.unmount());
   document.body.innerHTML = '';
+});
+
+describe('the dates and the columns of a file of every organisation (V851, V852)', () => {
+  it('says which column is missing, and shows nothing to confirm', async () => {
+    csv = CSV.replace('Invoice Create Date', 'Some Other Date');
+    await open();
+    expect(box.querySelector('[role="alert"]')!.textContent).toContain('Invoice Create Date / Proforma Date');
+    expect(box.querySelector('[data-import-whole-confirm]')).toBeNull();
+    expect(box.querySelector('[data-import-whole-names]')).toBeNull();
+    expect(rpcMock).not.toHaveBeenCalled();
+  });
+
+  it('says it when the two dates of an invoice differ, with its row', async () => {
+    csv = CSV.split('\n')
+      .map((l, i) => l + (i === 0 ? ',Proforma Date' : `,${i === 1 ? '20' : '06'}/10/2026`))
+      .join('\n');
+    await open();
+    expect(box.textContent).toContain('Creation date and proforma date differ: the creation date is used · Row 2');
+  });
 });
 
 describe('a file with no client number', () => {

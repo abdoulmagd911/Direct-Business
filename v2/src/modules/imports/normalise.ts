@@ -28,7 +28,7 @@
 // - Promo rows match an invoice by the 10-digit Invoice Number only. The file has no code
 //   column, so the code id must be given at import time; without it the whole file stops.
 
-import { headerKey, type SignatureKey } from './signatures';
+import { headerKey, missingColumns, type SignatureKey } from './signatures';
 import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, readableTime, tenDigitRef } from './money';
 import { fullyPaidVerdict, isApprovedExpense } from './paid';
 import { whyText, type Why } from './reasons';
@@ -226,7 +226,7 @@ function isWalletLine(product: string, name: string): boolean {
 }
 
 /** An amount that is written and is not a number: which row, and what it says (V837). */
-const unreadable = (code: 'item_total' | 'invoice_total', rowNo: number, written: string) => ({
+const unreadable = (code: 'item_total' | 'invoice_total' | 'invoice_date', rowNo: number, written: string) => ({
   rowNo,
   why: { code, values: { written: written.slice(0, 40) } } satisfies Why,
 });
@@ -256,6 +256,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     type: string | null;
     taxNo: string | null;
     created: string | null;
+    /** What to say of the creation date: which column it is from, or that two columns differ (V851). */
+    dateNote: Why | null;
     generated: string | null;
     paid: string | null;
     status: string | null;
@@ -286,6 +288,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         type: null,
         taxNo: null,
         created: null,
+        dateNote: null,
         generated: null,
         paid: null,
         status: null,
@@ -332,14 +335,26 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       if (group.type === null || (statusAt !== null && (group.statusAt === null || statusAt > group.statusAt))) {
         group.type = type;
         group.taxNo = read.get(row, 'Invoice Number') || null;
-        group.created = parseDate(read.get(row, 'Invoice Create Date'));
+        // newer files call the creation date "Proforma Date"; in a file with both, the older name counts (V851)
+        const createdOn = read.get(row, 'Invoice Create Date');
+        const proforma = read.get(row, 'Proforma Date');
+        const [first, second] = [parseDate(createdOn), parseDate(proforma)];
+        group.created = createdOn ? first : second;
+        group.dateNote =
+          read.index.has(headerKey('Invoice Create Date')) && !createdOn && second
+            ? { code: 'date_from_proforma' }
+            : first && second && first !== second
+              ? { code: 'dates_differ' }
+              : null;
         group.generated = parseDate(read.get(row, 'Invoice Generate Date'));
         group.paid = parseDate(read.get(row, 'Last Payment Date'));
         group.status = read.get(row, 'Invoice Status') || null;
         group.statusAt = statusAt;
         const written = read.get(row, 'Invoice Total');
         group.total = parseMoney(written);
-        if (group.unread?.why.code === 'invoice_total') group.unread = null;
+        if (group.unread && ['invoice_total', 'invoice_date'].includes(group.unread.why.code)) group.unread = null;
+        if (group.created === null && (createdOn || proforma))
+          group.unread ??= unreadable('invoice_date', rowNo, createdOn || proforma);
         if (group.total === null && written) group.unread ??= unreadable('invoice_total', rowNo, written);
         group.customer = read.get(row, 'Customer Name') || group.customer;
         group.clientId = client || group.clientId;
@@ -409,6 +424,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     record.direct_url = directUrl(options.directUrlTemplate, ref);
     if (group.created) {
       record.record_date = group.created;
+      record.date_note = group.dateNote;
     } else if (group.paid) {
       record.record_date = group.paid;
       record.date_note = { code: 'date_from_payment' };
@@ -633,6 +649,8 @@ export function normaliseFile(
   rows: string[][],
   options: NormaliseOptions = {},
 ): NormaliseResult {
+  const missing = missingColumns(signatureKey, header);
+  if (missing.length > 0) return stop({ code: 'file_columns', values: { columns: missing.join(', ') } });
   switch (signatureKey) {
     case 'invoice_export':
       return normaliseInvoices(header, rows, options);

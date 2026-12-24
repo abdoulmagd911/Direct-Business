@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
-import { buildPreview, normaliseFile, WHY, whyOf, whyText, type Why, type WhyCode } from '@/modules/imports';
+import { buildPreview, WHY, whyOf, whyText, type Why, type WhyCode } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const codes = Object.keys(WHY) as WhyCode[];
 const names = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -65,7 +66,7 @@ describe('every import reason is worded in both languages', () => {
       'Invoice Status',
       'Invoice Total',
     ];
-    const { records, held } = normaliseFile('invoice_export', header, [
+    const { records, held } = wholeFile('invoice_export', header, [
       ['invoice', '9990000001', 'Made Up Co', 'Yes', 'Draft', '100'],
       ['refund', '9990000002', 'Made Up Co', 'Yes', 'Fully Paid', '100'],
       ['invoice', '', 'Made Up Co', 'Yes', 'Fully Paid', '100'],

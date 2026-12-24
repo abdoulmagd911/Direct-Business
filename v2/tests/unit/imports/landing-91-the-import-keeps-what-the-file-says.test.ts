@@ -4,7 +4,8 @@
  * Sabotages: tests/sabotage/landing-91-finance-once.mjs.
  */
 import { describe, expect, it } from 'vitest';
-import { buildPreview, normaliseFile, toApplyPayload } from '@/modules/imports';
+import { buildPreview, toApplyPayload } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const HEADER = [
   'Type',
@@ -34,7 +35,7 @@ const item = (product: string, name: string, total: string) => [
 ]; // prettier-ignore
 const lines = [item('Direct Flights', 'Made up flight', '700'), item('Direct Hotels', 'Made up night', '300')];
 const sent = (rows: string[][]) => {
-  const file = normaliseFile('invoice_export', HEADER, rows);
+  const file = wholeFile('invoice_export', HEADER, rows);
   return toApplyPayload(buildPreview([], file.records, file.held), file.records, {}).rows;
 };
 
@@ -68,7 +69,7 @@ describe('an invoice keeps who, where and its lines', () => {
 
 describe('an expense keeps its supplier', () => {
   it('sends each approved line with its supplier, reference and people', () => {
-    const file = normaliseFile(
+    const file = wholeFile(
       'transaction_expense_export',
       ['Invoice#', 'Amount (SAR)', 'Expense Type', 'Status', 'Approval/Rejection Date', 'Merchant', 'ID Reference',
         'Submitter', 'Approver/Rejector', 'Created At', 'Submission Date'], // prettier-ignore

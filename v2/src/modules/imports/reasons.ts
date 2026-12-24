@@ -15,6 +15,7 @@ export const WHY = {
   no_amount: 'No amount on this invoice, so it cannot be counted',
   item_total: 'Item total "{written}" cannot be read, so its invoice is not counted',
   invoice_total: 'Invoice total "{written}" cannot be read, so it is not counted',
+  invoice_date: 'Invoice date "{written}" cannot be read, so it is not counted',
   wallet_blank: 'Wallet top-up with no amount, so its invoice is not counted',
   wallet_only: 'Wallet top-up only, not a sale: not counted',
   no_date: 'No date on this invoice, so it cannot be placed',
@@ -24,6 +25,8 @@ export const WHY = {
   billing_cancelled: 'Only the billing invoice is cancelled ({status}): its sales still count, and Checks lists them',
   date_from_payment: 'Creation date missing, payment date used instead',
   date_from_generate: 'Creation date missing, generate date used instead',
+  date_from_proforma: 'Creation date missing, proforma date used instead',
+  dates_differ: 'Creation date and proforma date differ: the creation date is used',
   // expense export
   expense_no_ref: 'No transaction number on this expense line, so it cannot be matched',
   expense_amount: 'Expense amount cannot be read, so this line is not counted',
@@ -40,6 +43,8 @@ export const WHY = {
   // the whole file
   file_no_code:
     'This file has no discount-code column, so it cannot be imported until you say which code it belongs to. Nothing was saved.',
+  file_columns:
+    'Columns missing from this file: {columns}. Figures would be guessed without them, so nothing was read or saved. Export the file again with these columns.',
   file_shape: 'This shape has no captured headers yet, so it cannot be read. Nothing was saved.',
   // the Fully Paid gate
   paid: 'Fully paid',

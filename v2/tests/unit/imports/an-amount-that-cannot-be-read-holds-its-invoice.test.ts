@@ -1,15 +1,15 @@
 // V837: an amount of an invoice file that is written and cannot be read is never taken as 0. Its invoice is held, on the row
 // of that amount, with what is written there; the rest of the file is read as before.
 import { describe, expect, it } from 'vitest';
-import { normaliseFile } from '@/modules/imports/normalise';
 import { whyOf } from '@/modules/imports/reasons';
+import { wholeFile } from './whole-file';
 
 const HEADER = ['Type', 'Invoice Reference #', 'Invoice Create Date', 'Invoice Status', 'Last Status At', 'Invoice Total', 'Product', 'Name', 'Item Total']; // prettier-ignore
 const invoice = (ref: string, total: string, status = 'Fully Paid', at = '2026-07-06 10:00') =>
   ['invoice', ref, '2026-07-05', status, at, total, '', '', '']; // prettier-ignore
 const item = (ref: string, total: string, product = 'Direct Hotels') =>
   ['item', ref, '', '', '', '', product, 'Made up', total]; // prettier-ignore
-const read = (...rows: string[][]) => normaliseFile('invoice_export', HEADER, rows);
+const read = (...rows: string[][]) => wholeFile('invoice_export', HEADER, rows);
 const heldOf = (file: ReturnType<typeof read>) => file.held.map((h) => [h.row_no, h.why?.code, h.why?.values?.written]);
 
 describe('an amount that cannot be read', () => {

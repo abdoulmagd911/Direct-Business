@@ -47,3 +47,11 @@ apart (V833, V834, CKY-02); it adds the column `work.import_line.alike`. Reading
 read had taken as one. `20261225205100` lists in Checks what an invoice adds to its listed sales and an imported expense whose sale is
 recorded here (V835, V836, HLD-06); it adds the column `work.import_record.invoice_total_sar`. It moves no figure. An amount
 of an invoice file that cannot be read holds its invoice on that row (V837); no database part.
+
+## Newer files of Direct Payments (V851 to V853)
+
+- "Proforma Date" is read as the creation date. A file without a column its figures need is not read, and the page names the column.
+- What was guessed before when a column was missing, and stops the file now: the creation date (payment date, then generate date); Invoice Total (the sum of the items); Item Total, Product and Name (a wallet top-up was not seen); Invoice Status (taken from the receipt's words); Last Status At (an older file could replace a newer status); Invoice Number and Sale Branch (a billing invoice could count as a sale); an expense's Approval/Rejection Date and Created At (different expenses taken for one, or for two); a listed transaction's amount and day (taken from its invoice).
+- Missing and still not stopped, for no figure is worked out from it: an expense's Merchant and ID Reference (two equal expenses may then be listed in Checks), Payment Status, customer e-mail, client number (each name is then ticked by a person), branch, salesman.
+- The setting `import_map` is not what these pages read with: a column renamed again needs its new name in `src/modules/imports/signatures.ts`.
+- One database file, `20261225213000`: a function only, no table, no stored row changes. V853.
