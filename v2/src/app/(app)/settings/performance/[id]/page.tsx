@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { requireMe } from '@/core/auth/require-me';
+import { recordIdOrNotFound } from '@/core/db/record-id';
 import { serverRpc } from '@/core/db/server-rpc';
 import { planKpisOf } from '@/modules/perf/kpis';
 import { planTitle, type Category, type PlanRow, type TargetRow } from '@/modules/perf/types';
@@ -40,6 +41,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
         />
       </Page>
     );
+  recordIdOrNotFound(id);
   // every read of the page goes out together, one round after me — the plan, its categories and targets, the
   // organisation, and the reference systems a category may require
   const [plan, categories, targets, org, refSystems, responsibles, kpis] = await Promise.all([

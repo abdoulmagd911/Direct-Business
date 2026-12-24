@@ -32,6 +32,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
+import { buttonVariants } from '@/ui/button-variants';
 import { LinkPending } from '@/ui/LinkPending';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { PageHeader } from '@/ui/PageHeader';
@@ -145,6 +146,8 @@ export function PartnersList({
   const full = me.levels[page] === 'full';
   // Landing 55: Own adds an organisation (it is theirs) and archives a row they own; a colleague's row offers neither
   const mayAdd = mayAddOrganisation(me, side);
+  // Landing 90 (V584): a file sets client numbers, so loading one also takes the power to identify
+  const mayLoad = full && me.capabilities.includes(`${page}.identify`);
   const mayArchiveRow = (r: PartnerRow) => mayWriteSide(me, { side, owner_id: r.owner_id });
   const canAssign = me.capabilities.includes(`${page}.assign`);
   // FIX-01 (F100/F138, P1b): a member who owns records on this side bulk-assigns their own — the door checks each
@@ -426,15 +429,26 @@ export function PartnersList({
         }
         actions={
           mayAdd ? (
-            <Button
-              variant="primary"
-              icon={<Plus />}
-              onClick={() => setCreating(true)}
-              data-partner-new
-              className="max-sm:hidden"
-            >
-              {side === 'client' ? t('partners.newClient') : t('partners.newSupplier')}
-            </Button>
+            <>
+              {mayLoad ? (
+                <Link
+                  href={`${SIDE_ROUTE[side]}/load`}
+                  className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
+                  data-partner-load
+                >
+                  {t('partners.load.title')}
+                </Link>
+              ) : null}
+              <Button
+                variant="primary"
+                icon={<Plus />}
+                onClick={() => setCreating(true)}
+                data-partner-new
+                className="max-sm:hidden"
+              >
+                {side === 'client' ? t('partners.newClient') : t('partners.newSupplier')}
+              </Button>
+            </>
           ) : null
         }
       />

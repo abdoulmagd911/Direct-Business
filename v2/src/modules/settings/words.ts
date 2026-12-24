@@ -1,4 +1,4 @@
-import { formatDate } from '@/core/i18n/format';
+import { formatDate, formatNumber } from '@/core/i18n/format';
 
 /** What the Settings screens need of a translator: `t` and `t.has` (next-intl's, or `createTranslator`'s). */
 export type Say = { (key: string, values?: Record<string, string>): string; has: (key: string) => boolean };
@@ -84,7 +84,8 @@ export function valueWord(
   locale: 'en' | 'ar' = 'en',
 ): string {
   if (typeof v === 'boolean') return t(`settings.setting.values.${v}`);
-  if (typeof v === 'number') return String(v);
+  // money is read in thousands; a year, a count of days or a share is written as it is
+  if (typeof v === 'number') return settingKey.endsWith('_sar') ? formatNumber(v, locale) : String(v);
   if (typeof v !== 'string') return JSON.stringify(v);
   // a day is written as the app writes every date: 27 Oct 2026
   if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return formatDate(`${v}T12:00:00+03:00`, locale);
@@ -93,14 +94,15 @@ export function valueWord(
   if (FILE_TYPES[v]) return FILE_TYPES[v];
   if (v === 'text/plain') return t('settings.fileTypes.text');
   for (const k of valueWordKeys(settingKey, v)) if (t.has(k)) return t(k);
-  return v;
+  // a value in Latin letters keeps its own order inside an Arabic line ("B+", never "+B")
+  return locale === 'ar' ? `\u2068${v}\u2069` : v;
 }
 
 type NamedRow = { title_en: string; title_ar: string; shown: boolean };
 const isNamedRow = (v: unknown): v is NamedRow =>
   !!v && typeof v === 'object' && 'title_en' in v && 'shown' in v && typeof v.shown === 'boolean';
 
-const BAND_ORDER = ['first', 'second', 'third'];
+const BAND_ORDER = ['first', 'second', 'third', 'label', 'from_pct', 'to_pct'];
 /** The fields of a value in reading order: the database keeps an object's fields by their length (first, third, second). */
 export function inReadingOrder<V>(fields: [string, V][]): [string, V][] {
   return [...fields].sort(([a], [b]) => BAND_ORDER.indexOf(a) - BAND_ORDER.indexOf(b));

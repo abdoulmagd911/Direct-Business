@@ -568,7 +568,7 @@ export function AchievementRecord({ data }: { data: AchievementRecordData }) {
                 aria-label={t('fields.category')}
                 value={f.category}
                 options={data.categories
-                  .filter((c) => c.active || c.code === a.category)
+                  .filter((c) => (c.active && c.kpi_source !== 'typed') || c.code === a.category)
                   // a sub-category reads under its parent, as on Log achievement
                   .map((c) => ({
                     value: c.code,

@@ -1,7 +1,7 @@
 // What the Overview reads (Landing 78) and the plain rules of its address and its arrangement. Every figure is the
 // database's; nothing here counts anything again.
 import type { Whose } from '@/modules/perf/types';
-import type { PaceStatus } from '@/modules/perf/pace';
+import type { Measure, PaceStatus, TypedUnit } from '@/modules/perf/pace';
 
 export type View = 'team' | 'me';
 export type Width = 'half' | 'full';
@@ -108,9 +108,15 @@ export type KpiQuarterAnswer = {
   counts: { on_track: number; at_risk: number; behind: number };
   rows: (Named & {
     id: string;
-    measure: 'count' | 'value';
+    measure: Measure;
+    unit?: TypedUnit | null;
+    /** For a typed KPI: how many of the quarter's months have a result. */
+    measured?: number | null;
+    months?: number | null;
+    /** One of its typed months may still change. */
+    provisional?: boolean | null;
     target: number;
-    actual: number;
+    actual: number | null;
     pace: number | null;
     status: PaceStatus;
   })[];
@@ -186,7 +192,15 @@ export type LoadAnswer = {
   overdue: number;
 }[];
 
-export type FinanceAnswer = { from: string; to: string; revenue: number; cost: number; profit: number };
+export type FinanceAnswer = {
+  from: string;
+  to: string;
+  revenue: number;
+  cost: number;
+  profit: number;
+  /** The rows whose cost is not known yet: they are in the revenue, not in the cost or the profit. */
+  provisional: { units: number };
+};
 
 type Tile = { value: number | null; measured: boolean; last_year: number | null; last_year_measured: boolean };
 export type FiguresAnswer = {

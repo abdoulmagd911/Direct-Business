@@ -32,6 +32,14 @@ export default defineModule({
     { key: 'target', table: 'perf.target', page: 'settings.performance', label: 'nav.settings.performance' },
     // Who is Responsible for a plan's category KPI (Landing 54): read on Reports → KPI pace, set with Full on KPIs.
     { key: 'kpi_responsible', table: 'perf.kpi_responsible', page: 'kpis', label: 'pages.kpiPace.responsible' },
+    // The result typed for a KPI and a month (Landing 62f): seen and changed with the KPIs, in a department one sees.
+    {
+      key: 'kpi_reading',
+      table: 'perf.kpi_reading',
+      page: 'kpis',
+      label: 'pages.kpiPace.result.entity',
+      level: 'perf.kpi_reading_level',
+    },
     {
       key: 'achievement_category',
       table: 'perf.achievement_category',

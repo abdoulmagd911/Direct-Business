@@ -89,6 +89,37 @@ export function parseDate(value: unknown): string | null {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * The moment a file cell names, as an ISO time in Riyadh, or null. A cell with a day and no time is that day's midnight:
+ * the database reads that as "some time that day". A time it cannot read is left out, never guessed.
+ */
+export function parseStamp(value: unknown): string | null {
+  const day = parseDate(value);
+  if (day === null) return null;
+  const time = asciiDigits(String(value)).match(/[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(am|pm)?/i);
+  let hour = Number(time?.[1] ?? 0);
+  const half = time?.[4]?.toLowerCase();
+  if (half === 'pm' && hour < 12) hour += 12;
+  if (half === 'am' && hour === 12) hour = 0;
+  const minute = Number(time?.[2] ?? 0);
+  const second = Number(time?.[3] ?? 0);
+  if (hour > 23 || minute > 59 || second > 59) return `${day}T00:00:00+03:00`;
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${day}T${two(hour)}:${two(minute)}:${two(second)}+03:00`;
+}
+
+/**
+ * Is a file's status older than the stored one (work.status_older says the same)? Unknown on either side is not older,
+ * and a day with no time is not older than another moment of that day.
+ */
+export function statusOlder(incoming: string | null, stored: string | null): boolean {
+  const a = incoming === null ? NaN : Date.parse(incoming);
+  const b = stored === null ? NaN : Date.parse(stored);
+  if (Number.isNaN(a) || Number.isNaN(b) || a >= b) return false;
+  const riyadh = (t: number) => new Date(t + 3 * 60 * 60 * 1000).toISOString();
+  return !(riyadh(a).slice(11, 19) === '00:00:00' && riyadh(a).slice(0, 10) === riyadh(b).slice(0, 10));
+}
+
 /** Round to halalas (2 decimals), so sums never drift by a fraction of a riyal. */
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;

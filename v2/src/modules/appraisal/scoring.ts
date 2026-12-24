@@ -3,6 +3,8 @@
  * and the plain arithmetic the screens need — the tree in reading order, the form's changed values, the HR file.
  * The database decides every score and every permission; nothing here scores.
  */
+import { riyadhDay } from '@/core/notify/shown';
+
 export const STEPS = ['draft', 'self', 'manager_review', 'calibration', 'acknowledged', 'locked'] as const;
 export type Step = (typeof STEPS)[number];
 export type Reader = 'admin' | 'evaluator' | 'person';
@@ -271,7 +273,7 @@ export function csvCell(v: string | number | null): string {
 
 /**
  * The HR file (V515): one row for each locked appraisal — the name, the cycle, each section's score (one column for
- * each section any row has, in first-seen order), the final %, the grade, the day it was locked, and the evidence.
+ * each section any row has, in first-seen order), the final %, the grade, the day it was locked in Riyadh, and the evidence.
  */
 export function hrCsv(
   rows: readonly HrRow[],
@@ -301,7 +303,7 @@ export function hrCsv(
       ...sections.map((s) => r.sections.find((x) => x.code === s.code)?.pct ?? null),
       r.final_pct,
       r.grade,
-      r.locked_at ? r.locked_at.slice(0, 10) : null,
+      r.locked_at ? riyadhDay(new Date(r.locked_at)) : null,
       r.evidence,
     ]);
   return lines.map((l) => l.map(csvCell).join(',')).join('\r\n');

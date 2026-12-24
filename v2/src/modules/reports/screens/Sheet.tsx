@@ -1,12 +1,12 @@
 'use client';
 import { ChevronDown, Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { formatNumber } from '@/core/i18n/format';
-import { barFill, STATUS_TONE } from '@/modules/perf/pace';
+import { formatMoney, formatNumber } from '@/core/i18n/format';
+import { barFill, kpiFigure, STATUS_TONE } from '@/modules/perf/pace';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
 import { IconButton } from '@/ui/IconButton';
-import { day, measureName, periodName, reportName, sectionName } from '../export/outline';
+import { day, measureName, periodName, reportName, sectionName, typedNote } from '../export/outline';
 import { addMonths, pickName, type IndicatorRow, type KpiRow, type Money, type Report, type Section } from '../types';
 import { LinesDialog } from './LinesDialog';
 import { FiguresDialog } from './FiguresDialog';
@@ -199,7 +199,7 @@ function Body({ s, report, names }: { s: Section; report: Report; names: Record<
                 cells: [
                   pickName(locale, x),
                   formatNumber(x.count, locale),
-                  formatNumber(Number(x.value_sar), locale),
+                  formatMoney(Number(x.value_sar), locale),
                   x.next === null ? '—' : `${x.next}%`,
                 ],
               }))}
@@ -341,8 +341,21 @@ function Bar({ status, pace, label }: { status: KpiRow['status']; pace: number |
   );
 }
 
+/** Beside a name: the months nobody typed, and a figure that may still change. */
+function TypedNote({ r }: { r: KpiRow | IndicatorRow }) {
+  const { t } = useReportWords();
+  const note = typedNote(r, t);
+  return note ? (
+    <span className="block text-xs font-normal text-muted" data-report-typed-note>
+      {note}
+    </span>
+  ) : null;
+}
+
 function Kpis({ rows, names }: { rows: KpiRow[]; names: Record<string, string> }) {
   const { t, locale } = useReportWords();
+  const shown = (r: KpiRow, v: number | null) =>
+    r.measure === 'typed' ? kpiFigure(v, r, locale) : formatNumber(Number(v), locale);
   return (
     <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
       {rows.map((r) => {
@@ -350,16 +363,17 @@ function Kpis({ rows, names }: { rows: KpiRow[]; names: Record<string, string> }
         return (
           <li key={`${r.code}:${r.measure}`} className="flex break-inside-avoid flex-col gap-1.5">
             <span className="flex items-baseline gap-2">
-              <span className="min-w-0 flex-1 break-words font-medium text-strong">{name}</span>
+              <span className="min-w-0 flex-1 break-words font-medium text-strong">
+                {name}
+                <TypedNote r={r} />
+              </span>
               <span className="shrink-0 text-sm text-muted">{r.person_id ? (names[r.person_id] ?? '') : ''}</span>
               <span className="shrink-0 font-data font-semibold text-strong">
                 {r.pace === null ? '—' : `${r.pace}%`}
               </span>
             </span>
             <Bar status={r.status} pace={r.pace} label={name} />
-            <span className="text-xs text-muted">
-              {t('xOfY', { x: formatNumber(Number(r.actual), locale), y: formatNumber(Number(r.target), locale) })}
-            </span>
+            <span className="text-xs text-muted">{t('xOfY', { x: shown(r, r.actual), y: shown(r, r.target) })}</span>
           </li>
         );
       })}
@@ -429,7 +443,10 @@ function Indicators({ rows }: { rows: IndicatorRow[] }) {
             data-report-indicator={r.source}
             className="grid break-inside-avoid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-border py-2.5 sm:grid-cols-[minmax(0,2fr)_1fr_1fr_1.4fr_6.5rem] print:grid-cols-[minmax(0,2fr)_1fr_1fr_1.4fr_6.5rem]"
           >
-            <span className="min-w-0 break-words text-strong">{name}</span>
+            <span className="min-w-0 break-words text-strong">
+              {name}
+              <TypedNote r={r} />
+            </span>
             {r.hidden ? (
               <span className="text-sm text-muted sm:col-span-4">{t('closed')}</span>
             ) : (

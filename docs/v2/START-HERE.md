@@ -22,8 +22,8 @@ cannot open web addresses, a Claude Code session can read them and answer for it
 
 ## Where things stand
 
-*Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each change is its landing note in
-`docs/v2/landings/`; the rules are in `DECISIONS.md`.*
+_Brought up to date on 22 Dec 2026 (it had read 8 Oct). The record of each change is its landing note in
+`docs/v2/landings/`; the rules are in `DECISIONS.md`._
 
 - **Production** is `v2/main` on https://www.directksab2b.com (also https://direct-commercial.vercel.app), with the
   database of project `kimadjvaxgiqzjaukuqg` at 322 migrations. The last landing merged is **62b** (15 Dec).
@@ -50,6 +50,21 @@ cannot open web addresses, a Claude Code session can read them and answer for it
   table is in `landings/LANDING-84.md`.
 - **What the stress test found** (Landing 85, V361 to V365): a year before follows the calendar; Provisional leaves with a
   report's files; a leaver's Pipeline cards are handed over; what is in use stays, an Undo included; one number, one card.
+- **A closed month locks the imported invoices too** (Landing 87, V540): what the close kept is what every screen shows;
+  later news is listed under the month. An invoice cancelled after it was paid stops counting (V541), and one invoice sits
+  under one organisation (V542). See `landings/LANDING-87.md`.
+- **One document counts once, whichever door it came through** (Landing 91, V544 to V546): typed, imported, included again
+  or undone; the self-check names a number that counts twice. The import keeps each row's people, product and lines (V547),
+  and reads one file of the whole company (V548). See `landings/LANDING-91.md`.
+- **Draft reports go with a leaver, and boards read once** (Landing 86, V366 to V368): a draft report is handed over to
+  somebody who writes reports; a board stays fast as its cards grow; the 1,000th card of a year has its number.
+- **KPIs with typed monthly results** (Landing 62f, V570 to V574): a KPI such as revenue or satisfaction has its result typed
+  each month, with a unit, a direction and an as-of day; it reads the same on KPI pace, the Overview and the reports.
+- **Backups and the go-live reset** (Landing 88, V560 to V566): a sealed copy of everything every night outside the app,
+  proven by a restore; the reset with its preview, its refusals and the steps of the day in `GO-LIVE-RUNBOOK.md` §4.
+  Both wait for the owner: the backup for its storage keys, the reset for his word.
+- **Organisations loaded from a file** (Landing 90, V580 to V584): Partners and Suppliers › Load from a file reads Excel
+  or CSV, matches its columns, shows what each row would do, loads and undoes it; see `landings/LANDING-90.md`.
 - **The order of work from here (the owner, 22 Dec 2026), one landing at a time:** 62c the appraisal screens ·
   62d the template, section weights as a setting (70/20/10 until confirmed), a made-up TEST template and one whole
   cycle run by the TEST users — the real 2025 template waits for the owner's word · department KPIs editable on
@@ -91,30 +106,30 @@ cannot open web addresses, a Claude Code session can read them and answer for it
 
 ## Where the truth lives
 
-| Subject | The one place (paths under the repository above) |
-|---|---|
-| Every rule, with its reason (newest wins; overruled text is struck and names what replaced it) | `docs/v2/DECISIONS.md` |
-| How the app is built | `docs/v2/TECH-SPEC.md` |
-| What is built next, by whom, tested how | `docs/v2/BUILD-PLAN.md` |
-| The go-live steps | `docs/v2/GO-LIVE-RUNBOOK.md` |
-| Screen briefs and their gate cards | `docs/v2/briefs/` |
-| Questions still open for the owner | `docs/v2/OPEN-QUESTIONS.md` |
-| Real names, figures, the team list, call findings | the Drive knowledge base — never this repository |
-| The owner's original blueprint (history, not rules) | `docs/v2/BLUEPRINT.md` |
-| The Drive's other numbered files (06, 08, 11, 20 …) | background; each carries a banner, and this page wins over them |
+| Subject                                                                                        | The one place (paths under the repository above)                |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Every rule, with its reason (newest wins; overruled text is struck and names what replaced it) | `docs/v2/DECISIONS.md`                                          |
+| How the app is built                                                                           | `docs/v2/TECH-SPEC.md`                                          |
+| What is built next, by whom, tested how                                                        | `docs/v2/BUILD-PLAN.md`                                         |
+| The go-live steps                                                                              | `docs/v2/GO-LIVE-RUNBOOK.md`                                    |
+| Screen briefs and their gate cards                                                             | `docs/v2/briefs/`                                               |
+| Questions still open for the owner                                                             | `docs/v2/OPEN-QUESTIONS.md`                                     |
+| Real names, figures, the team list, call findings                                              | the Drive knowledge base — never this repository                |
+| The owner's original blueprint (history, not rules)                                            | `docs/v2/BLUEPRINT.md`                                          |
+| The Drive's other numbered files (06, 08, 11, 20 …)                                            | background; each carries a banner, and this page wins over them |
 
 ## Who does what
 
-| Session | Lane | Branches | V-numbers |
-|---|---|---|---|
-| Oversight (Cowork) | Relays the owner, signs gate cards (V532), keeps the Drive | — | V400–V599 |
-| Architect | Decisions, spec, plan; runs the merge train | `v2/architecture` | V600–V699 (V650–V699 from 20 Oct) |
-| Builder A | Database, server, CI | `v2/a-…` | V100–V199, V700–V749 |
-| Builder B | Screens, the shell, the organisation pages | `v2/b-…` | V200–V269 |
-| Builder C | Arabic, exports, the Past work grid | `v2/c-…` | V300–V369 |
-| Builder D | The Tasks screens | `v2/d-…` | V270–V299 |
-| Builder E | The achievements screens | `v2/e-…` | V370–V399 |
-| QA 1, QA 2 | Review and clear PRs; never change app code | `v2/q-…` | — |
+| Session            | Lane                                                       | Branches          | V-numbers                         |
+| ------------------ | ---------------------------------------------------------- | ----------------- | --------------------------------- |
+| Oversight (Cowork) | Relays the owner, signs gate cards (V532), keeps the Drive | —                 | V400–V599                         |
+| Architect          | Decisions, spec, plan; runs the merge train                | `v2/architecture` | V600–V699 (V650–V699 from 20 Oct) |
+| Builder A          | Database, server, CI                                       | `v2/a-…`          | V100–V199, V700–V749              |
+| Builder B          | Screens, the shell, the organisation pages                 | `v2/b-…`          | V200–V269                         |
+| Builder C          | Arabic, exports, the Past work grid                        | `v2/c-…`          | V300–V369                         |
+| Builder D          | The Tasks screens                                          | `v2/d-…`          | V270–V299                         |
+| Builder E          | The achievements screens                                   | `v2/e-…`          | V370–V399                         |
+| QA 1, QA 2         | Review and clear PRs; never change app code                | `v2/q-…`          | —                                 |
 
 ## How to continue
 

@@ -32,7 +32,7 @@ export type LateChange = {
   invoice_id: string;
   ref: string;
   unit_kind: string;
-  change: 'late_paid' | 'dropped' | 'revenue_changed' | 'cost_changed';
+  change: 'late_paid' | 'dropped' | 'moved' | 'revenue_changed' | 'cost_changed';
   revenue_change: number | null;
   cost_change: number | null;
   changed_on: string | null;

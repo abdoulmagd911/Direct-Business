@@ -148,7 +148,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/DayBanner.tsx',
-        find: 'className="flex shrink-0 flex-wrap items-center gap-2" data-banner-actions',
+        find: 'className="flex max-w-full shrink-0 flex-wrap items-center gap-2" data-banner-actions',
         replace: 'className="flex flex-wrap items-center gap-2" data-banner-actions',
       },
     ],

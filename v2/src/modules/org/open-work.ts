@@ -7,9 +7,11 @@ export type OpenWork = {
   templates: number;
   /** The Pipeline's open cards (V363); absent until the database that counts them is in place. */
   cards?: number;
+  /** The draft reports they are Responsible for (V366); absent as above. */
+  reports?: number;
   heads: { id: string; name_en: string; name_ar: string | null }[];
 };
 
 /** Every kind the database counts, so no dialog says "nothing to hand over" of what is then refused (V463, V363). */
 export const openWorkCount = (w: OpenWork | null): number =>
-  w ? w.tasks + w.projects + w.action_items + w.sides + w.templates + (w.cards ?? 0) : 0;
+  w ? w.tasks + w.projects + w.action_items + w.sides + w.templates + (w.cards ?? 0) + (w.reports ?? 0) : 0;

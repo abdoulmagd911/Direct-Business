@@ -2060,6 +2060,18 @@
       "rule_only": false
     },
     {
+      "key": "import_line",
+      "table": "work.import_line",
+      "page": "finance",
+      "owners": "created_by",
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "import_map",
       "table": "finance.import_map",
       "page": "finance",
@@ -2152,6 +2164,18 @@
       "private": false,
       "visible": null,
       "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
+      "key": "kpi_reading",
+      "table": "perf.kpi_reading",
+      "page": "kpis",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": "perf.kpi_reading_level",
       "history": false,
       "rule_only": false
     },

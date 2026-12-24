@@ -491,13 +491,28 @@ export type Database = {
       };
       import_batches: { Args: { p_partner: string }; Returns: Json };
       import_code_check: { Args: { p_text: string }; Returns: Json };
+      import_elsewhere: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_expense_preview: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_ledger: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
+      import_route: { Args: { p_rows: Json }; Returns: Json };
       individual_add: { Args: { p_name: string; p_reason?: string }; Returns: Json };
       kpi_hide: { Args: { p_category: string; p_hidden: boolean; p_plan: string }; Returns: Json };
+      kpi_measure_set: { Args: { p_category: string; p_plan: string; p_values: Json }; Returns: Json };
       kpi_pace: { Args: { p_month?: string }; Returns: Json };
       kpi_remove: { Args: { p_category: string; p_plan: string; p_reason: string }; Returns: Json };
       kpi_responsible_set: { Args: { p_category: string; p_person: string; p_plan: string }; Returns: Json };
+      kpi_result_remove: { Args: { p_id: string; p_reason: string; p_version: number }; Returns: Json };
+      kpi_result_save: {
+        Args: {
+          p_category: string;
+          p_month: string;
+          p_plan: string;
+          p_reason?: string;
+          p_values: Json;
+          p_version?: number;
+        };
+        Returns: Json;
+      };
       list: { Args: { p_include_retired?: boolean; p_list: string }; Returns: Json };
       list_remove: { Args: { p_id: string; p_list: string; p_reason?: string }; Returns: Json };
       list_retire: { Args: { p_id: string; p_list: string; p_reason: string; p_replacement: string }; Returns: Json };
@@ -594,6 +609,8 @@ export type Database = {
       };
       partner_client_counts: { Args: { p_on?: string }; Returns: Json };
       partner_create: { Args: { p_partner: Json; p_reason?: string }; Returns: Json };
+      partner_import: { Args: { p_request: Json }; Returns: Json };
+      partner_import_check: { Args: { p_rows: Json; p_side: string }; Returns: Json };
       partner_merge: { Args: { p_kept: string; p_merged: string; p_reason: string }; Returns: Json };
       partner_owner_set: {
         Args: { p_from?: string; p_id: string; p_person: string; p_reason?: string; p_side: string };

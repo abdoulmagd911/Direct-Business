@@ -2,6 +2,7 @@
 // api.achievement, api.achievement_categories. Plain types, no React.
 
 import type { OrgDepartment } from '@/modules/org/types';
+import type { TypedUnit } from './pace';
 
 /**
  * FIX-36 F073: a line's category prefix is not doubled at render — when the title already starts with the prefix
@@ -123,6 +124,9 @@ export type Category = {
   scope?: 'department' | 'personal';
   /** For a personal category, the appraisal section it feeds; null for a department one. */
   appraisal_section_code?: string | null;
+  /** How its KPI is measured, and a typed one's unit (Landing 62f). */
+  kpi_source?: 'counted' | 'typed';
+  kpi_unit?: TypedUnit;
   version: number;
 };
 
@@ -141,6 +145,8 @@ export type TargetRow = {
   target_value: number | null;
   achieved_count: number;
   achieved_value: number;
+  /** A typed KPI's result for the month; null until one is typed. */
+  typed_value?: number | null;
   version: number;
 };
 

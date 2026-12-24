@@ -6,6 +6,7 @@ import { csvCell } from '@/modules/perf/screens/ReportSummary';
 import {
   pickName,
   placeOf,
+  type IndicatorRow,
   type IndicatorSource,
   type Kind,
   type KpiRow,
@@ -65,13 +66,33 @@ export function sectionName(
 
 /** What a KPI or an indicator is measured in: a value in SAR says so beside its name. */
 export function measureName(
-  r: { name_en: string | null; name_ar: string | null; source?: IndicatorSource; measure?: KpiRow['measure'] },
+  r: {
+    name_en: string | null;
+    name_ar: string | null;
+    source?: IndicatorSource;
+    measure?: KpiRow['measure'];
+    unit?: KpiRow['unit'];
+  },
   locale: string,
   t: Speak,
 ): string {
   const own = pickName(locale, r);
   if (r.source && ['revenue', 'cost', 'profit', 'bookings'].includes(r.source)) return own || t(`sources.${r.source}`);
-  return r.measure === 'value' || r.source === 'kpi_value' ? t('inSar', { name: own }) : own;
+  return r.measure === 'value' || r.source === 'kpi_value' || r.unit === 'sar' ? t('inSar', { name: own }) : own;
+}
+
+/**
+ * What a figure still misses, in the same words on the sheet and in its files: a typed KPI's months nobody typed (V572),
+ * and any figure that may still change, Finance's money too (V362). Null when it misses nothing.
+ */
+export function typedNote(r: Pick<KpiRow, 'unit' | 'measured' | 'months' | 'provisional'>, t: Speak): string | null {
+  const measured = r.measured ?? 0;
+  const months = r.months ?? 0;
+  const parts = [
+    measured < months ? t('typedMonths', { measured, months }) : null,
+    r.provisional ? t('provisional') : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
 }
 
 export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id: string | null) => string): Outline {
@@ -81,6 +102,11 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
       : { text: `${formatNumber(Number(v), locale, { maximumFractionDigits: 2 })}${after}`, n: Number(v) };
   const pct = (v: number | null): Cell => (v === null ? { text: '—' } : { text: `${v}%`, n: v });
   const w = (text: string): Cell => ({ text });
+  /** A KPI's name, with what its figure still misses. */
+  const named = (r: KpiRow | IndicatorRow): Cell => {
+    const note = typedNote(r, t);
+    return w(note ? `${measureName(r, locale, t)} · ${note}` : measureName(r, locale, t));
+  };
   const day_ = (d: string | null) => day(d, locale);
   const money = (key: 'revenue' | 'cost' | 'profit' | 'units', now: Money, before: Money): Cell[] => [
     w(t(key === 'units' ? 'sources.bookings' : `sources.${key}`)),
@@ -116,10 +142,10 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
                 {
                   head: [t('cols.kpi'), t('responsible'), t('cols.target'), t('cols.actual'), t('cols.pace')],
                   rows: s.data.rows.map((k) => [
-                    w(measureName(k, locale, t)),
+                    named(k),
                     w(person(k.person_id)),
-                    n(k.target),
-                    n(k.actual),
+                    n(k.target, k.unit === 'percent' ? '%' : ''),
+                    n(k.actual, k.unit === 'percent' ? '%' : ''),
                     pct(k.pace),
                   ]),
                 },
@@ -156,7 +182,7 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
                 {
                   head: [t('cols.indicator'), t('cols.target'), t('cols.actual'), t('cols.pace'), t('cols.status')],
                   rows: s.data.rows.map((i) => [
-                    w(measureName(i, locale, t)),
+                    named(i),
                     n(i.target, i.percent ? '%' : ''),
                     n(i.actual, i.percent ? '%' : ''),
                     pct(i.pace),

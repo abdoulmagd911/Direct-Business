@@ -36,7 +36,7 @@ owner's private knowledge base. Read `DECISIONS.md` for the rules and `BUILD-PLA
 | Advisors (security and performance) find nothing at warning level | builder A | Supabase → Advisors, or the connector | the P6-5 PR's advisor output | V427, P6-5 |
 | The outsider check: with the publishable key and no sign-in, every table and bucket answers nothing | builder A, then the QA session | `v2/supabase/tests/qa/` | 0 rows readable, 0 writes possible | OA30, V427 |
 | Storage buckets `files` and `images` private; `pg_cron` on; the alerts job and the five-minute reminder job scheduled | builder A | Supabase → Storage, Cron | the jobs' last runs | V455, §3.3 |
-| Backups: the paid plan's daily backups on; the mode confirmed; one restore drill done into a separate schema, compared, nothing applied to live tables | owner (plan), builder A (drill) | Supabase → Backups; the drill script | the compare report in the P6-5 PR | V22, OA36, OA3 |
+| The nightly backup is on. (1) The owner opens a storage outside the app (Backblaze B2 or Cloudflare R2), makes one **private** bucket and a key that reaches only it. (2) The owner enters six secrets: `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`, `BACKUP_PASSPHRASE` (20 characters or more; also kept in a password manager, since nobody can open a backup without it) and `SUPABASE_SECRET_KEY`. (3) `nightly-backup.yml` stands on the default branch too, the same file | owner (1, 2), builder (3) | the storage's site; GitHub → Settings → Environments → production | the first run by hand is green and its log ends "this backup has been restored and compared"; the next morning's run too | V560, V561, V565, OA36, OA3 |
 | Nothing exists in the cloud that a migration did not create (no hand-made table, function or bucket) | builder A | the schema diff against a database built from zero | an empty diff | OA30 |
 
 ## 3. People and sign-in
@@ -58,13 +58,39 @@ owner's private knowledge base. Read `DECISIONS.md` for the rules and `BUILD-PLA
 
 | Check | Who | Where | Verified by | Rule |
 |---|---|---|---|---|
-| **The TEST users removed (V656):** the six TEST people, five TEST teams, their notes and tasks are in production from the merge of the TEST-users migration; one step before go-live, `select core.test_users_remove();` (`v2/scripts/sql/remove-test-users.sql`), on the owner's word, soft and logged; run twice it takes nothing more | builder A or the oversight | the SQL editor / migration role | no live person, team, note or task is named TEST; TESTUSERS-01 is the proof on a database from zero | V656 |
-| Staging reset to production state, backup first, only on the owner's word | builder A | `golive_reset` (v2) | the backup stamp recorded in the go-live PR; `app.go_live_on` set to the go-live day, Sunday 4 Oct 2026 (Settings → App; settings survive the reset, V533) | D9, V400, P6-5 |
+| **The TEST users removed (V656):** the six TEST people, five TEST teams, their notes and tasks are in production from the merge of the TEST-users migration; one step before go-live, `select core.test_users_preview();` to read who would go (everybody marked or named TEST, V563), then `select core.test_users_remove();` (`v2/scripts/sql/remove-test-users.sql`), on the owner's word, soft and logged; run twice it takes nothing more | builder A or the oversight | the SQL editor / migration role | no live person, team, note or task is named TEST; TESTUSERS-01 and TESTUSERS-10 are the proof on a database from zero. The reset takes them too, so on the day itself this step is not needed | V656, V563 |
+| The reset, on the owner's word only; its steps are under this table | owner, builder | GitHub → Actions → go-live reset | the run's own counts and the checks of step 7 | V533, V562, V566, D9, V400 |
 | Settings typed by an admin: the Supplier & partner types Flight content provider and Accreditation body; the escalation matrix SOP link; the challenge root causes, streams and outside roles; the code channels; the company sizes; a live owner on each seeded task template, then each switched on in Settings › Work (they start off; the Accreditation yearly review pointed at the Accreditation body type first); the strategy team's words for the KPI statuses; profile photos on or off (V493); the importance star, the urgent-within days, the four box names and the starred-share flag (V514) | admin | Settings | each list shows its values; no template without a live owner; the KPI sheet prints the words | V486, V474, V485, V471, V472, V479, V473, V514 |
 | The past-work loop (V491): January 2026 registered by hand the normal way — task, achievement, KPI reading, report draft, generate, compare with the old issued PDF, edit, issue; February to September through the Past work grid **[V506: and all of 2025, from 1 January 2025, from the BD monthly, Partnerships, Commercial quarterly and improvements reports]**; every backfilled item owned or listed under Needs an owner | owner, then the managers | the app; Reports → Compare | the January report issued after its comparison; the Needs an owner filter empty or being worked | V491, V57, P5-2c |
 | The plan typed in (objectives, KPIs, targets, leads); the appraisal templates seeded | admin and the KPI leads | the app | the KPIs page shows the year's plan; no "not measured" tile that should measure | P6-8 |
 | The 2026 invoices typed by the team ~~from the pilot on~~ **[SUPERSEDED — V517, V525: Finance is deferred from the pilot; P4 is re-cut after the owner's Finance redesign session and none of it starts before]**; the DPIN uniqueness verified on real Payments data before P4-1 shipped | team; oversight | Finance → New invoice | monthly revenue compared with Payments by the owner and the oversight | owner decision 4, V417 |
 | Every list exports its exact count; a missing cost is empty, never 0; printed parts reconcile to the printed total | the QA session | every list; a monthly report | `export-count` green; OA4 and OA5 checks | V426, V428 |
+
+### The day of the reset, in order (V562, V566)
+
+Before the day: the owner has confirmed what stays (`v2/scripts/ops/reset-scope.json`); `go-live-reset.yml` stands on the
+default branch too, so that GitHub shows its button; the secret `RESET_KEEP_EMAILS` holds the sign-in e-mail of
+the Admin account the owner uses (their own person is not an admin, V656, and the reset refuses to run without one).
+
+1. Everybody stops working in the app. Nothing merges into `v2/main` until step 8.
+2. GitHub → Actions → **nightly backup** → Run workflow, on `v2/main`. Green means taken, sealed and restored once. The
+   next steps have three hours.
+3. Actions → **go-live reset** → Run workflow, on `v2/main`, mode **preview**. It changes nothing. The owner reads the
+   counts: what stays, what goes, the TEST leftovers in the lists.
+4. The owner's go: he puts the preview's code (`RESET-…`) into the secret `RESET_OWNER_GO` (Settings → Environments →
+   production). The code is good for that day and that content only; if anybody wrote something since, start again at 2.
+5. Run **go-live reset** again, mode **run**, with the go-live day. It wipes all or nothing, then empties the files. If
+   only the emptying of the files failed, the data is already done: a builder runs `reset.mjs files`.
+6. Delete `RESET_OWNER_GO`.
+7. The owner signs in with the old password and is asked for a new one. Look: no organisation, task or invoice; the
+   settings and lists as they were; People shows only the kept account.
+8. New sign-in details for everyone: Settings → People, add each person with their e-mail, generate a temporary
+   password, hand it over in person or by phone. Each one chooses their own at the first sign-in (V431, V441). No old
+   password is used again.
+9. Run the nightly backup once more, then load the real data.
+
+To go back: `restore.mjs` puts the backup of step 2 into a new, empty Supabase project, and the app is pointed there. It
+is never restored over the live one (V561).
 
 ## 5. Closing the old doors
 

@@ -1,9 +1,39 @@
 // What the KPI pace page reads (api.kpi_pace, Landing 54) and how it is drawn. Every figure — the actual, the pace,
 // the status, the share of a target due by each day — is the database's (one copy of the rule, perf.pace_pct and
 // perf.pace_status); nothing here works a pace out again. The helpers below only place what was read on the screen.
+import { formatMoney, formatNumber } from '@/core/i18n/format';
 import type { Tone } from '@/ui/Chip';
 
 export type PaceStatus = 'on_track' | 'at_risk' | 'behind' | 'not_started' | 'not_measured';
+
+/** How a KPI's figures come: counted from achievements, their deal value, or typed once a month (Landing 62f). */
+export type Measure = 'count' | 'value' | 'typed';
+export type TypedUnit = 'number' | 'sar' | 'percent';
+export type Measured = { measure: Measure; unit?: TypedUnit | null };
+
+/** One figure of a KPI in its own unit; a figure nobody has typed is a dash, never 0. */
+export function kpiFigure(v: number | null, r: Measured, locale: 'en' | 'ar'): string {
+  if (v === null) return '—';
+  if (r.measure === 'value') return formatMoney(Number(v), locale);
+  if (r.measure === 'count') return formatNumber(Number(v), locale);
+  return `${formatNumber(Number(v), locale, { maximumFractionDigits: 2 })}${r.unit === 'percent' ? '%' : ''}`;
+}
+
+/** A KPI's name with what its figures are in, where a bare number would not say. `t` speaks `pages.kpiPace`. */
+export function kpiName(name: string, r: Measured, t: (key: string, v: { name: string }) => string): string {
+  if (r.measure === 'value') return t('dealValueOf', { name });
+  return r.measure === 'typed' && r.unit === 'sar' ? t('inSar', { name }) : name;
+}
+
+/** The result typed for a KPI and a month, as it stands (V500). */
+export type TypedResult = {
+  id: string;
+  version: number;
+  value: number;
+  as_of: string;
+  final: boolean;
+  note: string | null;
+};
 
 export type PaceRow = {
   /** `<target id>:<measure>` — a target is one KPI by count, and one more by deal value where it names one. */
@@ -14,15 +44,23 @@ export type PaceRow = {
   code: string;
   name_en: string;
   name_ar: string;
-  measure: 'count' | 'value';
+  measure: Measure;
   department_id: string;
   department_en: string;
   department_ar: string | null;
   target: number;
-  actual: number;
+  /** Null only for a typed KPI whose month has no result yet. */
+  actual: number | null;
   /** A whole percent, or null when there is nothing to judge yet. */
   pace: number | null;
   status: PaceStatus;
+  /** A typed KPI's own words, and what this reader may do with its month. */
+  unit?: TypedUnit | null;
+  direction?: 'higher' | 'lower' | null;
+  result?: TypedResult | null;
+  can_type?: boolean;
+  /** The month is in an issued report, so a change says why. */
+  reason_needed?: boolean;
   responsible: {
     id: string;
     full_name_en: string;

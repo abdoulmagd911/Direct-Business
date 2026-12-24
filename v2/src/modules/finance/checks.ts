@@ -12,7 +12,7 @@ const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ?
 
 // ------------------------------------------------------------------ A10 — Finance agrees with itself
 export type Side = { units: number | null; revenue: number | null; cost: number | null; profit: number | null };
-export type GapKind = 'sides' | 'row_profit' | 'cost_lines' | 'organisations';
+export type GapKind = 'sides' | 'row_profit' | 'cost_lines' | 'organisations' | 'counted_twice';
 export type Gap = {
   kind: GapKind;
   /** The figure the two sides part on (sides, organisations). */
@@ -40,7 +40,7 @@ const sideOf = (v: unknown): Side | null => {
   if (!s) return null;
   return { units: num(s.units), revenue: num(s.revenue), cost: num(s.cost), profit: num(s.profit) };
 };
-const KINDS: readonly GapKind[] = ['sides', 'row_profit', 'cost_lines', 'organisations'];
+const KINDS: readonly GapKind[] = ['sides', 'row_profit', 'cost_lines', 'organisations', 'counted_twice'];
 const FIGURES = ['units', 'revenue', 'cost', 'profit'] as const;
 
 /** api.finance_reconciliation as the card draws it. "Agrees" is said only when the answer has no gap at all. */
