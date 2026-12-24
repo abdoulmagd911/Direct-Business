@@ -47,4 +47,22 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'l93-a-locked-points-table-is-offered-for-edit',
+    breaks: [UNIT],
+    expect: 'says so and offers no edit',
+    edits: [{ file: 'src/modules/appraisal/screens/setup/SetupScales.tsx', find: '{!x.locked ? (', replace: '{x ? (' }],
+  },
+  {
+    name: 'e2e-l93-a-locked-cycle-offers-its-dates',
+    breaks: [E2E],
+    expect: 'its name, dates and pass mark may not',
+    edits: [
+      {
+        file: 'src/modules/appraisal/screens/setup/SetupCycles.tsx',
+        find: 'kept: c.locked > 0,',
+        replace: 'kept: false,',
+      },
+    ],
+  },
 ];

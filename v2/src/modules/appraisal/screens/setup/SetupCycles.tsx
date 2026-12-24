@@ -27,6 +27,8 @@ type CycleForm = {
   ends: string | undefined;
   pass: string;
   status: 'open' | 'locked';
+  /** An appraisal of it is locked: only whether it takes new appraisals may change (V753). */
+  kept: boolean;
 };
 
 /**
@@ -62,6 +64,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
       ends: d.ends_on,
       pass: String(setup.starting.pass_mark),
       status: 'open',
+      kept: false,
     });
   };
   const openEdit = (c: SetupCycle) => {
@@ -74,6 +77,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
       ends: c.ends_on,
       pass: String(c.pass_mark),
       status: c.status,
+      kept: c.locked > 0,
     });
   };
   const bad = form
@@ -290,64 +294,70 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
                 )}
               </Field>
             ) : null}
-            <Field
-              label={ts('cycleName')}
-              className="sm:col-span-2"
-              error={tried && bad.name ? ts('nameBad') : undefined}
-              required={tc('required')}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  maxLength={40}
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                />
-              )}
-            </Field>
-            <Field label={ts('startsOn')} required={tc('required')}>
-              {(p) => (
-                <DatePicker
-                  id={p.id}
-                  chips="none"
-                  value={form.starts}
-                  onChange={(v) => setForm({ ...form, starts: v })}
-                  inputProps={{ 'data-setup-starts': '' }}
-                />
-              )}
-            </Field>
-            <Field
-              label={ts('endsOn')}
-              error={tried && bad.dates ? ts('datesBad') : undefined}
-              required={tc('required')}
-            >
-              {(p) => (
-                <DatePicker
-                  id={p.id}
-                  chips="none"
-                  value={form.ends}
-                  onChange={(v) => setForm({ ...form, ends: v })}
-                  inputProps={{ 'data-setup-ends': '' }}
-                />
-              )}
-            </Field>
-            {form.id !== null ? (
+            {!form.kept ? (
               <>
                 <Field
-                  label={t('passMark')}
-                  error={tried && bad.pass ? ts('passBad') : undefined}
+                  label={ts('cycleName')}
+                  className="sm:col-span-2"
+                  error={tried && bad.name ? ts('nameBad') : undefined}
                   required={tc('required')}
                 >
                   {(p) => (
                     <Input
                       {...p}
-                      inputMode="decimal"
-                      className="font-data"
-                      value={form.pass}
-                      onChange={(e) => setForm({ ...form, pass: e.target.value })}
+                      maxLength={40}
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
                   )}
                 </Field>
+                <Field label={ts('startsOn')} required={tc('required')}>
+                  {(p) => (
+                    <DatePicker
+                      id={p.id}
+                      chips="none"
+                      value={form.starts}
+                      onChange={(v) => setForm({ ...form, starts: v })}
+                      inputProps={{ 'data-setup-starts': '' }}
+                    />
+                  )}
+                </Field>
+                <Field
+                  label={ts('endsOn')}
+                  error={tried && bad.dates ? ts('datesBad') : undefined}
+                  required={tc('required')}
+                >
+                  {(p) => (
+                    <DatePicker
+                      id={p.id}
+                      chips="none"
+                      value={form.ends}
+                      onChange={(v) => setForm({ ...form, ends: v })}
+                      inputProps={{ 'data-setup-ends': '' }}
+                    />
+                  )}
+                </Field>
+              </>
+            ) : null}
+            {form.id !== null ? (
+              <>
+                {!form.kept ? (
+                  <Field
+                    label={t('passMark')}
+                    error={tried && bad.pass ? ts('passBad') : undefined}
+                    required={tc('required')}
+                  >
+                    {(p) => (
+                      <Input
+                        {...p}
+                        inputMode="decimal"
+                        className="font-data"
+                        value={form.pass}
+                        onChange={(e) => setForm({ ...form, pass: e.target.value })}
+                      />
+                    )}
+                  </Field>
+                ) : null}
                 <Field label={ts('statusWord')}>
                   {(p) => (
                     <Select
