@@ -24,7 +24,7 @@ export const sabotages = [
       {
         file: 'src/ui/shell/SwitchedOff.tsx',
         find: 'if (!me || !off) return',
-        replace: 'if (!me || off || !off) return',
+        replace: 'if (!me || !off || off.label) return',
       },
     ],
   },
