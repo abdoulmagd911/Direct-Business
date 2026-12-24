@@ -31,7 +31,8 @@ export function activitySheet(
   w: SheetWords,
   rows: HistoryRow[],
   say: {
-    person: (id: string) => string;
+    /** Nothing for an account that is no person of the team: the row then says how it was done (System, Import). */
+    person: (id: string) => string | undefined;
     entity: (key: string) => string;
     value: (row: HistoryRow, field: string, value: unknown) => string;
   },
@@ -39,22 +40,30 @@ export function activitySheet(
   const { head, yes, date, t, locale } = w;
   type Change = HistoryRow['changes'][number];
   type Row = { r: HistoryRow; c: Change };
+  // a record's own id is no field anyone changed
+  const fieldsOf = (c: Change) => c.fields.filter((f) => f !== 'id');
   const values = (row: Row, side: 'before' | 'after') => {
     const held = row.c[side];
     if (!held || typeof held !== 'object') return '';
     const of = held as Record<string, unknown>;
-    return row.c.fields
+    return fieldsOf(row.c)
       .filter((f) => f in of)
       .map((f) => `${fieldLabel(t, f)}: ${say.value(row.r, f, of[f])}`)
       .join('\n');
   };
   const columns: Column<Row>[] = [
     [head('date'), ({ r }) => date(r.at)],
-    [head('who'), ({ r }) => (r.actor_id ? say.person(r.actor_id) : t(`activity.kinds.${r.kind}`))],
+    [head('who'), ({ r }) => (r.actor_id && say.person(r.actor_id)) || t(`activity.kinds.${r.kind}`)],
     [head('how'), ({ r }) => t(`activity.kinds.${r.kind}`)],
     [head('recordType'), ({ c }) => say.entity(c.entity ?? '')],
     [head('change'), ({ c }) => t(`export.change.${c.action}`)],
-    [head('fields'), ({ c }) => c.fields.map((f) => fieldLabel(t, f)).join(listSeparator(locale))],
+    [
+      head('fields'),
+      ({ c }) =>
+        fieldsOf(c)
+          .map((f) => fieldLabel(t, f))
+          .join(listSeparator(locale)),
+    ],
     [head('before'), (row) => values(row, 'before')],
     [head('after'), (row) => values(row, 'after')],
     [head('reason'), ({ r }) => r.reason],

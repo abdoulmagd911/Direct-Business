@@ -224,7 +224,7 @@ export function ActivityScreen({
     const log = everything ? await readLog({}) : onlyWhat(await readLog(asked), filters.entity);
     const names = new Map(entities.map((e) => [e.key, e.label]));
     return activitySheet(sheetWords, log, {
-      person: (id) => people[id]?.displayName ?? t('export.hidden'),
+      person: (id) => people[id]?.displayName,
       entity: (key) => names.get(key) ?? plainWords(key),
       value: (r, field, v) => {
         const named = typeof v === 'string' ? r.names?.[v] : undefined;
