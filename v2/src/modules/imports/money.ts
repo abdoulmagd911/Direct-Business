@@ -61,6 +61,13 @@ function excelDate(text: string): string {
   return new Date(Date.UTC(1899, 11, 30) + Math.round(Number(text) * 86400) * 1000).toISOString().slice(0, 19);
 }
 
+/** A time cell as a person reads it: the count of days Excel keeps becomes a date and time, any other text stays as it is. */
+export function readableTime(value: string): string {
+  return excelDate(value.trim())
+    .replace(/^(\d{4}-\d\d-\d\d)T/, '$1 ')
+    .replace(/ 00:00:00$/, '');
+}
+
 /** A date as YYYY-MM-DD, or null when it is not a real calendar day. */
 export function parseDate(value: unknown): string | null {
   if (value === null || value === undefined) return null;

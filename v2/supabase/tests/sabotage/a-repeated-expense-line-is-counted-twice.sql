@@ -1,8 +1,17 @@
 -- Sabotage: a-repeated-expense-line-is-counted-twice
 -- Breaks: sql:CKY-01
 -- Expect: the repeated line is counted once
--- No two expense lines ever share a key, so a line repeated in the file is counted twice.
-create or replace function work.expense_key(p_amount numeric, p_approved text, p_type text) returns text
-language sql volatile set search_path = '' as $$
-  select pg_catalog.to_char(pg_catalog.round(p_amount, 2), 'FM999999999999990.00') || '|' || pg_catalog.gen_random_uuid()::text || '|'
-$$;
+-- A line repeated in the file is counted twice.
+do $sabotage$
+declare
+  src text;
+  cut text := $r$group by y.e)$r$;
+  repl text := $r$group by y.e, y.o)$r$;
+begin
+  select pg_catalog.pg_get_functiondef('work.expense_settle(uuid,jsonb)'::regprocedure) into src;
+  if pg_catalog.strpos(src, cut) = 0 then
+    raise exception 'the sabotage does not apply: work.expense_settle(uuid,jsonb) has changed';
+  end if;
+  execute pg_catalog.replace(src, cut, repl);
+end
+$sabotage$;

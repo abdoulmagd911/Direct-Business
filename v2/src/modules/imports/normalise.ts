@@ -29,7 +29,7 @@
 //   column, so the code id must be given at import time; without it the whole file stops.
 
 import { headerKey, type SignatureKey } from './signatures';
-import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, tenDigitRef } from './money';
+import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, readableTime, tenDigitRef } from './money';
 import { fullyPaidVerdict, isApprovedExpense } from './paid';
 import { whyText, type Why } from './reasons';
 
@@ -476,14 +476,14 @@ function normaliseExpenses(header: string[], rows: string[][]): NormaliseResult 
     group.lines += 1;
     group.items.push({
       amount,
-      approved_at: read.get(row, 'Approval/Rejection Date'),
+      approved_at: readableTime(read.get(row, 'Approval/Rejection Date')),
       expense_type: read.get(row, 'Expense Type'),
       supplier: read.get(row, 'Merchant'),
       id_reference: read.get(row, 'ID Reference'),
       submitter: read.get(row, 'Submitter'),
       approver: read.get(row, 'Approver/Rejector'),
-      created_at: read.get(row, 'Created At'),
-      submitted_at: read.get(row, 'Submission Date'),
+      created_at: readableTime(read.get(row, 'Created At')),
+      submitted_at: readableTime(read.get(row, 'Submission Date')),
     });
     if (group.date === null) group.date = parseDate(read.get(row, 'Created At'));
   });
