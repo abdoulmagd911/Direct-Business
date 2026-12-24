@@ -33,8 +33,14 @@ Menus: none added. Buttons: one, "Use the ticked names", shown only when a file 
 ## How it is proven
 
 Every new test of what was wrong fails on 009990cd. Database: IMP-21, IMP-22, FCL-10, TWC-03, OWE-01, D24-03, HLD-02,
-HLD-03. Without
+HLD-03, HLD-04. Without
 a database: `landing-93-a-real-month-in-the-real-layout` and `landing-93-a-name-is-ticked-before-its-rows-are-imported`. Each rule
 has a deliberate break that turns its test red. FND-09 asserted the double as right and was changed (V549). A real July was loaded
 by a second reader at ce7a9091 and matched, through the import page on a PC and a phone; what came after it was tested with made-up
 rows only.
+
+## After the recheck of the real month
+
+Cleared at fc08c18d. `20261225130200` came after it and changes no figure, only what Checks says: equal monthly fees raise no false
+alarm, a sale answers for one billing invoice (`finance.billing_sales`), and an expense keyed to a billing invoice is listed. The
+import page now says why an unpaid invoice adds no revenue. Tested with made-up rows only.

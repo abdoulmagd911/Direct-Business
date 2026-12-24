@@ -148,4 +148,16 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'an-unpaid-invoice-adds-nothing-and-nobody-says-why',
+    breaks: [SCREEN],
+    expect: 'says why an unpaid invoice adds no revenue, and calls one row a row',
+    edits: [
+      {
+        file: 'src/modules/finance/screens/WholeCompanyImport.tsx',
+        find: "['owed', 'billing',",
+        replace: "['billing',",
+      },
+    ],
+  },
 ];

@@ -5598,6 +5598,7 @@
         "no_client_id": "No client ID",
         "same_number": "One number in more than one place",
         "cost_no_sale": "Expense left out: its sale is not imported yet",
+        "cost_billing": "Expense left out: it is recorded on a billing invoice, not on a sale",
         "cost_not_paid": "Expense left out: its sale is not fully paid",
         "billing_alone": "Billing invoice whose sales are not found: not counted",
         "billing_cancelled": "Sale counted, though its billing invoice is cancelled"
@@ -5632,7 +5633,7 @@
       "organisation": "Organisation",
       "revenue": "Revenue",
       "cost": "Cost",
-      "rows": "Rows",
+      "rows": "{count, plural, one {Row} other {Rows}}",
       "unplaced": "{count, plural, one {# row has no organisation and is left out} other {# rows have no organisation and are left out}}",
       "held": "{count, plural, one {# row is held} other {# rows are held}}",
       "excluded": "On the exclusion list: stored, not counted",

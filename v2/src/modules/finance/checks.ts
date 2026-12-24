@@ -223,6 +223,7 @@ export const HELD_REASONS = [
   'no_client_id',
   'same_number',
   'cost_no_sale',
+  'cost_billing',
   'cost_not_paid',
   'billing_alone',
   'billing_cancelled',

@@ -208,11 +208,11 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
     if (values.status === '') values.status = t('import.statusNone');
     return t(`import.why.${h.why.code}`, values as Record<string, string>);
   };
-  /** What the preview says of a billing invoice: that it does not count, or that only it was cancelled (V549). */
+  /** Why a row counts nothing: it is not paid yet, or it is a billing invoice; and one cancelled by itself (V549). */
   const notes = (p: OrganisationPlan): HeldRow[] =>
     p.preview.rows.flatMap((r) =>
       r.whys
-        .filter((w) => w.code === 'billing' || w.code === 'billing_cancelled')
+        .filter((w) => ['owed', 'billing', 'billing_cancelled'].includes(w.code))
         .map((why) => ({ row_no: r.row_no, reason: whyText(why), why })),
     );
   /** Held rows by what is said of them: one line for each reason, with how many rows and which come first. */
@@ -224,7 +224,7 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
       <ul className="flex flex-col gap-1 text-sm text-muted">
         {[...by].map(([said, nos]) => (
           <li key={said} className="[overflow-wrap:anywhere]">
-            {said} · {t('import.whole.rows')}{' '}
+            {said} · {t('import.whole.rows', { count: nos.length })}{' '}
             <bdi className="font-data tabular">
               {nos.slice(0, 5).join(', ')}
               {nos.length > 5 ? ` … (${nos.length})` : ''}
