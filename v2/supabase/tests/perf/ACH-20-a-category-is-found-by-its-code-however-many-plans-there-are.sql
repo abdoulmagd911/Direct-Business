@@ -1,4 +1,4 @@
--- ACH-17 — a category is found by its code and by its id, however many plans there are (V568). With many plans the
+-- ACH-20 — a category is found by its code and by its id, however many plans there are (V568). With many plans the
 -- database looks the id up in its index, and a code must not be read as an id on the way. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/a-category-code-is-read-as-an-id.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
