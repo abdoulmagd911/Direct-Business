@@ -39,6 +39,18 @@ export const sabotages = [
     ],
   },
   {
+    name: 'l94-the-files-hide-the-day-of-the-pipeline',
+    breaks: [UNIT],
+    expect: 'the pipeline says which day it is from',
+    edits: [{ file: OUTLINE, find: 'return as_of ? {', replace: 'return (false as boolean) && as_of ? {' }],
+  },
+  {
+    name: 'e2e-l94-the-page-hides-the-day-of-the-pipeline',
+    breaks: [E2E],
+    expect: 'an issued report is corrected',
+    edits: [{ file: SHEET, find: '{s.data.as_of ? <Quiet>', replace: '{(false as boolean) && s.data.as_of ? <Quiet>' }],
+  },
+  {
     name: 'e2e-l94-a-replaced-report-looks-current',
     breaks: [E2E],
     expect: 'an issued report is corrected',

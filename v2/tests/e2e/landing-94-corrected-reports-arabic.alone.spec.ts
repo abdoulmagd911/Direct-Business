@@ -28,6 +28,7 @@ test('Arabic: a corrected report reads right to left, wide and on a phone', asyn
     await expect(mp.locator('[data-report-version]')).toContainText('النسخة 2، تصحح');
     await expect(mp.locator('[data-report-version]')).toContainText('السبب: سبب مختلق');
     await expect(mp.locator('[data-report-changes]')).toContainText('أُزيل: تأخير مختلق');
+    await expect(mp.locator('[data-report-section="pipeline"]')).toContainText('كما كان في');
     await issue(mp);
     await expect(mp.locator('[data-report-number]')).toHaveText(`${number}-V2`);
     await shot(mp, 'l94-ar-version-2-1440');

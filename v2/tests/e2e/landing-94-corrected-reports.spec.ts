@@ -52,6 +52,7 @@ test('an issued report is corrected by its next version, and the first stays rea
   const second = new URL(page.url()).pathname;
   await expect(page.locator('[data-report-version]')).toContainText(`Version 2, corrects \u2066${number}\u2069`);
   await expect(page.locator('[data-report-version]')).toContainText(`Made-up reason ${word}`);
+  await expect(page.locator('[data-report-section="pipeline"]')).toContainText(/As it stood on \d+ \w+ 20\d\d/);
   await expect(page.locator('[data-report-section="challenges"]')).toContainText(`Made-up delay ${word}`);
   await typeChallenge(page, `Made-up delay, put right ${word}`);
   await expect(page.locator('[data-report-changes]')).toContainText(`Taken out: Made-up delay ${word}`);

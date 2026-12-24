@@ -246,7 +246,11 @@ export function outlineOf(r: Report, locale: 'en' | 'ar', t: Speak, person: (id:
       case 'pipeline':
         return {
           lines: [],
-          tables: s.data.boards.map(funnel),
+          tables: s.data.boards.map((b) => {
+            const board = funnel(b);
+            const { as_of } = s.data!;
+            return as_of ? { ...board, name: `${board.name} · ${t('asItStood', { day: day_(as_of) })}` } : board;
+          }),
         };
       case 'achievements':
         return {

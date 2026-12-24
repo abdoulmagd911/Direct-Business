@@ -2097,6 +2097,7 @@
       "setUpSaved": "ضُبطت التقارير",
       "department": "الإدارة",
       "version": "النسخة",
+      "asItStood": "كما كان في {day}",
       "versionN": "النسخة {n}",
       "corrects": "تصحح",
       "replaced": "مستبدل",

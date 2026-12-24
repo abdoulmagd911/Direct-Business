@@ -224,6 +224,7 @@ function Body({ s, report, names }: { s: Section; report: Report; names: Record<
     case 'pipeline':
       return (
         <div className="flex flex-col gap-5">
+          {s.data.as_of ? <Quiet>{t('asItStood', { day: day(s.data.as_of, locale) })}</Quiet> : null}
           {s.data.boards.map((board) => (
             <Table
               key={board.board}

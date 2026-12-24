@@ -2097,6 +2097,7 @@
       "setUpSaved": "Reports set up",
       "department": "Department",
       "version": "Version",
+      "asItStood": "As it stood on {day}",
       "versionN": "Version {n}",
       "corrects": "Corrects",
       "replaced": "Replaced",

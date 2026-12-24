@@ -1,7 +1,7 @@
 # Landing 94 — An issued report can be corrected
 
 24 Dec 2026 · branch `v2/c-landing-94-corrected-reports`, from `v2/c-decision-numbers` (037fcf8c) · tracker row 96 · no
-pull request of its own. Decisions V770 to V774; V775 to V779 were not used.
+pull request of its own. Decisions V770 to V777; V778 and V779 were not used.
 
 ## What a person gets
 
@@ -12,7 +12,7 @@ pull request of its own. Decisions V770 to V774; V775 to V779 were not used.
 3. **What changed**: on an issued report, what its pages say today against what it says; on a correction, what it changed
    from the version before.
 4. **The files** carry the version, the reason and the list.
-5. **Without Finance** the list holds no money, and "Provisional" no longer stands beside a hidden figure.
+5. **Without Finance** the list holds none of Finance's money, and "Provisional" no longer stands beside a hidden figure.
 
 ## Choices made without waiting for an answer
 
@@ -27,6 +27,10 @@ pull request of its own. Decisions V770 to V774; V775 to V779 were not used.
 `reason`), no new table and no setting, so neither the reset list nor the registry changes. No row changes.
 
 **Going back:** take "Write and issue reports" away in Access; what was issued stays readable.
+
+**Follow-up** (after the review of 1e798491): `20261225170000_report_what_a_correction_and_its_history_say.sql`, functions
+only. What the history of a report returns (V775), KPIs in riyals in the list of changes (V776), and the day of a kept
+pipeline (V777).
 
 ## For whoever joins this branch
 
@@ -45,4 +49,6 @@ pull request of its own. Decisions V770 to V774; V775 to V779 were not used.
 - Unit: 2,565 of 2,565, with a new file; 5 deliberate breaks, each caught. Lint, types and the repository's checks green.
 - Browser, on a production build: the new spec on PC and phone, its Arabic half, and the specs of reports, the Overview,
   KPI pace, the gallery and taps: 32 passed, 1 skipped (it skips itself).
+- The follow-up: the seven report tests (RPT-08 is new) and the 25 others that read a history, 8 new deliberate breaks in
+  the database, 1 in the files and 1 in the browser, each caught; the specs of corrected reports, reports and Activity.
 - Not run here: the full browser suite; the pull request's checks run it.

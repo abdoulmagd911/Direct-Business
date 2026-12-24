@@ -103,10 +103,12 @@ select test.eq(api.report(current_setting('t.nov')::uuid) -> 'correction', 'null
 select test.as_owner();
 update pipeline.board set name_en = 'Made-up ' || name_en where deleted_at is null;
 select test.as_person(current_setting('t.head')::uuid);
-select test.eq(pg_temp.section(api.report(current_setting('t.v2')::uuid), 'pipeline') -> 'data',
+select test.eq((pg_temp.section(api.report(current_setting('t.v2')::uuid), 'pipeline') -> 'data') - 'as_of',
   pg_temp.section(api.report(current_setting('t.nov')::uuid), 'pipeline') -> 'data', 'a correction does not take today''s pipeline');
 select test.eq((select bool_and(b ->> 'name_en' not like 'Made-up%') from jsonb_array_elements(
   pg_temp.section(api.report(current_setting('t.v2')::uuid), 'pipeline') #> '{data,boards}') b), true, 'which has other names by now');
+select test.eq(pg_temp.section(api.report(current_setting('t.v2')::uuid), 'pipeline') #>> '{data,as_of}', '2026-12-03', 'and says which day it is from');
+select test.eq(pg_temp.section(api.report(current_setting('t.nov')::uuid), 'pipeline') #>> '{data,as_of}', null, 'the first version is of its own day');
 
 -- a typed line changed, one left out, one more
 select pg_temp.save_lines(current_setting('t.v2')::uuid, 'challenges', '[{"body": "Made-up delay", "open": false}, {"body": "Made-up new one"}]');
@@ -122,6 +124,7 @@ select set_config('t.v2', api.report_correct(current_setting('t.nov')::uuid, 'Ma
 select pg_temp.save_lines(current_setting('t.v2')::uuid, 'challenges', '[{"body": "Made-up delay, longer"}]');
 
 -- ---------------------------------------------------------------- issued: the second version
+select set_config('v2.test_now', '2026-12-04 08:00:00+03', true);
 select set_config('t.issue', pg_temp.issue(current_setting('t.v2')::uuid)::text, true);
 select test.eq(current_setting('t.issue')::jsonb ->> 'number', 'RPT-2026-002-V2', 'the same number, with its version');
 select test.raises(format('select api.undo(%L)', current_setting('t.issue')::jsonb ->> 'request_id'), 'P0001', 'it is not undone', 'report.issued');
@@ -151,6 +154,7 @@ select test.eq(api.report(current_setting('t.nov')::uuid) #>> '{replaced_by,numb
 select test.as_person(current_setting('t.head')::uuid);
 select set_config('t.v3', api.report_correct(current_setting('t.v2')::uuid, 'Made-up last word') ->> 'id', true);
 select test.eq(pg_temp.issue(current_setting('t.v3')::uuid) ->> 'number', 'RPT-2026-002-V3', 'the version is counted, not piled up');
+select test.eq(pg_temp.section(api.report(current_setting('t.v3')::uuid), 'pipeline') #>> '{data,as_of}', '2026-12-03', 'the pipeline is still the first day''s');
 select test.eq(api.report(current_setting('t.v3')::uuid) #> '{corrects,changes}', '[]'::jsonb, 'nothing differs from the second');
 select set_config('t.dec', api.report_add(current_setting('t.monthly')::uuid, '2026-12-01') ->> 'id', true);
 select test.eq((select string_agg(l ->> 'body', ', ') from jsonb_array_elements(pg_temp.section(api.report(current_setting('t.dec')::uuid), 'challenges') #> '{data,lines}') l),
