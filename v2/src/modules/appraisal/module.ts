@@ -18,7 +18,15 @@ export default defineModule({
   ],
   entities: [
     // The appraisal's scales, template, cycles, and each person's appraisal and scores (Landing 62b, V667).
-    { key: 'appraisal', table: 'appraisal.appraisal', page: 'appraisal', label: 'nav.appraisal' },
+    {
+      // the person, who evaluates them, and admins — in the log and the history too (V96, V754)
+      key: 'appraisal',
+      table: 'appraisal.appraisal',
+      page: 'appraisal',
+      label: 'nav.appraisal',
+      private: true,
+      visible: 'appraisal.appraisal_visible',
+    },
     { key: 'appraisal_cycle', table: 'appraisal.cycle', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_cycle_node', table: 'appraisal.cycle_node', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_template', table: 'appraisal.template', page: 'appraisal', label: 'nav.appraisal' },
@@ -32,8 +40,22 @@ export default defineModule({
       page: 'appraisal',
       label: 'nav.appraisal',
     },
-    { key: 'appraisal_item_param', table: 'appraisal.item_param', page: 'appraisal', label: 'nav.appraisal' },
-    { key: 'appraisal_score', table: 'appraisal.score', page: 'appraisal', label: 'nav.appraisal' },
+    {
+      key: 'appraisal_item_param',
+      table: 'appraisal.item_param',
+      page: 'appraisal',
+      label: 'nav.appraisal',
+      private: true,
+      visible: 'appraisal.item_param_visible',
+    },
+    {
+      key: 'appraisal_score',
+      table: 'appraisal.score',
+      page: 'appraisal',
+      label: 'nav.appraisal',
+      private: true,
+      visible: 'appraisal.score_visible',
+    },
   ],
   // The appraisal's starting values (Landing 62d, V669): what a NEW cycle, item or template begins with. An admin
   // changes them in Settings → Targets; nothing already opened moves. Made-up starting figures from the owner's own
