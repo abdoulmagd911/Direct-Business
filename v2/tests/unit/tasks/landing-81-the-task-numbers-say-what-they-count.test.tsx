@@ -20,6 +20,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/core/auth/me-context', () => ({
   useMe: () => ({ person: { id: ME, locale: 'en' }, levels: { tasks: 'own' }, capabilities: [] }),
 }));
+vi.mock('@/ui/shell/PageGroup', () => ({ PageDoors: () => null }));
 vi.mock('@/ui/SavedViewsBar', () => ({ SavedViewsBar: () => null }));
 const { TaskListScreen } = await import('@/modules/tasks/screens/TaskListScreen');
 

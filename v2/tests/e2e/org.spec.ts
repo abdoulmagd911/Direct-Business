@@ -126,8 +126,8 @@ test('a manager sees no access controls; a changed starting level reaches the me
   await expect(their.locator('[data-state="no-access"]')).toHaveCount(0);
   await expect(their.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
   await expect(
-    their.locator('[data-drawer]').getByRole('link', { name: 'Activity' }),
-    'the access opens Activity, so the menu carries it',
+    their.locator('[data-crumbs]').getByRole('link', { name: 'Overview' }),
+    'the access opens Activity, which stands under the Overview (V803)',
   ).toHaveCount(1);
   // and back, with one Undo on the toast that names the change
   await changed.getByRole('button', { name: 'Undo', exact: true }).click();

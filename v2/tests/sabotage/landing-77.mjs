@@ -70,8 +70,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/projects/module.ts',
-        find: "tier: 'manage', barSkip: true }",
-        replace: "tier: 'manage' }",
+        find: "tier: 'manage', barSkip: true, tabOf: 'tasks' }",
+        replace: "tier: 'manage', tabOf: 'tasks' }",
       },
     ],
   },

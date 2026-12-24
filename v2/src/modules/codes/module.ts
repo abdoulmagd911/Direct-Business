@@ -11,7 +11,7 @@ export default defineModule({
       label: 'nav.codes',
       icon: 'tag',
       built: true,
-      nav: { group: 'main', order: 95, tier: 'manage', viewer: true },
+      nav: { group: 'main', order: 95, tier: 'manage', viewer: true, tabOf: 'finance' },
       defaults: { admin: 'full', head: 'full', manager: 'view', member: 'view', viewer: 'view' },
     },
   ],

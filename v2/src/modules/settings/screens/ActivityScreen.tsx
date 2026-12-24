@@ -27,6 +27,7 @@ import { fieldLabel, makeValueWords, plainWords, settingLabel, settingValueWords
 import { loggedRows, type HistoryRow } from '@/ui/record/history';
 import { Select } from '@/ui/Select';
 import { PageFrame } from '@/ui/shell/AppShell';
+import { useGroupCrumb } from '@/ui/shell/PageGroup';
 import { Tabs } from '@/ui/Tabs';
 import { activitySheet, readLog, type LogAsked } from '../activity-export';
 import { ACTIVITY_PAGE, activityPage, saysAll, searchAsked, searchWords } from '../activity-filters';
@@ -128,6 +129,8 @@ export function ActivityScreen({
   view?: string;
 }) {
   const t = useTranslations();
+  // V803: this page stands under another one, which leads here
+  const up = useGroupCrumb('activity');
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const pathname = usePathname();
@@ -348,7 +351,7 @@ export function ActivityScreen({
   };
   return (
     <PageFrame className="[&>*]:max-w-[1100px]">
-      <PageHeader title={t('nav.activity')} />
+      <PageHeader title={t('nav.activity')} crumbs={up ? [up, { label: t('nav.activity') }] : undefined} />
       <Tabs
         label={t('nav.activity')}
         value={current}

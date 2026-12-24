@@ -91,13 +91,9 @@ const tag = () => Math.random().toString(36).slice(2, 8);
 // QA3-002: a page whose screen is not built is in no menu, no bar, no More and not in Ctrl K, for any role. Since
 // Pipeline (76), Projects (77) and Overview (78) every main page is built, so the rule is proven on a made-up page in
 // tests/unit/shell/the-menu-shows-a-page-where-the-person-can-open-it.test.ts, and test 7 holds the whole menu here.
-const WHOLE_MENU = ['My day', 'Overview', 'Tasks', 'Partners', 'Pipeline', 'Projects', 'Finance'].concat([
-  'Achievements',
-  'Reports',
-  'Discount codes',
-  'Appraisal',
-  'Activity',
-]);
+const WHOLE_MENU = ['My day', 'Overview', 'Tasks', 'Partners', 'Pipeline', 'Finance', 'Achievements', 'Reports'];
+// The pages that stand under another one, reached from it (V803); Ctrl K offers them as it does the menu's.
+const UNDER = ['Projects', 'Discount codes', 'Appraisal', 'Activity'];
 
 // Finance follows the access each person has — the level is a setting in Settings › People & access › Access.
 // The owner's decision of 21 Nov (it overrules Landing 34's "members do not see Finance"): everyone sees Finance and
@@ -113,12 +109,9 @@ test('1 · a member: the drawer is every built page their access opens (V238, QA
     'Overview',
     'Tasks',
     'Partners',
-    'Projects',
     'Finance',
     'Achievements',
     'Reports',
-    'Discount codes',
-    'Appraisal',
   ]);
   await expect(
     page.locator('[data-drawer] a[href="/finance"]'),
@@ -131,11 +124,8 @@ test('1 · a member: the drawer is every built page their access opens (V238, QA
   expect(await barLabels(page)).toEqual(['My day', 'Tasks', 'Partners', 'Finance', 'More', 'Create']);
   expect(await morePages(page), 'More holds the rest of the same list').toEqual([
     'Overview',
-    'Projects',
     'Achievements',
     'Reports',
-    'Discount codes',
-    'Appraisal',
   ]);
   await expect(page.locator('[data-bottom-bar] a[href="/finance"]'), 'Finance is on the phone bar').toHaveCount(1);
   await page.goto('/finance');
@@ -154,28 +144,17 @@ test('2 · a Business Development member (Pipeline Own by a person change) gets 
     'Tasks',
     'Partners',
     'Pipeline',
-    'Projects',
     'Finance',
     'Achievements',
     'Reports',
-    'Discount codes',
-    'Appraisal',
   ]);
   await expect(page.locator('[data-drawer] a[href="/finance"]'), 'Finance is in a BD member menu').toHaveCount(1);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Tasks', 'Partners', 'Finance', 'More', 'Create']);
-  expect(await morePages(page)).toEqual([
-    'Overview',
-    'Pipeline',
-    'Projects',
-    'Achievements',
-    'Reports',
-    'Discount codes',
-    'Appraisal',
-  ]);
+  expect(await morePages(page)).toEqual(['Overview', 'Pipeline', 'Achievements', 'Reports']);
 });
 
-test('3 · a manager: every built page their access opens, in order (Activity at View); the bar is the first four and More', async ({
+test('3 · a manager: every built page their access opens, in order, eight of them (V803); the bar is the first four and More', async ({
   page,
 }) => {
   await openAs(page, 'manager');
@@ -185,44 +164,18 @@ test('3 · a manager: every built page their access opens, in order (Activity at
     'Tasks',
     'Partners',
     'Pipeline',
-    'Projects',
     'Finance',
     'Achievements',
     'Reports',
-    'Discount codes',
-    'Appraisal',
-    'Activity',
   ]);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Tasks', 'Partners', 'Finance', 'More', 'Create']);
-  expect(await morePages(page)).toEqual([
-    'Overview',
-    'Pipeline',
-    'Projects',
-    'Achievements',
-    'Reports',
-    'Discount codes',
-    'Appraisal',
-    'Activity',
-  ]);
+  expect(await morePages(page)).toEqual(['Overview', 'Pipeline', 'Achievements', 'Reports']);
 });
 
-test('4 · a head has Activity; an admin adds Settings at the foot and in More', async ({ page, browser }) => {
+test('4 · a head has the same eight; an admin adds Settings at the foot and in More', async ({ page, browser }) => {
   await openAs(page, 'head');
-  const head = [
-    'My day',
-    'Overview',
-    'Tasks',
-    'Partners',
-    'Pipeline',
-    'Projects',
-    'Finance',
-    'Achievements',
-    'Reports',
-    'Discount codes',
-    'Appraisal',
-    'Activity',
-  ];
+  const head = ['My day', 'Overview', 'Tasks', 'Partners', 'Pipeline', 'Finance', 'Achievements', 'Reports'];
   expect(await drawerLabels(page)).toEqual(head);
   await expect(page.locator('[data-drawer]').getByRole('link', { name: 'Settings' })).toHaveCount(0);
 
@@ -234,20 +187,10 @@ test('4 · a head has Activity; an admin adds Settings at the foot and in More',
   const last = admin.locator(DRAWER_PAGES).last();
   await expect(last, 'Settings sits at the foot').toHaveText('Settings');
   expect((await settings.boundingBox())!.y).toBeGreaterThan(
-    (await admin.locator('[data-drawer]').getByRole('link', { name: 'Activity' }).boundingBox())!.y + 40,
+    (await admin.locator('[data-drawer]').getByRole('link', { name: 'Reports' }).boundingBox())!.y + 40,
   );
   await admin.setViewportSize(PHONE);
-  expect(await morePages(admin)).toEqual([
-    'Overview',
-    'Pipeline',
-    'Projects',
-    'Achievements',
-    'Reports',
-    'Discount codes',
-    'Appraisal',
-    'Activity',
-    'Settings',
-  ]);
+  expect(await morePages(admin)).toEqual(['Overview', 'Pipeline', 'Achievements', 'Reports', 'Settings']);
   await ctx.close();
 });
 
@@ -255,6 +198,7 @@ test('5 · a viewer: the built pages their access opens, Reports in More; Create
   page,
 }) => {
   await openAs(page, 'viewer');
+  // a viewer has no Tasks, so Projects keeps a place of its own (V803)
   expect(await drawerLabels(page)).toEqual([
     'My day',
     'Overview',
@@ -263,7 +207,6 @@ test('5 · a viewer: the built pages their access opens, Reports in More; Create
     'Finance',
     'Achievements',
     'Reports',
-    'Discount codes',
   ]);
   // Capture and Idea are for anyone who can open My day, view-only included; Create's other items stay hidden
   await page.locator('[data-create]').click();
@@ -280,12 +223,7 @@ test('5 · a viewer: the built pages their access opens, Reports in More; Create
   await hydrated(page);
   await page.setViewportSize(PHONE);
   expect(await barLabels(page)).toEqual(['My day', 'Partners', 'Finance', 'Achievements', 'More', 'Create']);
-  expect(await morePages(page), 'More holds the rest of the same list').toEqual([
-    'Overview',
-    'Projects',
-    'Reports',
-    'Discount codes',
-  ]);
+  expect(await morePages(page), 'More holds the rest of the same list').toEqual(['Overview', 'Reports']);
   await page.locator('[data-create-bar]').click();
   await expect(page.getByRole('menuitem')).toHaveText(['Capture', 'Idea']);
 });
@@ -376,7 +314,7 @@ test('7 · an admin sees every page, in the menu’s one order, in the drawer, t
   expect(wide.filter((l) => l !== 'Settings')).toEqual(WHOLE_MENU);
   await page.keyboard.press('Control+k');
   const palette = page.locator('[data-command-palette]');
-  for (const name of WHOLE_MENU) {
+  for (const name of [...WHOLE_MENU, ...UNDER]) {
     await palette.getByPlaceholder('Go to a page or search…').fill(name);
     await expect(palette.getByRole('option', { name, exact: true }), `Ctrl K offers ${name}`).toHaveCount(1);
   }

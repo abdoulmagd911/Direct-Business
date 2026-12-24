@@ -86,7 +86,7 @@ export default defineModule({
       route: '/activity',
       label: 'nav.activity',
       icon: 'history',
-      nav: { group: 'main', order: 110, tier: 'manage', from: 'head' },
+      nav: { group: 'main', order: 110, tier: 'manage', from: 'head', tabOf: 'overview' },
       built: true,
       defaults: { admin: 'full', head: 'view', manager: 'view' },
     },

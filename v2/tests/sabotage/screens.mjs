@@ -1665,8 +1665,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/tasks/screens/TaskListScreen.tsx',
-        find: '              data-add-task\n              className="max-sm:hidden"',
-        replace: '              data-add-task\n              className=""',
+        find: '                data-add-task\n                className="max-sm:hidden"',
+        replace: '                data-add-task\n                className=""',
       },
     ],
   },
