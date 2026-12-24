@@ -77,7 +77,7 @@ export function ReportsList({
   const { view, ...filters } = asked;
   const go = (a: Partial<ListAsked>) => router.push(listHref(year, a), { scroll: false });
 
-  const issued = rows.filter((r) => r.status === 'issued');
+  const issued = rows.filter((r) => r.status === 'issued' && !r.replaced);
   const found = rows.filter(
     (r) =>
       (!asked.kind || r.kind_id === asked.kind) &&
@@ -133,7 +133,7 @@ export function ReportsList({
     { key: 'all', label: `${tc('common.all')} ${count(null)}` },
     ...answer.kinds.map((k) => ({ key: k.id, label: `${pickName(locale, k)} ${count(k.id)}` })),
   ];
-  const issuers = [...new Set(issued.map((r) => r.person_id))];
+  const issuers = [...new Set(rows.filter((r) => r.status === 'issued').map((r) => r.person_id))];
   const filter = (
     label: string,
     value: string | null,
@@ -181,7 +181,9 @@ export function ReportsList({
     r.number ? (
       <bdi className="font-data font-semibold text-strong">{r.number}</bdi>
     ) : (
-      <span className="text-muted">{t('noNumber')}</span>
+      <span className="text-muted">
+        {r.edition > 1 ? `${t('noNumber')} · ${t('versionN', { n: r.edition })}` : t('noNumber')}
+      </span>
     );
   const when = (r: ReportRow) => (r.issued_on ? day(r.issued_on, locale) : t('due', { day: day(r.due_on, locale) }));
   const edit = answer.can_set_up ? (
@@ -287,7 +289,7 @@ export function ReportsList({
                       <span className="block text-sm text-muted">{t('sectionsCount', { count: r.sections })}</span>
                     </td>
                     <td>
-                      <StatusPill status={r.status} />
+                      <StatusPill status={r.status} replaced={r.replaced} />
                     </td>
                     <td className={cn('whitespace-nowrap', !r.issued_on && 'text-muted')}>{when(r)}</td>
                     <td>
@@ -327,7 +329,7 @@ export function ReportsList({
                     >
                       {nameOfRow(r, k)}
                     </Link>
-                    <StatusPill status={r.status} />
+                    <StatusPill status={r.status} replaced={r.replaced} />
                   </span>
                   <span className="flex min-h-11 items-center gap-1 text-sm">
                     <span className="min-w-0 flex-1">

@@ -96,6 +96,8 @@ export type ReportHead = {
   number: string | null;
   status: 'draft' | 'issued';
   due_on: string;
+  /** Which version of the report it is; over 1 on a correction (V770). */
+  edition: number;
 };
 export type ReportsBlockAnswer = { rows: (ReportHead & { id: string; issued_on: string | null })[] };
 

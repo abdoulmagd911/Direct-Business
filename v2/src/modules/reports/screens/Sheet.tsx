@@ -10,6 +10,7 @@ import { day, measureName, periodName, reportName, sectionName, typedNote } from
 import { addMonths, pickName, type IndicatorRow, type KpiRow, type Money, type Report, type Section } from '../types';
 import { LinesDialog } from './LinesDialog';
 import { FiguresDialog } from './FiguresDialog';
+import { Changes } from './Changes';
 import { useReportWords } from './words';
 
 /**
@@ -54,6 +55,29 @@ export function Sheet({
             : ''}
         </p>
       </header>
+      {report.corrects || report.replaced_by ? (
+        <div className="flex flex-col gap-1 border-b border-border px-4 py-4 sm:px-5 print:px-0" data-report-version>
+          {report.replaced_by ? (
+            <p className="font-semibold text-strong">
+              {t('replacedOn', {
+                number: `\u2066${report.replaced_by.number}\u2069`,
+                day: day(report.replaced_by.issued_on, locale),
+              })}
+            </p>
+          ) : null}
+          {report.corrects ? (
+            <>
+              <p className="font-semibold text-strong">
+                {t('versionCorrects', { n: report.edition, number: `\u2066${report.corrects.number}\u2069` })}
+              </p>
+              <p className="whitespace-pre-line break-words">
+                <span className="text-muted">{t('reason')}: </span>
+                <bdi>{report.reason}</bdi>
+              </p>
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {report.sections.map((s, i) => {
         const name = sectionName(s, report.kind.months, locale, t);
         const on = !folds || open.includes(s.id);
@@ -117,6 +141,17 @@ export function Sheet({
           </section>
         );
       })}
+      {report.corrects ? (
+        <section
+          aria-label={t('changes.from', { number: report.corrects.number })}
+          className="border-t border-border px-4 py-4 sm:px-5 print:px-0"
+        >
+          <h2 className="pb-2 text-lg font-semibold leading-6 text-strong">
+            {t('changes.from', { number: `\u2066${report.corrects.number}\u2069` })}
+          </h2>
+          <Changes report={report} changes={report.corrects.changes} names={names} />
+        </section>
+      ) : null}
       {edited && people && edited.type === 'plan_indicators' && edited.data ? (
         <FiguresDialog report={report} rows={edited.data.rows} onClose={() => setEditing(null)} />
       ) : null}

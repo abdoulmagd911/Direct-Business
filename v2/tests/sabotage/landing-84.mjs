@@ -216,8 +216,8 @@ export const sabotages = [
     'the-year-is-always-twelve-months',
     YEAR,
     'src/modules/reports/types.ts',
-    '(own && starts[year + 1]) || addMonths(first, 12)',
-    'addMonths(first, 12)',
+    '(own && starts[year + 1]) || addMonths(',
+    'addMonths(',
     REPORTS,
   ),
 ];

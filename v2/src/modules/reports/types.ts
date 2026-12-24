@@ -36,6 +36,10 @@ export type ReportRow = {
   issued_on: string | null;
   person_id: string;
   sections: number;
+  /** 1 as first issued, 2 its first correction (V770). */
+  edition: number;
+  /** A later version was issued in its place. */
+  replaced: boolean;
 };
 
 export type ReportsAnswer = {
@@ -114,6 +118,34 @@ export type SectionType = SectionData['type'];
 /** `closed`: this reader may not open the page the section's figures come from. */
 export type Section = Named & { id: string; page: string | null; closed: boolean } & SectionData;
 
+type Measured = { target: number | null; actual: number | null };
+type LineSays = Omit<Line, 'id' | 'body'>;
+type AchievementSays = { en: string; ar: string | null; on: string };
+/** `before` and `after` are null where the thing itself was not there: `how` says which. */
+type Moved<K extends string, I, V> = { kind: K; item: I; before: V | null; after: V | null };
+/** One thing a later reading of a report says differently from an earlier one (V773). */
+export type Change = Named & { type: SectionType; section: string; how: 'changed' | 'added' | 'removed' } & (
+    | Moved<'section', object, true>
+    | Moved<
+        'figure',
+        { figure: 'revenue' | 'cost' | 'profit' | 'units'; at?: 'now' | 'before'; month?: string },
+        number
+      >
+    | Moved<
+        'measure',
+        Named & {
+          source: IndicatorSource | null;
+          measure: Measure | null;
+          unit: TypedUnit | null;
+          percent: boolean | null;
+        },
+        Measured
+      >
+    | Moved<'total', object, number>
+    | Moved<'achievement', object, AchievementSays>
+    | Moved<'line', { body: string }, LineSays>
+  );
+
 export type Report = {
   id: string;
   version: number;
@@ -133,6 +165,19 @@ export type Report = {
   ended: boolean;
   next_number: string | null;
   sections: Section[];
+  /** Which version it is: 1 as first issued, 2 its first correction (V770). */
+  edition: number;
+  /** Why it corrects the version before. */
+  reason: string | null;
+  /** The version it corrects, and what this one says differently. */
+  corrects: { id: string; number: string; changes: Change[] } | null;
+  /** The version issued in its place. */
+  replaced_by: { id: string; number: string; issued_on: string } | null;
+  /** The draft that corrects it, for those who write reports. */
+  correction: string | null;
+  can_correct: boolean;
+  /** What the same pages say today, on an issued report that still stands. */
+  since: Change[] | null;
 };
 
 export type SetUpSection = Named & { id: string | null; type: SectionType; shown: boolean };
@@ -177,10 +222,16 @@ export function addMonths(day: string, by: number): string {
   return `${Math.floor(at / 12)}-${two((at % 12) + 1)}-01`;
 }
 
+/** The day a year starts: in January, or when the database answers for the appraisal's (April until told). */
+function yearStart(kind: Pick<Kind, 'follows'>, year: number, starts: Record<string, string>): string {
+  const own = kind.follows === 'appraisal';
+  return (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
+}
+
 /** The day the year after starts. */
 export function nextYearStart(kind: Pick<Kind, 'follows'>, year: number, starts: Record<string, string> = {}): string {
   const own = kind.follows === 'appraisal';
-  return (own && starts[year + 1]) || addMonths((own && starts[year]) || `${year}-${own ? '04' : '01'}-01`, 12);
+  return (own && starts[year + 1]) || addMonths(yearStart(kind, year, starts), 12);
 }
 
 /**
@@ -192,11 +243,9 @@ export function periodsOf(
   year: number,
   starts: Record<string, string> = {},
 ): string[] {
-  const own = kind.follows === 'appraisal';
-  const first = (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
   const next = nextYearStart(kind, year, starts);
   const out: string[] = [];
-  for (let day = first; day < next; day = addMonths(day, kind.months)) out.push(day);
+  for (let day = yearStart(kind, year, starts); day < next; day = addMonths(day, kind.months)) out.push(day);
   return out;
 }
 

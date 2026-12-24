@@ -2095,7 +2095,34 @@
       "down": "Move {name} down",
       "removeRow": "Remove {name}",
       "setUpSaved": "Reports set up",
-      "department": "Department"
+      "department": "Department",
+      "version": "Version",
+      "versionN": "Version {n}",
+      "corrects": "Corrects",
+      "replaced": "Replaced",
+      "replacedBy": "Replaced by",
+      "replacedOn": "Replaced by {number} on {day}",
+      "versionCorrects": "Version {n}, corrects {number}",
+      "reason": "Reason",
+      "reasonNeeded": "A reason is needed",
+      "correct": "Correct report",
+      "correctTitle": "Correct {number}?",
+      "correctBody": "The issued report stays as it is. A draft of its next version opens, and everyone who opens the report reads the reason.",
+      "startCorrection": "Start correction",
+      "openCorrection": "Open the correction",
+      "issueBodyCorrection": "{number} stays readable and is marked as replaced. This version can no longer be changed.",
+      "changes": {
+        "since": "{count, plural, one {# change} other {# changes}} since it was issued",
+        "from": "What changed from {number}",
+        "none": "Nothing changed",
+        "closed": "Some sections are not open to you, so this list may be shorter",
+        "fromTo": "{name}: was {before}, now {after}",
+        "wasNow": "Was {before}, now {after}",
+        "added": "Added: {what}",
+        "removed": "Taken out: {what}",
+        "sectionAdded": "Section added",
+        "sectionRemoved": "Section taken out"
+      }
     },
     "pipeline": {
       "board": "Board",
@@ -2970,6 +2997,7 @@
         "lines_saved": "Report lines saved",
         "figures_saved": "Report figures saved",
         "issued": "Report {number} issued",
+        "corrected": "Correction of report {number} started",
         "setup_saved": "Reports set up",
         "kind_removed": "Kind of report removed"
       },
@@ -4474,7 +4502,11 @@
       "setup_invalid": "The set-up could not be read. Check the names and numbers.",
       "number_used": "That number was already given. Choose a later one.",
       "no_sections": "This report has no section to issue",
-      "needs_page": "Issuing needs the pages this report reads from"
+      "needs_page": "Issuing needs the pages this report reads from",
+      "not_issued": "This report is still a draft: change it instead",
+      "correcting": "A correction of this report was already started",
+      "replaced": "This version was already replaced. Correct the newest one.",
+      "reason_needed": "Give a reason, 500 characters at most"
     },
     "project": {
       "card_of_other_partner": "That card belongs to another partner",
