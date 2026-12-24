@@ -26,7 +26,10 @@ import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { IconButton } from '@/ui/IconButton';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
+import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
+import { useSheetWords } from '@/core/export/use-sheet-words';
+import { reportsSheet } from '../export/list';
 import { day, outlineOf, periodName, reportName } from '../export/outline';
 import { readReport } from '../save';
 import {
@@ -68,6 +71,7 @@ export function ReportsList({
   const router = useRouter();
   const me = useMe();
   const words = useCommandWords();
+  const sheetWords = useSheetWords();
   const [adding, setAdding] = useState(false);
   const [all, setAll] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; down: boolean } | null>(null);
@@ -225,7 +229,13 @@ export function ReportsList({
             go(v.query ? { ...(v.query as Partial<ListAsked>), view: v.key } : { kind: v.key === 'all' ? null : v.key })
           }
           canShare={me.levels.reports === 'full'}
-        />
+        >
+          <ExportButton
+            name="reports"
+            filtered={answer.years.length > 1 || found.length < rows.length}
+            read={(everything) => reportsSheet(sheetWords, t, person, answer, everything ? null : shown)}
+          />
+        </SavedViewsBar>
         {filter(
           t('cols.status'),
           asked.status,

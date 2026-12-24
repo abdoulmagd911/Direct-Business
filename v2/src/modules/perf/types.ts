@@ -199,6 +199,8 @@ export type ListFilter = {
   needsOwner?: boolean;
   /** FIX-01: the list's sort; absent, the server's own order (newest logged first) stands. */
   sort?: AchievementSortKey;
+  /** The saved view that is open (V781): it says which pill is pressed and narrows nothing by itself. */
+  view?: string;
 };
 
 /** FIX-01: the achievements sort — newest or oldest logged, title, or the achievement's own date. */
@@ -251,6 +253,7 @@ export function filterOf(q: Record<string, string | string[] | undefined>): List
     past: one('past') === '1' || undefined,
     needsOwner: one('owner') === 'none' || undefined,
     sort: sort && (ACHIEVEMENT_SORTS as readonly string[]).includes(sort) ? (sort as AchievementSortKey) : undefined,
+    view: one('view') || undefined,
   };
 }
 
@@ -276,6 +279,7 @@ export function hrefOf(f: ListFilter): string {
   if (f.past) q.set('past', '1');
   if (f.needsOwner) q.set('owner', 'none');
   if (f.sort) q.set('sort', f.sort);
+  if (f.view) q.set('view', f.view);
   const s = q.toString();
   return `/kpis/achievements${s ? `?${s}` : ''}`;
 }

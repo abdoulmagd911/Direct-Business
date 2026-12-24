@@ -12,15 +12,38 @@ export function codeState(validFrom: string | null, validTo: string | null, toda
   return 'active';
 }
 
-/** The list's order: total discount first, highest first, codes with no counted use last, then the code text. */
-export function sortCodes(rows: CodeRow[]): CodeRow[] {
-  return [...rows].sort((a, b) => {
-    if (a.total_discount === null && b.total_discount === null) return a.code.localeCompare(b.code);
-    if (a.total_discount === null) return 1;
-    if (b.total_discount === null) return -1;
-    if (b.total_discount !== a.total_discount) return b.total_discount - a.total_discount;
-    return a.code.localeCompare(b.code);
-  });
+/** What the list can be ordered by (V781); total discount first is the order it opens in. */
+export const CODE_SORTS = ['discount', 'collected', 'code', 'partner'] as const;
+export type CodeSort = (typeof CODE_SORTS)[number];
+
+/** The list in order: a figure highest first with none at the end, a name A to Z; codes alike stand by their text. */
+export function sortCodes(
+  rows: CodeRow[],
+  by: CodeSort = 'discount',
+  partner: (r: CodeRow) => string = (r) => r.partner_name ?? '',
+): CodeRow[] {
+  const text = (a: string, b: string) => (a && b ? a.localeCompare(b) : Number(!a) - Number(!b));
+  const figure = (a: number | null, b: number | null) =>
+    a === null || b === null ? Number(a === null) - Number(b === null) : b - a;
+  return [...rows].sort(
+    (a, b) =>
+      (by === 'discount'
+        ? figure(a.total_discount, b.total_discount)
+        : by === 'collected'
+          ? figure(a.total_collected, b.total_collected)
+          : by === 'partner'
+            ? text(partner(a), partner(b))
+            : 0) || a.code.localeCompare(b.code),
+  );
+}
+
+/** A saved view of the list as it stands today: a state or an order it no longer knows is the list's own. */
+export function codesView(q: Record<string, unknown>): { state: CodeState | 'all'; q: string; sort: CodeSort } {
+  return {
+    state: (['active', 'inactive', 'expired'] as const).find((s) => s === q.state) ?? 'all',
+    q: typeof q.q === 'string' ? q.q : '',
+    sort: CODE_SORTS.find((s) => s === q.sort) ?? 'discount',
+  };
 }
 
 /** The state filter: 'all' keeps the list as sorted; otherwise only the codes in that state. */

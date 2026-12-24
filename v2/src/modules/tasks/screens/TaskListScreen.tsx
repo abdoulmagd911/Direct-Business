@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useMe } from '@/core/auth/me-context';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { useRules } from '@/core/settings/app-flags';
 import { nameOf } from '@/modules/org/types';
 import { BulkBar } from '@/ui/BulkBar';
@@ -12,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { Checkbox } from '@/ui/Checkbox';
 import { FilterChip, StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
+import { ExportButton } from '@/ui/ExportButton';
 import { Input } from '@/ui/Input';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { PageHeader } from '@/ui/PageHeader';
@@ -19,6 +21,7 @@ import { PhoneFilter } from '@/ui/PhoneFilter';
 import { Select } from '@/ui/Select';
 import { Tabs } from '@/ui/Tabs';
 import { cn } from '@/ui/cn';
+import { tasksSheet } from '../export';
 import { workCount } from '../my-work-count';
 import {
   DUE_CHIPS,
@@ -84,6 +87,7 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
   const t = useTranslations();
   const router = useRouter();
   const me = useMe();
+  const sheetWords = useSheetWords();
   const { filters: f, list, lookups } = data;
   const names = useNames(lookups.org, lookups.partners, lookups.projects);
   const [adding, setAdding] = useState(data.adding);
@@ -312,7 +316,22 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
           if (defaultViewOpens(f)) openView(v);
         }}
         saveHint={t('views.saveHint')}
-      />
+      >
+        <ExportButton
+          name="tasks"
+          // a tab is a part of the tasks already, so there is always a choice to make
+          filtered
+          read={(everything) =>
+            tasksSheet(sheetWords, everything, {
+              filters: f,
+              me: me.person.id,
+              today,
+              priorities: lookups.priorities,
+              seesProjects: (me.levels.projects ?? 'none') !== 'none',
+            })
+          }
+        />
+      </SavedViewsBar>
       <div className="flex flex-wrap items-center gap-2" data-task-chips>
         <PhoneFilter label={t('common.filter')} count={filterCount(f)}>
           <form

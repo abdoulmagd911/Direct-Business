@@ -13,7 +13,7 @@ import { buttonVariants } from '@/ui/button-variants';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { PageHeader } from '@/ui/PageHeader';
-import type { HistoryRow } from '@/ui/record/history';
+import { loggedRows, type HistoryRow } from '@/ui/record/history';
 import { canSee } from '@/ui/person';
 import { Page } from '@/ui/shell/Page';
 import { isAdmin } from '@/ui/shell/nav';
@@ -90,11 +90,7 @@ export default async function ActivityPage({
     if (tab === 'settings' && isAdmin(me)) {
       // The settings log (api.settings_log — V97, P3-6d): every request that touched a settings page, with each
       // change's before and after, so Revert knows the value that stood before without another read.
-      const log =
-        ((await serverRpc('settings_log', { p_limit: 100 })) as unknown as (Omit<HistoryRow, 'undone'> & {
-          undone_by: string | null;
-        })[]) ?? [];
-      return { rows: log.map(({ undone_by, ...r }) => ({ ...r, undone: undone_by !== null })) };
+      return { rows: loggedRows(await serverRpc('settings_log', { p_limit: 100 })) };
     }
     // A half-typed Since ("2026-1", "20 Oct") is not a date yet: new Date() on it throws on toISOString()
     // and the whole page falls — only a full YYYY-MM-DD reaches the read, and the box keeps its text so the
@@ -127,7 +123,7 @@ export default async function ActivityPage({
         // the Since filter reaches older entries instead of the 100 newest cutting them off. Older pages load
         // on "Show earlier" in the screen, by (at, id) from the oldest row read (F-B4-04).
         p_limit: 500,
-      }) as unknown as Promise<HistoryRow[]>,
+      }),
       // The whole log's count under the same filters (F-B4-04): "Show all" names it, not the page just read.
       serverRpc('activity_total', {
         p_actor: filters.actor || undefined,
@@ -136,7 +132,7 @@ export default async function ActivityPage({
         p_q: asked,
       }),
     ]);
-    return { rows: rows ?? [], total, sinceIso };
+    return { rows: loggedRows(rows), total, sinceIso };
   };
   // Landing 28: each read is caught on its own (the codes page's readAgain), so one failing read never takes the
   // whole page into the error screen — the three were awaited together with no catch, and one refusal drew
@@ -200,6 +196,7 @@ export default async function ActivityPage({
         readError={failure.ref}
         total={total}
         sinceIso={sinceIso}
+        view={str(q.view)}
       />
     </Page>
   );

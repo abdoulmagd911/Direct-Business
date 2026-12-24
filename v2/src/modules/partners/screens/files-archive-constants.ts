@@ -4,3 +4,16 @@
  * "PAGE_SIZES.includes is not a function". */
 export const PAGE_SIZES = [10, 25, 50, 100] as const;
 export const DEFAULT_PAGE_SIZE = 25;
+
+/** The message key for a record type (the tables carry dots, which the catalogue reads as nesting). A discount
+ *  code's own files sit on its identifier row (F157) and read as a discount code too; a type with no words here
+ *  reads as "Other", never as a missing key. */
+export const RECORD_TYPE_KEY: Record<string, string> = {
+  'work.task': 'task',
+  'perf.achievement': 'achievement',
+  'my.note': 'note',
+  'partner.partner': 'partner',
+  'work.import_batch': 'importBatch',
+  'partner.campaign_code': 'campaignCode',
+  'partner.identifier': 'campaignCode',
+};

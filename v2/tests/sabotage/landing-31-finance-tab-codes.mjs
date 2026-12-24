@@ -126,7 +126,7 @@ export const sabotages = [
     name: 'l31-codes-pills-keep-the-chip-words-in-arabic',
     breaks: [CODES_TEST],
     expect: '> counts in Arabic with the board’s words',
-    edits: [{ file: CODES, find: '{t(`pages.codes.filterPill.${s}`)}', replace: '{t(`pages.codes.filter.${s}`)}' }],
+    edits: [{ file: CODES, find: '${t(`pages.codes.filterPill.${s}`)}', replace: '${t(`pages.codes.filter.${s}`)}' }],
   },
   {
     name: 'l31-codes-row-opens-by-its-text',

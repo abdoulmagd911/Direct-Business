@@ -12,7 +12,9 @@ import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { Field } from '@/ui/Field';
 import { ReasonDialog } from '@/ui/ReasonDialog';
+import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { Select } from '@/ui/Select';
 import {
   boardHref,
@@ -27,6 +29,7 @@ import {
   VIEWS,
   type Filters,
 } from '../board';
+import { pipelineSheet } from '../export';
 import type { PipelineData } from '../load';
 import type { Card } from '../types';
 import { CardBoard } from './CardBoard';
@@ -61,6 +64,7 @@ export function PipelineScreen({
   const router = useRouter();
   const me = useMe();
   const act = useAct();
+  const sheetWords = useSheetWords();
   const { screen, org } = data;
   const { board } = screen;
   const people = org?.people ?? [];
@@ -183,7 +187,13 @@ export function PipelineScreen({
             if (window.location.search === '') openView(v);
           }}
           className="min-w-0 max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] max-sm:[&>*]:shrink-0"
-        />
+        >
+          <ExportButton
+            name="pipeline"
+            filtered={screen.boards.length > 1 || cards.length < screen.cards.length}
+            read={(everything) => pipelineSheet(sheetWords, everything, { screen, cards })}
+          />
+        </SavedViewsBar>
         <div className="ms-auto flex items-center gap-2 max-sm:hidden">
           {edit ? (
             <Button icon={<SlidersHorizontal aria-hidden="true" />} onClick={edit} data-edit-stages>

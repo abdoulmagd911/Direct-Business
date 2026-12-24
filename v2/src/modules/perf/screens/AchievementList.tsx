@@ -4,16 +4,20 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMaybeMe } from '@/core/auth/me-context';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { CappedNote } from '@/modules/partners/screens/CappedNote';
 import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
+import { ExportButton } from '@/ui/ExportButton';
+import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { MonthPicker } from '@/ui/MonthPicker';
 import { PageHeader } from '@/ui/PageHeader';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { cn } from '@/ui/cn';
+import { achievementsSheet } from '../export';
 import {
   ACHIEVEMENT_SORTS,
   hrefOf,
@@ -51,16 +55,21 @@ export function AchievementList({
   viewingAs?: string | null;
 }) {
   const t = useTranslations('pages.achievements');
-  const seesCareer = (useMaybeMe()?.levels.career ?? 'none') !== 'none';
+  const levels = useMaybeMe()?.levels;
+  const seesCareer = (levels?.career ?? 'none') !== 'none';
+  const sheetWords = useSheetWords();
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
-  const go = (next: ListFilter) => router.push(hrefOf(next));
+  // a filter pressed on a saved view leaves the view: its pill stays pressed only while the list is what it kept
+  const go = (next: ListFilter, view?: string) => router.push(hrefOf({ ...next, view }));
   const toggle = (k: 'backfilled' | 'past' | 'needsOwner') => go({ ...filter, [k]: filter[k] ? undefined : true });
   // the sort only orders the list — it filters nothing out, so it never brings up Clear filters, and Clear filters
   // keeps it
-  const filtered = Object.entries(filter).some(([k, v]) => k !== 'sort' && !!v);
+  const filtered = Object.entries(filter).some(([k, v]) => k !== 'sort' && k !== 'view' && !!v);
   const clear = () => go({ sort: filter.sort });
+  const openView = (v: { key: string; query?: Record<string, unknown> }) =>
+    v.query ? go(v.query as ListFilter, v.key) : clear();
   // Landing 59: the filters that narrow the list, in words, so a short or empty list says why
   const picked = categories.find((c) => c.code === filter.category);
   const active = [
@@ -121,6 +130,24 @@ export function AchievementList({
           </>
         }
       />
+      <SavedViewsBar
+        page="kpis"
+        fixed={[{ key: 'all', label: tc('common.all') }]}
+        current={filter.view ?? (filtered ? '' : 'all')}
+        query={{ ...filter, view: undefined }}
+        onOpen={openView}
+        canShare={levels?.kpis === 'full'}
+        onDefault={(v) => {
+          // a view set as the default opens on the bare page only: an address that says more is kept
+          if (hrefOf(filter) === hrefOf({})) openView(v);
+        }}
+      >
+        <ExportButton
+          name="achievements"
+          filtered={filtered}
+          read={(everything) => achievementsSheet(sheetWords, everything, filter)}
+        />
+      </SavedViewsBar>
       {/* One line of filters, every control at the same height and top: the month's "Any month" line sits under
           its own box, so the row aligns on the boxes' tops (aligned on the bottom, the month box rode higher than
           the rest). Its label stands beside its box. On a phone the two menus take the full width. */}
