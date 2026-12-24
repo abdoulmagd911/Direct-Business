@@ -7,7 +7,9 @@
 //   ENRICH_API_URL=…  ENRICH_PUBLISHABLE_KEY=…  ENRICH_EMAIL=…  ENRICH_PASSWORD=…  node scripts/fixtures/enrich-test-data.mjs
 //       → says what it WOULD add, and the exact change to each Finance figure. Writes nothing.
 //   … node scripts/fixtures/enrich-test-data.mjs --write    → adds what is missing, then checks the Finance figures.
-//   … node scripts/fixtures/enrich-test-data.mjs --clean    → removes exactly what a --write made.
+//   … node scripts/fixtures/enrich-test-data.mjs --clean    → removes every record named "TEST · " on its pages,
+//         whoever added it, and the script's own invoices and drafts. Where others add TEST records too, as in the live
+//         workspace, use --pages --clean: it removes only the names listed here.
 //   … node scripts/fixtures/enrich-test-data.mjs --pages [--write | --clean]
 //       → Pipeline, Projects and Reports alone (V815): cards on every board, projects with a few steps, two drafts of
 //         reports. It hangs them on the TEST organisations that are there, whoever added them, adds no organisation, no
@@ -22,9 +24,9 @@
 //   · it writes only through the app's own doors (api.*), so every rule, log entry and notification is the real one —
 //     no migration, no direct database write, no file import, no setting, role or access change;
 //   · it creates no people: the TEST Admin, Head, Member and Viewer must exist (it stops and says which is missing);
-//   · every record it makes is made up and its title or name starts with "TEST · "; it never touches a record it did
-//     not make;
-//   · a second --write adds only what is missing; --clean removes what it finds under its own names.
+//   · every record it makes is made up and its title or name starts with "TEST · "; it never changes a
+//     record it did not make (what --clean removes is said above);
+//   · a second --write adds only what is missing; --clean leaves a draft or a project in which somebody has begun their own work.
 // Not in it: files. An upload goes to file storage, which the local stack this was proven on does not run — so the two
 // test files of the approved list are added by hand in the browser, on the first TEST client.
 // The password is read from the environment and never printed. Every value is made up (rule 7).
@@ -160,8 +162,9 @@ async function main() {
     return { stages: s.board.stages, cards: s.cards, lost: s.lost_reasons };
   };
   /**
-   * The drafts of reports this script made. A report has no name, so its lines tell: one of this script's is among them.
-   * `kept` when somebody has typed a line of their own beside them: --clean leaves such a draft where it is.
+   * The drafts of reports this script made. A report has no name, so its lines tell: one of this script's is among its
+   * Next targets or Notes. Never its challenges: the app copies an open one into the next report, which is somebody's own.
+   * `kept` when somebody has typed a line or a figure of their own beside them: --clean leaves such a draft where it is.
    */
   async function exampleReports() {
     const out = [];
@@ -171,9 +174,20 @@ async function main() {
       for (const row of (await api('reports', { p_year: y })).rows) {
         if (row.status !== 'draft') continue;
         const whole = await api('report', { p_id: row.id });
-        const lines = whole.sections.flatMap((/** @type {any} */ s) => s.data?.lines ?? []);
-        const ours = lines.filter((/** @type {any} */ l) => reportWords.has(l.body));
-        if (ours.length) out.push({ ...whole, kept: ours.length < lines.length });
+        const lines = whole.sections.flatMap((/** @type {any} */ s) =>
+          (s.data?.lines ?? []).map((/** @type {any} */ l) => ({ type: s.type, body: l.body })),
+        );
+        if (!lines.some((/** @type {any} */ l) => l.type !== 'challenges' && reportWords.has(l.body))) continue;
+        const figures = whole.sections
+          .filter((/** @type {any} */ s) => s.type === 'plan_indicators')
+          .flatMap((/** @type {any} */ s) => s.data?.rows ?? []);
+        // a KPI's target and result come from its own page; every other target, and a typed row's result, is typed here
+        const typed = figures.some(
+          (/** @type {any} */ f) =>
+            !['kpi_count', 'kpi_value'].includes(f.source) &&
+            (f.target !== null || (f.source === 'typed' && f.actual !== null)),
+        );
+        out.push({ ...whole, kept: typed || lines.some((/** @type {any} */ l) => !reportWords.has(l.body)) });
       }
     return out;
   }
@@ -520,19 +534,31 @@ async function main() {
     for (const x of had.reports.filter((d) => !d.kept))
       await write('report_remove', { p_id: x.id, p_version: x.version });
     if (had.tasks.length) await write('tasks_remove', { p_ids: ids(had.tasks), p_reason: REASON });
-    if (had.projects.length) await write('projects_remove', { p_ids: ids(had.projects), p_reason: REASON });
-    if (!pagesOnly) for (const p of had.partners) await write('partner_remove', { p_id: p.id, p_reason: REASON });
+    // one by one: a project in which somebody has put a task of their own stays, and so does its organisation
+    /** @type {any[]} */
+    const keptProjects = [];
+    for (const p of had.projects) {
+      const args = { p_ids: ids([p]), p_reason: REASON };
+      const r = await client.rpc('projects_remove', args);
+      if (!r.error) writes++;
+      else if (r.error.message === 'project.has_tasks') keptProjects.push(p);
+      else fail(`api.projects_remove: ${r.error.message} ${r.error.details ?? ''}`);
+    }
+    const goes = pagesOnly ? [] : had.partners.filter((o) => !keptProjects.some((p) => p.partner_id === o.id));
+    for (const p of goes) await write('partner_remove', { p_id: p.id, p_reason: REASON });
     const after = await figures();
     const kept = had.reports.filter((d) => d.kept).length;
     const left = await existing();
     console.log(
-      `enrich --clean: removed ${had.tasks.length} tasks, ${had.projects.length} projects, ${pagesOnly ? 0 : had.partners.length} organisations, ${had.achievements.length} achievements, ${had.opportunities.length + had.tenders.length + had.deals.length} pipeline cards, ${had.reports.length - kept} reports, ${had.invoices.length} invoices.`,
+      `enrich --clean: removed ${had.tasks.length} tasks, ${had.projects.length - keptProjects.length} projects, ${goes.length} organisations, ${had.achievements.length} achievements, ${had.opportunities.length + had.tenders.length + had.deals.length} pipeline cards, ${had.reports.length - kept} reports, ${had.invoices.length} invoices.`,
     );
     if (kept) console.log(`  left where they are, somebody has typed in them since: ${kept} draft reports`);
-    const remaining = Object.entries(left).reduce(
-      (n, [k, a]) => n + (pagesOnly && k === 'partners' ? 0 : a.length),
-      -kept,
-    );
+    if (keptProjects.length)
+      console.log(
+        `  left where they are, somebody has a task of their own in them: ${keptProjects.map((p) => p.name).join(', ')}`,
+      );
+    const keptPartners = had.partners.length - goes.length;
+    const remaining = Object.values(left).reduce((n, a) => n + a.length, 0) - kept - keptProjects.length - keptPartners;
     console.log(`  still there under this script's names: ${remaining}`);
     for (const k of /** @type {const} */ (['revenue', 'cost', 'profit']))
       console.log(
@@ -824,15 +850,16 @@ async function main() {
             body,
             person_id: type === 'notes' ? null : person,
             on: type === 'next_targets' ? riyadh(20) : null,
-            open: true,
+            // solved: the app copies an open challenge into the next report, which would be somebody's own
+            open: type !== 'challenges',
           })),
         });
         whole = await api('report', { p_id: made.id });
       }
-      if (!whole.sections.some((/** @type {any} */ s) => s.type in REPORT_LINES)) {
+      if (!whole.sections.some((/** @type {any} */ s) => s.type !== 'challenges' && s.type in REPORT_LINES)) {
         // nothing typed in it could tell the next run that the draft is this script's
         await write('report_remove', { p_id: whole.id, p_version: whole.version });
-        console.log(`  the report of ${x.months} month(s) has no typed section shown: none was added`);
+        console.log(`  the report of ${x.months} month(s) shows neither Next targets nor Notes: none was added`);
       }
     }
   }

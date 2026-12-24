@@ -17,8 +17,11 @@ three cards, one project and no report, and could not add those without six orga
 - **Reports**: two drafts, for the latest month and quarter that ended and have none, each with typed lines. Never issued.
 - **`--pages`**: those three pages alone, on TEST client organisations that are already there. It adds no organisation,
   no other task, no achievement and no invoice, and stops when there is no TEST client.
-- **`--clean`** takes the new records too. With `--pages` it removes only the names in the script's list. A draft report
-  in which somebody has typed a line of their own is left, and the run says so.
+- **`--clean`** takes the new records too. With `--pages` it removes only the names in the script's list; without it,
+  every record named `TEST · ` on its pages, whoever added it. Use `--pages --clean` in the live workspace.
+- **Other people's work stays**, and the run says so: a draft in which somebody has typed a line or a figure, and a
+  project in which somebody has put a task of their own. A draft is known by its Next targets and Notes, never by its
+  challenges, since the app copies open challenges into the next report; the example's challenges are saved as solved.
 
 Every name is made up and begins with `TEST · `. All writes go through the app's own doors, as the TEST Admin.
 

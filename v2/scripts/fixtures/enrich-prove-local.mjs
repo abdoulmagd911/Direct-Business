@@ -320,17 +320,62 @@ if (
   )
 )
   fail('a second --pages --write found something to add');
-// a draft somebody has typed in since is theirs now: the clean leaves it, and says so
-const [typed] = await sql(
-  `insert into report.line (report_id, section_id, body, sort)
-   select l.report_id, l.section_id, 'A line of their own', 9 from report.line l join report.report r on r.id = l.report_id
-   where r.status = 'draft' and r.deleted_at is null and l.deleted_at is null limit 1 returning id`,
+// what somebody else has begun since is theirs, and the clean leaves it and says so: the next month's report, which the
+// app starts with the open challenges of the one before; a target typed in the quarter's draft; a line typed in the
+// month's; and a task of their own in an example project
+const ask = async (/** @type {string} */ door, /** @type {Record<string, unknown>} */ args) => {
+  const r = await lone.rpc(door, args);
+  if (r.error) fail(`${door} refused: ${r.error.message} ${r.error.details ?? ''}`);
+  return /** @type {any} */ (r.data);
+};
+const drafts = async () =>
+  await sql(
+    `select r.id, k.months, k.id as kind, (r.period_end + 1)::text as next_from from report.report r join report.kind k on k.id = r.kind_id
+     where r.status = 'draft' and r.deleted_at is null order by r.created_at`,
+  );
+const month = (await drafts()).find((d) => d.months === 1);
+const quarter = (await drafts()).find((d) => d.months === 3);
+const next = await ask('report_add', { p_kind: month?.kind, p_start: month?.next_from });
+const carried = await sql(`select body from report.line where report_id = $1 and deleted_at is null`, [next.id]);
+if (carried.length) fail(`the next report took over example lines: ${carried.map((l) => l.body).join(', ')}`);
+// even one that holds the example challenges, as when somebody reopened them first, is not the script's
+const pageOf = async (/** @type {string} */ id, /** @type {string} */ type) => {
+  const whole = await ask('report', { p_id: id });
+  return { version: whole.version, section: whole.sections.find((/** @type {any} */ s) => s.type === type) };
+};
+const typeIn = async (/** @type {string} */ id, /** @type {string} */ type, /** @type {any[]} */ lines) => {
+  const p = await pageOf(id, type);
+  await ask('report_lines_save', { p_id: id, p_version: p.version, p_section: p.section.id, p_lines: lines });
+};
+await typeIn(next.id, 'challenges', [{ id: null, body: 'TEST · Two venues answered late', open: true }]);
+const plan = await pageOf(quarter?.id, 'plan_indicators');
+const target = async (/** @type {number | null} */ amount) =>
+  await ask('report_figures_save', {
+    p_id: quarter?.id,
+    p_version: (await pageOf(quarter?.id, 'plan_indicators')).version,
+    p_rows: [{ id: plan.section.data.rows[0].id, target: amount }],
+  });
+await target(12345);
+const before = (await pageOf(month?.id, 'next_targets')).section.data.lines;
+await typeIn(month?.id, 'next_targets', [...before, { id: null, body: 'A line of their own', open: true }]);
+const [season] = await sql(
+  `select id from work.project where name = 'TEST · Regional events season' and deleted_at is null`,
 );
-if (!/somebody has typed in them since: 1 draft/.test(await checked(['--pages', '--clean'])))
-  fail('the clean did not say that it left a draft somebody had typed in');
-await pagesAre({ ...EMPTY, deals: 1, drafts: 1 }, 'after --pages --clean with a draft somebody typed in');
-await sql(`delete from report.line where id = $1`, [typed.id]);
+const own = await ask('task_create', { p_values: { title: 'A task of their own', project_id: season.id } });
+const careful = await checked(['--pages', '--clean']);
+if (!/somebody has typed in them since: 2 draft/.test(careful))
+  fail('the clean did not say that it left two drafts somebody had typed in');
+if (!/a task of their own in them: TEST · Regional events season$/m.test(careful))
+  fail('the clean did not say that it left the project with a task of somebody’s own');
+await pagesAre({ ...EMPTY, deals: 1, projects: 1, drafts: 3 }, 'after a --pages --clean among other people’s work');
+// their own things out of the way, the next clean takes the rest, and still not the next month's report
+await target(null);
+await typeIn(month?.id, 'next_targets', before);
+await ask('tasks_remove', { p_ids: [own.id], p_reason: 'made up' });
 await checked(['--pages', '--clean']);
+await pagesAre({ ...EMPTY, deals: 1, drafts: 1 }, 'after the clean that followed');
+if ((await drafts())[0]?.id !== next.id) fail('the clean took the report somebody else had started');
+await ask('report_remove', { p_id: next.id, p_version: (await pageOf(next.id, 'challenges')).version });
 await pagesAre({ ...EMPTY, deals: 1 }, 'after --pages --clean');
 if ((await beside()).organisations !== 1) fail('--pages --clean took away an organisation it did not add');
 for (const [door, args] of /** @type {[string, any][]} */ ([
