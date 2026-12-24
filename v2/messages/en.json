@@ -5789,7 +5789,8 @@
         "cost_billing": "Expense left out: it is recorded on a billing invoice, not on a sale",
         "cost_not_paid": "Expense left out: its sale is not fully paid",
         "billing_alone": "Billing invoice whose sales are not found: not counted",
-        "billing_cancelled": "Sale counted, though its billing invoice is cancelled"
+        "billing_cancelled": "Sale counted, though its billing invoice is cancelled",
+        "cancelled_here": "Cancelled here, but paid in the imported file: still counted"
       },
       "total": "{count, plural, one {# row} other {# rows}} · SAR {amount}",
       "truncated": "The list is cut at 500 rows; the totals count them all."

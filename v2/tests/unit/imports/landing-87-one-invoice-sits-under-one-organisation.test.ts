@@ -70,6 +70,21 @@ describe('one invoice under one organisation', () => {
     expect(whyOf(held[0]!.reason)).toEqual(held[0]!.why);
   });
 
+  it('sends the number of a billing invoice it held, so Checks can name the sale recorded under it (V810)', () => {
+    const marked = normaliseFile(
+      'invoice_export',
+      [...HEADER, 'Invoice Number', 'Sale Branch'],
+      [
+        [...line('9900000001'), 'DPIN-T-1', ''],
+        [...line('9900000002'), '', 'TEST Branch'],
+      ],
+    );
+    const found = elsewhereOf([2, 3].map((row_no) => ({ row_no, name_en: null, name_ar: null })))!;
+    const { records, held } = applyElsewhere(marked.records, marked.held, found);
+    const sent = toApplyPayload(buildPreview([], records, held), records, {});
+    expect(sent.held.map((h) => h.billing_number)).toEqual(['9900000001', undefined]);
+  });
+
   it('reads the sentence the database writes back into the same reason', () => {
     expect(whyOf('Already stored under Made Up Co: held, so it is not counted twice')).toEqual({
       code: 'stored_elsewhere',

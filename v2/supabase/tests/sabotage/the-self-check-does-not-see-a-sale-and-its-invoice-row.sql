@@ -5,7 +5,7 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$a.txn IS NULL AND b.txn = a.inv OR b.txn IS NULL AND b.inv = a.txn$r$;
+  cut text := $r$a_1.txn IS NULL AND b_1.txn = a_1.inv OR b_1.txn IS NULL AND b_1.inv = a_1.txn$r$;
   repl text := $r$false$r$;
 begin
   select pg_catalog.pg_get_viewdef('finance.counts_twice'::regclass, true) into src;

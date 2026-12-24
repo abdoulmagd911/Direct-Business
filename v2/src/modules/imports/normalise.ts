@@ -126,6 +126,8 @@ export type HeldRow = {
   /** An invoice that does not count (cancelled, part paid…): held when it is new, but when it is already stored its
    * newer status is written, so an invoice cancelled after it was paid stops counting (V541). */
   row?: NormalisedRow;
+  /** A billing invoice held because its number is stored elsewhere: the database remembers it for Checks (V810). */
+  billing_number?: string;
 };
 
 export type NormaliseResult = {
