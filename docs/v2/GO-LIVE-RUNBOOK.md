@@ -80,9 +80,12 @@ the day, set in Settings → People & access.
 
 ### The day of the reset, in order (V562, V566)
 
-Before the day: the owner has confirmed what stays (`v2/scripts/ops/reset-scope.json`); `go-live-reset.yml` stands on the
-default branch too, so that GitHub shows its button; the secret `RESET_KEEP_EMAILS` holds the sign-in e-mail of
-the Admin account the owner uses (their own person is not an admin, V656, and the reset refuses to run without one).
+What stays is the owner's decision of 24 Dec 2026 (V562): the set-up and the owner's Admin account stay, all other work,
+files and accounts go. `v2/scripts/ops/reset-scope.json` holds it table by table. The day itself and the go are still the
+owner's.
+
+Before the day: `go-live-reset.yml` stands on the default branch too, so that GitHub shows its button; the secret
+`RESET_KEEP_EMAILS` holds the sign-in e-mail of the Admin account the owner uses, and no other (their own person is not an admin, V656, and the reset refuses to run without one).
 
 1. Everybody stops working in the app. Nothing merges into `v2/main` until step 8.
 2. GitHub → Actions → **nightly backup** → Run workflow, on `v2/main`. Green means taken, sealed and restored once. The

@@ -1,5 +1,5 @@
 {
-  "about": "What the go-live reset keeps and what it wipes (V562). To change it, move a table's line from one list to another: every table of the app stands in exactly one list, and the reset refuses to run while one is missing, or while something kept would point at something wiped. keep = the rows stay. wipe = every row goes. people = the rows of the accounts that stay are kept, everyone else's go. not_ours = tables of another app in the same database: never touched.",
+  "about": "What the go-live reset keeps and what it wipes (V562). The owner decided it on 24 Dec 2026: the set-up and the owner's Admin account stay, all other work, files and accounts go. To change it, ask the owner first; move a table's line from one list to another: every table of the app stands in exactly one list, and the reset refuses to run while one is missing, or while something kept would point at something wiped. keep = the rows stay. wipe = every row goes. people = the rows of the accounts that stay are kept, everyone else's go. not_ours = tables of another app in the same database: never touched.",
   "keep": {
     "Settings and wording": [
       "core.setting",
