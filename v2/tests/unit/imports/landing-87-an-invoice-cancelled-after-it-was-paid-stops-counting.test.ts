@@ -58,8 +58,8 @@ describe('an invoice cancelled after it was paid', () => {
         fully_paid: false,
         status_text: status,
         status_at: '2026-11-02T09:00:00+03:00',
-        only_stored: true,
-        reason: `Not fully paid (${status}): not counted`,
+        // an unpaid one is a row of its own, for Owed (V597); the rest only go over what is stored
+        ...(status === 'Unpaid' ? {} : { only_stored: true, reason: `Not fully paid (${status}): not counted` }),
       }),
     ]);
   });

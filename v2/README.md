@@ -102,7 +102,7 @@ node scripts/dev/shot.mjs direct comfortable 1500 /kit   # one screenshot (theme
 
 The screen checks (in `scripts/checks/`, run with the rest): `ui-no-hints` (V11 — no banner, callout or hint anywhere),
 `accent-fill-only` (V60 — the accent is never text and never under a label), `i18n-catalogs` (catalogs in step, no
-hard-coded sentence in a screen), `screen-words` (V52/V73 — never Company or Margin on screen; V59's names, Google,
+hard-coded sentence in a screen), `screen-words` (V52/V73 — never Company or Margin on screen, nor Owner or client since V576; V59's names, Google,
 Zoom, "Keep me signed in" and GMV are A's `forbidden-words`). Their sabotages: `tests/sabotage/screens.mjs`.
 The drawer, the bottom bar and Ctrl K read the module registry (`src/ui/shell/nav.ts`, V209): a page shows for a
 level above none, Settings for admins only, and a page may declare several drawer entries (`nav.entries`).

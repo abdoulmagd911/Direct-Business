@@ -53,7 +53,13 @@ const db =
 describe('whose each row is', () => {
   it('asks by client number and by number, and says which rows do not count', () => {
     const asked = routeRows(file.records, file.held);
-    expect(asked[0]).toEqual({ row_no: 2, client_id: '990571', transaction_ref: null, invoice_ref: '9900000001' });
+    expect(asked[0]).toEqual({
+      row_no: 2,
+      client_id: '990571',
+      transaction_ref: null,
+      invoice_ref: '9900000001',
+      customer: 'Made Up Co',
+    });
     expect(asked.at(-1)).toMatchObject({ row_no: 7, invoice_ref: '9900000006', only_stored: true });
   });
 

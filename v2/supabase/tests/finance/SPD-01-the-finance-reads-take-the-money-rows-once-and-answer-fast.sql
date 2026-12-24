@@ -94,8 +94,9 @@ select test.eq(
   'Income by service reads the service rows once');
 select test.eq(
   (select pg_catalog.count(*)::int from pg_catalog.regexp_matches(
-     pg_catalog.pg_get_viewdef('finance.money_service_row'::regclass), '(from|join)\s+finance\.money_row\M', 'gi')), 1,
-  'the service rows take the money rows once');
+     pg_catalog.pg_get_viewdef('finance.money_service_row'::regclass) || pg_catalog.pg_get_viewdef('finance.counted_unit'::regclass),
+     '(from|join)\s+[(]*finance\.(money_row|counted_unit)\M', 'gi')), 2,
+  'the service rows take the counted units once, and those the money rows once');
 
 -- ---------------------------------------------------------------- 2. the clock
 select test.as_person(current_setting('t.head')::uuid);

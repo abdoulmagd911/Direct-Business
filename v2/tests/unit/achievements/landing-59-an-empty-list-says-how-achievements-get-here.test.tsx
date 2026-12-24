@@ -105,7 +105,7 @@ describe('the filters that narrow the list are named in words', () => {
       filter: { category: 'AWARD', mine: true, month: '2026-09', backfilled: true, past: true, needsOwner: true },
     });
     expect(h).toMatch(
-      /data-achievements-active-filters[^>]*>Showing only: Awards · Mine · September 2026 · Added later · Past work · Needs owner</,
+      /data-achievements-active-filters[^>]*>Showing only: Awards · Mine · September 2026 · Added later · Past work · Nobody Responsible</,
     );
   });
 

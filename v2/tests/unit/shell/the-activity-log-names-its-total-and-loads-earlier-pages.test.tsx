@@ -202,7 +202,7 @@ describe('a change reads in words', () => {
       ],
     });
     const text = host.textContent ?? '';
-    expect(text).toContain('Assign a task I own or created');
+    expect(text).toContain('Assign a task I am Responsible for or created');
     expect(text).toContain('Arabic');
     expect(text).not.toContain('tasks.assign_own');
     expect(text).not.toContain('app.arabic_enabled');

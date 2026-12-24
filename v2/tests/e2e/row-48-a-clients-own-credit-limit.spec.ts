@@ -36,7 +36,7 @@ test("a client's own credit limit is seen, set, undone and read by role", async 
   await hydrated(me.page);
 
   await expect(field(me.page)).toHaveAttribute('data-own-credit-limit', 'company');
-  await expect(field(me.page)).toContainText('The limit for every postpaid client');
+  await expect(field(me.page)).toContainText('The limit for every postpaid partner');
   await expect(field(me.page)).toContainText('SAR');
 
   await setLimit(me.page, '50000', named!.name);
