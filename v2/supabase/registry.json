@@ -1561,8 +1561,8 @@
       "page": "appraisal",
       "owners": null,
       "list": false,
-      "private": false,
-      "visible": null,
+      "private": true,
+      "visible": "appraisal.appraisal_visible",
       "level": null,
       "history": false,
       "rule_only": false
@@ -1621,8 +1621,8 @@
       "page": "appraisal",
       "owners": null,
       "list": false,
-      "private": false,
-      "visible": null,
+      "private": true,
+      "visible": "appraisal.item_param_visible",
       "level": null,
       "history": false,
       "rule_only": false
@@ -1657,8 +1657,8 @@
       "page": "appraisal",
       "owners": null,
       "list": false,
-      "private": false,
-      "visible": null,
+      "private": true,
+      "visible": "appraisal.score_visible",
       "level": null,
       "history": false,
       "rule_only": false
