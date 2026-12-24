@@ -580,7 +580,7 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
       <TaskBulkAssign
         open={bulkOpen}
         onOpenChange={setBulkOpen}
-        ids={shown}
+        rows={visible.filter((r) => shown.includes(r.id))}
         org={lookups.org}
         priorities={lookups.priorities}
         onDone={() => setSelected([])}

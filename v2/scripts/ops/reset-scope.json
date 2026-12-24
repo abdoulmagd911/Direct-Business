@@ -13,6 +13,7 @@
     ],
     "Departments and teams": ["core.department", "core.team"],
     "Lists of tasks and projects": [
+      "work.ask_kind",
       "work.priority",
       "work.project_column",
       "work.project_section",

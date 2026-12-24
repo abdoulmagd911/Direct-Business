@@ -3,7 +3,8 @@
 -- Expect: the Responsible is unchanged: a mention never takes the task
 -- A mention makes the person the Responsible.
 create or replace function work.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid default null,
-                                 p_links jsonb default null, p_mentions uuid[] default null) returns jsonb
+                                 p_links jsonb default null, p_mentions uuid[] default null,
+                                 p_ask_kind text default null, p_answer_by date default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := authz.me();

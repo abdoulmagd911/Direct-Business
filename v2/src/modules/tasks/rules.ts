@@ -560,6 +560,17 @@ export function whereChanges(
   return out;
 }
 
+// ---------------------------------------------------------------- Bulk assign (V760)
+
+/**
+ * Which of the selected tasks may change hands: one's own, and one nobody is responsible for yet. A colleague's is
+ * handed over by its Responsible alone (O-3), a manager included, so the bulk box says so when it opens instead of
+ * being refused on Save.
+ */
+export function bulkOwnerIds(rows: readonly Pick<TaskRow, 'id' | 'owner_id' | 'can_hand_over'>[]): string[] {
+  return rows.filter((r) => r.owner_id === null || r.can_hand_over).map((r) => r.id);
+}
+
 // ---------------------------------------------------------------- Escalate (V401)
 
 /** Whom a task is escalated to: someone else who can be given work (V465) — never me, never the admin or test account. */

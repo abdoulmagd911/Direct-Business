@@ -35,7 +35,7 @@ type Draft = { key: string; name_en: string; name_ar: string; sort: string; extr
  * it, and Add entry asks for it (a status reason without its status is refused — `list.invalid: status`, #129).
  */
 type Extra = {
-  col: 'side' | 'status' | 'counts_as' | 'activity_type_id' | 'meaning';
+  col: 'side' | 'status' | 'counts_as' | 'activity_type_id' | 'meaning' | 'answered_with' | 'seen_by';
   /** The choices themselves, or the list whose entries they are. */
   options: readonly string[] | { list: string };
   /** May be left empty: the choice "nothing" is offered first. */
@@ -50,6 +50,11 @@ const EXTRA: Record<string, Extra[]> = {
   side_status_reason: [{ col: 'status', options: ['at_risk', 'lost'] }],
   // Landing 84 (V748, V749): what a type counts as, and an outcome's type and what it starts
   activity_type: [{ col: 'counts_as', options: ['call', 'meeting'], optional: true, later: true }],
+  // V761: how an ask of this kind is answered
+  ask_kind: [
+    { col: 'answered_with', options: ['yes_no'], optional: true, later: true },
+    { col: 'seen_by', options: ['named'], optional: true, later: true },
+  ],
   activity_outcome: [
     { col: 'activity_type_id', options: { list: 'activity_type' } },
     { col: 'meaning', options: ['meeting_set', 'demo_set', 'demo_held'], optional: true },
@@ -59,10 +64,10 @@ const EXTRA: Record<string, Extra[]> = {
 const NONE = 'none';
 
 /**
- * The lists whose records keep the entry they were given (V592, V747 to V749): an old commission, call, meeting or impact level means what
- * it meant. Archive hides the entry and moves nothing.
+ * The lists whose records keep the entry they were given (V592, V747 to V749, V761): an old commission, call, meeting,
+ * impact level or ask means what it meant. Archive hides the entry and moves nothing.
  */
-const KEPT_ON_RECORDS = ['commission_kind', 'activity_type', 'activity_outcome', 'impact_level'];
+const KEPT_ON_RECORDS = ['commission_kind', 'activity_type', 'activity_outcome', 'impact_level', 'ask_kind'];
 
 /**
  * A setting list (§3.0 LIST, V76, V97, V133): its entries with both names, the key and the order; Add and Edit in one

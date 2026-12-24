@@ -220,6 +220,8 @@ export type Database = {
       codes_reasons: { Args: { p_code: string }; Returns: Json };
       comment_add: {
         Args: {
+          p_answer_by?: string;
+          p_ask_kind?: string;
           p_asked_to?: string;
           p_body: string;
           p_entity: string;
@@ -229,7 +231,8 @@ export type Database = {
         };
         Returns: Json;
       };
-      comment_answer: { Args: { p_answer: string; p_id: string }; Returns: Json };
+      comment_answer: { Args: { p_answer: string; p_id: string; p_yes?: boolean }; Returns: Json };
+      comment_ask_again: { Args: { p_id: string }; Returns: Json };
       comment_decide: { Args: { p_id: string; p_on: boolean }; Returns: Json };
       comment_edit: { Args: { p_body: string; p_id: string; p_version: number }; Returns: Json };
       comment_remove: { Args: { p_id: string; p_reason?: string }; Returns: Json };
@@ -738,8 +741,8 @@ export type Database = {
       reminders_remove: { Args: { p_ids: string[]; p_reason?: string }; Returns: Json };
       report: { Args: { p_id: string }; Returns: Json };
       report_add: { Args: { p_kind: string; p_person?: string; p_start: string }; Returns: Json };
-      report_correct: { Args: { p_id: string; p_reason: string }; Returns: Json };
       report_change: { Args: { p_due_on: string; p_id: string; p_person: string; p_version: number }; Returns: Json };
+      report_correct: { Args: { p_id: string; p_reason: string }; Returns: Json };
       report_figures_save: { Args: { p_id: string; p_rows: Json; p_version: number }; Returns: Json };
       report_issue: { Args: { p_id: string; p_version: number }; Returns: Json };
       report_kind_remove: { Args: { p_kind: string }; Returns: Json };
@@ -887,7 +890,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'api'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends

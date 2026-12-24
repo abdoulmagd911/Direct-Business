@@ -993,7 +993,9 @@
         "what": "Give the selected tasks to one Responsible, set their priority, or both. Either choice may be left unchanged.",
         "unchanged": "No change",
         "ownerDone": "{count} assigned to {name}",
-        "priorityDone": "{count} set to {priority}"
+        "priorityDone": "{count} set to {priority}",
+        "someKept": "{count, plural, one {# of these {total} tasks is a colleague's and keeps its Responsible} other {# of these {total} tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. A new Responsible goes to the rest; a priority goes to all.",
+        "allKept": "{count, plural, one {This task is a colleague's and keeps its Responsible} other {These tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. You can still set the priority."
       },
       "chips": {
         "status": {
@@ -2566,7 +2568,8 @@
     "project_member": "Person on a project",
     "commission_kind": "Commission kind",
     "achievement_invoice": "Achievement invoice",
-    "impact_level": "Impact level"
+    "impact_level": "Impact level",
+    "ask_kind": "What can be asked for"
   },
   "status": {
     "done": "Done",
@@ -2650,7 +2653,8 @@
       "urgent_within_days": "Days before a due date when a task is urgent",
       "today_ahead_days": "Days ahead My day looks for due tasks",
       "achievement_nudge": "Done tasks to log as achievements",
-      "quick_times": "Quick times for reminders"
+      "quick_times": "Quick times for reminders",
+      "ask_no_answer_days": "Working days before an ask says No answer yet"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2869,7 +2873,21 @@
       "removePicked": "Remove {name}",
       "mentionHint": "Type @ to mention a person or to link a partner, a code or an invoice.",
       "linkSearch": "Find a record to link",
-      "linkRecord": "Link a record"
+      "linkRecord": "Link a record",
+      "askFor": "What do you need?",
+      "askSeen": "Everyone who can open this record sees the question and the answer.",
+      "answerBy": "Answer by (optional)",
+      "answerByNotADay": "Write a day like 24 Dec 2026, or leave it empty",
+      "answerByPast": "The day to answer by cannot be in the past",
+      "byDay": "By {day}",
+      "byDayLate": "Late, wanted by {day}",
+      "replyWords": "A few words (optional)",
+      "yesNoRequired": "Choose Yes or No first",
+      "askSeenNamed": "Only you, the person you ask and anyone you mention with @ see the question and the answer.",
+      "namedOnly": "Only the people involved see this",
+      "noAnswer": "No answer yet",
+      "askAgain": "Ask again",
+      "askedAgain": "{name} was asked again"
     },
     "titleMore": "More",
     "titleLess": "Show less"
@@ -3232,7 +3250,14 @@
       "ticket_ref": "Direct ticket",
       "prefix": "Card numbers start with",
       "shown": "Shown",
-      "my_day_view": "My day: Group by"
+      "my_day_view": "My day: Group by",
+      "ask_kind": "What was asked for",
+      "answer_by": "Answer by",
+      "answer_yes": "Yes or No",
+      "answered_with": "How it is answered",
+      "asked_again_at": "Asked again",
+      "named_only": "Only the people involved",
+      "seen_by": "Who sees it"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -3430,11 +3455,21 @@
           "meeting_set": "A meeting was set",
           "demo_set": "A demo was set, and its day is asked",
           "demo_held": "A demo was held"
+        },
+        "answered_with": {
+          "none": "In words",
+          "yes_no": "Yes or No"
+        },
+        "seen_by": {
+          "none": "Everyone who can open the record",
+          "named": "Only the people involved"
         }
       },
       "counts_as": "Counts as",
       "activity_type_id": "Activity type",
-      "meaning": "What it means"
+      "meaning": "What it means",
+      "answered_with": "How it is answered",
+      "seen_by": "Who sees it"
     },
     "people": {
       "add": "Add person",
@@ -4087,7 +4122,12 @@
       "too_many_links": "A comment can link at most 10 records",
       "too_many_mentions": "A comment can mention at most 20 people",
       "mention_cannot_see": "{detail} cannot see this record, so cannot be mentioned on it",
-      "decision_unchanged": "That is already so"
+      "decision_unchanged": "That is already so",
+      "ask_kind_unknown": "That is no longer on the list. Pick what you need again.",
+      "answer_by_past": "The day to answer by cannot be in the past",
+      "yes_or_no": "Answer this one with Yes or No",
+      "ask_again_early": "It is too early to ask again",
+      "decision_for_everyone": "Only the people involved see this, so it cannot be the decision for everyone"
     },
     "backfill": {
       "no_match": "That task and achievement no longer match",

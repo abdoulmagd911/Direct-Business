@@ -6,6 +6,13 @@ const e2e = 'e2e:tests/e2e/tasks.spec.ts';
 const RULES = 'src/modules/tasks/rules.ts';
 
 export const sabotages = [
+  // ---- V760: told at the start of a bulk assign
+  {
+    name: 'e2e-tasks-bulk-assign-refuses-only-on-save',
+    breaks: [e2e],
+    expect: 'told before anything is chosen',
+    edits: [{ file: RULES, find: 'r.owner_id === null || r.can_hand_over', replace: 'r.owner_id !== undefined' }],
+  },
   // ---- the day (V40, V400, V491)
   {
     name: 'tasks-past-work-flagged-overdue',
