@@ -23,9 +23,14 @@ export type HeldKeyRow = {
   typed: boolean;
 };
 
-/** The categories a paste may name: the active ones, sub-categories under their parents, by code. */
+/**
+ * The categories a paste may name: the active ones, sub-categories under their parents, by code. A KPI whose result is
+ * typed each month takes no achievements (V571), so it is not offered: one such row would refuse the whole paste.
+ */
 export function choicesOf(categories: readonly Category[]): GridChoice[] {
-  return categories.filter((c) => c.active).map((c) => ({ key: c.code, en: c.name_en, ar: c.name_ar }));
+  return categories
+    .filter((c) => c.active && c.kpi_source !== 'typed')
+    .map((c) => ({ key: c.code, en: c.name_en, ar: c.name_ar }));
 }
 
 /** The codes whose rows carry a deal value (Contract signed, MoU and their sub-categories). */

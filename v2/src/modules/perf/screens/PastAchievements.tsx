@@ -12,6 +12,7 @@ import { nameOf } from '@/modules/org/types';
 import { readPeopleMatch } from '@/modules/tasks/pastWork';
 import { quickAddOwners } from '@/modules/tasks/rules';
 import { Button } from '@/ui/Button';
+import { DataState } from '@/ui/DataState';
 import { Field } from '@/ui/Field';
 import { PageHeader } from '@/ui/PageHeader';
 import { Select } from '@/ui/Select';
@@ -65,6 +66,7 @@ export function PastAchievements({
   const [year, setYear] = useState(firstYear);
   const [repeats, setRepeats] = useState<MayRepeat[]>([]);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   // The department whose plan the rows go into: the person's own, else the one of the person picked for the rows.
   const departmentOf = (personId: string | undefined) =>
@@ -77,22 +79,26 @@ export function PastAchievements({
 
   // Only the last question's answer is kept: a slow answer for another year never replaces it.
   const asked = useRef(0);
+  const wantedYear = useRef(firstYear);
   const load = useCallback(async (y: number, dept: string | null) => {
     const mine = ++asked.current;
+    wantedYear.current = y;
     const rows = dept
-      ? ((await rpc('achievement_categories', { p_year: y, p_department: dept }).catch(() => [])) as unknown)
+      ? ((await rpc('achievement_categories', { p_year: y, p_department: dept }).catch(() => null)) as unknown)
       : [];
     if (mine !== asked.current) return;
-    setCategories(rows as Category[]);
+    // a read that did not answer is not a year without a plan: it says so, and offers to read again
+    setFailed(rows === null);
+    setCategories((rows ?? []) as Category[]);
     setYear(y);
   }, []);
   const onSourceChange = (source: SourceReport) => {
     const y = Number(source.period.slice(0, 4));
-    if (y !== year) void load(y, department);
+    if (y !== wantedYear.current) void load(y, department);
   };
   const pickOwner = (id: string) => {
     setOwner({ id, name: ownerOptions.find((o) => o.value === id)?.label ?? '' });
-    if (!me.person.department_id && departmentOf(id) !== department) void load(year, departmentOf(id));
+    if (!me.person.department_id && departmentOf(id) !== department) void load(wantedYear.current, departmentOf(id));
   };
   const openPlan = async () => {
     setBusy(true);
@@ -184,7 +190,14 @@ export function PastAchievements({
               </Field>
             </div>
           ) : null}
-          {department && !choices.length ? (
+          {failed ? (
+            <DataState
+              kind="failed"
+              message={tc('state.failed', { what: t('past.categories') })}
+              onRetry={() => void load(year, department)}
+              retryLabel={tc('common.tryAgain')}
+            />
+          ) : department && !categories.length ? (
             <div
               className="flex flex-col items-start gap-2 rounded-lg border border-border bg-raised p-4"
               data-no-categories={year}

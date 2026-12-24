@@ -10,7 +10,9 @@
 2. The categories follow the report's year. A year without a plan says so; an admin opens it there.
 3. A pasted organisation is looked up by the database among all of them, suppliers included.
 4. A refused paste names the line of the sheet. A row like an earlier achievement is named after the save.
-5. The grid's words moved to `src/ui/grid/words.ts`, shared by both screens. Tasks reads and works as before.
+5. After the review: a KPI typed each month is not offered as a category; the categories are those of the report chosen
+   last, whichever year answers last; a read that fails says so and offers to try again, never "no plan".
+6. The grid's words moved to `src/ui/grid/words.ts`, shared by both screens. Tasks reads and works as before.
 
 ## Database
 
@@ -19,7 +21,7 @@ One migration, `20261225190000_partner_names_matched_for_a_paste.sql`: `partner.
 
 ## Tests
 
-`MATCH-02`, `tests/unit/achievements/landing-95-…`, `tests/e2e/landing-95-….alone.spec.ts` (PC, phone, Arabic), and seven
+`MATCH-02`, `tests/unit/achievements/landing-95-…`, `tests/e2e/landing-95-….alone.spec.ts` (PC, phone, Arabic), and ten
 deliberate breaks.
 
 ## Not here
