@@ -1,6 +1,6 @@
 -- Sabotage: a-locked-result-is-worked-out-again
 -- Breaks: sql:APR-06
--- Expect: the result is stored, not worked out again
+-- Expect: the locked page reads as it was locked
 -- A locked appraisal's scores are worked out on every read.
 do $sab$
 declare d text := pg_get_functiondef('appraisal.compute(uuid, text)'::regprocedure);
