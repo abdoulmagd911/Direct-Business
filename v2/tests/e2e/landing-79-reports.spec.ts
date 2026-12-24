@@ -90,9 +90,11 @@ test('a manager starts a month’s report, types in it and issues it; then nobod
     page.getByRole('button', { name: /^Edit |^Change report|^Remove/ }),
     'nothing left to change',
   ).toHaveCount(0);
-  // the notice is where an Undo would stand, and it comes after the number: wait for it, then look
-  await expect(page.getByText(/ issued$/).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Undo' }), 'an issue is not undone').toHaveCount(0);
+  // read in the notice of the issue itself: counting every Undo on the page waits until the notices are gone, and then
+  // finds none whatever they offered
+  const notice = page.locator('[data-sonner-toast]').filter({ hasText: / issued/ });
+  await expect(notice).toBeVisible();
+  await expect(notice, 'an issue is not undone').not.toContainText('Undo');
   await page.reload();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await shot(page, 'r-issued-1440');
