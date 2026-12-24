@@ -29,6 +29,7 @@ const CSV = [
   'invoice,9900000001,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,100',
   'invoice,9900000002,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,50',
 ].join('\n');
+let csv = CSV;
 let options = ['one'];
 const TWO = { id: 'two', name_en: 'TEST Garden Services', name_ar: 'حديقة تجريبية' };
 const ONE = { id: 'one', name_en: 'TEST Harbour Services', name_ar: 'خدمات تجريبية' };
@@ -47,7 +48,7 @@ const open = async (locale: 'en' | 'ar' = 'en') => {
     ),
   );
   const input = box.querySelector<HTMLInputElement>('[data-import-whole-file]')!;
-  Object.defineProperty(input, 'files', { value: [{ name: 'made-up.csv', text: async () => CSV }] });
+  Object.defineProperty(input, 'files', { value: [{ name: 'made-up.csv', text: async () => csv }] });
   await act(async () => void input.dispatchEvent(new Event('change', { bubbles: true })));
   await settle();
 };
@@ -58,6 +59,7 @@ const press = async (el: Element) => {
 
 beforeEach(() => {
   options = ['one'];
+  csv = CSV;
   rpcMock.mockImplementation(async (name: string) => {
     if (name === 'import_route')
       return {
@@ -103,6 +105,20 @@ describe('a file with no client number', () => {
     expect(box.querySelector('[data-import-whole-organisation]')!.textContent).toContain('TEST Garden Services');
   });
 
+  it('says why an unpaid invoice adds no revenue, and calls one row a row', async () => {
+    csv = CSV.replace('Fully Paid,50', 'Published - Pending Payment,50');
+    const said = async (locale: 'en' | 'ar') => {
+      await open(locale);
+      await press(box.querySelectorAll('[role="checkbox"]')[1]!);
+      await press(box.querySelector('[data-import-whole-use-names]')!);
+      return box.querySelector('[data-import-whole-organisation]')!.textContent!;
+    };
+    const english = await said('en');
+    expect(english).toContain('Not paid yet (Published - Pending Payment): shown in Owed, not counted · Row 3');
+    act(() => root!.unmount());
+    expect(await said('ar')).toContain('· الصف 3');
+  });
+
   it('says it in Arabic too', async () => {
     await open('ar');
     expect(box.textContent).toContain('TEST Harbour هي خدمات تجريبية · صفان');
@@ -132,11 +148,18 @@ describe('Checks', () => {
   it('lists the expenses and billing invoices left out, with why', () => {
     const row = (reason: string) => ({ reason, source: 'import', number: '9900000011', amount: 70, counted: false });
     const read = heldOf({
-      rows: [row('cost_no_sale'), row('cost_not_paid'), row('billing_alone'), row('billing_cancelled')],
+      rows: [
+        row('cost_no_sale'),
+        row('cost_billing'),
+        row('cost_not_paid'),
+        row('billing_alone'),
+        row('billing_cancelled'),
+      ],
       totals: {},
     });
     expect(read?.rows.map((r) => r.reason)).toEqual([
       'cost_no_sale',
+      'cost_billing',
       'cost_not_paid',
       'billing_alone',
       'billing_cancelled',

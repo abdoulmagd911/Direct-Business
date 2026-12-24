@@ -4,7 +4,7 @@
 -- back. Unpaid, it is owed. When only the billing invoice is cancelled its sales count and are listed, whether the
 -- cancellation or the list came first. Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-marked-billing-invoice-is-a-sale.sql, a-billing-invoice-with-no-sales-is-not-said.sql,
--- one-sale-answers-for-two-billing-invoices.sql, an-older-file-takes-the-billing-mark-off.sql,
+-- an-older-file-takes-the-billing-mark-off.sql,
 -- a-cancelled-billing-invoice-is-not-said.sql, a-billing-invoice-cancelled-before-the-list-is-not-said.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.imp(sig text, rows jsonb) returns text language plpgsql as $$
