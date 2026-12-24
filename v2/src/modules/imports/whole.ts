@@ -16,8 +16,15 @@ export type Ask = (name: string, args: Record<string, unknown>) => Promise<unkno
 
 export type Organisation = { id: string; name_en: string; name_ar: string };
 type Part = { organisation: Organisation; records: NormalisedRow[]; held: HeldRow[] };
-/** Rows whose organisation only their customer's name or email suggests: a person says yes before they are placed (V598). */
-export type Suggestion = { key: string; customer: string; organisation: Organisation; rows: NormalisedRow[] };
+/** Rows whose organisation only their customer's name or email suggests: a person says yes before they are placed (V598).
+ * `choice`: the name and the email point to more than one organisation, so only one of them can be ticked. */
+export type Suggestion = {
+  key: string;
+  customer: string;
+  organisation: Organisation;
+  rows: NormalisedRow[];
+  choice: boolean;
+};
 export type Split = {
   parts: Part[];
   suggested: Suggestion[];
@@ -89,7 +96,7 @@ export function splitByOrganisation(
   const parts = new Map<string, Part>();
   for (const o of a.organisations as Organisation[]) parts.set(o.id, { organisation: o, records: [], held: [] });
   const placed = new Map(
-    (a.rows as { row_no: number; partner_id: string | null; maybe?: string | null; why: string | null }[]).map((r) => [
+    (a.rows as { row_no: number; partner_id: string | null; options?: string[]; why: string | null }[]).map((r) => [
       r.row_no,
       r,
     ]),
@@ -106,18 +113,26 @@ export function splitByOrganisation(
       part.records.push(r);
       continue;
     }
-    const maybe = p.maybe ? parts.get(p.maybe) : undefined;
-    if (maybe) {
-      const key = `${maybe.organisation.id}|${r.customer ?? ''}`;
-      if (agreed.has(key)) {
-        maybe.records.push(r);
-        continue;
-      }
-      const s = suggested.get(key) ?? { key, customer: r.customer ?? '', organisation: maybe.organisation, rows: [] };
-      s.rows.push(r);
-      suggested.set(key, s);
+    const options = (p.options ?? []).flatMap((id) => parts.get(id) ?? []);
+    const keyOf = (o: Part) => `${o.organisation.id}|${r.customer ?? ''}`;
+    const said = options.filter((o) => agreed.has(keyOf(o)));
+    if (said.length === 1) {
+      said[0]!.records.push(r);
       continue;
     }
+    for (const o of options) {
+      const s = suggested.get(keyOf(o)) ?? {
+        key: keyOf(o),
+        customer: r.customer ?? '',
+        organisation: o.organisation,
+        rows: [],
+        choice: false,
+      };
+      s.rows.push(r);
+      s.choice ||= options.length > 1;
+      suggested.set(s.key, s);
+    }
+    if (options.length > 0) continue;
     out.unplaced.push(unplacedRow(rowNo, p.why, r));
   }
   for (const h of held) {
@@ -175,7 +190,9 @@ export async function planOrganisation(ask: Ask, part: Part): Promise<Organisati
     count: countRuleExcluded(preview, check),
     excluded: check.excluded,
     revenue: sum((r) =>
-      r.kind === 'invoice' && r.fully_paid && !billing.has(r.invoice_ref) ? (r.amount ?? 0) - r.wallet_topup : 0,
+      r.kind === 'invoice' && r.fully_paid && !r.billing && !billing.has(r.invoice_ref)
+        ? (r.amount ?? 0) - r.wallet_topup
+        : 0,
     ),
     cost: sum((r) => r.cost ?? 0),
   };

@@ -5598,7 +5598,9 @@
         "no_client_id": "No client ID",
         "same_number": "One number in more than one place",
         "cost_no_sale": "Expense left out: its sale is not imported yet",
-        "cost_not_paid": "Expense left out: its sale is not fully paid"
+        "cost_not_paid": "Expense left out: its sale is not fully paid",
+        "billing_alone": "Billing invoice whose sales are not found: not counted",
+        "billing_cancelled": "Sale counted, though its billing invoice is cancelled"
       },
       "total": "{count, plural, one {# row} other {# rows}} · SAR {amount}",
       "truncated": "The list is cut at 500 rows; the totals count them all."
@@ -5640,7 +5642,7 @@
       "failed": "Not imported for {organisation}: {reason}",
       "again": "Read the same file again to finish. What is already in is not counted twice.",
       "names": "Whose are these?",
-      "namesBody": "The file gives no client number for these rows. Tick each name that is right. The others are left out.",
+      "namesBody": "The file gives no client number for these rows. Tick each name that is right. Where one name is listed twice, tick one of them. The others are left out.",
       "namesAll": "All of these are right",
       "nameIs": "{customer} is {organisation} · {count, plural, one {# row} other {# rows}}",
       "useNames": "Use the ticked names",
@@ -5761,7 +5763,9 @@
       "expense_tax_ref": "Keyed to a tax invoice number ({ref}), not a transaction number: an expense is never matched to a tax invoice, held for a person",
       "db_expense_tax_ref": "An expense is keyed to a transaction number, never to a tax invoice number: held for a person",
       "owed": "Not paid yet ({status}): shown in Owed, not counted",
-      "org_names": "More than one organisation has the name or email {customer}: held for a person"
+      "org_names": "More than one organisation has the name or email {customer}: held for a person",
+      "billing": "Billing invoice: the sales it bills count, not this row",
+      "billing_cancelled": "Only the billing invoice is cancelled ({status}): its sales still count, and Checks lists them"
     },
     "step": {
       "label": "Import steps",

@@ -103,6 +103,8 @@ export type Preview = {
 
 export type PreviewDecisions = Record<number, 'skip' | 'keep'>;
 
+const CANCELLED = /^\s*(cancell?ed|void(ed)?)\s*$/i;
+
 function same(a: unknown, b: unknown): boolean {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 0.005;
   return a === b;
@@ -376,7 +378,8 @@ export function buildPreview(
     // row of the invoice export is fully paid counts by that row, whatever its billing invoice says (V549).
     if (row.kind === 'invoice' && match !== null && !older && !merged.fully_paid) {
       const carriers = existing.filter((e) => e.transaction_ref !== null && e.invoice_ref === row.invoice_ref);
-      const counted = (carriers.length > 0 ? carriers : [match]).filter(
+      // a billing invoice the file marks was never counted itself
+      const counted = (carriers.length > 0 ? carriers : row.billing ? [] : [match]).filter(
         (e) => e.fully_paid && !(e.transaction_ref !== null && ownRow(e.transaction_ref)?.fully_paid),
       );
       if (counted.length > 0) {
@@ -385,10 +388,14 @@ export function buildPreview(
         leaving.amount += amount;
         say({ code: 'stops_counting', values: { status: row.status_text ?? '', amount } });
       }
+      if (CANCELLED.test(row.status_text ?? '') && carriers.some((e) => ownRow(e.transaction_ref!)?.fully_paid)) {
+        say({ code: 'billing_cancelled', values: { status: row.status_text ?? '' } });
+      }
     }
     if (row.kind === 'invoice' && !older && !merged.fully_paid && !merged.provisional && !onlyIn.has(row)) {
       say({ code: 'owed', values: { status: row.status_text ?? '' } });
     }
+    if (row.billing && merged.fully_paid) say({ code: 'billing' });
     const changed = fieldsChanged(match, merged);
     inFile.set(key, merged);
     let outcome: PreviewOutcome;
@@ -433,7 +440,7 @@ export function buildPreview(
     // a stored transaction whose own row arrives cancelled stops counting, though nothing is stored for the row itself
     const own = heldRow.row?.kind === 'invoice' && heldRow.row.status_at !== null ? heldRow.row : null;
     const stops =
-      own && /^\s*(cancell?ed|void(ed)?)\s*$/i.test(own.status_text ?? '')
+      own && CANCELLED.test(own.status_text ?? '')
         ? existing.find((e) => e.transaction_ref !== null && e.transaction_ref === own.invoice_ref && e.fully_paid)
         : undefined;
     if (stops) {

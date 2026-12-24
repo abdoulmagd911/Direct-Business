@@ -98,10 +98,10 @@ describe('one file for every organisation, with no client number (V598)', () => 
   const answer = {
     organisations: [ONE],
     rows: [
-      { row_no: 2, partner_id: null, maybe: 'one', why: 'maybe' },
-      { row_no: 5, partner_id: null, maybe: 'one', why: 'maybe' },
-      { row_no: 8, partner_id: null, maybe: null, why: 'nobody' },
-      { row_no: 11, partner_id: null, maybe: null, why: 'names' },
+      { row_no: 2, partner_id: null, options: ['one'], why: 'maybe' },
+      { row_no: 5, partner_id: null, options: ['one'], why: 'maybe' },
+      { row_no: 8, partner_id: null, options: [], why: 'nobody' },
+      { row_no: 11, partner_id: null, options: [], why: 'names' },
     ],
   };
   const split = (agreed?: ReadonlySet<string>) => splitByOrganisation(file.records, file.held, answer, agreed)!;
@@ -131,6 +131,21 @@ describe('one file for every organisation, with no client number (V598)', () => 
     expect(s.unplaced).toHaveLength(2);
   });
 
+  it('leaves the choice to a person when the name and the email point to two organisations', () => {
+    const two = { id: 'two', name_en: 'TEST Garden Services', name_ar: 'حديقة تجريبية' };
+    const both = {
+      organisations: [ONE, two],
+      rows: [2, 5, 8, 11].map((row_no) => ({ row_no, partner_id: null, options: ['one', 'two'], why: 'names' })),
+    };
+    const placed = (agreed: string[]) => {
+      const s = splitByOrganisation(file.records, file.held, both, new Set(agreed))!;
+      return [s.parts.map((p) => [p.organisation.id, p.records.length]), s.suggested.every((x) => x.choice)];
+    };
+    expect(placed([])).toEqual([[], true]);
+    expect(placed(['two|TEST Harbour'])).toEqual([[['two', 2]], true]);
+    expect(placed(['one|TEST Harbour', 'two|TEST Harbour']), 'both is no answer').toEqual([[], true]);
+  });
+
   it('does not add a billing invoice to the sales it bills', async () => {
     const both = read(invoice('9900000011', 'TEST Harbour', '1000'), invoice('9900000090', 'TEST Harbour', '1000'));
     const s = splitByOrganisation(both.records, both.held, {
@@ -144,6 +159,61 @@ describe('one file for every organisation, with no client number (V598)', () => 
           ? { excluded: false, numbers: [] }
           : [];
     expect((await planAll(ask, s)).map((p) => p.revenue)).toEqual([1000]);
+  });
+});
+
+describe('a billing invoice the file marks: a tax invoice number and no sale branch (V549)', () => {
+  const WITH = [...HEADER, 'Invoice Number', 'Sale Branch'];
+  const marked = (header: string[], ...rows: [string, string, string, string?][]) =>
+    normaliseFile(
+      'invoice_export',
+      header,
+      rows.map(([ref, number, branch, status]) => [
+        ...invoice(ref, 'TEST One Co', '1000', status)[0]!,
+        ...(header === WITH ? [number, branch] : []),
+      ]),
+    );
+
+  it('is told from a sale with a tax invoice of its own, and from a sale with none', () => {
+    const file = marked(
+      WITH,
+      ['9900000013', 'DPIN-T-1', ''],
+      ['9900000014', 'DPIN-T-2', 'TEST Branch'],
+      ['9900000015', '', 'TEST Branch'],
+      ['9900000016', '', ''],
+    );
+    expect(file.records.map((r) => r.billing)).toEqual([true, false, false, false]);
+    const p = buildPreview([], file.records, file.held);
+    expect(p.rows.map((r) => r.whys.some((w) => w.code === 'billing'))).toEqual([true, false, false, false]);
+    expect(toApplyPayload(p, file.records, {}).rows.map((r) => r.billing)).toEqual([true, false, false, false]);
+  });
+
+  it('is not guessed in a file without those columns', () => {
+    const file = marked(HEADER, ['9900000013', '', '']);
+    expect(file.records[0]!.billing).toBeNull();
+    const sent = toApplyPayload(buildPreview([], file.records, []), file.records, {}).rows[0];
+    expect(sent).not.toHaveProperty('billing');
+  });
+
+  it('adds nothing to the revenue shown before Confirm, and takes nothing off it when cancelled', async () => {
+    const file = marked(WITH, ['9900000013', 'DPIN-T-1', ''], ['9900000015', '', 'TEST Branch']);
+    const s = splitByOrganisation(file.records, file.held, {
+      organisations: [{ id: 'one', name_en: 'TEST One Co', name_ar: 'جهة' }],
+      rows: [2, 3].map((row_no) => ({ row_no, partner_id: 'one', why: null })),
+    })!;
+    const ask: Ask = async (name) =>
+      name === 'import_ledger' ? { records: [] } : name.endsWith('rule_check') ? { excluded: false, numbers: [] } : [];
+    expect((await planAll(ask, s)).map((p) => p.revenue)).toEqual([1000]);
+    const cancelled = marked(WITH, ['9900000013', 'DPIN-T-1', '', 'Cancelled']);
+    const held = buildPreview([stored({ invoice_ref: '9900000013' })], cancelled.records, cancelled.held);
+    expect(held.leaving).toEqual({ count: 0, amount: 0 });
+  });
+
+  it('says so when it alone is cancelled and its sales still count', () => {
+    const cancelled = marked(WITH, ['9900000090', 'DPIN-T-1', '', 'Cancelled']);
+    const sale = stored({ transaction_ref: '9900000011', invoice_ref: '9900000090' });
+    const p = buildPreview([sale, stored({ invoice_ref: '9900000011' })], cancelled.records, cancelled.held);
+    expect(p.rows[0]!.whys).toContainEqual({ code: 'billing_cancelled', values: { status: 'Cancelled' } });
   });
 });
 

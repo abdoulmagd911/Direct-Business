@@ -20,17 +20,21 @@ Menus: none added. Buttons: one, "Use the ticked names", shown only when a file 
 - **For other modules:** what counts is `finance.counted_unit` (one row for each counted sale). To match an imported linked
   record `w` to a unit `u`: `u.id = w.id`, or `u.invoice_ref = w.invoice_ref`, or `u.transaction_ref = w.invoice_ref` when
   `w.transaction_ref is null`.
-- Load the invoice file, then the transaction list, then the expenses. Until the list is in, a billing invoice cannot be
-  told from a sale of its own, so revenue reads high and Checks says which invoices to look at.
+- Load the invoice file, then the transaction list, then the expenses. A billing invoice
+  the file marks (tax invoice number, no sale branch) is never a sale, even with no list. One with no number yet cannot be told
+  from a sale until the list is in: Checks says which invoices to look at.
+- One column is added, `work.import_record.billing`. Rows stored before are marked when their file is read again.
 - Ticked names are asked again with the next file. Recording a name as an alias of its organisation ends the question.
 - VAT is as Direct Payments records it (V615); nothing here changes that.
 - Products with no service yet read "No service" until Finance settings give them one.
-- Nothing stored is rewritten: the figures are read differently, and rows held before come in when their file is read again.
+- Nothing stored is rewritten by the migrations: the figures are read differently, and rows held before come in when their file is read again.
 - No new table, setting or list, so no registry sync.
 
 ## How it is proven
 
-Every new test of what was wrong fails on 009990cd. Database: IMP-21, IMP-22, FCL-10, TWC-03, OWE-01, D24-03, HLD-02. Without
+Every new test of what was wrong fails on 009990cd. Database: IMP-21, IMP-22, FCL-10, TWC-03, OWE-01, D24-03, HLD-02,
+HLD-03. Without
 a database: `landing-93-a-real-month-in-the-real-layout` and `landing-93-a-name-is-ticked-before-its-rows-are-imported`. Each rule
-has a deliberate break that turns its test red. FND-09 asserted the double as right and was changed (V549). The import page was
-not opened in a browser, and no real file was used here.
+has a deliberate break that turns its test red. FND-09 asserted the double as right and was changed (V549). A real July was loaded
+by a second reader at ce7a9091 and matched, through the import page on a PC and a phone; what came after it was tested with made-up
+rows only.

@@ -224,6 +224,8 @@ export const HELD_REASONS = [
   'same_number',
   'cost_no_sale',
   'cost_not_paid',
+  'billing_alone',
+  'billing_cancelled',
 ] as const;
 export type HeldReason = (typeof HELD_REASONS)[number];
 export type HeldRow = {

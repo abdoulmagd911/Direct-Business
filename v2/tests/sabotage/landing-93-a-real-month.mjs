@@ -68,7 +68,7 @@ export const sabotages = [
     name: 'a-name-places-its-rows-without-a-yes',
     breaks: [REAL],
     expect: 'never places a row by a name nobody said yes to',
-    edits: [{ file: WHOLE, find: 'if (agreed.has(key)) {', replace: 'if (key) {' }],
+    edits: [{ file: WHOLE, find: 'if (said.length === 1) {', replace: 'if ((said[0] ??= options[0])) {' }],
   },
   {
     name: 'a-billing-invoice-is-added-to-the-sales-it-bills',
@@ -103,7 +103,49 @@ export const sabotages = [
   {
     name: 'an-expense-left-out-is-not-listed',
     breaks: [SCREEN],
-    expect: 'lists the expenses left out, with why',
+    expect: 'lists the expenses and billing invoices left out, with why',
     edits: [{ file: CHECKS, find: "  'cost_no_sale',\n", replace: '' }],
+  },
+  {
+    name: 'a-sale-with-its-own-tax-invoice-is-a-billing-invoice',
+    breaks: [REAL],
+    expect: 'is told from a sale with a tax invoice of its own, and from a sale with none',
+    edits: [{ file: NORMALISE, find: ' && group.branch === null', replace: '' }],
+  },
+  {
+    name: 'a-file-with-no-branch-column-marks-its-invoices',
+    breaks: [REAL],
+    expect: 'is not guessed in a file without those columns',
+    edits: [
+      {
+        file: NORMALISE,
+        find: '? group.taxNo !== null && group.branch === null : null',
+        replace: '? group.taxNo !== null && group.branch === null : false',
+      },
+    ],
+  },
+  {
+    name: 'a-marked-billing-invoice-is-added-to-the-revenue-shown',
+    breaks: [REAL],
+    expect: 'adds nothing to the revenue shown before Confirm',
+    edits: [{ file: WHOLE, find: ' && !r.billing', replace: '' }],
+  },
+  {
+    name: 'a-billing-invoice-cancelled-alone-is-not-said',
+    breaks: [REAL],
+    expect: 'says so when it alone is cancelled and its sales still count',
+    edits: [{ file: PREVIEW, find: "say({ code: 'billing_cancelled',", replace: "void ({ code: 'billing_cancelled'," }],
+  },
+  {
+    name: 'two-organisations-are-ticked-for-one-name',
+    breaks: [SCREEN],
+    expect: 'lets a person choose between two organisations, one at a time',
+    edits: [
+      {
+        file: 'src/modules/finance/screens/WholeCompanyImport.tsx',
+        find: '(s.choice && x.customer === s.customer)',
+        replace: '(s.choice && x.key === s.customer)',
+      },
+    ],
   },
 ];

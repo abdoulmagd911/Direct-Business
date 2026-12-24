@@ -17,6 +17,8 @@ export const WHY = {
   no_date: 'No date on this invoice, so it cannot be placed',
   not_paid: 'Not fully paid ({status}): not counted',
   owed: 'Not paid yet ({status}): shown in Owed, not counted',
+  billing: 'Billing invoice: the sales it bills count, not this row',
+  billing_cancelled: 'Only the billing invoice is cancelled ({status}): its sales still count, and Checks lists them',
   date_from_payment: 'Creation date missing, payment date used instead',
   date_from_generate: 'Creation date missing, generate date used instead',
   // expense export

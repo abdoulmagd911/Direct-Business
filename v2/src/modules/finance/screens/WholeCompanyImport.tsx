@@ -14,6 +14,7 @@ import {
   routeRows,
   splitByOrganisation,
   totalsOf,
+  whyText,
   type Ask,
   type HeldRow,
   type NormaliseResult,
@@ -207,8 +208,16 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
     if (values.status === '') values.status = t('import.statusNone');
     return t(`import.why.${h.why.code}`, values as Record<string, string>);
   };
+  /** What the preview says of a billing invoice: that it does not count, or that only it was cancelled (V549). */
+  const notes = (p: OrganisationPlan): HeldRow[] =>
+    p.preview.rows.flatMap((r) =>
+      r.whys
+        .filter((w) => w.code === 'billing' || w.code === 'billing_cancelled')
+        .map((why) => ({ row_no: r.row_no, reason: whyText(why), why })),
+    );
   /** Held rows by what is said of them: one line for each reason, with how many rows and which come first. */
   const reasons = (rows: HeldRow[]) => {
+    if (rows.length === 0) return null;
     const by = new Map<string, number[]>();
     for (const h of rows) by.set(word(h), [...(by.get(word(h)) ?? []), h.row_no]);
     return (
@@ -231,6 +240,8 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
       <span className="min-w-0 [overflow-wrap:anywhere]">{said}</span>
     </label>
   );
+  /** The names that point to one organisation only: the ones "All of these" can answer. */
+  const sole = read ? read.suggested.filter((s) => !s.choice) : [];
   const totals = read ? totalsOf(read.plans) : null;
   const money =
     read?.signature.key === 'invoice_export' ? 'revenue' : read?.signature.kind === 'expense' ? 'cost' : null;
@@ -312,6 +323,7 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
                   </ul>
                   {p.excluded ? <p className="text-sm text-warning">{t('import.whole.excluded')}</p> : null}
                   {p.preview.problems.length > 0 ? reasons(p.preview.problems) : null}
+                  {reasons(notes(p))}
                 </li>
               ))}
             </ul>
@@ -324,12 +336,21 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
             >
               <legend className="px-1 text-base font-medium">{t('import.whole.names')}</legend>
               <p className="text-sm text-muted">{t('import.whole.namesBody')}</p>
-              {tick(
-                'all',
-                t('import.whole.namesAll'),
-                read.suggested.every((s) => ticked.has(s.key)),
-                (yes) => setTicked(new Set(yes ? read.suggested.map((s) => s.key) : [])),
-              )}
+              {sole.length === 0
+                ? null
+                : tick(
+                    'all',
+                    t('import.whole.namesAll'),
+                    sole.every((s) => ticked.has(s.key)),
+                    (yes) =>
+                      setTicked(
+                        new Set(
+                          [...ticked]
+                            .filter((k) => !sole.some((s) => s.key === k))
+                            .concat(yes ? sole.map((s) => s.key) : []),
+                        ),
+                      ),
+                  )}
               {read.suggested.map((s) =>
                 tick(
                   s.key,
@@ -339,7 +360,16 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
                     count: s.rows.length,
                   }),
                   ticked.has(s.key),
-                  (yes) => setTicked(new Set(yes ? [...ticked, s.key] : [...ticked].filter((k) => k !== s.key))),
+                  (yes) => {
+                    // a customer is one organisation: ticking one takes the tick off the other
+                    const rest = [...ticked].filter(
+                      (k) =>
+                        !read.suggested.some(
+                          (x) => x.key === k && (x === s || (s.choice && x.customer === s.customer)),
+                        ),
+                    );
+                    setTicked(new Set(yes ? [...rest, s.key] : rest));
+                  },
                 ),
               )}
               <div>

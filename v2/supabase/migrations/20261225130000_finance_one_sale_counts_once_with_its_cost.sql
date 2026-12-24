@@ -2,7 +2,12 @@
 -- transaction comes in twice: as a line of the transaction list, and as a row of its own in the invoice export, under the
 -- same number. Its expenses are keyed to that number too. The rows are stored as the files gave them, so Undo and reading
 -- a file again work as before; these views read them as the one sale they are, whatever order the files came in.
--- Views and functions only: no row is rewritten.
+-- No row is rewritten: one column is added, empty for what is already stored, and the rest is views and functions.
+
+-- The invoice export marks a billing invoice itself: it has a tax invoice number and no sale branch, where a sale has a
+-- branch. The import says so with the row, and only for a file that has both columns.
+alter table work.import_record add column billing boolean not null default false;
+comment on column work.import_record.billing is 'V549: the invoice file marks this row as a billing invoice. It bills sales and is never one.';
 
 -- ================================================================ the imported units
 -- A unit is the transaction (V1). Its own row in the invoice export says when it was made, what it is worth and whether
@@ -67,7 +72,8 @@ left join lateral (
                                       where m2.deleted_at is null and m2.kind = 'client_id' and m2.value_key = d2.value_key
                                         and m2.partner_id = g.partner_id)) limit 1) mp on true
 where r.deleted_at is null and r.kind in ('transaction', 'invoice') and m.revenue_sar is not null
-  -- the billing invoice of a listed transaction, and the transaction's own row, are not units of their own
+  -- a billing invoice, marked by its file or named by the list, and the transaction's own row are not units of their own
+  and not (r.transaction_ref is null and r.billing)
   and not (r.kind = 'invoice' and r.transaction_ref is null
            and exists (select 1 from work.import_record t
                        where t.deleted_at is null and t.partner_id = r.partner_id and t.transaction_ref is not null

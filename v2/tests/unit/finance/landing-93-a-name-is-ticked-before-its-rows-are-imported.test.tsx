@@ -29,6 +29,8 @@ const CSV = [
   'invoice,9900000001,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,100',
   'invoice,9900000002,TEST Harbour,,06/10/2026 04:19:47 PM,Fully Paid,50',
 ].join('\n');
+let options = ['one'];
+const TWO = { id: 'two', name_en: 'TEST Garden Services', name_ar: 'حديقة تجريبية' };
 const ONE = { id: 'one', name_en: 'TEST Harbour Services', name_ar: 'خدمات تجريبية' };
 
 let root: Root | null = null;
@@ -55,11 +57,12 @@ const press = async (el: Element) => {
 };
 
 beforeEach(() => {
+  options = ['one'];
   rpcMock.mockImplementation(async (name: string) => {
     if (name === 'import_route')
       return {
-        organisations: [ONE],
-        rows: [2, 3].map((row_no) => ({ row_no, partner_id: null, maybe: 'one', why: 'maybe' })),
+        organisations: [ONE, TWO],
+        rows: [2, 3].map((row_no) => ({ row_no, partner_id: null, options, why: 'maybe' })),
       };
     if (name === 'import_ledger') return { records: [] };
     if (name === 'finance_import_rule_check') return { excluded: false, numbers: [] };
@@ -85,6 +88,19 @@ describe('a file with no client number', () => {
     expect(box.querySelector('[data-import-whole-names]')).toBeNull();
     expect(box.querySelector('[data-import-whole-organisation]')!.textContent).toContain('150');
     expect(box.querySelector('[data-import-whole-confirm]')).not.toBeNull();
+  });
+
+  it('lets a person choose between two organisations, one at a time', async () => {
+    options = ['one', 'two'];
+    await open();
+    const boxes = () => [...box.querySelectorAll('[role="checkbox"]')];
+    const on = () => boxes().map((b) => b.getAttribute('aria-checked'));
+    expect(on(), 'there is no tick for all: one name cannot be both').toEqual(['false', 'false']);
+    await press(boxes()[0]!);
+    await press(boxes()[1]!);
+    expect(on()).toEqual(['false', 'true']);
+    await press(box.querySelector('[data-import-whole-use-names]')!);
+    expect(box.querySelector('[data-import-whole-organisation]')!.textContent).toContain('TEST Garden Services');
   });
 
   it('says it in Arabic too', async () => {
@@ -113,9 +129,17 @@ describe('Checks', () => {
     expect(read).toMatchObject({ agrees: false, failing: 0 });
   });
 
-  it('lists the expenses left out, with why', () => {
+  it('lists the expenses and billing invoices left out, with why', () => {
     const row = (reason: string) => ({ reason, source: 'import', number: '9900000011', amount: 70, counted: false });
-    const read = heldOf({ rows: [row('cost_no_sale'), row('cost_not_paid')], totals: {} });
-    expect(read?.rows.map((r) => r.reason)).toEqual(['cost_no_sale', 'cost_not_paid']);
+    const read = heldOf({
+      rows: [row('cost_no_sale'), row('cost_not_paid'), row('billing_alone'), row('billing_cancelled')],
+      totals: {},
+    });
+    expect(read?.rows.map((r) => r.reason)).toEqual([
+      'cost_no_sale',
+      'cost_not_paid',
+      'billing_alone',
+      'billing_cancelled',
+    ]);
   });
 });

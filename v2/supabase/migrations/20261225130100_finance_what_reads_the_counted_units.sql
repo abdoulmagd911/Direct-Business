@@ -355,6 +355,45 @@ end
 $$;
 
 -- ================================================================ what is held, and every expense left out with why
+-- ================================================================ billing invoices whose sales are not here
+-- A paid billing invoice the file marks, that no listed transaction names, and whether its sales are found: sales of the
+-- organisation it repeats line by line and that add up to exactly its amount, or one of the same amount. Two billing
+-- invoices are never both answered by one sale. It counts nothing either way; one with no sales found is listed in Checks.
+create view finance.import_billing with (security_invoker = true) as
+with bill as materialized (
+  select r.id, r.partner_id, r.invoice_ref as number, r.record_date as day, r.amount_sar as amount, r.revenue_sar as revenue,
+         pg_catalog.row_number() over (partition by r.partner_id, r.amount_sar order by r.record_date, r.invoice_ref) as nth
+  from work.import_record r
+  where r.deleted_at is null and r.kind = 'invoice' and r.transaction_ref is null and r.billing and r.fully_paid
+    and r.amount_sar > 0 and r.record_date is not null
+    and not exists (select 1 from finance.import_exclusion e where e.record_id = r.id)
+    and not exists (select 1 from work.import_record t where t.deleted_at is null and t.partner_id = r.partner_id
+                    and t.transaction_ref is not null and t.invoice_ref = r.invoice_ref)
+), sale as materialized (
+  select u.id, u.partner_id, u.number, u.record_date as day, u.amount_sar as amount
+  from finance.import_unit u
+  where u.fully_paid and u.amount_sar > 0 and u.record_date is not null and nullif(pg_catalog.btrim(u.tax_no), '') is null
+    -- one the list gives to another invoice is billed by that one
+    and (u.transaction_ref is null or u.invoice_ref is null or u.invoice_ref = u.transaction_ref)
+), said as materialized (
+  select x.id, pg_catalog.array_agg(distinct coalesce(norm.fold(l.name), '') || '|' || l.amount_sar::text) as lines
+  from (select id, partner_id, number from bill union all select id, partner_id, number from sale) x
+  join work.import_line l on l.partner_id = x.partner_id and l.number = x.number and l.kind = 'item' and l.deleted_at is null
+  group by x.id
+), pair as (
+  select b.id, b.amount, s.amount as part, coalesce(sl.lines <@ bl.lines, false) as repeats
+  from bill b
+  join sale s on s.partner_id = b.partner_id and s.amount <= b.amount and s.day between b.day - 92 and b.day + 31
+  left join said bl on bl.id = b.id left join said sl on sl.id = s.id
+)
+select b.id, b.partner_id, b.number, b.day, b.amount, b.revenue,
+       coalesce(p.same >= b.nth or (p.repeated = b.amount and b.nth = 1), false) as found
+from bill b
+left join (select id, pg_catalog.count(*) filter (where part = amount) as same,
+                  pg_catalog.sum(part) filter (where repeats) as repeated from pair group by id) p on p.id = b.id;
+comment on view finance.import_billing is 'V549: paid billing invoices the file marks and no listed transaction names, and whether their sales are found.';
+revoke all on finance.import_billing from public;
+
 create or replace function finance.held_rows(p_from date, p_to date)
  returns jsonb
 language plpgsql
@@ -419,6 +458,29 @@ begin
       from finance.import_unit u
       where u.record_date between p_from and p_to and not u.fully_paid and not u.late_paid and u.excluded_by is null
         and coalesce(u.cost_sar, 0) <> 0
+      -- a billing invoice counts nothing: one whose sales are not found may stand for sales that are missing
+      union all
+      select 'billing_alone', 'import', b.number, 'billing', b.partner_id, b.day, b.revenue, false
+      from finance.import_billing b where b.day between p_from and p_to and not b.found
+      -- a sale still paid by its own row, though the invoice that bills it was cancelled: it counts, and a person looks
+      union all
+      select 'billing_cancelled', 'import', u.number, u.mapped_kind, u.partner_id, u.record_date, u.revenue_sar, true
+      from finance.import_unit u
+      join work.import_record r on r.id = u.id
+      where u.record_date between p_from and p_to and u.fully_paid and u.excluded_by is null
+        and r.transaction_ref is not null and r.invoice_ref <> r.transaction_ref
+        and case when exists (select 1 from work.import_record b where b.deleted_at is null and b.partner_id = r.partner_id
+                              and b.kind = 'invoice' and b.transaction_ref is null and b.invoice_ref = r.invoice_ref)
+                 then exists (select 1 from work.import_record b where b.deleted_at is null and b.partner_id = r.partner_id
+                              and b.kind = 'invoice' and b.transaction_ref is null and b.invoice_ref = r.invoice_ref
+                              and norm.fold(b.status_text) in ('cancelled', 'canceled', 'void', 'voided'))
+                 else coalesce(norm.fold(r.status_text), '') in ('cancelled', 'canceled', 'void', 'voided')
+                   -- cancelled before the list named it: the import that read it remembers (V546)
+                   or (r.status_text is null
+                       and exists (select 1 from work.import_batch i cross join lateral pg_catalog.jsonb_array_elements(i.refused) f
+                                   where i.partner_id = r.partner_id and i.deleted_at is null and i.status = 'confirmed'
+                                     and i.refused is not null and f ->> 'number' = pg_catalog.upper(r.invoice_ref)
+                                     and norm.fold(f ->> 'status') in ('cancelled', 'canceled', 'void', 'voided'))) end
     ),
     named as (
       select h.*, p.number as partner_number, p.trade_name_en, p.trade_name_ar,
@@ -1233,18 +1295,19 @@ begin
       join work.import_record r on r.transaction_ref = f.inv
       where r.deleted_at is null and r.kind <> 'promo'
     ), known as materialized (
-      -- V598: what else a file says of the customer. An e-mail or an alias a person recorded names the organisation; its
-      -- name, or the e-mail of one of its contacts, only suggests it (V421), and a person says yes before it is imported.
-      select d.kind || ':' || d.value_key as key, d.partner_id, d.kind = 'email' or d.subkind = 'alias' as sure
+      -- V598: what else a file says of the customer. An alias a person recorded names the organisation, and so does its
+      -- name together with an e-mail recorded for it. A name alone, or an e-mail alone, only suggests it (V421): one e-mail
+      -- can serve several customers, so a person says yes before it is imported.
+      select d.kind || ':' || d.value_key as key, d.partner_id, d.kind = 'name' and d.subkind = 'alias' as sure, d.kind = 'email' as mail
       from partner.identifier d
       where d.deleted_at is null and d.kind in ('email', 'name')
       union
-      select 'name:' || n.key, p.id, false from partner.partner p
+      select 'name:' || n.key, p.id, false, false from partner.partner p
       cross join lateral (select norm.name_key(x, partner.stop_words()) as key
                           from (values (p.trade_name_en), (p.trade_name_ar), (p.official_name_en), (p.official_name_ar)) v(x)) n
       where p.deleted_at is null and p.archived_at is null and n.key is not null
       union
-      select 'email:' || norm.key('email', c.email), c.partner_id, false from partner.contact c
+      select 'email:' || norm.key('email', c.email), c.partner_id, false, false from partner.contact c
       where c.deleted_at is null and nullif(pg_catalog.btrim(c.email), '') is not null
         -- an address of our own people names nobody (V32)
         and not exists (select 1 from partner.identifier_block b
@@ -1252,13 +1315,16 @@ begin
                           and case when b.match = 'exact' then norm.key('email', c.email) = b.value_key
                                    else pg_catalog.strpos(norm.key('email', c.email), b.value_key) > 0 end)
     ), hinted as materialized (
-      select f.row_no, k.partner_id, pg_catalog.bool_or(k.sure) as sure
+      select f.row_no, k.partner_id,
+             pg_catalog.bool_or(k.sure) or (pg_catalog.bool_or(k.mail) and pg_catalog.bool_or(k.key like 'name:%')) as sure
       from f join known k on k.key in ('email:' || f.email, 'name:' || f.customer)
       where not f.only_stored
         and not exists (select 1 from partner.individual_name n where n.deleted_at is null and n.name_key = f.customer)
       group by f.row_no, k.partner_id
     ), hint as materialized (
-      select h.row_no, pg_catalog.count(*) as n, pg_catalog.min(h.partner_id::text)::uuid as partner_id, pg_catalog.bool_or(h.sure) as sure
+      select h.row_no, pg_catalog.count(*) as n, pg_catalog.count(*) filter (where h.sure) = 1 as sure,
+             (pg_catalog.min(h.partner_id::text) filter (where h.sure))::uuid as partner_id,
+             pg_catalog.array_agg(h.partner_id order by h.partner_id) as options
       from hinted h group by h.row_no
     ), stored as materialized (
       select h.row_no, pg_catalog.count(distinct h.partner_id) as n, pg_catalog.min(h.partner_id::text)::uuid as partner_id
@@ -1271,26 +1337,27 @@ begin
                   when f.only_stored and s.n = 1 then s.partner_id
                   when n.partner_id is not null then n.partner_id
                   when n.row_no is null and s.n = 1 then s.partner_id
-                  when n.row_no is null and s.n is null and h.n = 1 and h.sure then h.partner_id end as partner_id,
-             case when n.row_no is null and s.n is null and h.n = 1 and not h.sure then h.partner_id end as maybe,
-             n.row_no is null and s.n is null and h.n > 1 as names,
+                  when n.row_no is null and s.n is null and h.sure then h.partner_id end as partner_id,
+             case when n.row_no is null and s.n is null and not h.sure and h.n <= 5 then h.options else '{}' end as options,
+             n.row_no is null and s.n is null and not h.sure and h.n > 1 as names,
              coalesce(s.n, 0) as n
       from f left join named n on n.row_no = f.row_no left join stored s on s.row_no = f.row_no
       left join hint h on h.row_no = f.row_no
     )
     select pg_catalog.jsonb_build_object(
-      'rows', coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('row_no', w.row_no, 'partner_id', p.id, 'maybe', y.id,
+      'rows', coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('row_no', w.row_no, 'partner_id', p.id, 'options', pg_catalog.to_jsonb(y.ids),
                 'why', case when p.id is not null then null when w.partner_id is not null then 'archived'
                             when w.clients then 'clients' when w.client then 'client_unknown'
                             when w.n > 1 then 'several'
-                            when w.names then 'names' when y.id is not null then 'maybe' else 'nobody' end)
+                            when pg_catalog.cardinality(y.ids) = 1 then 'maybe' when w.names then 'names' else 'nobody' end)
               order by w.row_no), '[]'::jsonb),
       'organisations', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', o.id,
                 'name_en', coalesce(o.trade_name_en, o.trade_name_ar, o.number), 'name_ar', coalesce(o.trade_name_ar, o.trade_name_en, o.number))
               order by coalesce(o.trade_name_en, o.trade_name_ar, o.number), o.id)
-              from partner.partner o where o.id in (select x.partner_id from who x union select x.maybe from who x) and o.deleted_at is null and o.archived_at is null), '[]'::jsonb))
+              from partner.partner o where o.id in (select x.partner_id from who x union select pg_catalog.unnest(x.options) from who x) and o.deleted_at is null and o.archived_at is null), '[]'::jsonb))
     from who w left join partner.partner p on p.id = w.partner_id and p.deleted_at is null and p.archived_at is null
-    left join partner.partner y on y.id = w.maybe and y.deleted_at is null and y.archived_at is null);
+    cross join lateral (select coalesce(pg_catalog.array_agg(o.id order by o.id), '{}') as ids from partner.partner o
+                        where o.id = any (w.options) and o.deleted_at is null and o.archived_at is null) y);
 end $$;
 
 -- a transaction that names a billing invoice already stored is the usual case, not a problem to hold (V549)
@@ -1781,6 +1848,15 @@ begin
     and not exists (select 1 from work.import_record r where r.partner_id = batch.partner_id and r.deleted_at is null
                     and r.kind <> 'promo' and r.transaction_ref is null and r.invoice_ref = t.transaction_ref)
   order by t.transaction_ref, (f ->> 'status_at')::timestamptz desc;
+  -- the file's own mark of a billing invoice goes with the row; an older file does not change it (D21)
+  update work.import_record x set billing = f.billing, updated_at = now(), updated_by = me, version = x.version + 1
+  from (select distinct on (e ->> 'invoice_ref') pg_catalog.btrim(e ->> 'invoice_ref') as inv, (e ->> 'billing')::boolean as billing,
+               nullif(e ->> 'status_at', '')::timestamptz as stamp
+        from pg_catalog.jsonb_array_elements(out_rows) e
+        where e ->> 'kind' = 'invoice' and e ->> 'billing' is not null
+        order by e ->> 'invoice_ref', nullif(e ->> 'status_at', '')::timestamptz desc nulls last) f
+  where x.partner_id = batch.partner_id and x.deleted_at is null and x.kind = 'invoice' and x.transaction_ref is null
+    and x.invoice_ref = f.inv and x.billing is distinct from f.billing and not work.status_older(f.stamp, x.status_at);
   perform work.import_details(p_batch, batch.partner_id, out_rows, kept);
   if pg_catalog.jsonb_array_length(kept) > 0 then
     perform audit.begin('ui', 'import.expense_keys', pg_catalog.jsonb_build_object('count', added));

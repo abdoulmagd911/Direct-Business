@@ -83,6 +83,9 @@ export type NormalisedRow = {
   client_ids: string[];
   branch: string | null;
   salesman: string | null;
+  /** The file marks it as a billing invoice: a tax invoice number and no sale branch (V549). Null when the file has no such
+   * columns, so nothing is said either way. */
+  billing: boolean | null;
   /** The invoice's own lines (invoice rows only). */
   items: InvoiceItem[];
 };
@@ -211,6 +214,7 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     client_ids: [],
     branch: null,
     salesman: null,
+    billing: null,
     items: [],
   };
 }
@@ -344,6 +348,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     }
   });
 
+  const marks = read.index.has(headerKey('Invoice Number')) && read.index.has(headerKey('Sale Branch'));
   const records: NormalisedRow[] = [];
   for (const ref of order) {
     const group = groups.get(ref) as Group;
@@ -374,6 +379,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     record.client_ids = group.clientIds;
     record.branch = group.branch;
     record.salesman = group.salesman;
+    record.billing = marks ? group.taxNo !== null && group.branch === null : null;
     record.items = group.items;
     record.direct_ref = ref;
     record.direct_url = directUrl(options.directUrlTemplate, ref);

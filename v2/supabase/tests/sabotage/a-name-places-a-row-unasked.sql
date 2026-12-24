@@ -1,12 +1,12 @@
 -- Sabotage: a-name-places-a-row-unasked
 -- Breaks: sql:IMP-22
--- Expect: name only suggests it
--- A name places a row with nobody asked (V421, V598).
+-- Expect: a recorded e-mail only suggests whose it is
+-- A name or an e-mail places a row with nobody asked (V421, V598).
 do $sabotage$
 declare
   src text;
-  cut text := $r$when n.row_no is null and s.n is null and h.n = 1 and h.sure then$r$;
-  repl text := $r$when n.row_no is null and s.n is null and h.n = 1 then$r$;
+  cut text := $r$and h.sure then h.partner_id end$r$;
+  repl text := $r$and h.n = 1 then h.options[1] end$r$;
 begin
   select pg_catalog.pg_get_functiondef('work.import_route(jsonb)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then
