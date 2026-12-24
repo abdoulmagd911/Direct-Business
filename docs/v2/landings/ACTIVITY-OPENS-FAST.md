@@ -1,4 +1,4 @@
-# Landing 95 — Activity opens fast on a long log
+# Activity opens fast on a long log
 
 24 Dec 2026 · branch `v2/c-fast-activity`, from `v2/c-next-joined-after-445` (04171eeb) · fault 8 of the row 137 run · no
 pull request of its own. Decision V790; V791 to V794 were not used.
