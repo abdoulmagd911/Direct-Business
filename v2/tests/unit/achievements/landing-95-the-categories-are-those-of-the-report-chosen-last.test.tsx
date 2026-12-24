@@ -41,7 +41,7 @@ const { PastAchievements } = await import('../../../src/modules/perf/screens/Pas
 const category = (code: string, more: Partial<Category> = {}) =>
   ({ id: code, code, active: true, name_en: code, name_ar: code, ...more }) as Category;
 const ORG = { departments: [{ id: 'd1', name_en: 'Made-up Sales', name_ar: 'مبيعات مختلقة' }], people: [] };
-const open = async (categories: Category[]) => {
+const open = async (categories: Category[] | null) => {
   const el = document.createElement('div');
   await act(async () =>
     createRoot(el).render(
@@ -70,6 +70,14 @@ describe('the categories a paste may name', () => {
     expect(calls().map((c) => c.year)).toEqual([2025, 2026]);
     await act(async () => calls()[1]!.answer([category('Y2026')]));
     await act(async () => calls()[0]!.answer([category('Y2025')]));
+    expect(keys()).toEqual(['Y2026']);
+  });
+  it('says the same when the page opens on a read that failed, and reads again', async () => {
+    const el = await open(null);
+    expect(el.querySelector('[data-no-categories]'), 'a failed first read is not a year without a plan').toBeNull();
+    const again = [...el.querySelectorAll('button')].find((b) => b.textContent === en.common.tryAgain)!;
+    await act(async () => again.click());
+    await act(async () => calls()[0]!.answer([category('Y2026')]));
     expect(keys()).toEqual(['Y2026']);
   });
   it('says the categories could not be loaded, offers no plan to open, and reads again', async () => {
