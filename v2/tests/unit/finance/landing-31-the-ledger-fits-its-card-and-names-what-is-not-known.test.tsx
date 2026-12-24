@@ -107,7 +107,7 @@ describe('the ledger strip', () => {
       expect(total(out, kind), `${kind} stays neutral`).not.toContain('data-tone=');
     expect(out, 'whole riyals').toContain('152,800');
     const arabic = html({ report: report(two) }, 'ar');
-    expect(arabic).toContain('الإيرادات — السجل الموحّد');
+    expect(arabic).toContain('الإيراد — السجل الموحّد');
     expect(arabic).toContain('الربح — السجل الموحّد');
   });
 

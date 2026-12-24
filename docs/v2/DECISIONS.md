@@ -1924,3 +1924,36 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 **V781 — One live discount code per organisation per service, built (tracker row 154; carries out V471, V65 and V135).** ACTIVE · 2026-12-24. (1) The database refuses it, whatever writes the code: a new code, new terms, a last day, an Undo or a merge. A code with no services named, or with no terms, covers every service. (2) Terms are read day by day: each set counts from its own day to the next one's, the first from the code's own start. (3) Channels are named and do not split a service: V471 speaks of services and dates. (4) Nobody overrides the rule for one code, a manager included; an admin may switch the setting off. (5) Services, channels, discount and approver are given where a code is added and changed on the code's page. (6) A merge moves a code with its terms, and is refused when two codes would share a service. (7) There is no "Needs a decision" page: an import's preview and the Ledger say **Held: the partner has another live code for the same service**, beside "Code has not been found", and the row keeps the code it names. (8) Codes already stored are left as they are. Two that share a service are put right by new terms or a last day on one of them: a change is refused only for the services and days it newly gives to both. CODE-05, CODE-01.
 
 **V782 — A discount code's last day can be set (refines V135's "a value is never rewritten").** ACTIVE · 2026-12-24. With no second code by exception, a code without an end would have to be removed before the next one could start, and its page with it. **Set last day** on the code's page takes a day and a reason, needs the same right as adding a code, and is one request with one Undo. A day already past is taken with a warning: invoices after it that only this code ties to the partner stop counting under the partner (V28). The code's text, organisation and first day are still never changed. CODE-05.
+
+**V826 — One Arabic word for each term (tracker row 105; refines V490 and V576; `landings/ONE-ARABIC-WORD-FOR-EACH-TERM.md`).** ACTIVE · 2026-12-24. **These 26 words are recommendations: the owner has not confirmed them word by word, and any of them can be changed back.** Row 105 stays open until they have seen them. The English and the keys do not change. The words V490 decided (Admin «مسؤول النظام», Department «الإدارة») and its spelling (ًا) are now the same everywhere. A check refuses the replaced words in `messages/ar.json`.
+
+| #   | English                                           | Arabic now               | Before                  |
+| --- | ------------------------------------------------- | ------------------------ | ----------------------- |
+| 1   | Workspace (the app's name)                        | منصّة العمل              | مساحة العمل             |
+| 2   | Partner, Organisation (also when only a supplier) | الشريك                   | الجهة                   |
+| 3   | Ledger (Finance)                                  | السجل المالي             | دفتر الحسابات           |
+| 4   | Provisional                                       | مبدئي                    | مؤقت                    |
+| 5   | Revenue                                           | الإيراد                  | الإيرادات، الدخل        |
+| 6   | Splitting revenue between people                  | تقسيم الإيراد            | إسناد مشترك             |
+| 7   | Cost pending                                      | التكلفة قيد الانتظار     | التكلفة معلقة           |
+| 8   | Promo pool                                        | مجموعة الأكواد الترويجية | رصيد أكواد الخصم        |
+| 9   | Tender                                            | منافسة                   | مناقصة                  |
+| 10  | Pipeline                                          | مسار الفرص               | الفرص                   |
+| 11  | Quiet (no paid invoice for long)                  | بلا مشتريات              | هادئ                    |
+| 12  | At risk                                           | في خطر                   | معرّض للخطر، مهددة      |
+| 13  | Target                                            | الهدف                    | المستهدف                |
+| 14  | Actual                                            | المحقق                   | الفعلي                  |
+| 15  | Evidence                                          | الإثبات                  | الأدلة، دليل            |
+| 16  | Score (appraisal)                                 | الدرجة                   | النتيجة                 |
+| 17  | Pass or fail                                      | تحقق أو لم يتحقق         | نجاح أو رسوب            |
+| 18  | Drop (at wrap-up)                                 | إسقاط                    | unchanged               |
+| 19  | Streak                                            | أيام متتالية             | سلسلة، مواظبة           |
+| 20  | Checklist                                         | قائمة مراجعة             | قائمة مهام              |
+| 21  | Watch                                             | تتبّع                    | مراقبة                  |
+| 22  | Set your password                                 | أنشئ كلمة المرور         | عيّن كلمة مرورك         |
+| 23  | Work email                                        | بريد العمل               | البريد الإلكتروني للعمل |
+| 24  | Filters                                           | عوامل التصفية            | المرشحات، التصفيات      |
+| 25  | History (tab on a record)                         | سجل التعديلات            | السجل                   |
+| 26  | Nickname                                          | اسم الشهرة               | اسم التعريف             |
+
+V827 to V829 were not used.

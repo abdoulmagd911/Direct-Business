@@ -26,7 +26,7 @@ test('Arabic: the reports read right to left, wide and on a phone', async ({ pag
     await expect(mp).toHaveURL(/\/reports\/[0-9a-f-]{36}$/);
     await hydrated(mp);
     const url = mp.url();
-    await expect(mp.locator('[data-report-section="results"]')).toContainText('الإيرادات');
+    await expect(mp.locator('[data-report-section="results"]')).toContainText('الإيراد');
     await expect(mp.locator('[data-report-section="next_targets"]')).toContainText('الشهر القادم');
     // the sheet stands at the right of its cards, and the month is written with Western digits
     const [sheet, facts] = await Promise.all([

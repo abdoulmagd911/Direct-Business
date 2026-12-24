@@ -133,6 +133,6 @@ describe('the partners list has every state in the new look', () => {
 
   it('says the same in Arabic', () => {
     expect(draw({ answer: { total: 0, rows: [] }, locale: 'ar' })).toContain('لا يوجد شركاء بعد.');
-    expect(draw({ answer: null, failed: true, locale: 'ar' })).toContain('تعذّر تحميل الجهات.');
+    expect(draw({ answer: null, failed: true, locale: 'ar' })).toContain('تعذّر تحميل الشركاء.');
   });
 });

@@ -124,6 +124,19 @@ export const sabotages = [
     ],
   },
   {
+    // V826: the Arabic words that were replaced are read in the Arabic catalog…
+    name: 'blind-retired-arabic',
+    breaks: [unit('the-screen-words-check-refuses-owner-and-client')],
+    expect: '> refuses an Arabic word that was replaced, in the Arabic catalog only',
+    edits: [
+      {
+        file: 'scripts/checks/screen-words.mjs',
+        find: 'for (const m of words.matchAll(RETIRED_ARABIC))',
+        replace: 'for (const m of [])',
+      },
+    ],
+  },
+  {
     // …and never in its keys.
     name: 'holder-words-read-the-keys',
     breaks: [unit('the-screen-words-check-refuses-owner-and-client')],

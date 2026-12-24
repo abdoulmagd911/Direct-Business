@@ -229,7 +229,7 @@ describe('Income by company (item 18)', () => {
 
   it('the ledger’s table by partner is named Income by partner, in both languages (Landing 67)', () => {
     expect(words(from(ledger('en'), 'data-finance-by-company').slice(0, 400))).toContain('Income by partner');
-    expect(words(from(ledger('ar'), 'data-finance-by-company').slice(0, 400))).toContain('الدخل حسب الجهة');
+    expect(words(from(ledger('ar'), 'data-finance-by-company').slice(0, 400))).toContain('الإيراد حسب الشريك');
   });
 
   it('has an address of its own, like Income by service, and a link to it beside Income by service', () => {

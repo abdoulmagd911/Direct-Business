@@ -352,8 +352,8 @@ describe('Landing 83 · 5. a locked e-mail is told the minutes that were set', (
     for (const [locale, minutes, said] of [
       ['en', 40, EN],
       ['en', undefined, 'Too many attempts. Try again in 15 minutes or ask your admin.'],
-      ['ar', 40, 'محاولات كثيرة. حاول مجددًا بعد 40 دقيقة أو اطلب المساعدة من أحد المسؤولين.'],
-      ['ar', 10, 'محاولات كثيرة. حاول مجددًا بعد 10 دقائق أو اطلب المساعدة من أحد المسؤولين.'],
+      ['ar', 40, 'محاولات كثيرة. حاول مجددًا بعد 40 دقيقة أو اطلب المساعدة من مسؤول النظام.'],
+      ['ar', 10, 'محاولات كثيرة. حاول مجددًا بعد 10 دقائق أو اطلب المساعدة من مسؤول النظام.'],
     ] as const) {
       await draw(<PasswordDoor next={null} refusal={null} />, { minutes, locale });
       const [mail, password] = [...document.querySelectorAll('input')];
