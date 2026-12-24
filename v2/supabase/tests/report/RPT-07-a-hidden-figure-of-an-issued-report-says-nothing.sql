@@ -1,7 +1,8 @@
 -- RPT-07 — What a reader without Finance is told of money in an issued report (Landing 94, V773, V774). A figure that is
--- hidden does not say that it is provisional, on the screen or in a file, and the list of what changed leaves out every
--- amount: Finance's own figures and a KPI counted in riyals. Every value is made up.
--- Sabotages: supabase/tests/sabotage/a-hidden-figure-says-provisional.sql, what-changed-shows-money-without-finance.sql.
+-- hidden does not say that it is provisional, on the screen or in a file, and the list of what changed leaves out
+-- Finance's own figures. A KPI counted in riyals is none of them and stays in both (V505, V776). Every value is made up.
+-- Sabotages: supabase/tests/sabotage/a-hidden-figure-says-provisional.sql, what-changed-shows-money-without-finance.sql,
+--            a-kpi-in-riyals-is-left-out-of-what-changed.sql.
 select set_config('v2.test_now', '2026-12-03 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
@@ -53,7 +54,7 @@ select test.eq(pg_temp.money(api.report(current_setting('t.q3')::uuid)), 'profit
 select test.as_person(current_setting('t.a')::uuid);
 select test.eq(pg_temp.money(api.report(current_setting('t.q3')::uuid)), 'profit - -, revenue - -', 'who has not reads neither the figure nor the word');
 
--- the money moves, and so does a KPI counted in riyals
+-- the money moves
 select test.as_person(current_setting('t.head')::uuid);
 select api.finance_import('invoices', jsonb_build_array(
   jsonb_build_object('ref', 'TX-9302', 'status', 'Fully Paid', 'created_on', '2026-08-11', 'paid_on', '2026-08-11', 'total_sar', 33,
@@ -66,5 +67,5 @@ select test.eq(api.report(current_setting('t.q3')::uuid) -> 'since', '[]'::jsonb
 select test.as_owner();
 select test.eq((select string_agg(f.key, ' ' order by f.key) from report.facts('[{"id": "s", "type": "kpi_pace", "data": {"rows": [
   {"code": "K1", "measure": "count", "target": 1, "actual": 1}, {"code": "K1", "measure": "value", "target": 9, "actual": 9},
-  {"code": "K2", "measure": "typed", "unit": "sar", "target": 9, "actual": 9}, {"code": "K3", "measure": "typed", "unit": "percent", "target": 9, "actual": 9}]}}]', false) f
-  where f.kind = 'measure'), 'K1:count K3:typed', 'nor a KPI counted in riyals');
+  {"code": "K2", "measure": "typed", "unit": "sar", "target": 9, "actual": 9}, {"code": "K3", "measure": "typed", "unit": "percent", "target": 9, "actual": 9}]}}]') f
+  where f.kind = 'measure'), 'K1:count K1:value K2:typed K3:typed', 'a KPI counted in riyals is in the list, as it is in the report');

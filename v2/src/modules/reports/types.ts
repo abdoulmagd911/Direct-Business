@@ -105,11 +105,14 @@ export type AchievementsData = {
   rows: { id: string; number: string; on: string; en: string; ar: string | null }[];
 };
 
+/** `as_of`: on a correction, the day of the report whose pipeline it keeps (V777). */
+export type PipelineData = { boards: FunnelAnswer[]; as_of?: string };
+
 type Of<T extends string, D> = { type: T; data: D | null };
 export type SectionData =
   | Of<'results', { now: Money; before: Money }>
   | Of<'kpi_pace', { rows: KpiRow[] }>
-  | Of<'pipeline', { boards: FunnelAnswer[] }>
+  | Of<'pipeline', PipelineData>
   | Of<'achievements', AchievementsData>
   | Of<'challenges' | 'next_targets' | 'notes', { lines: Line[] }>
   | Of<'plan_indicators', { rows: IndicatorRow[] }>

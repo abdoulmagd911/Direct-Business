@@ -1852,6 +1852,12 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 
 **V772 — The pipeline in a report is a picture of the day it was issued (Landing 94).** ACTIVE · 2026-12-24. The pipeline has no month of its own, so a correction keeps the pipeline of the report it corrects instead of taking today's, and it is never in the list of what changed.
 
-**V773 — A plain list says what changed (Landing 94; V36, V500).** ACTIVE · 2026-12-24. (1) An issued report that still stands says "3 changes since it was issued" when its pages now say something else, each as "was, now" with the difference. (2) A correction says what it changed from the version before, on the page, on paper and in the files. (3) The list says no more than the reader's own report does, and without Finance no amount of money at all, a KPI counted in riyals included. When part of the report is closed to the reader, the list says it may be shorter; it never says that money moved.
+**V773 — A plain list says what changed (Landing 94; V36, V500).** ACTIVE · 2026-12-24. (1) An issued report that still stands says "3 changes since it was issued" when its pages now say something else, each as "was, now" with the difference. (2) A correction says what it changed from the version before, on the page, on paper and in the files. (3) The list says no more than the reader's own report does, and without Finance none of Finance's money (KPIs counted in riyals: V776). When part of the report is closed to the reader, the list says it may be shorter; it never says that money moved.
 
 **V774 — A hidden figure says nothing of itself (Landing 94; V362, V718).** ACTIVE · 2026-12-24. In an issued report "Provisional" no longer stands beside a Revenue or a Profit the reader may not see.
+
+**V775 — The history of a report tells of its changes, not of the copy kept at its issue (Landing 94; V718).** ACTIVE · 2026-12-24. Activity, its search and the record's own history leave the kept copy out; it is read on the report's page and in its files. A target typed for a Finance figure is read by whoever may read the figure.
+
+**V776 — A KPI counted in riyals is in the list of what changed, as it is in the report (Landing 94; V505, V371, V574).** ACTIVE · 2026-12-24. Such a KPI is not Finance's money. The list and the report show a reader the same things.
+
+**V777 — A correction says which day its pipeline is from (Landing 94; V772).** ACTIVE · 2026-12-24. "As it stood on 3 Dec 2026", on the page, on paper and in the files: the day of the version that first held it, however many corrections follow.

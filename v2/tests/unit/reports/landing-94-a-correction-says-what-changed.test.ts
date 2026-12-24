@@ -171,4 +171,17 @@ describe('the files carry the version (V771)', () => {
     expect(csvOf(outlineOf(shut, 'en', say('en'), who))).toContain('Some sections are not open to you');
     expect(csvOf(outlineOf(report, 'en', say('en'), who))).not.toContain('Some sections are not open to you');
   });
+
+  it('the pipeline says which day it is from, and only on a correction (V777)', () => {
+    const board = { board: 'b', name_en: 'Made-up board', name_ar: 'لوحة مختلقة', stages: [] };
+    const pipeline = (data: object) =>
+      ({
+        ...report,
+        sections: [{ id: 's', type: 'pipeline', name_en: null, name_ar: null, page: 'pipeline', closed: false, data }],
+      }) as unknown as Report;
+    const kept = pipeline({ boards: [board], as_of: '2026-12-03' });
+    expect(csvOf(outlineOf(kept, 'en', say('en'), who))).toContain('Made-up board · As it stood on 3 Dec 2026');
+    expect(csvOf(outlineOf(kept, 'ar', say('ar'), who))).toContain('لوحة مختلقة · كما كان في 3 ديسمبر 2026');
+    expect(csvOf(outlineOf(pipeline({ boards: [board] }), 'en', say('en'), who))).not.toContain('As it stood');
+  });
 });

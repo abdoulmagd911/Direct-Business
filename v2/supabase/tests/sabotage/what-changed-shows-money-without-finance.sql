@@ -1,11 +1,11 @@
 -- Sabotage: what-changed-shows-money-without-finance
 -- Breaks: sql:RPT-07
--- Expect: nor a KPI counted in riyals
--- A KPI in riyals is in the list for everybody (V773).
+-- Expect: without Finance no line says that money moved
+-- The list compares the figures as they were kept, whoever reads (V773).
 do $x$
 declare
-  was text := pg_get_functiondef('report.facts(jsonb,boolean)'::regprocedure);
-  body text := replace(was, $f$(p_money or not$f$, $f$(true or not$f$);
+  was text := pg_get_functiondef('report.get(uuid)'::regprocedure);
+  body text := replace(was, $f$report.compare(secs, report.sections_now(r.id))$f$, $f$report.compare(r.snapshot -> 'sections', report.sections_now(r.id))$f$);
 begin
   if body = was then raise exception 'nothing to break'; end if;
   execute body;
