@@ -145,7 +145,9 @@ export const SIGNATURES: Signature[] = [
     kind: 'transaction',
     headersCaptured: true,
     requiredColumns: ['RECEIPT REF.', 'INVOICE ISSUING', 'EXPENSE STATUS'],
-    figureColumns: [['AMOUNT (SAR)'], ['CREATED AT']],
+    // the list links a transaction to its invoice; the amount and the day are those of the sale's own invoice row, so a
+    // list without them is read (V852)
+    figureColumns: [],
     knownColumns: ['PRODUCT', 'AMOUNT (SAR)', 'CREATED AT'],
     naturalKey: 'RECEIPT REF. (the transaction number)',
     note: 'There is no literal Corporate Transactions export and the list page has no download button, so this shape is the list saved by hand. It carries no client column: the company is the one chosen at upload. INVOICE ISSUING says "Issued <number>" or "Need to issue"; a blank EXPENSE STATUS together with "Issued <number>" means the expenses are done, not unknown.',

@@ -90,7 +90,7 @@ describe('a file without a column its figures need (V852)', () => {
   });
 
   it('is not read when any other of them is missing, in each kind of file', () => {
-    for (const key of ['invoice_export', 'transaction_expense_export', 'corporate_transaction_list'] as const) {
+    for (const key of ['invoice_export', 'transaction_expense_export'] as const) {
       const s = signatureByKey(key);
       const all = [...s.requiredColumns, ...s.figureColumns.map((c) => c[0]!)];
       expect(normaliseFile(key, all, []).fileProblem, key).toBeNull();
@@ -106,10 +106,21 @@ describe('a file without a column its figures need (V852)', () => {
   });
 
   it('names the columns every figure of each file is worked out from', () => {
-    const names = (key: 'invoice_export' | 'transaction_expense_export' | 'corporate_transaction_list') =>
+    const names = (key: 'invoice_export' | 'transaction_expense_export') =>
       signatureByKey(key).figureColumns.map((c) => c[0]);
     expect(names('invoice_export')).toEqual(['Invoice Create Date', 'Invoice Status', 'Last Status At', 'Invoice Total', 'Item Total', 'Product', 'Name', 'Invoice Number', 'Sale Branch']); // prettier-ignore
     expect(names('transaction_expense_export')).toEqual(['Created At', 'Approval/Rejection Date']);
-    expect(names('corporate_transaction_list')).toEqual(['AMOUNT (SAR)', 'CREATED AT']);
+  });
+
+  it("does not stop a transaction list with no amount and no date: they are the invoice row's own", () => {
+    const file = normaliseFile(
+      'corporate_transaction_list',
+      ['RECEIPT REF.', 'INVOICE ISSUING', 'EXPENSE STATUS'],
+      [['9900000011', 'Issued 9900000001', '']],
+    );
+    expect(file.fileProblem).toBeNull();
+    expect(file.records).toMatchObject([
+      { transaction_ref: '9900000011', invoice_ref: '9900000001', amount: null, record_date: null },
+    ]);
   });
 });

@@ -36,6 +36,18 @@ export const sabotages = [
     edits: [{ file: COLUMNS, find: "      ['Invoice Create Date', 'Proforma Date'],\n", replace: '' }],
   },
   {
+    name: 'a-list-with-no-amount-is-refused',
+    breaks: [TEST],
+    expect: 'does not stop a transaction list with no amount and no date',
+    edits: [
+      {
+        file: COLUMNS,
+        find: 'list without them is read (V852)\n    figureColumns: [],',
+        replace: "list without them is read (V852)\n    figureColumns: [['AMOUNT (SAR)']],",
+      },
+    ],
+  },
+  {
     name: 'a-file-of-every-organisation-does-not-say-its-missing-column',
     breaks: [SCREEN],
     expect: 'says which column is missing, and shows nothing to confirm',
