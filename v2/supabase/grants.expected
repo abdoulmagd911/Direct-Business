@@ -86,7 +86,8 @@ function api.can_see(p_entity text, p_id uuid) execute authenticated
 function api.career_view(p_person uuid) execute authenticated
 function api.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function api.client_id_reopen(p_id uuid, p_reason text) execute authenticated
-function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
+function api.code_end(p_id uuid, p_valid_to date, p_reason text) execute authenticated
+function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date, p_channels uuid[]) execute authenticated
 function api.code_use_add(p_code uuid, p_invoice_ref text, p_discount numeric, p_source text, p_direct_url text, p_reason text) execute authenticated
 function api.code_use_remove(p_id uuid, p_reason text) execute authenticated
 function api.codes_attribution_add(p_code uuid, p_partner uuid, p_reason text) execute authenticated
@@ -189,7 +190,7 @@ function api.following(p_entity text, p_id uuid) execute authenticated
 function api.from_note(p_entity text, p_id uuid) execute authenticated
 function api.hover_partner(p_id uuid) execute authenticated
 function api.hover_person(p_id uuid) execute authenticated
-function api.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_second_code boolean) execute authenticated
+function api.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_services uuid[], p_channels uuid[], p_fee_percent numeric, p_approved_by uuid) execute authenticated
 function api.identifier_block_add(p_kind text, p_match text, p_value text, p_reason text) execute authenticated
 function api.identifier_remove(p_id uuid, p_reason text) execute authenticated
 function api.import_apply(p_batch uuid, p_rows jsonb, p_held jsonb, p_decisions jsonb) execute authenticated
@@ -665,7 +666,8 @@ function partner.campaign_code_add(p_code text, p_name text, p_valid_from date, 
 function partner.client_counts(p_on date) execute authenticated
 function partner.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function partner.client_id_reopen(p_id uuid, p_reason text) execute authenticated
-function partner.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
+function partner.code_end(p_id uuid, p_valid_to date, p_reason text) execute authenticated
+function partner.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date, p_channels uuid[]) execute authenticated
 function partner.company_files(p_partner uuid, p_kind text) execute authenticated
 function partner.company_summary(p_partner uuid) execute authenticated
 function partner.contact_save(p_partner uuid, p_id uuid, p_values jsonb, p_version integer) execute authenticated
@@ -675,7 +677,7 @@ function partner.contracts(p_partner uuid, p_side text) execute authenticated
 function partner.contracts_remove(p_ids uuid[], p_reason text) execute authenticated
 function partner.credit_limit_set(p_partner uuid, p_amount numeric, p_effective_from date, p_approved_by uuid, p_reason text) execute authenticated
 function partner.hover(p_id uuid) execute authenticated
-function partner.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_second_code boolean) execute authenticated
+function partner.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_services uuid[], p_channels uuid[], p_fee_percent numeric, p_approved_by uuid) execute authenticated
 function partner.identifier_remove(p_id uuid, p_reason text) execute authenticated
 function partner.import_plan(p_side text, p_rows jsonb) execute authenticated
 function partner.import_rows(p_request jsonb) execute authenticated

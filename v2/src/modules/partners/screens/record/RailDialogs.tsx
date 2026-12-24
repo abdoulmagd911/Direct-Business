@@ -22,37 +22,50 @@ import {
   type Side,
   type SideFull,
 } from '../../types';
+import { CodeTermsFields, NO_TERMS, percentOf, termsState, useCodeLists } from '@/modules/codes/screens/CodeTerms';
+import { nameOf as personName, type OrgAnswer } from '@/modules/org/types';
 import { today, useWords } from './words';
 
 const IDENTIFIER_KINDS = ['vat', 'cr', 'email', 'phone', 'payments_client_id', 'discount_code', 'name'] as const;
 
-/** Add an identifier (§3.4, V133: with its reason; client IDs and codes need the Partner side on; codes carry dates). */
+/** Add an identifier (§3.4, V133: with its reason; client IDs and codes need the Partner side on; codes carry dates and,
+ *  when known, their terms: the services and channels they cover, the discount and who approved it — V65, V471). */
 export function IdentifierDialog({
   open,
   onOpenChange,
   partnerId,
   clientOn,
+  org,
   onDone,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   partnerId: string;
   clientOn: boolean;
+  org: OrgAnswer;
   onDone: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
   const blank = { kind: 'vat', subkind: '', value: '', from: '', to: '', reason: '' };
   const [f, setF] = useState(blank);
+  const [terms, setTerms] = useState(NO_TERMS);
   // every opening starts from a blank form: a value typed and cancelled is not waiting there the next time
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setF(blank);
+    if (open) {
+      setF(blank);
+      setTerms(NO_TERMS);
+    }
   }
   const [busy, setBusy] = useState(false);
   const kinds = IDENTIFIER_KINDS.filter((k) => clientOn || (k !== 'payments_client_id' && k !== 'discount_code'));
-  const ok = !!f.value.trim() && !!f.reason.trim();
+  const isCode = f.kind === 'discount_code';
+  const { lists, failed, again } = useCodeLists(open && isCode);
+  const withTerms = isCode && termsState(terms) === 'ready';
+  const ok = !!f.value.trim() && !!f.reason.trim() && (!isCode || termsState(terms) !== 'partial');
   const save = async () => {
     setBusy(true);
     await command(
@@ -66,6 +79,14 @@ export function IdentifierDialog({
           p_subkind: f.kind === 'name' ? 'alias' : f.subkind || undefined,
           p_valid_from: f.kind === 'discount_code' && f.from ? f.from : undefined,
           p_valid_to: f.kind === 'discount_code' && f.to ? f.to : undefined,
+          ...(withTerms
+            ? {
+                p_services: terms.services,
+                p_channels: terms.channels,
+                p_fee_percent: percentOf(terms.fee)!,
+                p_approved_by: terms.approver,
+              }
+            : {}),
         }) as Promise<{ request_id?: string | null } | null>,
       {
         after: () => {
@@ -158,6 +179,16 @@ export function IdentifierDialog({
               )}
             </Field>
           </div>
+        ) : null}
+        {isCode ? (
+          <CodeTermsFields
+            value={terms}
+            onChange={setTerms}
+            lists={lists}
+            failed={failed}
+            onAgain={again}
+            people={org.people.map((x) => ({ id: x.id, name: personName(x, locale) }))}
+          />
         ) : null}
         <Field label={t('common.reason')}>
           {(p) => (

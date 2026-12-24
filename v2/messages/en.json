@@ -905,6 +905,27 @@
         "listRule": "Excluded by a list rule — change it in Settings → Finance",
         "openInvoice": "Open invoice {number} in Finance"
       },
+      "terms": {
+        "title": "Terms",
+        "services": "Services",
+        "allServices": "All services",
+        "channels": "Channels",
+        "allChannels": "All channels",
+        "fee": "Discount %",
+        "feeInvalid": "A number from 0 to 100",
+        "approver": "Approved by",
+        "approvedBy": "approved by {name}",
+        "from": "From",
+        "change": "Change terms",
+        "changeTitle": "Terms of {code}",
+        "saved": "Terms saved",
+        "end": "Set last day",
+        "endTitle": "Last day of {code}",
+        "lastDay": "Last day",
+        "ended": "Last day saved",
+        "pastDay": "This day has passed. Invoices after it that are matched to the partner only by this code will stop counting under the partner, so its revenue can change.",
+        "listsFailed": "Services and channels could not be loaded."
+      },
       "addUse": {
         "invoiceNumber": "Invoice number",
         "discount": "Discount",
@@ -2518,6 +2539,7 @@
     "contact_role": "Contact role",
     "internal_counterpart": "Internal counterpart",
     "activity_type": "Activity type",
+    "code_channel": "Discount code channel",
     "activity_outcome": "Activity outcome",
     "contract": "Contract",
     "contract_terms": "Contract terms",
@@ -2713,7 +2735,7 @@
     "partner": {
       "id_format": "Partner number format",
       "name_stop_words": "Words left out when matching names",
-      "one_code_per_partner": "One live discount code per partner",
+      "one_code_per_service": "One live discount code per organisation and service",
       "open_client_ids": "Open client IDs an organisation may hold, per kind",
       "contract_reminder_days": "Contract reminders, days before the end",
       "contract_expiring_from_days": "A contract shows \"Expires in\" from this many days",
@@ -4356,7 +4378,8 @@
     },
     "identifier": {
       "name_follows_partner": "Names change from the record's names; add an alias instead",
-      "one_code_per_partner": "One live discount code per organisation; a second needs a manager",
+      "one_code_per_service": "{detail} already covers one of these services on the same dates. Change its services or set its last day first",
+      "last_day_before_first": "The last day is before the first one",
       "taken": "Another organisation already holds {detail}",
       "blocked": "This value can never be an identifier: {detail}",
       "open_client_id_limit": "This organisation already has its open client IDs of this kind — give one a close date first",
@@ -5549,6 +5572,7 @@
       "reasonRequired": "Reason (required)",
       "codeNotFound": "Code has not been found",
       "codeHeld": "Held: more than one code carries this text",
+      "codeOverlaps": "Held: the partner has another live code for the same service",
       "excludeTitle": "Exclude row {number}?",
       "excludeBody": "The row stays stored. It stops counting in Revenue, Cost and Profit.",
       "includeTitle": "Include row {number}?",
@@ -5951,6 +5975,7 @@
     "codeFound": "Code found",
     "codeNotFound": "Code has not been found",
     "codeHeld": "Held: more than one code carries this text",
+    "codeOverlaps": "Held: the partner has another live code for the same service",
     "codeCheckFailed": "The code could not be checked."
   },
   "testSwitch": {

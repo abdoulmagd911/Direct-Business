@@ -5,17 +5,24 @@ import type { Preview, RuleCheck, RuleCount } from '@/modules/imports';
 import { StatusChip } from '@/ui/Chip';
 
 /** What the code text of this import matched; 'unchecked' when the check itself did not answer. */
-export type ImportCodeState = 'found' | 'not_found' | 'ambiguous' | 'unchecked';
+export type ImportCodeState = 'found' | 'not_found' | 'ambiguous' | 'overlap' | 'unchecked';
+
+/** Why a code text is left for a person, in words. */
+const CODE_WORDS = {
+  not_found: 'import.codeNotFound',
+  ambiguous: 'import.codeHeld',
+  overlap: 'import.codeOverlaps',
+} as const;
 
 /** The database's answer to api.import_code_check, as a state the preview can say. */
 export function importCodeStateOf(answer: unknown): ImportCodeState {
   const s = answer && typeof answer === 'object' ? (answer as { state?: unknown }).state : null;
-  return s === 'found' || s === 'not_found' || s === 'ambiguous' ? s : 'unchecked';
+  return s === 'found' || s === 'not_found' || s === 'ambiguous' || s === 'overlap' ? s : 'unchecked';
 }
 
 /**
  * What stands above the import preview (Landing 32, A2 + A3), never silent: the code text's state — found, not
- * found, or held because more than one code carries it — and what the exclusion list does to this import: every row
+ * found, or held because more than one code carries it or another live code covers its service (V781) — and what the exclusion list does to this import: every row
  * stored but not counted (naming the rule: its kind, its value, its reason), or the single rows the list names. A
  * check that did not answer says so in words; the preview never passes for "nothing is excluded" by staying quiet.
  */
@@ -45,7 +52,7 @@ export function ImportRuleNotes({
             </span>
           ) : (
             <StatusChip tone="warning" className="h-auto min-h-6 whitespace-normal py-0.5">
-              <span role="alert">{t(codeState === 'not_found' ? 'import.codeNotFound' : 'import.codeHeld')}</span>
+              <span role="alert">{t(CODE_WORDS[codeState])}</span>
             </StatusChip>
           )}
         </p>

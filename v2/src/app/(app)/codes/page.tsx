@@ -78,6 +78,7 @@ export default async function CodesPage({
         reasons={(reasons as CodeReasons | null) ?? null}
         people={people}
         financeOpen={(me.levels.finance ?? 'none') !== 'none'}
+        mayChangeTerms={me.levels.clients === 'full' && me.capabilities.includes('clients.identify')}
       />
     </Page>
   );

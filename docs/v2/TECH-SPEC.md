@@ -729,6 +729,7 @@ partner.identifier  id; partner_id not null; kind ('payments_client_id','vat','c
                   exclude using gist (value_key with =, daterange(valid_from, valid_to, '[]') with &&)
                           where kind = 'discount_code' and deleted_at is null
                   -- a value is never rewritten or moved: remove it and add it to the right organisation (ident branch rule);
+                  -- only a discount code's last day may be set (V782);
                   -- put back only while no other organisation holds it
                   -- CLIENT SIDE ONLY (V98): payments_client_id and discount_code need the Client side on (trigger); the
                   -- rest are shared
@@ -2405,7 +2406,7 @@ non-admin has no Settings page) · `PST-*` (V62: status history read as of a dat
 at-risk chip; the report section's counts by reason) · `PROS-*` (V63: bulk assign is one request and one Undo; a manager
 cannot reassign a partner with revenue; Log activity on an organisation with no task lands on its Activity tab; the
 week's pipeline count feeds the appraisal item) · `SEG-*` (V64: invoice → project → partner resolution; revenue by
-segment adds up to the revenue tile) · `CODE-*` (V65: terms with history; a second live code refused without a reason; a
+segment adds up to the revenue tile) · `CODE-*` (V65: terms with history; a second live code for the same service refused — V471; a
 campaign code's invoices credited to nobody and listed apart; sales by code adds up) · `ACH-*` (V66: avoided = exposure
 − actual loss; an amount field mapped onto a money KPI is refused; an MoU never counts as a new client and sets the
 ~~partner to Prospect unless Active~~ **[SUPERSEDED — V461, V521, V601: the side chosen on it to Prospect only when that side has no status yet, as a system act]**) · `CHL-*` (V69: an escalated critical challenge is counted once) · `PFN-*` (V70: the

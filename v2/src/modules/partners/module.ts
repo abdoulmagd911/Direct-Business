@@ -122,6 +122,7 @@ export default defineModule({
         ['internal_counterpart', 'partner.internal_counterpart'],
         ['activity_outcome', 'partner.activity_outcome'],
         ['contract_term', 'partner.term'],
+        ['code_channel', 'partner.code_channel'],
       ] as const
     ).map(([key, table]) => ({ key, table, page: 'settings.partners', label: `entity.${key}`, list: true })),
   ],
@@ -216,9 +217,10 @@ export default defineModule({
       default: 90,
     },
     {
-      key: 'partner.one_code_per_partner',
+      // V471: two live codes of one organisation never share a service on the same day (off: they may).
+      key: 'partner.one_code_per_service',
       group: 'settings.partners',
-      label: 'setting.partner.one_code_per_partner',
+      label: 'setting.partner.one_code_per_service',
       schema: z.boolean(),
       default: true,
     },

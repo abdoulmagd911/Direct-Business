@@ -185,11 +185,13 @@ export type Database = {
       career_view: { Args: { p_person?: string }; Returns: Json };
       client_id_close: { Args: { p_closed_on: string; p_id: string; p_reason: string }; Returns: Json };
       client_id_reopen: { Args: { p_id: string; p_reason: string }; Returns: Json };
+      code_end: { Args: { p_id: string; p_reason: string; p_valid_to: string }; Returns: Json };
       code_terms_add: {
         Args: {
           p_approved_by: string;
           p_approved_on: string;
           p_campaign: string;
+          p_channels?: string[];
           p_countries?: string[];
           p_effective_from: string;
           p_fee_percent: number;
@@ -473,11 +475,14 @@ export type Database = {
       hover_person: { Args: { p_id: string }; Returns: Json };
       identifier_add: {
         Args: {
+          p_approved_by?: string;
+          p_channels?: string[];
+          p_fee_percent?: number;
           p_kind: string;
           p_note?: string;
           p_partner: string;
           p_reason: string;
-          p_second_code?: boolean;
+          p_services?: string[];
           p_subkind?: string;
           p_valid_from?: string;
           p_valid_to?: string;

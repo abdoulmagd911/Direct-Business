@@ -26,6 +26,7 @@
     "Lists of clients and suppliers": [
       "partner.activity_outcome",
       "partner.activity_type",
+      "partner.code_channel",
       "partner.contact_role",
       "partner.identifier_block",
       "partner.internal_counterpart",
