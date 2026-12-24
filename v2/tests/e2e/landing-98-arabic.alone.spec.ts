@@ -7,7 +7,7 @@
  * landing-63-finance-entry-integrity.spec.ts.
  */
 import { expect, test } from '@playwright/test';
-import ar from '../../messages/ar.json';
+import ar from '../../messages/ar.json' with { type: 'json' };
 import { readsArabic, withArabicOn } from './support/arabic';
 import { hydrated, signedInAdmin, tag, today } from './support/landing-32';
 import { sideways } from './support/landing-34';

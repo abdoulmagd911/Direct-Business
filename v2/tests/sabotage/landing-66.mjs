@@ -218,7 +218,13 @@ export const sabotages = [
     name: 'l66-a-use-hides-its-reason',
     breaks: [CODE],
     expect: '> a use shows its reason, who recorded it and when',
-    edits: [{ file: CODES, find: '                        {reasonLine(useReasons.get(l.use_id))}\n', replace: '' }],
+    edits: [
+      {
+        file: CODES,
+        find: '                        {l.use_id ? reasonLine(useReasons.get(l.use_id)) : null}\n',
+        replace: '',
+      },
+    ],
   },
   {
     name: 'l66-a-partner-hides-its-reason',

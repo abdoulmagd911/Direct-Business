@@ -184,9 +184,8 @@ export const sabotages = [
     edits: [
       {
         file: CODES,
-        find: '                        {l.counted ? (\n                          <Money value={formatMoney(l.discount_sar, locale)} currency={sar} />',
-        replace:
-          '                        {l.use_id ? (\n                          <Money value={formatMoney(l.discount_sar, locale)} currency={sar} />',
+        find: '{moneyOrDash(l.counted ? l.discount_sar : null, locale, sar)}',
+        replace: '{moneyOrDash(l.discount_sar, locale, sar)}',
       },
     ],
   },
@@ -215,9 +214,9 @@ export const sabotages = [
     edits: [
       {
         file: CODES,
-        find: "                      {full ? (\n                        <td className={cn(TD_4, '@4xl:text-end')}>",
+        find: "                      {full ? (\n                        <td className={cn(TD_4, '@4xl:text-end', !l.use_id && '@max-4xl:hidden')}>",
         replace:
-          "                      {l.use_id ? (\n                        <td className={cn(TD_4, '@4xl:text-end')}>",
+          "                      {l.use_id ? (\n                        <td className={cn(TD_4, '@4xl:text-end', !l.use_id && '@max-4xl:hidden')}>",
       },
     ],
   },
