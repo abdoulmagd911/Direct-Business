@@ -50,6 +50,9 @@ export type Database = {
         Returns: Json;
       };
       achievement_category_usage: { Args: { p_id: string }; Returns: Json };
+      achievement_invoice_add: { Args: { p_id: string; p_invoice: string; p_source: string }; Returns: Json };
+      achievement_invoice_remove: { Args: { p_id: string }; Returns: Json };
+      achievement_invoices: { Args: { p_id: string }; Returns: Json };
       achievement_line: { Args: { p_id: string; p_locale?: string }; Returns: string };
       achievement_log: { Args: { p_participants?: string[]; p_refs?: Json; p_values: Json }; Returns: Json };
       achievement_move: { Args: { p_id: string; p_reason: string; p_to: string; p_version: number }; Returns: Json };
@@ -182,11 +185,13 @@ export type Database = {
       career_view: { Args: { p_person?: string }; Returns: Json };
       client_id_close: { Args: { p_closed_on: string; p_id: string; p_reason: string }; Returns: Json };
       client_id_reopen: { Args: { p_id: string; p_reason: string }; Returns: Json };
+      code_end: { Args: { p_id: string; p_reason: string; p_valid_to: string }; Returns: Json };
       code_terms_add: {
         Args: {
           p_approved_by: string;
           p_approved_on: string;
           p_campaign: string;
+          p_channels?: string[];
           p_countries?: string[];
           p_effective_from: string;
           p_fee_percent: number;
@@ -217,6 +222,8 @@ export type Database = {
       codes_reasons: { Args: { p_code: string }; Returns: Json };
       comment_add: {
         Args: {
+          p_answer_by?: string;
+          p_ask_kind?: string;
           p_asked_to?: string;
           p_body: string;
           p_entity: string;
@@ -226,7 +233,8 @@ export type Database = {
         };
         Returns: Json;
       };
-      comment_answer: { Args: { p_answer: string; p_id: string }; Returns: Json };
+      comment_answer: { Args: { p_answer: string; p_id: string; p_yes?: boolean }; Returns: Json };
+      comment_ask_again: { Args: { p_id: string }; Returns: Json };
       comment_decide: { Args: { p_id: string; p_on: boolean }; Returns: Json };
       comment_edit: { Args: { p_body: string; p_id: string; p_version: number }; Returns: Json };
       comment_remove: { Args: { p_id: string; p_reason?: string }; Returns: Json };
@@ -374,6 +382,7 @@ export type Database = {
       finance_import_recognise: { Args: { p_headers: string[]; p_source: string }; Returns: Json };
       finance_import_rule_check: { Args: { p_partner: string; p_source_promo?: string }; Returns: Json };
       finance_income_by_service: { Args: { p_from: string; p_to: string }; Returns: Json };
+      finance_invoice_achievements: { Args: { p_invoice: string }; Returns: Json };
       finance_invoice_card: { Args: { p_invoice: string }; Returns: Json };
       finance_invoice_partner_pick: { Args: { p_invoice: string; p_partner: string; p_reason: string }; Returns: Json };
       finance_last_saved: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -466,11 +475,14 @@ export type Database = {
       hover_person: { Args: { p_id: string }; Returns: Json };
       identifier_add: {
         Args: {
+          p_approved_by?: string;
+          p_channels?: string[];
+          p_fee_percent?: number;
           p_kind: string;
           p_note?: string;
           p_partner: string;
           p_reason: string;
-          p_second_code?: boolean;
+          p_services?: string[];
           p_subkind?: string;
           p_valid_from?: string;
           p_valid_to?: string;
@@ -491,13 +503,29 @@ export type Database = {
       };
       import_batches: { Args: { p_partner: string }; Returns: Json };
       import_code_check: { Args: { p_text: string }; Returns: Json };
+      import_elsewhere: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_expense_preview: { Args: { p_partner: string; p_rows: Json }; Returns: Json };
       import_ledger: { Args: { p_from?: string; p_partner: string; p_to?: string }; Returns: Json };
+      import_route: { Args: { p_rows: Json }; Returns: Json };
       individual_add: { Args: { p_name: string; p_reason?: string }; Returns: Json };
       kpi_hide: { Args: { p_category: string; p_hidden: boolean; p_plan: string }; Returns: Json };
+      kpi_linked_revenue: { Args: { p_month?: string }; Returns: Json };
+      kpi_measure_set: { Args: { p_category: string; p_plan: string; p_values: Json }; Returns: Json };
       kpi_pace: { Args: { p_month?: string }; Returns: Json };
       kpi_remove: { Args: { p_category: string; p_plan: string; p_reason: string }; Returns: Json };
       kpi_responsible_set: { Args: { p_category: string; p_person: string; p_plan: string }; Returns: Json };
+      kpi_result_remove: { Args: { p_id: string; p_reason: string; p_version: number }; Returns: Json };
+      kpi_result_save: {
+        Args: {
+          p_category: string;
+          p_month: string;
+          p_plan: string;
+          p_reason?: string;
+          p_values: Json;
+          p_version?: number;
+        };
+        Returns: Json;
+      };
       list: { Args: { p_include_retired?: boolean; p_list: string }; Returns: Json };
       list_remove: { Args: { p_id: string; p_list: string; p_reason?: string }; Returns: Json };
       list_retire: { Args: { p_id: string; p_list: string; p_reason: string; p_replacement: string }; Returns: Json };
@@ -594,7 +622,10 @@ export type Database = {
       };
       partner_client_counts: { Args: { p_on?: string }; Returns: Json };
       partner_create: { Args: { p_partner: Json; p_reason?: string }; Returns: Json };
+      partner_import: { Args: { p_request: Json }; Returns: Json };
+      partner_import_check: { Args: { p_rows: Json; p_side: string }; Returns: Json };
       partner_merge: { Args: { p_kept: string; p_merged: string; p_reason: string }; Returns: Json };
+      partner_names_match: { Args: { p_names: string[] }; Returns: Json };
       partner_owner_set: {
         Args: { p_from?: string; p_id: string; p_person: string; p_reason?: string; p_side: string };
         Returns: Json;
@@ -717,6 +748,7 @@ export type Database = {
       report: { Args: { p_id: string }; Returns: Json };
       report_add: { Args: { p_kind: string; p_person?: string; p_start: string }; Returns: Json };
       report_change: { Args: { p_due_on: string; p_id: string; p_person: string; p_version: number }; Returns: Json };
+      report_correct: { Args: { p_id: string; p_reason: string }; Returns: Json };
       report_figures_save: { Args: { p_id: string; p_rows: Json; p_version: number }; Returns: Json };
       report_issue: { Args: { p_id: string; p_version: number }; Returns: Json };
       report_kind_remove: { Args: { p_kind: string }; Returns: Json };

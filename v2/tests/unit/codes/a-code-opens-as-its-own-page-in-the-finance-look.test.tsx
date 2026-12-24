@@ -144,16 +144,16 @@ const draw = async (
 
 const q = (sel: string) => document.querySelector(sel);
 const all = (sel: string) => [...document.querySelectorAll(sel)];
-const pill = (s: string) => q(`[data-codes-filter="${s}"]`) as HTMLButtonElement;
+const pill = (s: string) => q(`[data-view="${s}"]`) as HTMLButtonElement;
 
 describe('the Discount codes list in the Finance look', () => {
   it('says how many codes there are and carries each state’s count on its pill', async () => {
     await draw();
     expect(q('[data-codes-count]')!.textContent).toBe('3 codes');
-    expect(pill('all').textContent).toBe('All3');
-    expect(pill('active').textContent).toBe('Active1');
-    expect(pill('inactive').textContent).toBe('Inactive1');
-    expect(pill('expired').textContent).toBe('Expired1');
+    expect(pill('all').textContent).toBe('All 3');
+    expect(pill('active').textContent).toBe('Active 1');
+    expect(pill('inactive').textContent).toBe('Inactive 1');
+    expect(pill('expired').textContent).toBe('Expired 1');
     expect(pill('all').getAttribute('aria-pressed')).toBe('true');
     await act(async () => pill('expired').click());
     expect(pill('expired').getAttribute('aria-pressed')).toBe('true');
@@ -164,8 +164,8 @@ describe('the Discount codes list in the Finance look', () => {
   it('counts in Arabic with the board’s words', async () => {
     await draw({ locale: 'ar' });
     expect(q('[data-codes-count]')!.textContent).toBe('3 أكواد');
-    expect(pill('active').textContent).toBe('نشطة1');
-    expect(q('[data-codes-order]')!.textContent).toBe('إجمالي الخصم، الأعلى أولًا');
+    expect(pill('active').textContent).toBe('نشطة 1');
+    expect(q('button[aria-label="الترتيب"]')!.textContent).toBe('إجمالي الخصم، الأعلى أولًا');
   });
 
   it('a code’s text opens its page, and each row shows the read’s own figures', async () => {

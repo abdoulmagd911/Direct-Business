@@ -73,7 +73,9 @@ export function sameLedgerFilter(a: LedgerFilter, b: LedgerFilter): boolean {
 }
 
 const csvCell = (v: string | number | null | undefined) => {
-  const s = v === null || v === undefined ? '' : String(v);
+  let s = v === null || v === undefined ? '' : String(v);
+  // text a spreadsheet would run as a formula stays text (V800); an amount below zero stays the number it is
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

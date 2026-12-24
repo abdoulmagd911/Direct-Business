@@ -11,7 +11,8 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
-import { HAND_OVER_REASON_MAX, handOverReason } from '../rules';
+import { bulkOwnerIds, HAND_OVER_REASON_MAX, handOverReason } from '../rules';
+import type { TaskRow } from '../types';
 import { useCommandWords } from './words';
 
 /**
@@ -19,18 +20,20 @@ import { useCommandWords } from './words';
  * own Undo. Whoever may give work to others (`tasks.assign`) sees it; the doors refuse anyone else. The owner list
  * is the per-record picker's (the assignable people, F101's shape for tasks); the priority list is the settings
  * list, never hard-coded.
+ * A colleague's task is handed over by its Responsible alone, so the box says at the start how many of the selected
+ * tasks keep theirs, and a new Responsible goes to the others only (V760).
  */
 export function TaskBulkAssign({
   open,
   onOpenChange,
-  ids,
+  rows,
   org,
   priorities,
   onDone,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  ids: string[];
+  rows: TaskRow[];
   org: OrgAnswer | null;
   priorities: ListEntry[];
   onDone: () => void;
@@ -40,14 +43,14 @@ export function TaskBulkAssign({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('pages.tasks.bulkAssign.title', { count: ids.length })}
+      title={t('pages.tasks.bulkAssign.title', { count: rows.length })}
       description={t('pages.tasks.bulkAssign.what')}
       closeLabel={t('common.close')}
       size="sm"
     >
       {open ? (
         <TaskBulkAssignForm
-          ids={ids}
+          rows={rows}
           org={org}
           priorities={priorities}
           onClose={() => onOpenChange(false)}
@@ -59,13 +62,13 @@ export function TaskBulkAssign({
 }
 
 function TaskBulkAssignForm({
-  ids,
+  rows,
   org,
   priorities,
   onClose,
   onDone,
 }: {
-  ids: string[];
+  rows: TaskRow[];
   org: OrgAnswer | null;
   priorities: ListEntry[];
   onClose: () => void;
@@ -73,6 +76,9 @@ function TaskBulkAssignForm({
 }) {
   const t = useTranslations();
   const words = useCommandWords();
+  const ids = rows.map((r) => r.id);
+  const ownerIds = bulkOwnerIds(rows);
+  const kept = ids.length - ownerIds.length;
   const locale = useLocale() as 'en' | 'ar';
   const [owner, setOwner] = useState<string | undefined>();
   const [priority, setPriority] = useState<string | undefined>();
@@ -101,10 +107,10 @@ function TaskBulkAssignForm({
     if (owner) {
       const name = people.find((p) => p.value === owner)?.label ?? '';
       const r = await command(
-        words(t('pages.tasks.bulkAssign.ownerDone', { count: ids.length, name })),
+        words(t('pages.tasks.bulkAssign.ownerDone', { count: ownerIds.length, name })),
         () =>
           rpc('tasks_assign', {
-            p_ids: ids,
+            p_ids: ownerIds,
             p_owner: owner,
             p_reason: why && 'reason' in why ? why.reason : undefined,
           }) as Promise<Written>,
@@ -138,10 +144,18 @@ function TaskBulkAssignForm({
       }}
       data-task-bulk-assign
     >
+      {kept > 0 ? (
+        <p className="rounded-md bg-surface px-3 py-2 text-sm text-text" role="status" data-bulk-kept={kept}>
+          {ownerIds.length > 0
+            ? t('pages.tasks.bulkAssign.someKept', { count: kept, total: ids.length })
+            : t('pages.tasks.bulkAssign.allKept', { count: kept })}
+        </p>
+      ) : null}
       <Field label={t('pages.tasks.fields.responsible')}>
         {(p) => (
           <Select
             id={p.id}
+            disabled={ownerIds.length === 0}
             value={owner ?? ''}
             placeholder={t('pages.tasks.bulkAssign.unchanged')}
             onValueChange={(v) => setOwner(v || undefined)}

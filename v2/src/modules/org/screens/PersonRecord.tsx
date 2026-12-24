@@ -30,6 +30,7 @@ import type { KeyFigure } from '@/ui/record/KeyFigures';
 import { RailField, RailSection } from '@/ui/record/Rail';
 import { RecordPage } from '@/ui/record/RecordPage';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import {
   LEVELS,
   avatarOf,
@@ -242,10 +243,12 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     department_id: person.department_id,
     team_id: person.team_id ?? '',
     manager_id: person.manager_id ?? '',
+    hr_number: row?.hr_number ?? '',
     joined_on: row?.joined_on ?? '',
     left_on: row?.left_on ?? '',
   };
   const [f, setF] = useState(stored);
+  const changed = useChanged(editing ? 'open' : null, f);
   // a leaving day of today or earlier, typed for someone who has not left: that is Mark as left's (hand-over, sign-out)
   const leaveTooEarly =
     !hasLeft && f.left_on !== stored.left_on && /^\d{4}-\d{2}-\d{2}$/.test(f.left_on) && f.left_on <= today;
@@ -266,6 +269,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
       'nickname_ar',
       'job_title_en',
       'job_title_ar',
+      'hr_number',
     ];
     const norm = (k: keyof typeof stored) => (TEXT.includes(k) ? f[k].trim() : f[k]);
     for (const k of Object.keys(stored) as (keyof typeof stored)[]) {
@@ -337,6 +341,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         read: row.manager_id,
         show: (v) => (v ? nameOfPerson(v) : t('settings.people.noManager')),
       },
+      { key: 'hr_number', label: t('settings.people.hrNumber'), mine: changes.hr_number, read: row.hr_number },
       {
         key: 'joined_on',
         label: t('settings.people.joinedOn'),
@@ -604,7 +609,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
             <Select
               value={person && row?.role?.id ? row.role.id : ''}
               onValueChange={(v) => setRoleChange(v)}
-              options={org.roles.map((r) => ({ value: r.id, label: pick(r) }))}
+              options={org.roles.filter((r) => r.active !== false).map((r) => ({ value: r.id, label: pick(r) }))}
               className="h-8 text-sm"
             />
           ) : (
@@ -650,6 +655,25 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         )}
         {row ? (
           <>
+            <RailField
+              label={t('settings.people.hrNumber')}
+              empty={!row.hr_number}
+              add={
+                admin ? (
+                  <Button size="xs" variant="ghost" onClick={openEdit}>
+                    {t('common.addNew')}
+                  </Button>
+                ) : (
+                  <span>—</span>
+                )
+              }
+            >
+              {row.hr_number ? (
+                <bdi className="font-data" data-person-hr-number>
+                  {row.hr_number}
+                </bdi>
+              ) : null}
+            </RailField>
             <RailField
               label={t('settings.people.joinedOn')}
               empty={!row.joined_on}
@@ -946,8 +970,9 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
 
   return (
     <RecordPage
-      crumbs={[{ label: t('settings.tabs.people'), href: '/settings/org?tab=people' }]}
-      back={{ href: '/settings/org?tab=people', label: t('record.back') }}
+      // the People list opens for an admin only: anyone else would land on No access
+      crumbs={admin ? [{ label: t('settings.tabs.people'), href: '/settings/org?tab=people' }] : undefined}
+      back={{ href: admin ? '/settings/org?tab=people' : '/my-day', label: t('record.back') }}
       avatar={<Avatar person={avatarOf(person, locale)} size="xl" />}
       title={shownName}
       subtitle={[shownTitle, account ? null : pick(team) || pick(dept)].filter(Boolean).join(' · ')}
@@ -1108,7 +1133,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           onOpenChange={setEditing}
           title={`${t('common.edit')} · ${shownName}`}
           closeLabel={t('common.close')}
-          dirty
+          dirty={changed}
           footer={
             <>
               <Button onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
@@ -1238,6 +1263,19 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
                 </Field>
               </>
             )}
+            <Field label={t('settings.people.hrNumber')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  mono
+                  autoComplete="off"
+                  dir="ltr"
+                  maxLength={30}
+                  value={f.hr_number}
+                  onChange={(e) => setF({ ...f, hr_number: e.target.value })}
+                />
+              )}
+            </Field>
             <Field label={t('settings.people.joinedOn')}>
               {(p) => (
                 <DatePicker

@@ -60,6 +60,13 @@ const report: Report = {
   can_write: false,
   ended: true,
   next_number: null,
+  edition: 1,
+  reason: null,
+  corrects: null,
+  replaced_by: null,
+  correction: null,
+  can_correct: false,
+  since: null,
   sections: [],
 };
 const known = { ...money, provisional: { units: 0 } };
@@ -95,13 +102,14 @@ describe('a figure that may still change says so in the file (V362)', () => {
   });
 });
 
-describe('open work (V463, V363)', () => {
+describe('open work (V463, V363, V366)', () => {
   const none = { tasks: 0, projects: 0, action_items: 0, sides: 0, templates: 0, heads: [] };
-  it('counts recurring templates and Pipeline cards with the rest', () => {
-    expect(openWorkCount({ ...none, tasks: 1, projects: 1, action_items: 1, sides: 1, templates: 2, cards: 3 })).toBe(
-      9,
-    );
+  it('counts recurring templates, Pipeline cards and draft reports with the rest', () => {
+    expect(
+      openWorkCount({ ...none, tasks: 1, projects: 1, action_items: 1, sides: 1, templates: 2, cards: 3, reports: 4 }),
+    ).toBe(13);
     expect(openWorkCount({ ...none, templates: 2 })).toBe(2);
+    expect(openWorkCount({ ...none, kpis: 3 }), 'the KPIs they are Responsible for').toBe(3);
     expect(openWorkCount(null)).toBe(0);
   });
 });

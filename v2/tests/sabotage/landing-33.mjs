@@ -45,13 +45,13 @@ export const sabotages = [
     edits: [
       {
         file: COMMENTS,
-        find: '                  (list.can_decide && !c.is_decision) ||',
-        replace: '                  !c.is_decision ||',
+        find: '                  (list.can_decide && !c.is_decision && !c.named_only) ||',
+        replace: '                  (!c.is_decision && !c.named_only) ||',
       },
       {
         file: COMMENTS,
-        find: '                    {list.can_decide && !c.is_decision ? (',
-        replace: '                    {!c.is_decision ? (',
+        find: '                    {list.can_decide && !c.is_decision && !c.named_only ? (',
+        replace: '                    {!c.is_decision && !c.named_only ? (',
       },
     ],
   },

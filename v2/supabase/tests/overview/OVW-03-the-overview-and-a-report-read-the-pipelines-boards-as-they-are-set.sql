@@ -2,7 +2,8 @@
 -- name, a board an admin adds too; the block follows the board's hidden stages, its value field and its won stage, on the
 -- cards the reader sees there; My pipeline holds a deal until it is won; a report holds every board, for its department,
 -- whoever reads it. Every value is made up.
--- Sabotages: supabase/tests/sabotage/the-overview-forgets-an-added-board.sql, a-report-counts-only-its-readers-cards.sql.
+-- Sabotages: supabase/tests/sabotage/the-overview-forgets-an-added-board.sql, a-report-counts-only-its-readers-cards.sql,
+--            a-removed-board-stops-an-arrangement.sql.
 select set_config('v2.test_now', '2026-12-03 09:00:00+03', true);
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 select set_config('t.head', test.person('Test Head', 'head')::text, true);
@@ -75,3 +76,19 @@ grant execute on function pg_temp.pipe(jsonb) to authenticated;
 select test.eq(pg_temp.pipe(api.report(current_setting('t.r')::uuid)),
   '[["corporate", 1], ["tender", 0], ["partnership", 0], ["made_up_events", 0]]'::jsonb,
   'their report still counts the department''s, on every board');
+
+-- ---------------------------------------------------------------- a board removed while an arrangement is open (V555)
+-- the head's page, opened before an admin removes the board: today moved last, the rest as it stood
+select test.as_person(current_setting('t.head')::uuid);
+select set_config('t.open', (select jsonb_agg(b.v order by b.v ->> 'kind' = 'today', b.o)
+  from jsonb_array_elements(api.overview_layout('team') -> 'blocks') with ordinality b (v, o))::text, true);
+select test.as_person(current_setting('t.admin')::uuid);
+select api.pipeline_board_remove('made_up_events');
+select test.as_person(current_setting('t.head')::uuid);
+select test.runs(format('select api.overview_layout_save(%L, %L, null, %L)', 'team', 'person', current_setting('t.open')),
+  'an arrangement opened before the board was removed is still saved');
+select test.eq(api.overview_layout('team') #>> '{blocks,-1,kind}', 'today', 'with the order it was given');
+select test.eq(api.overview_layout('team') ->> 'saved', 'true', 'as the person''s own');
+select test.eq(pg_temp.blocks() @> '[["board:made_up_events"]]'::jsonb, false, 'and the removed board has no block');
+select test.raises($q$select api.overview_layout_save('team', 'person', null, '[{"kind": "board:never_was", "width": "half", "rows": 3}]')$q$,
+  'P0001', 'a board that never was is refused', 'overview.blocks_invalid');

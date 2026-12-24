@@ -58,6 +58,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/core/auth/me-context', () => ({
   useMe: () => ({ person: { id: 'p1' }, levels: {}, session: { email: 'made.up@example.test' } }),
+  useMaybeMe: () => null,
 }));
 vi.mock('@/core/auth/password-actions', () => ({
   signInWithPassword: async () => door.answer,

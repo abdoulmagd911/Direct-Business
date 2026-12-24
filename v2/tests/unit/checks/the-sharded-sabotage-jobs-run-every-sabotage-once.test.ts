@@ -28,8 +28,20 @@ function planned(args: string[]): string[] {
   return names;
 }
 
+// V556: a break with one test in each of two jobs was run by neither; four stood so.
+it('every sabotage runs in one of the jobs', () => {
+  const run = [...workflow.matchAll(/run: node scripts\/sabotage\.mjs (.+)/g)]
+    .map((m) => [...m[1]!.matchAll(/--kind (\w+)/g)].flatMap((k) => ['--kind', k[1]!]))
+    .filter((kinds) => kinds.length)
+    .flatMap(planned);
+  expect(
+    planned([]).filter((n) => !run.includes(n)),
+    'the sabotages no job runs',
+  ).toEqual([]);
+});
+
 describe('the sharded sabotage jobs run every sabotage exactly once', () => {
-  it.each(['sabotage', 'e2e-sabotage'])('%s', (name) => {
+  it.each(['sabotage', 'db-plain', 'e2e-sabotage'])('%s', (name) => {
     const text = job(name);
     const runners = (/^ {8}shard: \[([\d, ]+)\]$/m.exec(text)?.[1] ?? '').split(',').map(Number);
     const counts = [...text.matchAll(/\$\{\{ matrix\.shard \}\}\/(\d+)/g)].map((m) => Number(m[1]));

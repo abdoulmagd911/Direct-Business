@@ -21,6 +21,7 @@ work.task_template.rule — a template's schedule {freq, interval, weekdays, mon
 finance.invoice.src — each field's export time from the Payments file it came from, so a newer file wins and an older one only fills blanks (V618) — §3.6, §3.11
 finance.expense_line.src — each field's export time from the Payments expense export it came from (V618) — §3.6, §3.11
 finance.month_close.snapshot — a closed month's counted units as at close, which never changes (V610) — §3.6
+finance.month_close.import_snapshot — the closed month's counted imported units as at close, which never changes (V540, V610) — §3.6
 finance.import_batch.counts — what one import did: read, new, changed, unchanged, held (§3.11 io.batch)
 finance.import_held.raw — the held row's own columns as the file gave them, so a person sees exactly what was held (§3.11 io.held)
 finance.invoice_line.src — which fields of a line a person set or added by hand ('person'), so an import leaves them (V622) — §3.6, §3.11
@@ -36,3 +37,6 @@ work.project_column.options — a list column's options, each {key, en, ar}, as 
 work.project.column_values — a project's values for the columns an admin added (V706)
 work.project.section_texts — what is written in the page sections an admin added (V706)
 report.report.snapshot — an issued report's sections and figures exactly as they stood when it was issued; it never changes and is read whole (V715)
+work.import_batch.refused — the invoices of a file that do not count and were not stored, each {number, status, status_at}, so an older file never brings one in as paid (V546)
+appraisal.appraisal.evidence_locked — how many achievements each tied item counted when the appraisal was locked, by item, with the category's names then; it never changes and is read whole (V751)
+appraisal.appraisal.result_locked — a locked appraisal's scores, grade bands and evidence list exactly as they stood at the lock; it never changes and is read whole (V753)

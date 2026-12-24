@@ -20,12 +20,15 @@ import { cn } from './cn';
  */
 export function HoverCard<T>({
   children,
+  label,
   load,
   render,
   className,
   openDelayMs = 350,
 }: {
   children: ReactNode;
+  /** What the card is, for a screen reader: a person, a partner. */
+  label: string;
   load: () => Promise<T>;
   render: (data: T | null, state: 'loading' | 'ready' | 'failed') => ReactNode;
   className?: string;
@@ -91,6 +94,7 @@ export function HoverCard<T>({
       </RP.Anchor>
       <RP.Portal>
         <RP.Content
+          aria-label={label}
           side="bottom"
           align="start"
           sideOffset={6}

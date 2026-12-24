@@ -110,6 +110,45 @@ export const sabotages = [
       },
     ],
   },
+  {
+    // V576: Owner and client are read in the catalogs' wording…
+    name: 'blind-holder-words',
+    breaks: [unit('the-screen-words-check-refuses-owner-and-client')],
+    expect: '> refuses them in both catalogs and in JSX text',
+    edits: [
+      {
+        file: 'scripts/checks/screen-words.mjs',
+        find: 'for (const m of words.matchAll(HOLDER_WORDS))',
+        replace: 'for (const m of [])',
+      },
+    ],
+  },
+  {
+    // …and never in its keys.
+    name: 'holder-words-read-the-keys',
+    breaks: [unit('the-screen-words-check-refuses-owner-and-client')],
+    expect: '> lets through keys, value names, the Client ID and the workspace owner',
+    edits: [
+      {
+        file: 'scripts/checks/screen-words.mjs',
+        find: 'const words = wordingOf(line)',
+        replace: 'const words = line',
+      },
+    ],
+  },
+  {
+    // V576: the word itself put back into the catalog.
+    name: 'plant-owner-on-screen',
+    breaks: ['check:screen-words'],
+    expect: '"Owner" on screen',
+    edits: [
+      {
+        file: 'messages/en.json',
+        find: '"keepOwner": "Keep the Responsible"',
+        replace: '"keepOwner": "Keep the Owner"',
+      },
+    ],
+  },
   // ---- tokens: the design system table is the truth
 
   {
@@ -1635,7 +1674,7 @@ export const sabotages = [
   {
     name: 'tasks-all-tabs-stay-on-a-phone',
     breaks: ['e2e:tests/e2e/tasks-phone.spec.ts'],
-    expect: 'a member sees My work and Owned',
+    expect: 'a member sees My work and Responsible',
     edits: [
       {
         file: 'src/ui/Tabs.tsx',
@@ -1661,7 +1700,7 @@ export const sabotages = [
   {
     name: 'tasks-member-gets-the-managers-tabs',
     breaks: ['e2e:tests/e2e/tasks-phone.spec.ts'],
-    expect: 'a member sees My work and Owned',
+    expect: 'a member sees My work and Responsible',
     edits: [
       {
         file: 'src/modules/tasks/rules.ts',
@@ -1821,8 +1860,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/partners/screens/PartnersList.tsx',
-        find: 'data-partner-new\n              className="max-sm:hidden"',
-        replace: 'data-partner-new\n              className=""',
+        find: 'data-partner-new\n                className="max-sm:hidden"',
+        replace: 'data-partner-new\n                className=""',
       },
     ],
   },

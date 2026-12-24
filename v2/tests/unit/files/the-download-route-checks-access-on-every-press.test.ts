@@ -56,11 +56,20 @@ describe('the download route checks access on every press (FIX-16, I3)', () => {
     serverRpc.mockResolvedValueOnce(INFO);
     const res = await GET(req(), { params: Promise.resolve({ id: FILE_ID }) });
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('https://storage.example/signed/file.pdf?token=made-up');
+    expect(res.headers.get('location')).toBe('https://storage.example/signed/file.pdf?token=made-up&download=file.pdf');
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(serverRpc).toHaveBeenCalledWith('file_download', { p_id: FILE_ID, p_locale: 'en' });
     expect(from).toHaveBeenCalledWith('files');
-    expect(createSignedUrl).toHaveBeenCalledWith('made-up/file.pdf', 600, { download: 'file.pdf' });
+    expect(createSignedUrl).toHaveBeenCalledWith('made-up/file.pdf', 600);
+  });
+  it('hands the storage the name once encoded, in any letters', async () => {
+    const name = 'Offer · عرض 100% + شعار & more.pdf';
+    serverRpc.mockResolvedValueOnce({ ...INFO, download_name: name });
+    const res = await GET(req(), { params: Promise.resolve({ id: FILE_ID }) });
+    const to = new URL(res.headers.get('location')!);
+    // what the storage reads once is the name itself: read twice, "%C2%B7" would stand in it
+    expect(to.searchParams.get('download')).toBe(name);
+    expect(to.searchParams.get('token')).toBe('made-up');
   });
   it('asks for the download name in the reader language', async () => {
     serverRpc.mockResolvedValueOnce(INFO);

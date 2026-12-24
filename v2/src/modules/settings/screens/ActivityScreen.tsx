@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Me } from '@/core/auth/me';
 import { run } from '@/core/commands/run';
 import { rpc } from '@/core/db/rpc';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { deviceLabel } from '@/core/auth/device-label';
 import { formatDate } from '@/core/i18n/format';
 import { modules } from '@/core/registry';
@@ -15,17 +16,20 @@ import { DatePicker } from '@/ui/DatePicker';
 import { ScrollCue } from '@/ui/ScrollCue';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
+import { ExportButton } from '@/ui/ExportButton';
+import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
 import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ActivityTimeline } from '@/ui/record/ActivityTimeline';
 import { fieldLabel, makeValueWords, plainWords, settingLabel, settingValueWords } from '@/ui/record/diff-words';
-import type { HistoryRow } from '@/ui/record/history';
+import { loggedRows, type HistoryRow } from '@/ui/record/history';
 import { Select } from '@/ui/Select';
 import { PageFrame } from '@/ui/shell/AppShell';
 import { Tabs } from '@/ui/Tabs';
-import { saysAll, searchAsked, searchWords } from '../activity-filters';
+import { activitySheet, readLog, type LogAsked } from '../activity-export';
+import { ACTIVITY_PAGE, activityPage, saysAll, searchAsked, searchWords } from '../activity-filters';
 import type { SettingsAnswer } from '../schema';
 import { RecentlyDeleted, type DeletedRow } from './RecentlyDeleted';
 
@@ -96,10 +100,11 @@ export function ActivityScreen({
   deleted,
   filters,
   priorities,
-  total,
+  earlier = false,
   sinceIso,
   readFailed = false,
   readError = null,
+  view = '',
 }: {
   me: Me;
   tab: string;
@@ -111,14 +116,16 @@ export function ActivityScreen({
   filters: { actor: string; entity: string; since: string; person: string; q?: string };
   /** The priority list, for the History diff (F119, D36(a)): a priority id reads as its name, never as an id. */
   priorities: { id: string; key?: string; name_en: string; name_ar: string | null }[];
-  /** How many requests the Changes feed holds in all (the true total, F-B4-04): "Show all" names it. */
-  total?: number;
+  /** Older changes wait beyond the page read (V790): "Show earlier" is offered. */
+  earlier?: boolean;
   /** The Since filter as the instant the page's read used, so "Show earlier" asks for the same slice. */
   sinceIso?: string | null;
   /** The tab's own read failed (Landing 28): the tab row stays, and the tab says so instead of the page falling. */
   readFailed?: boolean;
   /** What ended that read — the error's kind and code; null when it did not fail. */
   readError?: string | null;
+  /** The saved view the address opens (V801). */
+  view?: string;
 }) {
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -179,33 +186,62 @@ export function ActivityScreen({
   const filterKey = [current, filters.actor, filters.entity, filters.since, search].join('|');
   const [extraRows, setExtraRows] = useState<HistoryRow[]>([]);
   const [extraKey, setExtraKey] = useState(filterKey);
+  // what the last older page said of the ones before it; until one is read, the page's own answer stands
+  const [extraEarlier, setExtraEarlier] = useState<boolean | null>(null);
   if (extraKey !== filterKey) {
     setExtraKey(filterKey);
     setExtraRows([]);
+    setExtraEarlier(null);
   }
   // the pages count as read: what the What filter hides inside an entry never makes "Show earlier" ask again
   const merged = mergeActivityRows(rows, extraRows);
   const allRows = onlyWhat(merged, current === 'changes' ? filters.entity : '');
-  const hasEarlier = total !== undefined && merged.length < total;
+  const hasEarlier = extraEarlier ?? earlier;
+  // what the log is asked, the older pages and the file alike: the same filters and the same search (Landing 69, F-18)
+  const asked: LogAsked = {
+    p_actor: filters.actor || undefined,
+    p_entities: filters.entity
+      ? filters.entity
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : undefined,
+    p_since: sinceIso ?? undefined,
+    p_q: searchAsked(search),
+  };
   const loadEarlier = async () => {
     const last = merged[merged.length - 1];
     if (!last || !hasEarlier) return;
-    const page = (await rpc('activity', {
-      p_actor: filters.actor || undefined,
-      p_entities: filters.entity
-        ? filters.entity
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : undefined,
-      p_since: sinceIso ?? undefined,
-      // the older pages are of the same search (Landing 69, F-18)
-      p_q: searchAsked(search),
-      p_before: last.at,
-      p_before_id: last.request_id,
-      p_limit: 500,
-    })) as unknown as HistoryRow[];
-    setExtraRows((prev) => mergeActivityRows(prev, page));
+    const page = activityPage(
+      loggedRows(
+        await rpc('activity', {
+          ...asked,
+          p_before: last.at,
+          p_before_id: last.request_id,
+          p_limit: ACTIVITY_PAGE + 1,
+        }),
+      ),
+    );
+    setExtraRows((prev) => mergeActivityRows(prev, page.rows));
+    setExtraEarlier(page.earlier);
+  };
+  const sheetWords = useSheetWords();
+  const exportLog = async (everything: boolean) => {
+    const log = everything ? await readLog({}) : onlyWhat(await readLog(asked), filters.entity);
+    const names = new Map(entities.map((e) => [e.key, e.label]));
+    return activitySheet(sheetWords, log, {
+      person: (id) => people[id]?.displayName,
+      entity: (key) => names.get(key) ?? plainWords(key),
+      value: (r, field, v) => {
+        const named = typeof v === 'string' ? r.names?.[v] : undefined;
+        return named?.en ? sheetWords.pick(named.en, named.ar) : valueWords(field, v);
+      },
+    });
+  };
+  const openView = (v: { key: string; query?: Record<string, unknown> }) => {
+    const kept = Object.entries(v.query ?? {}).filter((e): e is [string, string] => typeof e[1] === 'string' && !!e[1]);
+    const q = new URLSearchParams([['tab', 'changes'], ...kept, ...(v.query ? [['view', v.key]] : [])]);
+    router.push(`${pathname}?${q}`);
   };
   const setFilter = (patch: Partial<typeof filters>) => {
     const q = new URLSearchParams({ tab: current });
@@ -318,6 +354,22 @@ export function ActivityScreen({
         value={current}
         tabs={tabs.map((k) => ({ value: k, label: t(`activity.tabs.${k}`), href: `/activity?tab=${k}` }))}
       />
+      {current === 'changes' ? (
+        <SavedViewsBar
+          page="activity"
+          fixed={[{ key: 'all', label: t('common.all') }]}
+          current={view || (filtering ? '' : 'all')}
+          query={{ actor: filters.actor, entity: filters.entity, since: filters.since, q: search }}
+          onOpen={openView}
+          canShare={me.levels.activity === 'full'}
+          onDefault={(v) => {
+            // a view set as the default opens on the bare page only: an address that says more is kept
+            if (window.location.search === '') openView(v);
+          }}
+        >
+          <ExportButton name="activity" filtered={filtering} read={exportLog} />
+        </SavedViewsBar>
+      ) : null}
       {current === 'deleted' ? null : current !== 'signIns' ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-activity-filters>
           {/* Landing 69 (F-18): the search — the whole log on Changes (the database searches it), the rows of the
@@ -454,7 +506,7 @@ export function ActivityScreen({
             describe={describe}
             summarize={summarize}
             undoEvery
-            totalCount={total}
+            totalCount={merged.length}
             hasEarlier={hasEarlier}
             onLoadEarlier={loadEarlier}
           />

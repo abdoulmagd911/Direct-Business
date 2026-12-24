@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { shot } from './helpers';
+import { personAs } from './support/landing-32';
 import { makePerson, signIn, sql, type TestPerson } from './support/stack';
 
 // The Tasks screens, P5-2's first PR (builder D; GC-3, V509's phone test): quick add → the list → the record → Done;
@@ -268,6 +269,47 @@ test('the bulk-assign box says Responsible, as the quick-add form and the list f
   await ctx.close();
 });
 
+test('a bulk assign says at the start which tasks stay with their Responsible (V760)', async ({ browser }) => {
+  const manager = await personAs('manager');
+  const colleague = await memberWithTeam();
+  const next = await memberWithTeam();
+  const word = `v760${randomUUID().slice(0, 8)}`;
+  const theirs = await taskIn('commercial', colleague.id, `Made-up colleague task ${word}`);
+  const mine = await taskIn('commercial', manager.id, `Made-up own task ${word}`);
+  for (const width of [390, 1440]) {
+    const { ctx, page } = await signedIn(browser, manager, width, 900, `/tasks?view=team&q=${word}`);
+    const form = page.locator('form[data-task-bulk-assign]');
+    const pick = async (title: string) =>
+      page.locator('li[data-task-row]', { hasText: title }).getByLabel('Select row').click();
+    await pick(`Made-up colleague task ${word}`);
+    await page.locator('[data-bulk-action="assign"]').click();
+    await expect(form.locator('[data-bulk-kept]'), 'told before anything is chosen').toContainText(
+      'Only the Responsible hands a task over',
+    );
+    await expect(form.getByRole('combobox', { name: 'Responsible' }), 'and not offered it').toBeDisabled();
+    await noSidewaysScroll(page, `the bulk box at ${width}`);
+    await form.getByRole('button', { name: 'Cancel' }).click();
+    if (width === 1440) {
+      await pick(`Made-up own task ${word}`);
+      await page.locator('[data-bulk-action="assign"]').click();
+      await expect(form.locator('[data-bulk-kept]')).toContainText('1 of these 2 tasks is a colleague');
+      await form.getByRole('combobox', { name: 'Responsible' }).click();
+      await page.getByRole('option', { name: next.name }).click();
+      await form.locator('textarea[name="reason"]').fill('Made-up reason');
+      await form.getByRole('button', { name: 'Save' }).click();
+      await expect(form, 'the save goes through').toHaveCount(0);
+      const rows = await sql<{ number: string; owner_id: string }>(
+        `select number, owner_id from work.task where number = any($1)`,
+        [[theirs, mine]],
+      );
+      const ownerOf = (number: string) => rows.find((r) => r.number === number)?.owner_id;
+      expect(ownerOf(mine), 'my own task changed hands').toBe(next.id);
+      expect(ownerOf(theirs), 'the colleague kept theirs').toBe(colleague.id);
+    }
+    await ctx.close();
+  }
+});
+
 test('phone: see what is due today and tick one off (V509)', async ({ browser }) => {
   const member = await memberWithTeam();
   const title = `Made-up due today ${randomUUID().slice(0, 6)}`;
@@ -414,13 +456,13 @@ for (const w of WIDTHS) {
     // no owner yet: the line says what to do, every row waits, and Save is off
     const picker = page.locator('[data-past-owner]');
     await expect(picker, 'the panel says how to give the rows an owner').toContainText(
-      'Add an Owner column, or pick an owner for these rows',
+      'Add a Responsible column, or pick who is Responsible for these rows',
     );
     await expect(grid.locator('[data-past-work-summary]')).toContainText('0 rows ready · 3 refused');
-    await expect(grid.getByText('Pick an owner').first()).toBeVisible();
+    await expect(grid.getByText('Pick who is Responsible').first()).toBeVisible();
     await expect(grid.locator('[data-past-work-save]'), 'no Save without an owner').toBeDisabled();
 
-    await picker.getByRole('combobox', { name: 'Owner for these rows' }).click();
+    await picker.getByRole('combobox', { name: 'Responsible for these rows' }).click();
     // the open list stays on the screen: its bottom edge sits inside the viewport, so every owner can be reached (QA-555)
     const open = await page.getByRole('listbox').boundingBox();
     expect(open, 'the owner list is open').not.toBeNull();

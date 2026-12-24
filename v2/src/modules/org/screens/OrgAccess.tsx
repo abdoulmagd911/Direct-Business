@@ -28,6 +28,7 @@ import { Input } from '@/ui/Input';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ScrollCue } from '@/ui/ScrollCue';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import { useMediaQuery } from '@/ui/useMediaQuery';
 import { Switch } from '@/ui/Switch';
 import { Tabs } from '@/ui/Tabs';
@@ -523,6 +524,7 @@ function AddPersonDialog({
   const [f, setF] = useState({
     full_name_en: '',
     job_title_en: '',
+    hr_number: '',
     // the first department the picker offers (a retired one is not offered, so it is never the silent default)
     department_id: org.departments.find((d) => d.active)?.id ?? '',
     team_id: '',
@@ -552,6 +554,7 @@ function AddPersonDialog({
             person: {
               full_name_en: f.full_name_en.trim(),
               job_title_en: f.job_title_en.trim() || null,
+              hr_number: f.hr_number.trim() || null,
               department_id: f.department_id,
               team_id: f.team_id || null,
               manager_id: f.manager_id || null,
@@ -605,13 +608,26 @@ function AddPersonDialog({
             />
           )}
         </Field>
-        <Field label={t('settings.people.jobTitleEn')} className="sm:col-span-2">
+        <Field label={t('settings.people.jobTitleEn')}>
           {(p) => (
             <Input
               {...p}
               autoComplete="off"
               value={f.job_title_en}
               onChange={(e) => field('job_title_en')(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t('settings.people.hrNumber')}>
+          {(p) => (
+            <Input
+              {...p}
+              mono
+              autoComplete="off"
+              dir="ltr"
+              maxLength={30}
+              value={f.hr_number}
+              onChange={(e) => field('hr_number')(e.target.value)}
             />
           )}
         </Field>
@@ -653,7 +669,7 @@ function AddPersonDialog({
               {...p}
               value={f.role_id}
               onValueChange={field('role_id')}
-              options={org.roles.map((r) => ({ value: r.id, label: names.pick(r) }))}
+              options={org.roles.filter((r) => r.active !== false).map((r) => ({ value: r.id, label: names.pick(r) }))}
             />
           )}
         </Field>
@@ -701,6 +717,8 @@ function TeamsTab({ org, people, today }: { org: OrgAnswer; people: PeopleAnswer
   const members = (teamId: string) => org.people.filter((p) => p.team_id === teamId).length;
   const [f, setF] = useState({ code: '', name_en: '', name_ar: '', department_id: '', lead_person_id: '' });
   const [d, setD] = useState({ code: '', name_en: '', name_ar: '', head_person_id: '' });
+  const changed = useChanged(editing, f);
+  const deptChanged = useChanged(dept, d);
   const [busy, setBusy] = useState(false);
   const openTeam = (x: OrgTeam | 'new') => {
     setF(
@@ -1073,7 +1091,7 @@ function TeamsTab({ org, people, today }: { org: OrgAnswer; people: PeopleAnswer
             ? t('settings.teams.add')
             : t('settings.teams.edit', { name: names.pick(editing) })
         }
-        dirty={f.name_en !== ''}
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setEditing(null)}>{t('common.cancel')}</Button>
@@ -1100,7 +1118,7 @@ function TeamsTab({ org, people, today }: { org: OrgAnswer; people: PeopleAnswer
             ? t('settings.departments.add')
             : t('settings.departments.edit', { name: names.pick(dept) })
         }
-        dirty={d.name_en !== ''}
+        dirty={deptChanged}
         footer={
           <>
             <Button onClick={() => setDept(null)}>{t('common.cancel')}</Button>
@@ -1215,6 +1233,7 @@ function RolesTab({ org, people }: { org: OrgAnswer; people: PeopleAnswer }) {
   const words = useWords(t('settings.roles.saved'));
   const [editing, setEditing] = useState<OrgRole | 'new' | null>(null);
   const [f, setF] = useState({ key: '', name_en: '', name_ar: '', sort: '' });
+  const changed = useChanged(editing, f);
   const [busy, setBusy] = useState(false);
   const open = (r: OrgRole | 'new') => {
     setF(
@@ -1267,7 +1286,8 @@ function RolesTab({ org, people }: { org: OrgAnswer; people: PeopleAnswer }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {[...org.roles]
+            {org.roles
+              .filter((r) => r.active !== false)
               .sort((a, b) => a.sort - b.sort)
               .map((r) => (
                 <tr key={r.id} data-role-row={r.key}>
@@ -1317,7 +1337,7 @@ function RolesTab({ org, people }: { org: OrgAnswer; people: PeopleAnswer }) {
             ? t('common.add')
             : t('settings.roles.edit', { name: names.pick(editing) })
         }
-        dirty={f.name_en !== ''}
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setEditing(null)}>{t('common.cancel')}</Button>

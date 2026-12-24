@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { csvText, saveCsv } from '@/core/export/sheet';
 import { formatDate, formatMoney } from '@/core/i18n/format';
 import { CappedNote } from '@/modules/partners/screens/CappedNote';
 import { ReportsTabs } from '@/modules/reports/screens/ReportsTabs';
@@ -30,18 +31,6 @@ export function groupBy(rows: readonly AchievementRow[], keyOf: (r: AchievementR
     map.set(key, g);
   }
   return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-}
-
-/**
- * One spreadsheet cell. Text that starts with = + - @ (or a tab or a return) would be read as a formula when the
- * file is opened in a spreadsheet — a title "=1+1" became a sum — so such text is kept as text with a leading
- * apostrophe. A number goes in as the number it is, rounded to the halala.
- */
-export function csvCell(v: string | number | null): string {
-  if (v === null) return '""';
-  if (typeof v === 'number') return String(Math.round(v * 100) / 100);
-  const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
-  return `"${s.replaceAll('"', '""')}"`;
 }
 
 /**
@@ -116,16 +105,7 @@ export function ReportSummary({
         r.number,
       ]),
     ];
-    // a byte-order mark first, so a spreadsheet opens the file as UTF-8 and the Arabic reads as Arabic
-    const blob = new Blob(['﻿' + lines.map((l) => l.map(csvCell).join(',')).join('\r\n')], {
-      type: 'text/csv;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = month ? `reports-${month}.csv` : 'reports.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    saveCsv(month ? `reports-${month}` : 'reports', csvText(lines));
   };
   return (
     <>

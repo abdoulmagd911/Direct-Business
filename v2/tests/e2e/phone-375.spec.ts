@@ -128,7 +128,7 @@ test('phone 375: a done-circle, the chips, the layout switch, Save view and the 
   for (const h of layout) expect(h, 'a layout link is 44 px tall').toBeGreaterThanOrEqual(TARGET - 0.5);
 
   // the tab row shows its two tabs and More whole
-  await tabsAreWhole(page, PHONE.width, ['My work', 'Owned', 'More']);
+  await tabsAreWhole(page, PHONE.width, ['My work', 'Responsible', 'More']);
 
   // Partners: the chips and Save view
   await page.goto('/partners');

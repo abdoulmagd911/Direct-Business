@@ -77,6 +77,16 @@ export type Identifier = {
   added_at: string;
 };
 
+/** One limit a client was given (V70, V136): 0 is Prepaid only. */
+export type CreditLimit = {
+  id: string;
+  amount_sar: number;
+  prepaid_only: boolean;
+  effective_from: string;
+  approved_by: string | null;
+  reason: string | null;
+};
+
 export type Contact = {
   id: string;
   partner_id: string;
@@ -215,7 +225,8 @@ export type PartnerCard = {
   contacts: Contact[];
   /** The tasks on it the reader may see, open first (D5) — the Related tab's list. */
   tasks?: CardTask[];
-  credit_limits: { id: string; amount_sar: number; prepaid_only: boolean; effective_from: string }[] | null;
+  /** The client's own credit limits, the newest day first; null for a reader without Finance · View (V136). */
+  credit_limits: CreditLimit[] | null;
   references: Reference[];
   last_activity_on: string | null;
   stale_on: string | null;

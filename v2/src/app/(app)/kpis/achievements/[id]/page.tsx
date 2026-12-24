@@ -2,10 +2,12 @@ import { RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { requireMe } from '@/core/auth/require-me';
+import { recordIdOrNotFound } from '@/core/db/record-id';
 import { serverRpc } from '@/core/db/server-rpc';
 import { readOrFail as maybe } from '@/modules/org/read-or-fail';
 import type { FromNote, PartnerRef } from '@/modules/my-day/types';
 import type { OrgAnswer } from '@/modules/org/types';
+import type { AchievementInvoice } from '@/modules/perf/invoices';
 import { AchievementRecord, type AchievementRecordData } from '@/modules/perf/screens/AchievementRecord';
 import type { AchievementDetail, Category } from '@/modules/perf/types';
 import { historyRows, type RecordChange } from '@/ui/record/history';
@@ -31,6 +33,7 @@ export default async function AchievementPage({
   searchParams: Promise<{ tab?: string | string[]; filter?: string | string[] }>;
 }) {
   const [{ id }, { tab, filter }, me, locale] = await Promise.all([params, searchParams, requireMe(), getLocale()]);
+  recordIdOrNotFound(id);
   const lang = locale as 'en' | 'ar';
   const failed: string[] = [];
   const a = await maybe<AchievementDetail>('achievement', failed, () => serverRpc('achievement', { p_id: id }));
@@ -71,7 +74,7 @@ export default async function AchievementPage({
       </Page>
     );
   }
-  const [org, history, categories, systems, partner, fromNote, comments, files] = await Promise.all([
+  const [org, history, categories, systems, partner, fromNote, comments, files, impacts, invoices] = await Promise.all([
     maybe<OrgAnswer>('org', failed, () => serverRpc('org', {} as never)),
     maybe<RecordChange[]>('history', failed, () => serverRpc('record_history', { p_entity: 'achievement', p_id: id })),
     maybe<Category[]>('categories', failed, () => serverRpc('achievement_categories', { p_plan: a.plan_id })),
@@ -83,6 +86,11 @@ export default async function AchievementPage({
     // The Discussion's comments and the header's files count, read live beside the rest.
     maybe<RecordComments>('comments', failed, () => serverRpc('comments', { p_entity: 'achievement', p_id: id })),
     maybe<RecordFile[]>('files', failed, () => serverRpc('files', { p_entity: 'achievement', p_id: id })),
+    maybe<ListEntry[]>('impacts', failed, () => serverRpc('list', { p_list: 'impact_level' })),
+    // without Finance the invoices are not asked for, and nothing on the page says there could be any (V593)
+    (me.levels.finance ?? 'none') === 'none'
+      ? Promise.resolve('none' as const)
+      : maybe<AchievementInvoice[]>('invoices', failed, () => serverRpc('achievement_invoices', { p_id: id })),
   ]);
   const data: AchievementRecordData = {
     a,
@@ -104,6 +112,8 @@ export default async function AchievementPage({
     files,
     categories: categories ?? [],
     systems: (systems ?? []).map((s) => ({ key: s.key, name: lang === 'ar' ? s.name_ar : s.name_en })),
+    impacts: (impacts ?? []).map((i) => ({ key: i.key, name: lang === 'ar' ? i.name_ar : i.name_en })),
+    invoices,
     full: (me.levels.kpis ?? 'none') === 'full',
     meId: me.person.id,
     fromNote: fromNote ?? null,

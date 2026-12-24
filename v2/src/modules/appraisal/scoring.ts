@@ -3,6 +3,8 @@
  * and the plain arithmetic the screens need — the tree in reading order, the form's changed values, the HR file.
  * The database decides every score and every permission; nothing here scores.
  */
+import { riyadhDay } from '@/core/notify/shown';
+
 export const STEPS = ['draft', 'self', 'manager_review', 'calibration', 'acknowledged', 'locked'] as const;
 export type Step = (typeof STEPS)[number];
 export type Reader = 'admin' | 'evaluator' | 'person';
@@ -123,6 +125,8 @@ export type Appraisal = {
   manager: Column | null;
   comments: Record<string, { self: string | null; manager: string | null }>;
   meta: Record<string, ItemMeta>;
+  /** By item: the achievement category it is tied to and how many count in it, fixed once locked (V751). */
+  evidence?: Record<string, { code: string; name_en: string; name_ar: string; count: number }>;
   bands: Band[];
   can: Can;
 };
@@ -251,6 +255,8 @@ export function gradeCounts(rows: readonly ListRow[]): { grade: string; count: n
 }
 
 export type HrRow = {
+  /** The person's number in Direct HR (V750): what HR matches the row by. */
+  hr_number: string | null;
   name_en: string;
   name_ar: string | null;
   cycle: string;
@@ -270,12 +276,21 @@ export function csvCell(v: string | number | null): string {
 }
 
 /**
- * The HR file (V515): one row for each locked appraisal — the name, the cycle, each section's score (one column for
- * each section any row has, in first-seen order), the final %, the grade, the day it was locked, and the evidence.
+ * The HR file (V515): one row for each locked appraisal — the HR number (V750), the name, the cycle, each section's score (one column for
+ * each section any row has, in first-seen order), the final %, the grade, the day it was locked in Riyadh, and the evidence.
  */
 export function hrCsv(
   rows: readonly HrRow[],
-  head: { name: string; nameAr: string; cycle: string; final: string; grade: string; locked: string; evidence: string },
+  head: {
+    number: string;
+    name: string;
+    nameAr: string;
+    cycle: string;
+    final: string;
+    grade: string;
+    locked: string;
+    evidence: string;
+  },
 ): string {
   const sections: { code: string; title: string }[] = [];
   for (const r of rows)
@@ -283,6 +298,7 @@ export function hrCsv(
       if (!sections.some((x) => x.code === s.code)) sections.push({ code: s.code, title: s.title_en });
   const lines: (string | number | null)[][] = [
     [
+      head.number,
       head.name,
       head.nameAr,
       head.cycle,
@@ -295,13 +311,14 @@ export function hrCsv(
   ];
   for (const r of rows)
     lines.push([
+      r.hr_number,
       r.name_en,
       r.name_ar,
       r.cycle,
       ...sections.map((s) => r.sections.find((x) => x.code === s.code)?.pct ?? null),
       r.final_pct,
       r.grade,
-      r.locked_at ? r.locked_at.slice(0, 10) : null,
+      r.locked_at ? riyadhDay(new Date(r.locked_at)) : null,
       r.evidence,
     ]);
   return lines.map((l) => l.map(csvCell).join(',')).join('\r\n');

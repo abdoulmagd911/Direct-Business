@@ -32,6 +32,14 @@ export default defineModule({
     { key: 'target', table: 'perf.target', page: 'settings.performance', label: 'nav.settings.performance' },
     // Who is Responsible for a plan's category KPI (Landing 54): read on Reports → KPI pace, set with Full on KPIs.
     { key: 'kpi_responsible', table: 'perf.kpi_responsible', page: 'kpis', label: 'pages.kpiPace.responsible' },
+    // The result typed for a KPI and a month (Landing 62f): seen and changed with the KPIs, in a department one sees.
+    {
+      key: 'kpi_reading',
+      table: 'perf.kpi_reading',
+      page: 'kpis',
+      label: 'pages.kpiPace.result.entity',
+      level: 'perf.kpi_reading_level',
+    },
     {
       key: 'achievement_category',
       table: 'perf.achievement_category',
@@ -63,6 +71,23 @@ export default defineModule({
       label: 'entity.achievement',
       owners: 'perf.achievement_participant_owners',
       level: 'perf.row_level',
+    },
+    // An invoice an achievement stands on (Landing 92, V593): Finance's to show, so no `owners`, who would see it
+    // whatever their pages.
+    {
+      key: 'achievement_invoice',
+      table: 'perf.achievement_invoice',
+      page: 'kpis',
+      label: 'entity.achievement_invoice',
+      level: 'perf.achievement_invoice_level',
+    },
+    // How much an achievement mattered (V592): a list kept in Settings → Targets.
+    {
+      key: 'impact_level',
+      table: 'perf.impact_level',
+      page: 'settings.performance',
+      label: 'entity.impact_level',
+      list: true,
     },
   ],
   // Landing 62e (V670): the two figures KPI pace and the Responsible rule used to carry in the code. An admin changes

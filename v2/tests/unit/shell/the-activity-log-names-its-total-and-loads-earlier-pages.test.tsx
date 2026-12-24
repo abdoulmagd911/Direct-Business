@@ -5,7 +5,7 @@
  * page, a shared-with list, a capability or setting named by its key. Every value is made up.
  */
 import { NextIntlClientProvider } from 'next-intl';
-import { act } from 'react';
+import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
@@ -105,6 +105,46 @@ describe('the log names its true total and loads earlier pages', () => {
     });
     expect(load).toHaveBeenCalledTimes(1);
   });
+  // V588 (F3, FIX-18): the older page was loaded behind the fold, and "Show all (7670)" opened the 500 read.
+  it('puts the older changes on the screen when "Show earlier" is pressed', async () => {
+    const older = ['r3', 'r4'].map((id, i) => row(id, `2026-11-07T0${8 - i}:00:00Z`, rows[0]!.changes));
+    function Log() {
+      const [read, setRead] = useState(rows);
+      return (
+        <ActivityTimeline
+          rows={read}
+          people={people}
+          initial={1}
+          totalCount={1200}
+          hasEarlier
+          onLoadEarlier={async () => setRead([...rows, ...older])}
+        />
+      );
+    }
+    const host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root!.render(
+        <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Riyadh">
+          <Log />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(document.querySelectorAll('[data-history-row]')).toHaveLength(1);
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-activity-load-earlier]')!.click();
+    });
+    expect(document.querySelectorAll('[data-history-row]'), 'the older changes are on the screen').toHaveLength(4);
+    act(() => document.querySelector<HTMLButtonElement>('[data-show-all-toggle]')!.click());
+    expect(document.querySelectorAll('[data-history-row]'), 'Show less folds it again').toHaveLength(1);
+  });
+  it('says that it opens the newest ones while older pages wait, never "Show all"', () => {
+    draw({ rows, totalCount: 2, hasEarlier: true, onLoadEarlier: async () => {}, initial: 1 });
+    expect(document.querySelector('[data-show-all-toggle]')?.textContent, 'the button says what it opens').toBe(
+      'Show the newest 2',
+    );
+  });
   it('offers no "Show earlier" once everything is read', () => {
     draw({ rows, totalCount: 2, hasEarlier: false, initial: 1 });
     expect(document.querySelector('[data-activity-load-earlier]')).toBeNull();
@@ -162,7 +202,7 @@ describe('a change reads in words', () => {
       ],
     });
     const text = host.textContent ?? '';
-    expect(text).toContain('Assign a task I own or created');
+    expect(text).toContain('Assign a task I am Responsible for or created');
     expect(text).toContain('Arabic');
     expect(text).not.toContain('tasks.assign_own');
     expect(text).not.toContain('app.arabic_enabled');

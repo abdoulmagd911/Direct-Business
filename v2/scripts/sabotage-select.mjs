@@ -22,6 +22,7 @@
 export const FULL_RUN = [
   'scripts/sabotage.mjs',
   'scripts/sabotage-select.mjs',
+  'scripts/sabotage-red.mjs',
   'scripts/e2e/',
   '../.github/workflows/v2.yml',
   'package.json',

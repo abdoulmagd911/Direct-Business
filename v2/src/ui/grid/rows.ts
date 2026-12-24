@@ -186,7 +186,22 @@ const HEADERS: Record<Field, string[]> = {
     'المبلغ',
     'قيمة العقد',
   ],
-  person: ['person', 'owner', 'staff', 'employee', 'assignee', 'done by', 'name', 'الموظف', 'الشخص', 'المنفذ', 'الاسم'],
+  person: [
+    'person',
+    'responsible',
+    'owner',
+    'staff',
+    'employee',
+    'assignee',
+    'done by',
+    'name',
+    'المسؤول',
+    'المالك',
+    'الموظف',
+    'الشخص',
+    'المنفذ',
+    'الاسم',
+  ],
 };
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');

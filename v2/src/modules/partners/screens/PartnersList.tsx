@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
 import type { Me } from '@/core/auth/me';
@@ -32,12 +33,14 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
+import { buttonVariants } from '@/ui/button-variants';
 import { LinkPending } from '@/ui/LinkPending';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { PageHeader } from '@/ui/PageHeader';
 import { PhoneFilter } from '@/ui/PhoneFilter';
 import { PartnerLogo } from '@/ui/PartnerLogo';
 import { PersonChip } from '@/ui/PersonChip';
+import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
@@ -64,6 +67,7 @@ import { clearStale, listIsStale, markPartnersChanged, sawList } from '../list/f
 import { KpiCards, PhoneChips } from '../list/KpiCards';
 import type { KpiCounts } from '../list/kpi';
 import { useElementWidth } from '../list/useElementWidth';
+import { partnersSheet } from '../export';
 import type { ReadFailure } from '../read-failure';
 import { compareFlags, compareOwner } from '../sort';
 import {
@@ -139,12 +143,15 @@ export function PartnersList({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  const sheetWords = useSheetWords();
   const phone = useMediaQuery('(max-width: 639px)');
   const base = SIDE_ROUTE[side];
   const page = SIDE_PAGE[side];
   const full = me.levels[page] === 'full';
   // Landing 55: Own adds an organisation (it is theirs) and archives a row they own; a colleague's row offers neither
   const mayAdd = mayAddOrganisation(me, side);
+  // Landing 90 (V584): a file sets client numbers, so loading one also takes the power to identify
+  const mayLoad = full && me.capabilities.includes(`${page}.identify`);
   const mayArchiveRow = (r: PartnerRow) => mayWriteSide(me, { side, owner_id: r.owner_id });
   const canAssign = me.capabilities.includes(`${page}.assign`);
   // FIX-01 (F100/F138, P1b): a member who owns records on this side bulk-assigns their own — the door checks each
@@ -426,15 +433,26 @@ export function PartnersList({
         }
         actions={
           mayAdd ? (
-            <Button
-              variant="primary"
-              icon={<Plus />}
-              onClick={() => setCreating(true)}
-              data-partner-new
-              className="max-sm:hidden"
-            >
-              {side === 'client' ? t('partners.newClient') : t('partners.newSupplier')}
-            </Button>
+            <>
+              {mayLoad ? (
+                <Link
+                  href={`${SIDE_ROUTE[side]}/load`}
+                  className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
+                  data-partner-load
+                >
+                  {t('partners.load.title')}
+                </Link>
+              ) : null}
+              <Button
+                variant="primary"
+                icon={<Plus />}
+                onClick={() => setCreating(true)}
+                data-partner-new
+                className="max-sm:hidden"
+              >
+                {side === 'client' ? t('partners.newClient') : t('partners.newSupplier')}
+              </Button>
+            </>
           ) : null
         }
       />
@@ -453,7 +471,15 @@ export function PartnersList({
         query={{ ...filtersNow, view: undefined } as unknown as Record<string, unknown>}
         onOpen={openView}
         canShare={full}
-      />
+      >
+        <ExportButton
+          name={side === 'client' ? 'partners' : 'suppliers'}
+          filtered={activeFilters > 0}
+          read={(everything) =>
+            partnersSheet(sheetWords, everything, { side, filters: filtersNow, types, tiers, priorities })
+          }
+        />
+      </SavedViewsBar>
       <div className="flex flex-wrap items-center gap-2" data-partners-chips>
         <PhoneFilter label={t('common.filter')} count={activeFilters}>
           <form
@@ -885,6 +911,7 @@ function ColumnsMenu({
           align="start"
           sideOffset={6}
           className="z-50 max-h-[320px] w-[260px] overflow-y-auto rounded-lg border border-border bg-raised p-2 shadow-2"
+          aria-label={t('partners.columns.title')}
           data-columns-menu
         >
           <ul className="flex flex-col">
@@ -966,6 +993,7 @@ function ChipPicker({
           align="start"
           sideOffset={6}
           className="z-50 max-h-[320px] w-[260px] overflow-y-auto rounded-lg border border-border bg-raised p-2 shadow-2"
+          aria-label={field}
           data-chip-picker
         >
           <ul className="flex flex-col">

@@ -87,7 +87,7 @@ describe('the card', () => {
     expect(view).toContain('يغيّره المديرون ورؤساء الإدارات فقط.');
     expect(view).toContain('1,250,000');
     const edit = draw(true, 'ar');
-    expect(edit).toContain('يطبّق على كل عميل آجل الدفع ما لم يحدد سجله حدًا خاصًا');
+    expect(edit).toContain('يطبّق على كل شريك آجل الدفع ما لم يحدد سجله حدًا خاصًا');
     expect(edit).toMatch(/<input[^>]*value="1,250,000"/);
   });
 });

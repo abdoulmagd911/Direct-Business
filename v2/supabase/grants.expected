@@ -20,6 +20,9 @@ function api.achievement_categories_remove(p_ids uuid[], p_reason text) execute 
 function api.achievement_category_retire(p_id uuid, p_replacement uuid, p_reason text) execute authenticated
 function api.achievement_category_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated
 function api.achievement_category_usage(p_id uuid) execute authenticated
+function api.achievement_invoice_add(p_id uuid, p_source text, p_invoice uuid) execute authenticated
+function api.achievement_invoice_remove(p_id uuid) execute authenticated
+function api.achievement_invoices(p_id uuid) execute authenticated
 function api.achievement_line(p_id uuid, p_locale text) execute authenticated
 function api.achievement_log(p_values jsonb, p_refs jsonb, p_participants uuid[]) execute authenticated
 function api.achievement_move(p_id uuid, p_to date, p_reason text, p_version integer) execute authenticated
@@ -83,7 +86,8 @@ function api.can_see(p_entity text, p_id uuid) execute authenticated
 function api.career_view(p_person uuid) execute authenticated
 function api.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function api.client_id_reopen(p_id uuid, p_reason text) execute authenticated
-function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
+function api.code_end(p_id uuid, p_valid_to date, p_reason text) execute authenticated
+function api.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date, p_channels uuid[]) execute authenticated
 function api.code_use_add(p_code uuid, p_invoice_ref text, p_discount numeric, p_source text, p_direct_url text, p_reason text) execute authenticated
 function api.code_use_remove(p_id uuid, p_reason text) execute authenticated
 function api.codes_attribution_add(p_code uuid, p_partner uuid, p_reason text) execute authenticated
@@ -92,8 +96,9 @@ function api.codes_by_company() execute authenticated
 function api.codes_detail(p_code uuid) execute authenticated
 function api.codes_list() execute authenticated
 function api.codes_reasons(p_code uuid) execute authenticated
-function api.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[]) execute authenticated
-function api.comment_answer(p_id uuid, p_answer text) execute authenticated
+function api.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[], p_ask_kind text, p_answer_by date) execute authenticated
+function api.comment_answer(p_id uuid, p_answer text, p_yes boolean) execute authenticated
+function api.comment_ask_again(p_id uuid) execute authenticated
 function api.comment_decide(p_id uuid, p_on boolean) execute authenticated
 function api.comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated
 function api.comment_remove(p_id uuid, p_reason text) execute authenticated
@@ -148,6 +153,7 @@ function api.finance_import_map(p_source text) execute authenticated
 function api.finance_import_recognise(p_source text, p_headers text[]) execute authenticated
 function api.finance_import_rule_check(p_partner uuid, p_source_promo text) execute authenticated
 function api.finance_income_by_service(p_from date, p_to date) execute authenticated
+function api.finance_invoice_achievements(p_invoice uuid) execute authenticated
 function api.finance_invoice_card(p_invoice uuid) execute authenticated
 function api.finance_invoice_partner_pick(p_invoice uuid, p_partner uuid, p_reason text) execute authenticated
 function api.finance_last_saved() execute authenticated
@@ -184,7 +190,7 @@ function api.following(p_entity text, p_id uuid) execute authenticated
 function api.from_note(p_entity text, p_id uuid) execute authenticated
 function api.hover_partner(p_id uuid) execute authenticated
 function api.hover_person(p_id uuid) execute authenticated
-function api.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_second_code boolean) execute authenticated
+function api.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_services uuid[], p_channels uuid[], p_fee_percent numeric, p_approved_by uuid) execute authenticated
 function api.identifier_block_add(p_kind text, p_match text, p_value text, p_reason text) execute authenticated
 function api.identifier_remove(p_id uuid, p_reason text) execute authenticated
 function api.import_apply(p_batch uuid, p_rows jsonb, p_held jsonb, p_decisions jsonb) execute authenticated
@@ -192,13 +198,19 @@ function api.import_batch_rows(p_batch uuid) execute authenticated
 function api.import_batch_start(p_partner uuid, p_signature text, p_file_name text, p_source_promo text) execute authenticated
 function api.import_batches(p_partner uuid) execute authenticated
 function api.import_code_check(p_text text) execute authenticated
+function api.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function api.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
+function api.import_route(p_rows jsonb) execute authenticated
 function api.individual_add(p_name text, p_reason text) execute authenticated
 function api.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function api.kpi_linked_revenue(p_month date) execute authenticated
+function api.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function api.kpi_pace(p_month date) execute authenticated
 function api.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
 function api.kpi_responsible_set(p_plan uuid, p_category uuid, p_person uuid) execute authenticated
+function api.kpi_result_remove(p_id uuid, p_version integer, p_reason text) execute authenticated
+function api.kpi_result_save(p_plan uuid, p_category uuid, p_month date, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function api.list(p_list text, p_include_retired boolean) execute authenticated
 function api.list_remove(p_list text, p_id uuid, p_reason text) execute authenticated
 function api.list_retire(p_list text, p_id uuid, p_replacement uuid, p_reason text) execute authenticated
@@ -255,7 +267,10 @@ function api.partner_archive(p_id uuid, p_reason text) execute authenticated
 function api.partner_bulk_assign(p_ids uuid[], p_side text, p_owner uuid, p_priority uuid, p_reason text) execute authenticated
 function api.partner_client_counts(p_on date) execute authenticated
 function api.partner_create(p_partner jsonb, p_reason text) execute authenticated
+function api.partner_import(p_request jsonb) execute authenticated
+function api.partner_import_check(p_side text, p_rows jsonb) execute authenticated
 function api.partner_merge(p_kept uuid, p_merged uuid, p_reason text) execute authenticated
+function api.partner_names_match(p_names text[]) execute authenticated
 function api.partner_owner_set(p_id uuid, p_side text, p_person uuid, p_from date, p_reason text) execute authenticated
 function api.partner_page(p_id uuid) execute authenticated
 function api.partner_pipeline(p_partner uuid) execute authenticated
@@ -322,6 +337,7 @@ function api.reminders_remove(p_ids uuid[], p_reason text) execute authenticated
 function api.report(p_id uuid) execute authenticated
 function api.report_add(p_kind uuid, p_start date, p_person uuid) execute authenticated
 function api.report_change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function api.report_correct(p_id uuid, p_reason text) execute authenticated
 function api.report_figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
 function api.report_issue(p_id uuid, p_version integer) execute authenticated
 function api.report_kind_remove(p_kind uuid) execute authenticated
@@ -650,7 +666,8 @@ function partner.campaign_code_add(p_code text, p_name text, p_valid_from date, 
 function partner.client_counts(p_on date) execute authenticated
 function partner.client_id_close(p_id uuid, p_closed_on date, p_reason text) execute authenticated
 function partner.client_id_reopen(p_id uuid, p_reason text) execute authenticated
-function partner.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date) execute authenticated
+function partner.code_end(p_id uuid, p_valid_to date, p_reason text) execute authenticated
+function partner.code_terms_add(p_identifier uuid, p_campaign uuid, p_fee_percent numeric, p_approved_by uuid, p_approved_on date, p_effective_from date, p_services uuid[], p_countries text[], p_tiers jsonb, p_review_on date, p_channels uuid[]) execute authenticated
 function partner.company_files(p_partner uuid, p_kind text) execute authenticated
 function partner.company_summary(p_partner uuid) execute authenticated
 function partner.contact_save(p_partner uuid, p_id uuid, p_values jsonb, p_version integer) execute authenticated
@@ -660,9 +677,12 @@ function partner.contracts(p_partner uuid, p_side text) execute authenticated
 function partner.contracts_remove(p_ids uuid[], p_reason text) execute authenticated
 function partner.credit_limit_set(p_partner uuid, p_amount numeric, p_effective_from date, p_approved_by uuid, p_reason text) execute authenticated
 function partner.hover(p_id uuid) execute authenticated
-function partner.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_second_code boolean) execute authenticated
+function partner.identifier_add(p_partner uuid, p_kind text, p_value text, p_reason text, p_subkind text, p_valid_from date, p_valid_to date, p_note text, p_services uuid[], p_channels uuid[], p_fee_percent numeric, p_approved_by uuid) execute authenticated
 function partner.identifier_remove(p_id uuid, p_reason text) execute authenticated
+function partner.import_plan(p_side text, p_rows jsonb) execute authenticated
+function partner.import_rows(p_request jsonb) execute authenticated
 function partner.individual_add(p_name text, p_reason text) execute authenticated
+function partner.names_match(p_names text[]) execute authenticated
 function partner.partner_archive(p_id uuid, p_reason text) execute authenticated
 function partner.partner_create(p_partner jsonb, p_reason text) execute authenticated
 function partner.partner_get(p_id uuid) execute authenticated
@@ -680,6 +700,9 @@ function partner.side_owner_set(p_id uuid, p_side text, p_person uuid, p_from da
 function partner.side_set(p_id uuid, p_side text, p_values jsonb, p_reason text) execute authenticated
 function partner.side_status_set(p_id uuid, p_side text, p_status text, p_effective_on date, p_reason_id uuid, p_note text) execute authenticated
 function perf.achievement_get(p_id uuid) execute authenticated
+function perf.achievement_invoice_add(p_id uuid, p_source text, p_invoice uuid) execute authenticated
+function perf.achievement_invoice_remove(p_id uuid) execute authenticated
+function perf.achievement_invoices(p_id uuid) execute authenticated
 function perf.achievement_line(p_id uuid, p_locale text) execute authenticated
 function perf.achievement_list(p_filter jsonb, p_limit integer, p_offset integer) execute authenticated
 function perf.achievement_log(p_values jsonb, p_refs jsonb, p_participants uuid[]) execute authenticated
@@ -703,11 +726,16 @@ function perf.category_retire(p_id uuid, p_replacement uuid, p_reason text) exec
 function perf.category_save(p_id uuid, p_plan uuid, p_values jsonb, p_version integer) execute authenticated
 function perf.category_usage(p_id uuid) execute authenticated
 function perf.finance_achievements(p_from date, p_to date) execute authenticated
+function perf.invoice_achievements(p_invoice uuid) execute authenticated
 function perf.kpi_hide(p_plan uuid, p_category uuid, p_hidden boolean) execute authenticated
+function perf.kpi_linked_revenue(p_month date) execute authenticated
+function perf.kpi_measure_set(p_plan uuid, p_category uuid, p_values jsonb) execute authenticated
 function perf.kpi_pace(p_month date) execute authenticated
 function perf.kpi_remove(p_plan uuid, p_category uuid, p_reason text) execute authenticated
 function perf.kpi_responsible_max() execute authenticated
 function perf.kpi_responsible_set(p_plan uuid, p_category uuid, p_person uuid) execute authenticated
+function perf.kpi_result_remove(p_id uuid, p_version integer, p_reason text) execute authenticated
+function perf.kpi_result_save(p_plan uuid, p_category uuid, p_month date, p_values jsonb, p_version integer, p_reason text) execute authenticated
 function perf.pace_bands() execute authenticated
 function perf.pace_pct(p_actual numeric, p_target numeric, p_share numeric, p_rate boolean) execute authenticated
 function perf.pace_status(p_pct integer, p_target numeric, p_share numeric, p_rate boolean) execute authenticated
@@ -741,6 +769,7 @@ function pipeline.task_add(p_entity text, p_id uuid, p_values jsonb) execute aut
 function pipeline.tender_save(p_id uuid, p_values jsonb, p_version integer) execute authenticated
 function report.add(p_kind uuid, p_start date, p_person uuid) execute authenticated
 function report.change(p_id uuid, p_version integer, p_person uuid, p_due_on date) execute authenticated
+function report.correct(p_id uuid, p_reason text) execute authenticated
 function report.figures_save(p_id uuid, p_version integer, p_rows jsonb) execute authenticated
 function report.get(p_id uuid) execute authenticated
 function report.issue(p_id uuid, p_version integer) execute authenticated
@@ -760,8 +789,9 @@ function work.backfill_confirm(p_task_id uuid, p_achievement_id uuid) execute au
 function work.backfill_keys_held(p_keys text[]) execute authenticated
 function work.backfill_proposals() execute authenticated
 function work.backfill_tasks(p_request jsonb) execute authenticated
-function work.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[]) execute authenticated
-function work.comment_answer(p_id uuid, p_answer text) execute authenticated
+function work.comment_add(p_entity text, p_id uuid, p_body text, p_asked_to uuid, p_links jsonb, p_mentions uuid[], p_ask_kind text, p_answer_by date) execute authenticated
+function work.comment_answer(p_id uuid, p_answer text, p_yes boolean) execute authenticated
+function work.comment_ask_again(p_id uuid) execute authenticated
 function work.comment_decide(p_id uuid, p_on boolean) execute authenticated
 function work.comment_edit(p_id uuid, p_body text, p_version integer) execute authenticated
 function work.comment_remove(p_id uuid, p_reason text) execute authenticated
@@ -775,9 +805,11 @@ function work.import_batch_rows(p_batch uuid) execute authenticated
 function work.import_batch_start(p_partner uuid, p_signature text, p_file_name text, p_source_promo text) execute authenticated
 function work.import_batches(p_partner uuid) execute authenticated
 function work.import_code_check(p_text text) execute authenticated
+function work.import_elsewhere(p_partner uuid, p_rows jsonb) execute authenticated
 function work.import_expense_preview(p_partner uuid, p_rows jsonb) execute authenticated
 function work.import_ledger(p_partner uuid, p_from date, p_to date) execute authenticated
 function work.import_require() execute authenticated
+function work.import_route(p_rows jsonb) execute authenticated
 function work.my_streak() execute authenticated
 function work.open_asks() execute authenticated
 function work.project_cards(p_partner uuid) execute authenticated

@@ -66,7 +66,25 @@ export const sabotages = [
     name: 'a-sabotage-shard-is-missing-from-the-matrix',
     breaks: [shards],
     expect: 'sabotage: one runner for each shard',
-    edits: [{ file: '../.github/workflows/v2.yml', find: '        shard: [1, 2]\n', replace: '        shard: [1]\n' }],
+    edits: [
+      {
+        file: '../.github/workflows/v2.yml',
+        find: '        shard: [1, 2]\n    steps:\n',
+        replace: '        shard: [1]\n    steps:\n',
+      },
+    ],
+  },
+  {
+    name: 'an-sql-shard-is-missing-from-the-matrix',
+    breaks: [shards],
+    expect: 'db-plain: one runner for each shard',
+    edits: [
+      {
+        file: '../.github/workflows/v2.yml',
+        find: '        shard: [1, 2]\n    services:\n',
+        replace: '        shard: [1]\n    services:\n',
+      },
+    ],
   },
   {
     name: 'the-shards-leave-sabotages-out',
@@ -99,6 +117,25 @@ export const sabotages = [
     expect: 'the red is said once more at the very end',
     edits: [
       { file: runner, find: 'if (failed.length) console.log', replace: 'if (failed.length > rows.length) console.log' },
+    ],
+  },
+  // V556: only what failed proves a sabotage, and every sabotage runs in some job.
+  {
+    name: 'the-runner-reads-the-names-of-passing-tests',
+    breaks: ['unit:tests/unit/checks/the-sabotage-runner-reads-only-what-failed.test.ts'],
+    expect: 'a sabotage that proves nothing is a failure',
+    edits: [{ file: runner, find: 'redPart(t, r.output).includes(s.expect)', replace: 'r.output.includes(s.expect)' }],
+  },
+  {
+    name: 'a-sabotage-with-a-test-in-two-jobs',
+    breaks: [shards],
+    expect: 'the sabotages no job runs',
+    edits: [
+      {
+        file: 'tests/sabotage/log-activity.mjs',
+        find: "breaks: [UNIT],\n    expect: 'the line",
+        replace: "breaks: [UNIT, 'e2e:tests/e2e/log-activity.spec.ts'],\n    expect: 'the line",
+      },
     ],
   },
 ];

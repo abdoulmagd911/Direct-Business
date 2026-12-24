@@ -69,8 +69,8 @@ export const sabotages = [
     edits: [
       {
         file: KPIS,
-        find: 'if (!now || now[p].count !== count) values.count = count;',
-        replace: 'values.count = count;',
+        find: 'if (!typed && (!now || now[p].count !== count)) values.count = count;',
+        replace: 'if (!typed) values.count = count;',
       },
     ],
   },
@@ -81,7 +81,7 @@ export const sabotages = [
     edits: [
       {
         file: KPIS,
-        find: '    if (dealValue) {\n      const value =',
+        find: '    if (dealValue || typed) {\n      const value =',
         replace: '    if (true) {\n      const value =',
       },
     ],

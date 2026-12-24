@@ -251,6 +251,7 @@
     "breadcrumb": "Breadcrumb"
   },
   "datePicker": {
+    "calendar": "Calendar",
     "thisMonth": "This month",
     "clear": "Clear",
     "clearMonth": "Clear month",
@@ -597,6 +598,27 @@
       "find": "Find a setting"
     },
     "achievements": {
+      "past": {
+        "title": "Add past work",
+        "value": "Value (SAR)",
+        "kindMissing": "No category",
+        "kindUnknown": "Unknown category",
+        "categories": "The categories",
+        "atLine": "Line {line}: {why}"
+      },
+      "invoices": {
+        "title": "Invoices",
+        "none": "No invoice linked",
+        "add": "Link an invoice by its number",
+        "notFound": "No invoice with that number",
+        "revenue": "Revenue (SAR)",
+        "provisional": "Provisional",
+        "notPaid": "Not paid",
+        "notCounted": "Not counted",
+        "remove": "Remove invoice {ref}",
+        "added": "Invoice linked",
+        "removed": "Invoice link removed"
+      },
       "title": "Achievements",
       "log": "Log achievement",
       "logged": "Achievement logged",
@@ -619,7 +641,7 @@
         "month": "Month",
         "backfilled": "Added later",
         "past": "Past work",
-        "needsOwner": "Needs owner",
+        "needsOwner": "Nobody Responsible",
         "clear": "Clear filters",
         "allCategories": "All categories",
         "anyMonth": "Any month",
@@ -631,18 +653,19 @@
         "meaning": {
           "backfilled": "Added later from earlier records, not logged at the time.",
           "past": "From before the app went live: every backfilled entry and anything dated earlier.",
-          "needsOwner": "No owner is named yet."
+          "needsOwner": "Nobody is Responsible yet."
         },
         "clearMonth": "Clear month"
       },
       "cols": {
         "achievement": "Achievement",
         "category": "Category",
-        "owner": "Owner",
+        "owner": "Responsible",
         "date": "Date",
         "value": "Value"
       },
       "marks": {
+        "notForKpi": "Not in KPIs",
         "backfilled": "Added later",
         "draft": "Draft",
         "noEvidence": "No evidence",
@@ -652,6 +675,9 @@
         "unknown": "Unknown"
       },
       "fields": {
+        "impact": "Impact",
+        "countsForKpi": "Counts for KPI",
+        "notForKpi": "Why it does not count for KPI",
         "category": "Category",
         "title": "What",
         "date": "Date",
@@ -660,7 +686,7 @@
         "valueLabel": "Value",
         "notes": "Notes",
         "count": "Count",
-        "owner": "Owner",
+        "owner": "Responsible",
         "participants": "Participants",
         "reference": "Reference",
         "system": "Where the reference came from",
@@ -725,7 +751,12 @@
         "improvements": "Improvements"
       },
       "errors": {
+        "list": {
+          "unknown_value": "This category is not in that year's plan"
+        },
         "achievement": {
+          "kpi_reason_required": "Say why it does not count for KPI",
+          "invoice_taken": "That invoice is already linked here",
           "no_plan": "No {detail} plan yet",
           "ref_required": "Add the {detail} reference first",
           "no_deal_value": "This category has no deal value",
@@ -735,7 +766,7 @@
           "category_retired": "This category is retired",
           "category_not_in_plan": "This category is not in the {detail} plan",
           "move_earlier_only": "Only to an earlier month",
-          "owner_required": "An owner is needed",
+          "owner_required": "Pick who is Responsible",
           "before_first_year": "Dates start with the first year in Settings › Targets",
           "date_required": "A dated achievement keeps a date",
           "title_required": "Say what was achieved",
@@ -746,9 +777,11 @@
           "side_required": "Choose who signed",
           "repeat_invalid": "That earlier one does not match",
           "task_not_yours": "Only the task's own people can log an achievement from it",
-          "number_fixed": "The number never changes"
+          "number_fixed": "The number never changes",
+          "category_typed": "This KPI is typed each month"
         },
         "common": {
+          "date_in_future": "The date is after today",
           "reason_required": "Say why"
         }
       },
@@ -794,7 +827,7 @@
         "log": "A person logs it with Log achievement, at the top of this page.",
         "task": "Or opens a done task and picks Log achievement from its ⋯ menu.",
         "past": "Work from before the app went live is added in",
-        "pastLink": "Tasks → Past work",
+        "pastLink": "Add past work",
         "notByItself": "Finishing a task does not log an achievement by itself.",
         "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
       },
@@ -809,9 +842,9 @@
       "dealValue": "Value",
       "withDealValue": "with a deal value",
       "byCategory": "By category",
-      "byOwner": "By owner",
+      "byOwner": "By Responsible",
       "byPartner": "By organisation",
-      "unknownOwner": "No owner listed",
+      "unknownOwner": "Nobody Responsible listed",
       "unknownPartner": "No organisation listed",
       "hiddenPartner": "An organisation you cannot open",
       "download": "Download as spreadsheet",
@@ -872,6 +905,27 @@
         "listRule": "Excluded by a list rule — change it in Settings → Finance",
         "openInvoice": "Open invoice {number} in Finance"
       },
+      "terms": {
+        "title": "Terms",
+        "services": "Services",
+        "allServices": "All services",
+        "channels": "Channels",
+        "allChannels": "All channels",
+        "fee": "Discount %",
+        "feeInvalid": "A number from 0 to 100",
+        "approver": "Approved by",
+        "approvedBy": "approved by {name}",
+        "from": "From",
+        "change": "Change terms",
+        "changeTitle": "Terms of {code}",
+        "saved": "Terms saved",
+        "end": "Set last day",
+        "endTitle": "Last day of {code}",
+        "lastDay": "Last day",
+        "ended": "Last day saved",
+        "pastDay": "This day has passed. Invoices after it that are matched to the partner only by this code will stop counting under the partner, so its revenue can change.",
+        "listsFailed": "Services and channels could not be loaded."
+      },
       "addUse": {
         "invoiceNumber": "Invoice number",
         "discount": "Discount",
@@ -908,12 +962,18 @@
       },
       "emptyFiltered": "No codes match this filter.",
       "count": "{count, plural, one {# code} other {# codes}}",
-      "sortedBy": "Total discount, highest first",
       "filterPill": {
         "all": "All",
         "active": "Active",
         "inactive": "Inactive",
         "expired": "Expired"
+      },
+      "sort": {
+        "label": "Sort",
+        "discount": "Total discount, highest first",
+        "collected": "Total collected, highest first",
+        "code": "Code",
+        "partner": "Partner"
       }
     },
     "beingBuilt": "Being built — use Tasks or Achievements for now.",
@@ -934,7 +994,7 @@
       "more": "Showing the first {shown} of {total}",
       "emptyFiltered": "No tasks match these filters",
       "empty": {
-        "owned": "You own no tasks yet",
+        "owned": "You are Responsible for no tasks yet",
         "helping": "You are not helping on any task",
         "team": "Your team has no tasks yet",
         "my_work": "No tasks yet.",
@@ -953,7 +1013,7 @@
         "starred": "Starred",
         "escalated": "Need help",
         "my_work": "My work",
-        "owned": "Owned",
+        "owned": "Responsible",
         "helping": "Helping",
         "team": "Team",
         "past": "Past work",
@@ -973,7 +1033,9 @@
         "what": "Give the selected tasks to one Responsible, set their priority, or both. Either choice may be left unchanged.",
         "unchanged": "No change",
         "ownerDone": "{count} assigned to {name}",
-        "priorityDone": "{count} set to {priority}"
+        "priorityDone": "{count} set to {priority}",
+        "someKept": "{count, plural, one {# of these {total} tasks is a colleague's and keeps its Responsible} other {# of these {total} tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. A new Responsible goes to the rest; a priority goes to all.",
+        "allKept": "{count, plural, one {This task is a colleague's and keeps its Responsible} other {These tasks are colleagues' and keep their Responsible}}. Only the Responsible hands a task over. You can still set the priority."
       },
       "chips": {
         "status": {
@@ -991,7 +1053,7 @@
       },
       "fields": {
         "title": "Title",
-        "owner": "Owner",
+        "owner": "Responsible",
         "helpers": "Helpers",
         "priority": "Priority",
         "due": "Due",
@@ -1078,7 +1140,7 @@
         "note": "What do they need to know?",
         "note_required": "Write what they need to know",
         "notify": "Your manager {name} will be told",
-        "noManager": "This task's owner has no manager set, so there is no one to tell.",
+        "noManager": "The person Responsible for this task has no manager set, so there is no one to tell.",
         "send": "Send",
         "done": "Your manager {name} has been told",
         "flag": "Needs help",
@@ -1117,7 +1179,7 @@
       "errors": {
         "task": {
           "title_required": "A title is required",
-          "owner_required": "Live work needs an owner",
+          "owner_required": "Live work needs someone Responsible",
           "open_action_items": "Action items still open: {detail}",
           "only_in_progress_blocks": "Only a task in progress can be blocked",
           "blocked_needs_reason": "Blocked needs a reason",
@@ -1156,7 +1218,7 @@
         },
         "action_item": {
           "text_required": "Write the action item",
-          "not_yours": "Only its owner, a helper or the task's owner can tick this",
+          "not_yours": "Only the person it is given to, a helper or the person Responsible for the task can tick this",
           "done_before_raised": "That day is before the item was added"
         },
         "escalation": {
@@ -1194,7 +1256,7 @@
           "kind": "Status",
           "organisation": "Partner",
           "notes": "Notes",
-          "person": "Owner"
+          "person": "Responsible"
         },
         "noColumn": "Not included",
         "column": "Column {letter}",
@@ -1220,22 +1282,22 @@
           "organisation_ambiguous": "More than one partner has this name",
           "organisation_checking": "Checking the partner",
           "person_checking": "Checking the name",
-          "owner_needed": "Pick an owner",
+          "owner_needed": "Pick who is Responsible",
           "repeated": "The same row twice",
           "already_saved": "Saved before",
           "saved_checking": "Checking whether it was saved before"
         },
         "ownerUnknown": {
-          "missing": "Owner unknown: no name",
-          "none": "Owner unknown: no one has this name",
-          "many": "Owner unknown: more than one person has this name"
+          "missing": "Responsible unknown: no name",
+          "none": "Responsible unknown: no one has this name",
+          "many": "Responsible unknown: more than one person has this name"
         },
-        "summary": "{ready} rows ready · {refused} refused",
-        "save": "Save {rows} rows",
-        "saved": "{rows} rows saved as past work",
+        "summary": "{ready, plural, one {# row} other {# rows}} ready · {refused} refused",
+        "save": "Save {rows, plural, one {# row} other {# rows}}",
+        "saved": "{rows, plural, one {# row} other {# rows}} saved as past work",
         "failed": "Could not check or save the rows. Try again.",
-        "ownerLine": "Add an Owner column, or pick an owner for these rows",
-        "ownerFor": "Owner for these rows"
+        "ownerLine": "Add a Responsible column, or pick who is Responsible for these rows",
+        "ownerFor": "Responsible for these rows"
       },
       "layout": {
         "label": "View",
@@ -1383,6 +1445,10 @@
       }
     },
     "kpiPace": {
+      "linked": {
+        "revenue": "{count, plural, one {Revenue of # linked invoice (SAR)} other {Revenue of # linked invoices (SAR)}}",
+        "provisional": "Provisional"
+      },
       "title": "KPI pace",
       "kpis": "KPIs",
       "year": "Year",
@@ -1416,7 +1482,42 @@
       "setTargets": "Set targets",
       "emptyDraft": "No KPI is counted for this month: its targets are in a draft plan ({count})",
       "draftHidden": "Not counted yet, in a draft plan: {count}",
-      "activatePlans": "Activate the plan"
+      "activatePlans": "Activate the plan",
+      "inSar": "{name} (SAR)",
+      "typedMonths": "{measured} of {months} months typed",
+      "result": {
+        "entity": "KPI result",
+        "type": "Type the result",
+        "typeOf": "Type the result of {name}",
+        "correct": "Correct the result",
+        "correctOf": "Correct the result of {name}",
+        "title": "{name}: result for {month}",
+        "value": {
+          "number": "Result",
+          "sar": "Result, SAR",
+          "percent": "Result, %"
+        },
+        "asOf": "As of",
+        "asOfDay": "As of {day}",
+        "makeFinal": "This figure is final",
+        "final": "Final",
+        "provisional": "Provisional",
+        "note": "Note",
+        "better": {
+          "higher": "Higher is better",
+          "lower": "Lower is better"
+        },
+        "issued": "This month is in an issued report. The report keeps the figure it was issued with.",
+        "problem": {
+          "value": "Type a number",
+          "asOf": "Choose a day from the start of the month to today",
+          "reason": "A reason is needed"
+        },
+        "saved": "Result of {name} saved",
+        "removed": "Result of {name} removed",
+        "removeTitle": "Remove the result of {name}?",
+        "removeBody": "{month} will show as not measured."
+      }
     },
     "appraisal": {
       "cycle": "Cycle",
@@ -1451,7 +1552,9 @@
       "everyone": "Everyone",
       "started": "Appraisal started",
       "exported": "HR export downloaded",
+      "hrMissing": "{count, plural, one {# person in the file has no HR number.} other {# people in the file have no HR number.}}",
       "hr": {
+        "number": "HR number",
         "name": "Name",
         "nameAr": "Name (Arabic)",
         "final": "Final %",
@@ -1480,6 +1583,8 @@
       "corporate": "Corporate figure",
       "numberOnly": "Enter numbers only",
       "seeEvidence": "See the evidence",
+      "countedIn": "{count, plural, one {# counted} other {# counted}}",
+      "viewThem": "View them",
       "saved": "Scores saved",
       "saveFirst": "Save your changes first",
       "sendBack": "Send back",
@@ -1639,6 +1744,8 @@
         "noPointsTable": "Add a points table first",
         "source": "Where the value comes from",
         "sourceManual": "The person and the manager",
+        "category": "Counts achievements in",
+        "noCategory": "None",
         "definition": "Definition",
         "corporateSet": "Enter the corporate figure",
         "corporateOf": "Corporate figure: {name}",
@@ -1740,6 +1847,7 @@
       "backToMine": "Back to my appraisal"
     },
     "overview": {
+      "provisional": "Provisional",
       "view": "View",
       "views": {
         "team": "Team",
@@ -1852,8 +1960,8 @@
         "profit": "Profit (SAR)"
       },
       "figures": {
-        "sign_ups": "New clients",
-        "onboarded": "Clients onboarded",
+        "sign_ups": "New partners",
+        "onboarded": "Partners onboarded",
         "tenders_submitted": "Tenders submitted",
         "awarded_value": "Awarded value (SAR)",
         "partnerships_signed": "Partnerships signed",
@@ -1892,6 +2000,7 @@
       "kindReport": "{name} report",
       "period": {
         "year": "{year}",
+        "yearPart": "{year}, part {nth}",
         "quarter": "Q{nth} {year}",
         "half": "H{nth} {year}"
       },
@@ -1959,6 +2068,7 @@
       "open": "Open",
       "solved": "Solved",
       "provisional": "Provisional",
+      "typedMonths": "{measured} of {months, plural, one {# month} other {# months}} typed",
       "ofRevenue": "{pct} of revenue",
       "onLastYear": "{change} on {period}",
       "xOfY": "{x} of {y}",
@@ -2027,7 +2137,35 @@
       "down": "Move {name} down",
       "removeRow": "Remove {name}",
       "setUpSaved": "Reports set up",
-      "department": "Department"
+      "department": "Department",
+      "version": "Version",
+      "asItStood": "As it stood on {day}",
+      "versionN": "Version {n}",
+      "corrects": "Corrects",
+      "replaced": "Replaced",
+      "replacedBy": "Replaced by",
+      "replacedOn": "Replaced by {number} on {day}",
+      "versionCorrects": "Version {n}, corrects {number}",
+      "reason": "Reason",
+      "reasonNeeded": "A reason is needed",
+      "correct": "Correct report",
+      "correctTitle": "Correct {number}?",
+      "correctBody": "The issued report stays as it is. A draft of its next version opens, and everyone who opens the report reads the reason.",
+      "startCorrection": "Start correction",
+      "openCorrection": "Open the correction",
+      "issueBodyCorrection": "{number} stays readable and is marked as replaced. This version can no longer be changed.",
+      "changes": {
+        "since": "{count, plural, one {# change} other {# changes}} since it was issued",
+        "from": "What changed from {number}",
+        "none": "Nothing changed",
+        "closed": "Some sections are not open to you, so this list may be shorter",
+        "fromTo": "{name}: was {before}, now {after}",
+        "wasNow": "Was {before}, now {after}",
+        "added": "Added: {what}",
+        "removed": "Taken out: {what}",
+        "sectionAdded": "Section added",
+        "sectionRemoved": "Section taken out"
+      }
     },
     "pipeline": {
       "board": "Board",
@@ -2397,16 +2535,17 @@
     "identifier_block": "Blocked ID or code",
     "contract_term": "Contract term",
     "priority": "Priority",
-    "partner_side": "Client or supplier side",
-    "side_status": "Client or supplier status",
-    "side_owner": "Responsible for a client or supplier",
-    "side_field": "Client or supplier field",
+    "partner_side": "Partner or supplier side",
+    "side_status": "Partner or supplier status",
+    "side_owner": "Responsible for a partner or supplier",
+    "side_field": "Partner or supplier field",
     "side_type": "Side type",
     "side_tier": "Side tier",
     "side_status_reason": "Status reason",
     "contact_role": "Contact role",
     "internal_counterpart": "Internal counterpart",
     "activity_type": "Activity type",
+    "code_channel": "Discount code channel",
     "activity_outcome": "Activity outcome",
     "contract": "Contract",
     "contract_terms": "Contract terms",
@@ -2438,6 +2577,7 @@
     "billing_proposal": "Billing proposal",
     "import_difference": "Difference from import",
     "import_batch": "Import batch",
+    "import_line": "Import line",
     "import_record": "Import record",
     "expense_line": "Expense",
     "tax_invoice": "Tax invoice",
@@ -2467,7 +2607,10 @@
     "project_column": "Projects column",
     "project_section": "Project page section",
     "project_member": "Person on a project",
-    "commission_kind": "Commission kind"
+    "commission_kind": "Commission kind",
+    "achievement_invoice": "Achievement invoice",
+    "impact_level": "Impact level",
+    "ask_kind": "What can be asked for"
   },
   "status": {
     "done": "Done",
@@ -2498,16 +2641,16 @@
       "assign": "Give tenders and opportunities to others"
     },
     "clients": {
-      "identify": "Change client identifiers and decide matches",
+      "identify": "Change Client IDs and other identifiers, and decide matches",
       "merge": "Merge organisations",
-      "assign": "Set the Partner side's status, owner and priority",
-      "assign_own": "Bulk-assign partners I own"
+      "assign": "Set the Partner side's status, Responsible and priority",
+      "assign_own": "Bulk-assign partners I am Responsible for"
     },
     "suppliers_partners": {
       "identify": "Change identifiers and decide matches",
       "merge": "Merge organisations",
-      "assign": "Set the Supplier side's status, owner and priority",
-      "assign_own": "Bulk-assign suppliers I own"
+      "assign": "Set the Supplier side's status, Responsible and priority",
+      "assign_own": "Bulk-assign suppliers I am Responsible for"
     },
     "finance": {
       "credit_control": "Credit limits and Sent to legal",
@@ -2516,7 +2659,7 @@
     },
     "tasks": {
       "assign": "Assign tasks to others",
-      "assign_own": "Assign a task I own or created"
+      "assign_own": "Assign a task I am Responsible for or created"
     },
     "org": {
       "sign_out": "Sign a person out of every device"
@@ -2536,14 +2679,14 @@
   },
   "setting": {
     "work": {
-      "handover_follow_days": "Days the previous owner follows an organisation after a hand-over",
+      "handover_follow_days": "Days the person Responsible before follows an organisation after a hand-over",
       "no_update_days": "Days without an update before a task goes stale",
       "week_starts_on": "The week starts on",
       "meeting_note_on_time_days": "Days to write meeting notes on time",
       "reminder_days_before_due": "Reminder, days before a due date",
       "pipeline_weekly_target": "Pipeline updates expected each week",
       "late_days": "Days after which an entry is logged late",
-      "project_update_days": "Days without a health update before a project's owner is reminded",
+      "project_update_days": "Days without a health update before the person Responsible for a project is reminded",
       "weekend_days": "Weekend days",
       "review_day": "Weekly review day",
       "todays_three_each": "Today's Three: tasks in each group",
@@ -2551,7 +2694,8 @@
       "urgent_within_days": "Days before a due date when a task is urgent",
       "today_ahead_days": "Days ahead My day looks for due tasks",
       "achievement_nudge": "Done tasks to log as achievements",
-      "quick_times": "Quick times for reminders"
+      "quick_times": "Quick times for reminders",
+      "ask_no_answer_days": "Working days before an ask says No answer yet"
     },
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
@@ -2597,7 +2741,7 @@
     "partner": {
       "id_format": "Partner number format",
       "name_stop_words": "Words left out when matching names",
-      "one_code_per_partner": "One live discount code per partner",
+      "one_code_per_service": "One live discount code per organisation and service",
       "open_client_ids": "Open client IDs an organisation may hold, per kind",
       "contract_reminder_days": "Contract reminders, days before the end",
       "contract_expiring_from_days": "A contract shows \"Expires in\" from this many days",
@@ -2770,7 +2914,21 @@
       "removePicked": "Remove {name}",
       "mentionHint": "Type @ to mention a person or to link a partner, a code or an invoice.",
       "linkSearch": "Find a record to link",
-      "linkRecord": "Link a record"
+      "linkRecord": "Link a record",
+      "askFor": "What do you need?",
+      "askSeen": "Everyone who can open this record sees the question and the answer.",
+      "answerBy": "Answer by (optional)",
+      "answerByNotADay": "Write a day like 24 Dec 2026, or leave it empty",
+      "answerByPast": "The day to answer by cannot be in the past",
+      "byDay": "By {day}",
+      "byDayLate": "Late, wanted by {day}",
+      "replyWords": "A few words (optional)",
+      "yesNoRequired": "Choose Yes or No first",
+      "askSeenNamed": "Only you, the person you ask and anyone you mention with @ see the question and the answer.",
+      "namedOnly": "Only the people involved see this",
+      "noAnswer": "No answer yet",
+      "askAgain": "Ask again",
+      "askedAgain": "{name} was asked again"
     },
     "titleMore": "More",
     "titleLess": "Show less"
@@ -2899,6 +3057,7 @@
         "lines_saved": "Report lines saved",
         "figures_saved": "Report figures saved",
         "issued": "Report {number} issued",
+        "corrected": "Correction of report {number} started",
         "setup_saved": "Reports set up",
         "kind_removed": "Kind of report removed"
       },
@@ -2923,6 +3082,9 @@
         "person_added": "Person added to a project",
         "person_removed": "Person taken off a project",
         "layout_changed": "Projects list and page changed"
+      },
+      "partner": {
+        "imported": "Organisations loaded from a file"
       }
     },
     "signIn": {
@@ -2945,6 +3107,7 @@
       }
     },
     "loadMore": "Show earlier",
+    "showRead": "Show the newest {count}",
     "startPage": {
       "my_day": "My day",
       "overview": "Overview",
@@ -2964,7 +3127,7 @@
       "restore": "Restore",
       "restored": "{what} restored",
       "blocked": {
-        "has_owner": "Already has an owner",
+        "has_owner": "Someone is already Responsible",
         "needs_capability": "Only someone who manages this can restore it",
         "not_allowed": "You can't restore this",
         "other": "Can't be restored"
@@ -2979,6 +3142,10 @@
       }
     },
     "fields": {
+      "counts_for_kpi": "Counts for KPI",
+      "kpi_reason": "Why it does not count for KPI",
+      "kpi_off_by": "Taken out of KPIs by",
+      "impact_id": "Impact",
       "full_name_en": "Full name",
       "full_name_ar": "Full name (Arabic)",
       "nickname_en": "Nickname",
@@ -2991,6 +3158,10 @@
       "role_id": "Role",
       "can_sign_in": "Can sign in",
       "joined_on": "Joined",
+      "hr_number": "HR number",
+      "category_code": "Achievement category",
+      "evidence_locked": "Achievements counted when locked",
+      "result_locked": "The result when locked",
       "left_on": "Left on",
       "active": "Active",
       "escalated": "Needs help",
@@ -3025,7 +3196,7 @@
       "trade_name_en": "Trade name",
       "trade_name_ar": "Trade name (Arabic)",
       "status": "Status",
-      "owner_id": "Owner",
+      "owner_id": "Responsible",
       "priority_id": "Priority",
       "key_partner": "Key partner",
       "type_id": "Type",
@@ -3120,7 +3291,14 @@
       "ticket_ref": "Direct ticket",
       "prefix": "Card numbers start with",
       "shown": "Shown",
-      "my_day_view": "My day: Group by"
+      "my_day_view": "My day: Group by",
+      "ask_kind": "What was asked for",
+      "answer_by": "Answer by",
+      "answer_yes": "Yes or No",
+      "answered_with": "How it is answered",
+      "asked_again_at": "Asked again",
+      "named_only": "Only the people involved",
+      "seen_by": "Who sees it"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -3318,11 +3496,21 @@
           "meeting_set": "A meeting was set",
           "demo_set": "A demo was set, and its day is asked",
           "demo_held": "A demo was held"
+        },
+        "answered_with": {
+          "none": "In words",
+          "yes_no": "Yes or No"
+        },
+        "seen_by": {
+          "none": "Everyone who can open the record",
+          "named": "Only the people involved"
         }
       },
       "counts_as": "Counts as",
       "activity_type_id": "Activity type",
-      "meaning": "What it means"
+      "meaning": "What it means",
+      "answered_with": "How it is answered",
+      "seen_by": "Who sees it"
     },
     "people": {
       "add": "Add person",
@@ -3341,6 +3529,7 @@
       "left": "Left",
       "jobTitleEn": "Job title",
       "jobTitleAr": "Job title (Arabic)",
+      "hrNumber": "HR number",
       "joinedOn": "Joined",
       "leftOn": "Left on",
       "leavingOn": "Leaves on",
@@ -3717,7 +3906,8 @@
         "withResponsibles": "Copy who is Responsible too",
         "name": "Plan name, if not the usual one"
       },
-      "kpiCount": "{count, plural, =0 {No KPI} one {# KPI} other {# KPIs}}"
+      "kpiCount": "{count, plural, =0 {No KPI} one {# KPI} other {# KPIs}}",
+      "targetTyped": "Target"
     },
     "fields": {
       "width": "Digits",
@@ -3780,7 +3970,7 @@
     "noAccessAsk": "Settings is for admins. Ask an admin to change a setting.",
     "credit": {
       "title": "Credit limit",
-      "help": "SAR · applies to every postpaid client unless their record sets its own. Managers and heads of department can change it.",
+      "help": "SAR · applies to every postpaid partner unless their record sets its own. Managers and heads of department can change it.",
       "readOnly": "Only managers and heads of department can change this.",
       "invalid": "Enter a whole amount in riyals, above zero.",
       "saved": "Credit limit saved",
@@ -3836,7 +4026,7 @@
     },
     "kpis": {
       "title": "KPIs for {year}, by quarter",
-      "help": "Each KPI is a category with a target. A quarter and the year are the sum of their months.",
+      "help": "Each KPI is a category with a target. Its result is counted from achievements, or typed each month.",
       "add": "Add a KPI",
       "addNone": "Every category in use is already a KPI. Add a category below to add another.",
       "none": "No KPI yet. Add one from a category.",
@@ -3880,7 +4070,40 @@
         "hidden": "{name} hidden",
         "shown": "{name} shown",
         "removed": "{name} removed from the KPIs"
-      }
+      },
+      "how": {
+        "label": "How it is measured",
+        "source": {
+          "counted": "Counted from achievements",
+          "typed": "Typed each month"
+        },
+        "fixed": {
+          "achievements": "It stays counted: achievements are logged under it.",
+          "results": "It stays typed: results are typed for it.",
+          "app": "It stays counted: signed tenders are logged under it."
+        },
+        "unitLabel": "Unit",
+        "unit": {
+          "number": "Number",
+          "sar": "SAR",
+          "percent": "Percentage"
+        },
+        "directionLabel": "Better when",
+        "direction": {
+          "higher": "Higher is better",
+          "lower": "Lower is better"
+        },
+        "combineLabel": "A quarter is",
+        "combine": {
+          "sum": "The months added up",
+          "average": "The average of its months",
+          "latest": "The latest month"
+        }
+      },
+      "typedOf": "{period}: target",
+      "perQuarterSame": "Each month of the quarter has this same target.",
+      "perYearSame": "Every month of the year has this same target. It replaces what the quarters hold.",
+      "removeBodyTyped": "Its targets and typed results are taken off and nobody is Responsible for it any more. The category stays."
     },
     "look": {
       "accents": "Accents",
@@ -3912,6 +4135,15 @@
     }
   },
   "errors": {
+    "file": {
+      "empty": "This file is empty",
+      "too_large": "The file is larger than {detail} MB",
+      "type_not_allowed": "This kind of file is not accepted",
+      "name_invalid": "The file’s name is too long or holds signs that are not allowed",
+      "review_date_required": "Choose the date this file is reviewed on",
+      "unknown_kind": "That kind of file is no longer offered",
+      "not_uploaded": "The upload did not finish — choose the file again"
+    },
     "plan": {
       "year_taken": "That department already has a plan for that year",
       "year_invalid": "A plan can be opened from the first year in Settings up to next year",
@@ -3931,7 +4163,12 @@
       "too_many_links": "A comment can link at most 10 records",
       "too_many_mentions": "A comment can mention at most 20 people",
       "mention_cannot_see": "{detail} cannot see this record, so cannot be mentioned on it",
-      "decision_unchanged": "That is already so"
+      "decision_unchanged": "That is already so",
+      "ask_kind_unknown": "That is no longer on the list. Pick what you need again.",
+      "answer_by_past": "The day to answer by cannot be in the past",
+      "yes_or_no": "Answer this one with Yes or No",
+      "ask_again_early": "It is too early to ask again",
+      "decision_for_everyone": "Only the people involved see this, so it cannot be the decision for everyone"
     },
     "backfill": {
       "no_match": "That task and achievement no longer match",
@@ -4017,6 +4254,7 @@
       "open_work": "This person still holds open work — name who takes it over in the same step",
       "head_needs_successor": "This person heads {detail} — choose a new head first",
       "hand_over_to_self": "Choose someone else to take the work over",
+      "reports_need_a_writer": "Some of this work is draft reports. Choose someone who writes reports, or change who is Responsible for them first",
       "reassign_needs_off": "Work is handed over only when switching someone off",
       "has_left": "This person has left — clear their leaving day first",
       "leave_by_marking_left": "Today or earlier: use Mark as left — it hands their work over and signs them out",
@@ -4031,6 +4269,8 @@
       "full_name_required": "A full name is required",
       "department_required": "A department is required",
       "manager_cycle": "A person cannot report to someone who reports to them",
+      "hr_number_taken": "{detail} already has this HR number",
+      "hr_number_invalid": "An HR number is letters, digits, dots, dashes or slashes, 30 at most",
       "team_outside_department": "The team is in another department",
       "not_yourself": "Nobody switches themselves",
       "manager_not_team_member": "The admin account and the test account are nobody’s manager",
@@ -4044,6 +4284,7 @@
       "own_last_email": "This is your last email you can sign in with — add another before removing it"
     },
     "list": {
+      "meaning_locked": "What an entry means never changes. Add a new one and archive this one.",
       "key_taken": "That key is already used",
       "key_fixed": "A key never changes",
       "nothing_to_change": "Nothing to change",
@@ -4064,6 +4305,7 @@
       "look_not_offered": "That choice is no longer offered"
     },
     "setting": {
+      "first_year_future": "Choose {detail} or an earlier year",
       "invalid": "That value is not allowed: {detail}",
       "unknown": "Unknown setting",
       "reason_required": "A reason is required",
@@ -4099,7 +4341,7 @@
       "name_ar_required": "An Arabic name is required"
     },
     "view": {
-      "not_yours": "Only its owner removes a saved view",
+      "not_yours": "Only the person who made a saved view removes it",
       "shared_needs_full": "Sharing a view needs the Full level on this page",
       "name_taken": "A view with this name already exists on this page"
     },
@@ -4107,7 +4349,7 @@
       "not_removable": "{detail} records are never removed, so nothing to restore",
       "not_removed": "This record is not removed",
       "too_late": "Removed more than {detail} days ago — ask an admin",
-      "not_allowed": "Only who removed it, its owners or an admin restore it",
+      "not_allowed": "Only who removed it, the people Responsible or an admin restore it",
       "blocked_by_duplicate": "Another record now holds the same value: {detail}",
       "via_admin_route": "A sign-in record is restored from Settings, so the sign-in follows at once — try Restore there",
       "system_removal": "The app removed this itself when it was updated, so it is not restored"
@@ -4125,7 +4367,7 @@
       "last_side": "The last side stays on",
       "side_off_before_on": "A side cannot be switched off before it was on",
       "side_fixed": "A side never changes once set",
-      "owner_has_its_own_door": "The owner is set from the record's Set owner",
+      "owner_has_its_own_door": "The Responsible is set from the record's Set Responsible",
       "status_reason_required": "At risk and Lost need a reason",
       "trade_name_required": "A trade name is required",
       "unknown_field": "Unknown field: {detail}",
@@ -4137,11 +4379,13 @@
       "side_field_required": "The field {detail} is required",
       "side_field_invalid": "The field {detail} has an invalid value",
       "unknown_side_field": "Unknown field: {detail}",
-      "not_archived": "This partner is not archived."
+      "not_archived": "This partner is not archived.",
+      "import_too_many": "A file can hold up to {detail} rows"
     },
     "identifier": {
       "name_follows_partner": "Names change from the record's names; add an alias instead",
-      "one_code_per_partner": "One live discount code per organisation; a second needs a manager",
+      "one_code_per_service": "{detail} already covers one of these services on the same dates. Change its services or set its last day first",
+      "last_day_before_first": "The last day is before the first one",
       "taken": "Another organisation already holds {detail}",
       "blocked": "This value can never be an identifier: {detail}",
       "open_client_id_limit": "This organisation already has its open client IDs of this kind — give one a close date first",
@@ -4234,11 +4478,12 @@
       "merge_rule_exists": "This is already on the merge list.",
       "row_already_excluded": "Row {detail} is already excluded",
       "row_excluded_by_list": "Row {detail} is excluded by a list rule — change it in Settings → Finance",
+      "row_counts_elsewhere": "{detail}: this would count the same document twice. Exclude the other copy first.",
       "commission_is_typed_by_hand": "Only an invoice typed by hand takes a commission type ({detail})",
       "commission_needs_type": "Say which commission it is",
       "commission_needs_proof": "A commission needs its proof",
       "edit_at_transaction_level": "A monthly invoice is not edited or removed by hand: change its transactions ({detail})",
-      "own_clients_only": "You add and change Finance entries for your own clients only ({detail})",
+      "own_clients_only": "You add and change Finance entries for your own partners only ({detail})",
       "amount_negative": "An amount cannot be below zero.",
       "partner_differs": "This invoice's Client ID or email belongs to another partner ({detail}). Change it, or pick that partner. Nothing was saved.",
       "partner_unclear": "This invoice's Client ID or email matches more than one partner, or a person. Check them. Nothing was saved.",
@@ -4251,7 +4496,7 @@
       "not_open": "This item is already closed"
     },
     "test_switch": {
-      "not_allowed": "Only the owner's account can sign in as a test user.",
+      "not_allowed": "Only the workspace owner's account can sign in as a test user.",
       "not_a_test_user": "This person is not a test user.",
       "already_switched": "You are already signed in as a test user. Go back to your account first.",
       "no_access_change": "Access and settings cannot be changed while you are signed in as a test user."
@@ -4261,7 +4506,8 @@
     },
     "achievement": {
       "category_retired": "That category is retired",
-      "no_deal_value": "That category does not carry a deal value"
+      "no_deal_value": "That category does not carry a deal value",
+      "category_typed": "That KPI is typed each month, so nothing is logged under it"
     },
     "achievement_category": {
       "code_fixed": "A code never changes",
@@ -4278,7 +4524,21 @@
     },
     "kpi": {
       "responsible_limit": "A person is Responsible for at most {detail} KPIs in a year",
-      "responsible_invalid": "Choose a person from the team"
+      "responsible_invalid": "Choose a person from the team",
+      "not_typed": "This KPI is counted from achievements",
+      "measure_invalid": "A percentage cannot be added up. Choose the average or the latest month",
+      "achievements_held": "Achievements are logged under this KPI, so it stays counted",
+      "results_held": "Results are typed for this KPI, so it stays typed",
+      "logged_by_app": "Signed tenders are logged under this KPI, so it stays counted",
+      "result_not_yours": "Only the person Responsible or a manager types this result",
+      "plan_draft": "Activate the plan first",
+      "no_target": "This month has no target for this KPI",
+      "result_under_target": "A result is typed for this month. Remove the result first, then its target",
+      "month_not_started": "This month has not started yet",
+      "result_taken": "Someone has just typed this month. Reload the page to see it",
+      "value_invalid": "Type a number",
+      "as_of_invalid": "Choose a day from the start of the month to today",
+      "note_long": "The note is too long"
     },
     "appraisal": {
       "step_invalid": "This step does not allow that change",
@@ -4297,7 +4557,9 @@
       "bands_invalid": "Add at least one band",
       "in_use": "An item is scored by this table, so it cannot be removed",
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
-      "cycle_has_locked": "An appraisal of this cycle is locked, so its items no longer change",
+      "cycle_has_locked": "An appraisal of this cycle is locked, so its items, dates and pass mark no longer change",
+      "points_table_locked": "A locked appraisal was scored with this table, so it no longer changes. Add a new table for later cycles",
+      "category_unknown": "No plan has this category any more. Choose another",
       "not_corporate": "This item does not take a corporate figure"
     },
     "look": {
@@ -4311,6 +4573,7 @@
       "default_mode_not_offered": "The mode new people start with must be one that shows"
     },
     "report": {
+      "period_overlaps": "Another report of this kind covers part of these months",
       "issued": "An issued report cannot be changed",
       "period_invalid": "That period cannot be reported",
       "period_open": "This period is still running",
@@ -4324,7 +4587,11 @@
       "setup_invalid": "The set-up could not be read. Check the names and numbers.",
       "number_used": "That number was already given. Choose a later one.",
       "no_sections": "This report has no section to issue",
-      "needs_page": "Issuing needs the pages this report reads from"
+      "needs_page": "Issuing needs the pages this report reads from",
+      "not_issued": "This report is still a draft: change it instead",
+      "correcting": "A correction of this report was already started",
+      "replaced": "This version was already replaced. Correct the newest one.",
+      "reason_needed": "Give a reason, 500 characters at most"
     },
     "project": {
       "card_of_other_partner": "That card belongs to another partner",
@@ -4463,12 +4730,12 @@
     "tier": "Tier",
     "priority": "Priority",
     "accountManager": "Account manager",
-    "relationshipOwner": "Relationship owner",
+    "relationshipOwner": "Responsible",
     "columns": {
       "name": "Organisation",
       "type": "Type",
       "status": "Status",
-      "owner": "Owner",
+      "owner": "Responsible",
       "lastActivity": "Last activity",
       "flags": "Flags",
       "title": "Columns"
@@ -4494,10 +4761,10 @@
       "quiet": "Quiet"
     },
     "bulk": {
-      "assign": "Assign owner and priority",
+      "assign": "Assign Responsible and priority",
       "assigned": "{count} assigned",
       "title": "{count, plural, one {Assign # organisation} other {Assign # organisations}}",
-      "keepOwner": "Keep the owner",
+      "keepOwner": "Keep the Responsible",
       "keepPriority": "Keep the priority"
     },
     "fields": {
@@ -4633,7 +4900,7 @@
       },
       "postpaidNoTopUp": "Postpaid: no wallet top-up. It is settled by hand with the Finance team.",
       "contractPayments": "Contract payments",
-      "contractNone": "No contract on the client side yet.",
+      "contractNone": "No contract on the partner side yet.",
       "contractShow": "Show payments",
       "contractGrain": {
         "month": "By month",
@@ -4782,13 +5049,26 @@
       "action": "Set status",
       "history": "Status history"
     },
+    "credit": {
+      "prepaidOnly": "Prepaid only",
+      "from": "From {day}",
+      "approvedBy": "approved by {name}",
+      "shared": "The limit for every postpaid partner",
+      "next": "From {day}:",
+      "change": "Change limit",
+      "set": "Set its own limit",
+      "title": "This partner's credit limit",
+      "amount": "Limit in SAR (0 is Prepaid only)",
+      "approver": "Approved by",
+      "invalid": "Enter a whole amount in riyals, or 0."
+    },
     "ownerDialog": {
       "titleClient": "Set the account manager",
-      "titleSupplier": "Set the relationship owner",
-      "set": "Owner set to {name}",
+      "titleSupplier": "Set the Responsible",
+      "set": "Responsible set to {name}",
       "from": "From",
-      "action": "Set owner",
-      "history": "Owners"
+      "action": "Set Responsible",
+      "history": "Responsible over time"
     },
     "identifier": {
       "title": "Identifiers",
@@ -4798,7 +5078,7 @@
       "remove": "Remove identifier",
       "removeTitle": "Remove {value}?",
       "kind": "Kind",
-      "subkind": "Kind of client",
+      "subkind": "Payment kind",
       "value": "Value",
       "validFrom": "Valid from",
       "validTo": "Valid to",
@@ -4941,7 +5221,144 @@
       "refused": "You do not have access to this.",
       "again": "{count, plural, one {Tried again once} other {Tried again # times}}: it still did not load.",
       "record": "This organisation could not load.",
-      "partial": "Owners and types did not load."
+      "partial": "The Responsible and types did not load."
+    },
+    "load": {
+      "title": "Load from a file",
+      "file": "Excel or CSV file",
+      "sheet": "Sheet",
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "columns": "Columns in the file",
+      "noHeading": "Column {number}, no heading",
+      "fieldFor": "What the column {heading} holds",
+      "notLoaded": "Not loaded",
+      "needName": "Match a column to a name first",
+      "tooMany": "One file can hold up to {count} rows. Split it and load each part.",
+      "typeFor": "Type, where the file gives none",
+      "needType": "Choose a type above to load",
+      "preview": "Preview",
+      "previewTitle": "What will happen",
+      "start": "{count, plural, one {Load # organisation} other {Load # organisations}}",
+      "chooseAll": "All of these rows:",
+      "choiceFor": "What to do with row {row}",
+      "more": "Show more",
+      "showing": "{shown} of {total}",
+      "noName": "No name",
+      "inApp": "In the app: <name></name>",
+      "withRow": "Same organisation as row {row}",
+      "heldBy": "{kind} <value></value> already belongs to <name></name>",
+      "heldByRow": "{kind} <value></value> is also on row {row}, under another name",
+      "looksLike": "Looks like <name></name>",
+      "looksLikeRow": "Looks like row {row}: <name></name>",
+      "blocked": "{kind} <value></value> is on the blocked list and stays out",
+      "adds": "Adds: {list}",
+      "kept": "Different in the app and kept as it is: {list}",
+      "comma": ", ",
+      "running": "Loading: {done} of {total} organisations",
+      "stopped": "Stopped at {done} of {total} organisations",
+      "finished": "Loaded",
+      "done": "{count, plural, one {# organisation added} other {# organisations added}}",
+      "leftRow": "Row {row} was not loaded: {why}",
+      "changedSince": "it changed after the preview",
+      "continue": "Continue",
+      "openList": "Open {list}",
+      "undoAll": "Undo the whole load",
+      "another": "Load another file",
+      "problem": {
+        "empty": "This file has no rows.",
+        "too_big": "This file is too big. The limit is 20 MB.",
+        "old_excel": "This is an old Excel file (.xls). Save it as .xlsx and choose it again.",
+        "locked": "This file has a password. Remove it in Excel and choose the file again.",
+        "not_a_table": "This is not an Excel or CSV file.",
+        "broken": "This file could not be read. Open it in Excel, save it again and choose it."
+      },
+      "target": {
+        "trade_name_en": "Trade name",
+        "trade_name_ar": "Trade name (Arabic)",
+        "official_name_en": "Official name",
+        "official_name_ar": "Official name (Arabic)",
+        "client_id": "Client ID",
+        "client_kind": "Payment kind",
+        "vat": "VAT number",
+        "cr": "CR number",
+        "type": "Type",
+        "owner": "Account manager",
+        "client_since": "Partner since",
+        "website": "Website",
+        "city": "City",
+        "country": "Country",
+        "address": "Address",
+        "notes": "Notes",
+        "contact_name_en": "Contact name",
+        "contact_name_ar": "Contact name (Arabic)",
+        "contact_title": "Contact job title",
+        "contact_email": "Contact email",
+        "contact_phone": "Contact phone"
+      },
+      "view": {
+        "all": "All rows",
+        "new": "New",
+        "add": "Adds details",
+        "look": "To decide",
+        "held": "Nothing new",
+        "bad": "Cannot load",
+        "notes": "Cells left out",
+        "like": "Looks alike"
+      },
+      "outcome": {
+        "new": "New",
+        "join": "New, same organisation",
+        "add": "Adds details",
+        "held": "Nothing new",
+        "look": "To decide",
+        "bad": "Cannot load",
+        "skip": "Left out"
+      },
+      "choice": {
+        "leave": "Leave out",
+        "same": "Same organisation",
+        "separate": "Another one, without the number",
+        "separateNew": "Another organisation",
+        "skip": "Leave out"
+      },
+      "added": {
+        "side": "this side",
+        "details": "details",
+        "names": "another name",
+        "client_ids": "client ID",
+        "numbers": "VAT or CR number",
+        "contact": "contact"
+      },
+      "why": {
+        "name_long": "The name is longer than 200 characters",
+        "name_blocked": "This name is on the blocked list",
+        "two_organisations": "The row points to two organisations in the app",
+        "no_name": "No name, and no number the app knows",
+        "archived": "This organisation is archived in the app",
+        "no_access": "You cannot change this organisation"
+      },
+      "note": {
+        "rounded": "{field} {value} was rounded by the spreadsheet and is left out",
+        "no_number": "{field}: {value} is not a number and is left out",
+        "other_id": "{field}: {value} is another kind of number and is left out",
+        "placeholder": "{field} {value} looks like a filler number and is left out",
+        "bad_email": "{field}: {value} is not an email and is left out",
+        "bad_phone": "{field}: {value} is not a phone number and is left out",
+        "bad_date": "{field}: {value} is not a usable date and is left out",
+        "unknown_type": "{field}: {value} is not in the list; the type chosen above is used",
+        "unknown_owner": "{field}: {value} is not one person on the team; the one chosen above is used",
+        "unknown_kind": "{field}: {value} is none of these; the client ID goes in without it",
+        "only_first": "{field}: only the first of {value} is loaded",
+        "too_long": "{field} is too long and is left out"
+      },
+      "total": {
+        "created": "Organisations added",
+        "updated": "Organisations updated",
+        "contacts": "Contacts added",
+        "client_ids": "Client IDs added",
+        "rows_left": "Rows not loaded"
+      },
+      "noHeadings": "The first row is an organisation, not headings"
     }
   },
   "recentlyDeleted": {
@@ -5026,6 +5443,7 @@
     "late": {
       "late_paid": "Paid late",
       "dropped": "Cancelled late",
+      "moved": "Date changed",
       "cost_changed": "Late cost",
       "revenue_changed": "Revenue changed"
     },
@@ -5160,6 +5578,7 @@
       "reasonRequired": "Reason (required)",
       "codeNotFound": "Code has not been found",
       "codeHeld": "Held: more than one code carries this text",
+      "codeOverlaps": "Held: the partner has another live code for the same service",
       "excludeTitle": "Exclude row {number}?",
       "excludeBody": "The row stays stored. It stops counting in Revenue, Cost and Profit.",
       "includeTitle": "Include row {number}?",
@@ -5277,6 +5696,7 @@
       "import": "Import"
     },
     "achievements": {
+      "invoices": "Invoices",
       "title": "Achievements in this period",
       "notMoney": "Not money — counted in no total",
       "failed": "The achievements",
@@ -5322,12 +5742,16 @@
         "sides": "{figure}: the Finance page and the ledger differ",
         "organisations": "{figure}: the partners' lines do not add up to the ledger's total",
         "row_profit": "{number}: profit is not revenue less cost",
-        "cost_lines": "{number}: cost is not the sum of its expense lines"
+        "counted_twice": "{number}: counts more than once",
+        "cost_lines": "{number}: cost is not the sum of its expense lines",
+        "maybe_twice": "{number}: this sale and another invoice may be the same money"
       },
       "difference": "Difference",
       "failing": "1 SAR or more",
       "small": "Under 1 SAR",
-      "truncated": "The ledger's row list is cut: the row checks covered the listed rows only."
+      "truncated": "The ledger's row list is cut: the row checks covered the listed rows only.",
+      "look": "To check",
+      "lookLine": "A sale and its billing invoice may both be counted. Import the transaction list to settle it."
     },
     "ageing": {
       "title": "Outstanding and how old",
@@ -5354,13 +5778,18 @@
     },
     "held": {
       "title": "Held — to tie",
-      "source": "Still in the ledger, counted as before",
+      "source": "What waits for a person, and expenses in no figure yet",
       "failed": "the held rows",
       "empty": "Nothing is held in this period.",
       "reason": {
         "no_organisation": "No partner matched, counted or not",
         "no_client_id": "No client ID",
-        "same_number": "One number under more than one partner"
+        "same_number": "One number in more than one place",
+        "cost_no_sale": "Expense left out: its sale is not imported yet",
+        "cost_billing": "Expense left out: it is recorded on a billing invoice, not on a sale",
+        "cost_not_paid": "Expense left out: its sale is not fully paid",
+        "billing_alone": "Billing invoice whose sales are not found: not counted",
+        "billing_cancelled": "Sale counted, though its billing invoice is cancelled"
       },
       "total": "{count, plural, one {# row} other {# rows}} · SAR {amount}",
       "truncated": "The list is cut at 500 rows; the totals count them all."
@@ -5377,7 +5806,7 @@
       "removeBody": "The invoice, its lines and its expenses leave every figure. Nothing is deleted: it is archived with your reason, and Undo brings it back.",
       "reason": "Changed on the edit screen",
       "notFound": "This invoice is not here. It may have been removed.",
-      "notYours": "You cannot change this invoice: it is another person's client's, or a monthly invoice, which is changed at its transactions."
+      "notYours": "You cannot change this invoice: it is another person's partner's, or a monthly invoice, which is changed at its transactions."
     }
   },
   "import": {
@@ -5385,6 +5814,29 @@
     "choosePartner": "Choose the partner first",
     "confirm": "Confirm import",
     "nothingSavedYet": "Nothing is saved until you confirm.",
+    "whole": {
+      "switch": "One file for every organisation",
+      "body": "Each row goes to its organisation by its client number, by an invoice or transaction already imported, or by a name you say is right.",
+      "promo": "A discount code's file is imported for one organisation at a time.",
+      "organisation": "Organisation",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "rows": "{count, plural, one {Row} other {Rows}}",
+      "unplaced": "{count, plural, one {# row has no organisation and is left out} other {# rows have no organisation and are left out}}",
+      "held": "{count, plural, one {# row is held} other {# rows are held}}",
+      "excluded": "On the exclusion list: stored, not counted",
+      "nobody": "No row of this file has an organisation yet, so there is nothing to import.",
+      "progress": "{done} of {total} organisations",
+      "confirmed": "{count, plural, one {Imported for # organisation} other {Imported for # organisations}}",
+      "failed": "Not imported for {organisation}: {reason}",
+      "again": "Read the same file again to finish. What is already in is not counted twice.",
+      "names": "Whose are these?",
+      "namesBody": "The file gives no client number for these rows. Tick each name that is right. Where one name is listed twice, tick one of them. The others are left out.",
+      "namesAll": "All of these are right",
+      "nameIs": "{customer} is {organisation} · {count, plural, one {# row} other {# rows}}",
+      "useNames": "Use the ticked names",
+      "unnamed": "No name"
+    },
     "new": "New",
     "updated": "Updated",
     "unchanged": "Unchanged",
@@ -5392,7 +5844,7 @@
     "needsLinking": "Needs linking",
     "unknownSignature": "This file is not a known Direct export",
     "unknownSignatureBody": "Its columns are shown below. Nothing was saved.",
-    "binaryFile": "This is not a text file (PDF, Excel, or zip). Export the report as CSV and try again.",
+    "binaryFile": "This is not an Excel or CSV file. Choose the file Direct Payments gave you.",
     "ownReport": "This is a file this app exported, not a Direct export. Choose the Direct export instead.",
     "noCodeForFile": "This file has no discount-code column. Say which code it belongs to before importing.",
     "confirmed": "Import confirmed",
@@ -5472,12 +5924,19 @@
       "paid_and_unpaid": "Says fully paid and unpaid, with no remaining of 0.00 to settle it: not counted",
       "no_status": "No status written: held for a person",
       "status_unknown": "Status \"{status}\" is not named yet: held for a person",
+      "stored_elsewhere": "Already stored under {organisation}: held, so it is not counted twice",
+      "stored_no_organisation": "Already recorded with no organisation yet: held, so it is not counted twice",
+      "newer_status": "A newer file already said {status}: not counted",
+      "org_client_unknown": "Client number {client} is on no organisation: add it there, then read the file again",
+      "org_clients": "The file gives this invoice more than one client number ({client}): held for a person",
+      "org_nobody": "No organisation has this number or this name yet: add the name to its organisation, then read the file again",
+      "org_several": "More than one organisation has this number: held for a person",
+      "org_archived": "Its organisation is archived: held for a person",
       "duplicate_skipped": "Duplicate in this file, skipped",
       "duplicate_kept": "Duplicate in this file, kept by choice",
       "group_fill": "Also fills the tax number and status on {count} transaction rows sharing this invoice",
       "total_differs": "Invoice total {total} differs from the stored transaction amount {stored}: transaction amount kept, held for a person",
       "shared_invoice": "Invoice number {invoice} covers {count} transactions, so no single row owns this code link: held for a person",
-      "invoice_elsewhere": "Invoice number {invoice} is already on another row: held for a person, nothing merged by guess",
       "other_code": "Already linked to another discount code, kept as it was",
       "wait_transaction": "Missing transaction number: fills in when the transaction list arrives",
       "wait_invoice": "Missing invoice number: fills in when the invoice arrives",
@@ -5485,11 +5944,17 @@
       "wait_invoice_export": "No invoice yet: fills in when the invoice export arrives",
       "changed_incomplete": "Changed ({fields}), still missing its other half",
       "changed": "Changed: {fields}",
+      "stops_counting": "No longer fully paid ({status}): {amount} SAR stops counting",
+      "older_status": "Older than what is stored: nothing overwritten",
       "db_total_differs": "Invoice total differs from the stored transaction amount: transaction amount kept, held for a person",
       "db_invoice_elsewhere": "Invoice number is already on another row: held for a person, nothing merged by guess",
       "db_shared_invoice": "Invoice number covers several transactions, so no single row owns this code link: held for a person",
       "expense_tax_ref": "Keyed to a tax invoice number ({ref}), not a transaction number: an expense is never matched to a tax invoice, held for a person",
-      "db_expense_tax_ref": "An expense is keyed to a transaction number, never to a tax invoice number: held for a person"
+      "db_expense_tax_ref": "An expense is keyed to a transaction number, never to a tax invoice number: held for a person",
+      "owed": "Not paid yet ({status}): shown in Owed, not counted",
+      "org_names": "More than one organisation has the name or email {customer}: held for a person",
+      "billing": "Billing invoice: the sales it bills count, not this row",
+      "billing_cancelled": "Only the billing invoice is cancelled ({status}): its sales still count, and Checks lists them"
     },
     "step": {
       "label": "Import steps",
@@ -5498,6 +5963,8 @@
       "done": "Done"
     },
     "ruleExcluded": "Every row of this import will be stored but not counted. On the exclusion list: {kind} “{value}”. Reason: {reason}",
+    "leaving": "{count, plural, one {# stored invoice is no longer fully paid: {amount} SAR stops counting.} other {# stored invoices are no longer fully paid: {amount} SAR stops counting.}}",
+    "undated": "This file does not say when each status was set (no \"Last Status At\"), so it is taken as the newest. {count, plural, one {# stored invoice takes its status from it} other {# stored invoices take their status from it}}, {flips, plural, =0 {and none starts or stops counting.} one {and # starts or stops counting.} other {and # start or stop counting.}} If the file is an old one, do not confirm.",
     "ruleNumbers": "{count, plural, one {# row of this import is on the exclusion list: stored, not counted.} other {# rows of this import are on the exclusion list: stored, not counted.}}",
     "rowRuleExcluded": "On the exclusion list: stored, not counted",
     "ruleCheckFailed": "The exclusion list could not be checked, so this preview cannot say which rows will not be counted.",
@@ -5514,6 +5981,7 @@
     "codeFound": "Code found",
     "codeNotFound": "Code has not been found",
     "codeHeld": "Held: more than one code carries this text",
+    "codeOverlaps": "Held: the partner has another live code for the same service",
     "codeCheckFailed": "The code could not be checked."
   },
   "testSwitch": {
@@ -5565,5 +6033,126 @@
     "department": "My department",
     "departments": "My departments",
     "all": "All departments"
+  },
+  "export": {
+    "button": "Export",
+    "view": "This view",
+    "all": "Everything I can open",
+    "done": "{count, plural, one {# row saved to a file} other {# rows saved to a file}}",
+    "failed": "The file was not saved: the list could not be read to its end. Try again.",
+    "hidden": "Not visible to you",
+    "change": {
+      "insert": "Added",
+      "update": "Changed",
+      "remove": "Removed",
+      "delete": "Deleted",
+      "restore": "Restored",
+      "request": "Changed"
+    },
+    "cols": {
+      "number": "Number",
+      "title": "Title",
+      "status": "Status",
+      "blocked": "Blocked because",
+      "blockedOn": "Blocked since",
+      "priority": "Priority",
+      "type": "Type",
+      "workType": "Kind of work",
+      "partner": "Partner",
+      "project": "Project",
+      "responsible": "Responsible",
+      "deputy": "Deputy",
+      "helpers": "Helpers",
+      "team": "Team",
+      "start": "Start",
+      "due": "Due",
+      "overdue": "Overdue",
+      "happenedOn": "Happened on",
+      "loggedAt": "Logged on",
+      "closedAt": "Closed on",
+      "cancelledReason": "Cancelled because",
+      "stepsDone": "Steps done",
+      "stepsTotal": "Steps",
+      "starred": "Starred",
+      "needsHelp": "Needs help",
+      "needsHelpAt": "Help asked on",
+      "needsHelpBy": "Help asked by",
+      "needsHelpFrom": "Help asked from",
+      "needsHelpNote": "What help is needed",
+      "achievement": "Achievement",
+      "pastWork": "Past work",
+      "loggedLate": "Logged late",
+      "stale": "No update",
+      "lastActivity": "Last activity",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "tier": "Tier",
+      "keyPartner": "Key partner",
+      "since": "Since",
+      "until": "Until",
+      "flags": "Flags",
+      "archived": "Archived",
+      "addedAt": "Added on",
+      "board": "Board",
+      "stage": "Stage",
+      "reached": "Furthest stage",
+      "value": "Value (SAR)",
+      "awardedValue": "Awarded value (SAR)",
+      "source": "Source",
+      "nextStep": "Next step",
+      "etimadRef": "Etimad reference",
+      "tenderNo": "Tender number",
+      "ticketRef": "Ticket",
+      "name": "Name",
+      "description": "Description",
+      "department": "Department",
+      "tasksDone": "Tasks done",
+      "tasksTotal": "Tasks",
+      "progress": "Progress (%)",
+      "health": "How it is going",
+      "update": "Last update",
+      "updateOn": "Updated on",
+      "category": "Category",
+      "date": "Date",
+      "participants": "Participants",
+      "count": "Count",
+      "impact": "Impact",
+      "countsForKpi": "Counts for KPIs",
+      "kpiReason": "Why it does not count",
+      "task": "Task",
+      "repeatOf": "Repeat of",
+      "draft": "Draft",
+      "noEvidence": "No evidence",
+      "addedLater": "Added later",
+      "code": "Code",
+      "validFrom": "Valid from",
+      "validTo": "Valid until",
+      "totalDiscount": "Total discount (SAR)",
+      "totalCollected": "Total collected (SAR)",
+      "invoices": "Invoices",
+      "kind": "Kind",
+      "purpose": "Purpose",
+      "size": "Size",
+      "recordType": "Record type",
+      "record": "Record",
+      "addedBy": "Added by",
+      "reviewOn": "Review on",
+      "report": "Report",
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "version": "Version",
+      "replaced": "Replaced",
+      "issuedOn": "Issued on",
+      "sections": "Sections",
+      "who": "Who",
+      "how": "How",
+      "change": "Change",
+      "fields": "What changed",
+      "before": "Before",
+      "after": "After",
+      "reason": "Reason",
+      "undone": "Undone"
+    }
   }
 }

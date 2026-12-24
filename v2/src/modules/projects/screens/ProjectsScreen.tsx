@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useMe } from '@/core/auth/me-context';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { formatDate, formatNumber } from '@/core/i18n/format';
 import { avatarOf } from '@/modules/org/types';
 import { FilterMenu } from '@/modules/pipeline/screens/FilterMenu';
@@ -22,7 +23,9 @@ import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
+import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
+import { projectsSheet } from '../export';
 import type { ProjectsData } from '../load';
 import {
   isLate,
@@ -59,6 +62,7 @@ export function ProjectsScreen({
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const me = useMe();
+  const sheetWords = useSheetWords();
   const { layout, can, projects } = data.answer;
   const people = data.org?.people ?? [];
   const words = useColumnWords(people);
@@ -128,7 +132,13 @@ export function ProjectsScreen({
             if (window.location.search === '') openView(v);
           }}
           className="min-w-0 max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] max-sm:[&>*]:shrink-0"
-        />
+        >
+          <ExportButton
+            name="projects"
+            filtered={rows.length < projects.length}
+            read={(everything) => projectsSheet(sheetWords, everything ? projects : rows, layout)}
+          />
+        </SavedViewsBar>
         <div className="ms-auto flex items-center gap-2 max-sm:w-full">
           {can.edit_layout ? (
             <Button

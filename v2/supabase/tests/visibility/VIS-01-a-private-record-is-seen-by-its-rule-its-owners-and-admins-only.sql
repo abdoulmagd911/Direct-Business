@@ -93,3 +93,5 @@ select test.eq(authz.reports_to(current_setting('t.am1')::uuid, current_setting(
 select test.as_person(current_setting('t.mgr')::uuid);
 select test.eq(authz.reports_to(current_setting('t.am1')::uuid), true, 'asked by the manager themselves, the same answer');
 
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('VIS-01''s own records and people');

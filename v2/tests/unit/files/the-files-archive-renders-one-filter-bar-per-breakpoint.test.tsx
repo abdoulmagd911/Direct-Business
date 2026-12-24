@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 
 vi.mock('@/core/auth/require-me', () => ({ requireMe: vi.fn(async () => ({ levels: {} })) }));
+vi.mock('@/modules/partners/screens/FilesBar', () => ({ FilesBar: () => null }));
 vi.mock('@/core/db/server-rpc', () => ({ serverRpc: vi.fn() }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) => key,
