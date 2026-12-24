@@ -567,6 +567,7 @@ function finance.code_attribution_remove(p_id uuid, p_reason text) execute authe
 function finance.code_state(p_valid_from date, p_valid_to date) execute authenticated
 function finance.code_use_add(p_code uuid, p_invoice_ref text, p_discount numeric, p_source text, p_direct_url text, p_reason text) execute authenticated
 function finance.code_use_remove(p_id uuid, p_reason text) execute authenticated
+function finance.codes_as_read(p jsonb) execute authenticated
 function finance.codes_by_company() execute authenticated
 function finance.codes_detail(p_code uuid) execute authenticated
 function finance.codes_list() execute authenticated

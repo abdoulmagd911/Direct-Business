@@ -160,8 +160,8 @@ export const sabotages = [
     edits: [
       {
         file: CODES,
-        find: '            tone="success"\n            icon={<Banknote />}',
-        replace: '            icon={<Banknote />}',
+        find: '              tone="success"\n              icon={<Banknote />}',
+        replace: '              icon={<Banknote />}',
       },
     ],
   },

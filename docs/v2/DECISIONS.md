@@ -828,7 +828,7 @@ IDN-01, IDN-02, NORM-01, NORM-02, LIST-01.
 - `authz.can_see_as(person, table, id)` answers in this order:
   - an admin always sees the record;
   - then the type's own rule;
-  - then the record's owners;
+  - then the record's owners **[Refined — V844: an entry of Finance by its page only]**;
   - then, unless the type is private, View or more on its page.
 
   For a private type, Full or Own on the page never counts.
@@ -1938,3 +1938,9 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 **V784 — An achievement linked to an imported sale earns what Finance counts for it (refines V593).** ACTIVE · 2026-12-24. When the same sale is also recorded here and is not fully paid, Finance goes on counting the imported one, and so does the achievement; the list then shows the recorded invoice's own state, for example Pending, beside that revenue. Once the recorded one is paid, it is the one that counts, once.
 
 **V825 — A removed note reads as not there at its own address, for its author too (tracker row 44; completes V684 point 2's "a note that is not there"; V185, V454).** ACTIVE · 2026-12-24 · **the builder's recommendation, not the owner's own words**: the change was written on 23 Dec for Landing 64, taken out again to wait for a word, and is put back here on the recommended answer. Until now the author of a note they had removed still got the whole note at its address, with Save, as if it were there, and never saw the page made for them. Now everybody gets the same page: "This note is not there", with **Open Recently deleted**. Unchanged: only its author is listed the removed note (V185), and Restore or Undo brings it back to the same address. To go back, restore the one line in `my.note_get`. DEL-07.
+
+**V843 — The Discount codes page shows a code's revenue, cost and profit to a reader of Finance (`landings/FIGURES-FOLLOW-THEIR-PAGE.md`; carries out V458 and V718 on this page).** ACTIVE · 2026-12-24. The page's own level is Discount codes, as before. Without View on Finance what a code collected, its cost and its profit are left out by the database, in the list, on the code's page, on each of its invoices and in the companies view, and the page and its file show no place for them; the order by total collected is not offered. The code, its days, its terms, its discount and its invoices stay. The figures are taken out in one place, `finance.codes_as_read`, after they are counted: a new read of a code's money goes through it. CODE-07.
+
+**V844 — An entry of Finance is seen with Finance only, its own author included (refines V143; as V167, V589 and V593 say of a side, a credit limit and an invoice's link).** ACTIVE · 2026-12-24. V143 lets a record's owner see it whatever their level on its page. For an invoice, its lines, its expenses, its receipts, an imported file and a closed month, being the person who typed it no longer shows it: View on Finance does. So a person whose Finance is taken away stops meeting them in Activity, its search, a record's history, notices and Recently deleted, and meets them again when it is given back. Own keeps a person's own entries as before. The registry says it, by type: `ownersNeedPage` in a `module.ts`, `core.entity.owners_need_page`; every other type is as it was. HIST-07.
+
+**V845 — A figure typed into a report is told where the report shows it (completes V775; V718).** ACTIVE · 2026-12-24. A target or a result typed for a plan indicator stands in Plan indicators, a section for readers of KPIs. Activity, its search and a record's history tell it to them, and a target of a Finance figure to those of them who also read Finance (V775). The report itself is told as before. RPT-10.

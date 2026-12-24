@@ -99,6 +99,7 @@ export function CodesScreen({
   reasons = null,
   people = {},
   financeOpen = false,
+  moneyOpen = true,
   mayChangeTerms = false,
 }: {
   rows: CodeRow[];
@@ -121,6 +122,11 @@ export function CodesScreen({
   people?: Record<string, string>;
   /** The reader has a level on Finance: only then is an invoice's number, or the code itself, a link into it. */
   financeOpen?: boolean;
+  /**
+   * The reader may read what a code collected, its cost and its profit (V843: Finance, View or more). Without it the
+   * database leaves the three out and the page shows no place for them.
+   */
+  moneyOpen?: boolean;
   /** The reader may add and end codes (Full on Partners, with its identifiers): the terms offer Change and End. */
   mayChangeTerms?: boolean;
 }) {
@@ -165,7 +171,10 @@ export function CodesScreen({
     setToggle(next);
   };
 
-  const sorted = sortCodes(rows, sort, (r) => nameIn(r, locale) ?? '');
+  // V843: without the figure there is no order by it; a view saved with it opens in the list's own order
+  const sorts = CODE_SORTS.filter((k) => moneyOpen || k !== 'collected');
+  const order = sorts.includes(sort) ? sort : 'discount';
+  const sorted = sortCodes(rows, order, (r) => nameIn(r, locale) ?? '');
   const visible = searchCodes(filterCodes(sorted, state), query);
   const counts = {
     all: sorted.length,
@@ -340,14 +349,19 @@ export function CodesScreen({
             ) : undefined
           }
         />
-        <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-3 @5xl:grid-cols-5" data-code-totals>
-          <KpiTile
-            label={t('pages.codes.columns.totalCollected')}
-            value={figure(detail.totals.total_collected)}
-            unit={sar}
-            tone="success"
-            icon={<Banknote />}
-          />
+        <div
+          className={cn('grid grid-cols-2 gap-3', moneyOpen && '@3xl:grid-cols-3 @5xl:grid-cols-5')}
+          data-code-totals
+        >
+          {moneyOpen ? (
+            <KpiTile
+              label={t('pages.codes.columns.totalCollected')}
+              value={figure(detail.totals.total_collected)}
+              unit={sar}
+              tone="success"
+              icon={<Banknote />}
+            />
+          ) : null}
           <KpiTile
             label={t('pages.codes.columns.totalDiscount')}
             value={figure(detail.totals.total_discount)}
@@ -362,23 +376,27 @@ export function CodesScreen({
               </span>
             }
           />
-          <KpiTile
-            label={t('pages.codes.detail.cost')}
-            value={figure(detail.totals.total_cost)}
-            unit={sar}
-            icon={<Receipt />}
-          />
-          <KpiTile
-            label={t('pages.codes.detail.profit')}
-            value={figure(detail.totals.total_profit)}
-            unit={sar}
-            icon={<TrendingUp />}
-          />
+          {moneyOpen ? (
+            <>
+              <KpiTile
+                label={t('pages.codes.detail.cost')}
+                value={figure(detail.totals.total_cost)}
+                unit={sar}
+                icon={<Receipt />}
+              />
+              <KpiTile
+                label={t('pages.codes.detail.profit')}
+                value={figure(detail.totals.total_profit)}
+                unit={sar}
+                icon={<TrendingUp />}
+              />
+            </>
+          ) : null}
           <KpiTile
             label={t('pages.codes.detail.invoices')}
             value={String(detail.totals.units)}
             icon={<Ticket />}
-            className="max-sm:col-span-2"
+            className={moneyOpen ? 'max-sm:col-span-2' : undefined}
           />
         </div>
 
@@ -411,9 +429,13 @@ export function CodesScreen({
                   <th className={cn(TH, 'text-start')}>{t('pages.codes.detail.date')}</th>
                   <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.state')}</th>
                   <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.discount')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.revenue')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.cost')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                  {moneyOpen ? (
+                    <>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.revenue')}</th>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.cost')}</th>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                    </>
+                  ) : null}
                   {canToggle ? (
                     <th className={TH}>
                       <span className="sr-only">{t('pages.codes.detail.countedAction')}</span>
@@ -487,20 +509,24 @@ export function CodesScreen({
                           <span className="text-sm text-muted">—</span>
                         )}
                       </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.revenue')}</span>
-                        {l.counted
-                          ? moneyOrDash(l.revenue, locale, sar, 'text-success')
-                          : moneyOrDash(null, locale, sar)}
-                      </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.cost')}</span>
-                        {moneyOrDash(l.counted ? l.cost : null, locale, sar)}
-                      </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.profit')}</span>
-                        {moneyOrDash(l.counted ? l.profit : null, locale, sar)}
-                      </td>
+                      {moneyOpen ? (
+                        <>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.revenue')}</span>
+                            {l.counted
+                              ? moneyOrDash(l.revenue, locale, sar, 'text-success')
+                              : moneyOrDash(null, locale, sar)}
+                          </td>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.cost')}</span>
+                            {moneyOrDash(l.counted ? l.cost : null, locale, sar)}
+                          </td>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.profit')}</span>
+                            {moneyOrDash(l.counted ? l.profit : null, locale, sar)}
+                          </td>
+                        </>
+                      ) : null}
                       {canToggle ? (
                         <td className={cn(TD_4, '@4xl:text-end', !rowToggle && '@max-4xl:hidden')}>
                           {rowToggle ? (
@@ -685,7 +711,7 @@ export function CodesScreen({
             label: `${t(`pages.codes.filterPill.${s}`)} ${formatNumber(counts[s], locale)}`,
           }))}
           current={saved ?? state}
-          query={{ state, q: query, sort }}
+          query={{ state, q: query, sort: order }}
           onOpen={openView}
           canShare={full}
           onDefault={openView}
@@ -693,15 +719,15 @@ export function CodesScreen({
           <ExportButton
             name="discount-codes"
             filtered={visible.length < rows.length}
-            read={async (everything) => codesSheet(sheetWords, everything ? sorted : visible)}
+            read={async (everything) => codesSheet(sheetWords, everything ? sorted : visible, moneyOpen)}
           />
         </SavedViewsBar>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">
           <Select
             aria-label={t('pages.codes.sort.label')}
             className="w-full sm:w-60"
-            value={sort}
-            options={CODE_SORTS.map((k) => ({ value: k, label: t(`pages.codes.sort.${k}`) }))}
+            value={order}
+            options={sorts.map((k) => ({ value: k, label: t(`pages.codes.sort.${k}`) }))}
             onValueChange={(v) => change(() => setSort(v as CodeSort))}
           />
           <form
@@ -753,7 +779,7 @@ export function CodesScreen({
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.code')}</th>
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.partner')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalDiscount')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th>
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th> : null}
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.invoices')}</th>
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.state')}</th>
               </tr>
@@ -782,10 +808,12 @@ export function CodesScreen({
                     <span className={LABEL_3}>{t('pages.codes.columns.totalDiscount')}</span>
                     {moneyOrDash(row.total_discount, locale, sar)}
                   </td>
-                  <td className={cn(TD_3, '@max-3xl:order-4 @3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
-                    {moneyOrDash(row.total_collected, locale, sar, 'text-success')}
-                  </td>
+                  {moneyOpen ? (
+                    <td className={cn(TD_3, '@max-3xl:order-4 @3xl:text-end')}>
+                      <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
+                      {moneyOrDash(row.total_collected, locale, sar, 'text-success')}
+                    </td>
+                  ) : null}
                   <td className={cn(TD_3, 'font-data tabular @max-3xl:order-4 @3xl:text-end')}>
                     <span className={cn(LABEL_3, 'font-ui')}>{t('pages.codes.detail.invoices')}</span>
                     {row.units}
@@ -822,8 +850,8 @@ export function CodesScreen({
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.partner')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.partners.codes')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalDiscount')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th> : null}
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th> : null}
               </tr>
             </thead>
             <tbody className="@max-3xl:block">
@@ -843,14 +871,18 @@ export function CodesScreen({
                     <span className={LABEL_3}>{t('pages.codes.columns.totalDiscount')}</span>
                     {moneyOrDash(c.total_discount, locale, sar)}
                   </td>
-                  <td className={cn(TD_3, '@3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
-                    {moneyOrDash(c.total_collected, locale, sar, 'text-success')}
-                  </td>
-                  <td className={cn(TD_3, '@3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.detail.profit')}</span>
-                    {moneyOrDash(c.total_profit, locale, sar)}
-                  </td>
+                  {moneyOpen ? (
+                    <>
+                      <td className={cn(TD_3, '@3xl:text-end')}>
+                        <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
+                        {moneyOrDash(c.total_collected, locale, sar, 'text-success')}
+                      </td>
+                      <td className={cn(TD_3, '@3xl:text-end')}>
+                        <span className={LABEL_3}>{t('pages.codes.detail.profit')}</span>
+                        {moneyOrDash(c.total_profit, locale, sar)}
+                      </td>
+                    </>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
