@@ -64,7 +64,8 @@ export const sabotages = [
       {
         file: PAGE,
         find: '    return { ...activityPage(loggedRows(read)), sinceIso };',
-        replace: "    await serverRpc('activity_total', {});\n    return { ...activityPage(loggedRows(read)), sinceIso };",
+        replace:
+          "    await serverRpc('activity_total', {});\n    return { ...activityPage(loggedRows(read)), sinceIso };",
       },
     ],
   },
