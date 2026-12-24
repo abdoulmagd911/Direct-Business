@@ -29,14 +29,18 @@ export async function drawn(where: Locator, figure: string): Promise<string> {
   }, figure);
 }
 
-/** The buttons, boxes and links of the page that stand partly outside the screen and cannot be scrolled to. */
+/**
+ * The buttons, boxes and links of the page that stand partly outside the screen. One inside a strip or a table that
+ * scrolls sideways can be reached; the page's own scroller (the child of <main>) is no such strip: it scrolls down, and
+ * a page that has to be pushed sideways is the fault this looks for.
+ */
 export const offScreen = (where: Locator) =>
   where.evaluate((root) =>
     [...root.querySelectorAll<HTMLElement>('button, a, input, [role="combobox"]')]
       .filter((e) => {
         const box = e.getBoundingClientRect();
         if (!box.width || !box.height || (box.left >= -1 && box.right <= window.innerWidth + 1)) return false;
-        for (let up = e.parentElement; up && up !== document.body; up = up.parentElement)
+        for (let up = e.parentElement; up && up.parentElement && up.parentElement.id !== 'main'; up = up.parentElement)
           if (/auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollWidth > up.clientWidth) return false;
         return true;
       })
