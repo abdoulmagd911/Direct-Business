@@ -77,6 +77,16 @@ test('Arabic on a phone: grades, percentages and years are drawn as they are wri
         await page.goto('/appraisal/setup');
         await hydrated(page);
         await fits(page, 'ar-setup-375');
+
+        // a grade keeps its sign after it in the starting values, and in the log of a locked appraisal (V817)
+        await page.goto('/appraisal/setup?part=starting');
+        await hydrated(page);
+        expect(await drawn(page.locator('[data-setup-start="grade_bands_start"]'), 'B+')).toBe('B+');
+        await page.goto('/activity');
+        await hydrated(page);
+        const line = page.locator('main').getByText('C+').first();
+        await expect(line, 'the log names the grade that was locked').toBeVisible();
+        expect(await drawn(line, 'C+')).toBe('C+');
         await context.close();
       });
     } finally {

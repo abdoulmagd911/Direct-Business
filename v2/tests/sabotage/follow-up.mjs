@@ -1,6 +1,6 @@
 // Sabotages for Remind me on a record (V632 Stage 2, V282, V283, builder D): each breaks one promise of its spec.
 const E2E = 'e2e:tests/e2e/follow-up-on-a-record.spec.ts';
-const CLIENT = 'on a client Remind me is visible, saves one follow-up, and Watch is named Watch';
+const CLIENT = 'on a client Remind me saves one follow-up, and Watch is named Watch';
 const TASK = 'on a task Remind me is visible, saves one follow-up, and Need help is its own labelled button';
 const CHIP = "on My day a task's client chip opens the client";
 

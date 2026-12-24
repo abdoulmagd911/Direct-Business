@@ -227,9 +227,12 @@ test('on a phone an admin in no team opens the plan and picks one person; and in
       await page.setViewportSize(size);
       await page.goto('/kpis/achievements');
       await hydrated(page);
-      await expect(page.locator('[data-achievements-past]')).toHaveText('إضافة عمل سابق');
+      // on a phone it stands behind the ⋯ (V816)
+      const past = page.locator(name === 'phone' ? '[data-menu-achievements-past]' : '[data-achievements-past]');
       await look(page, `achievements-list-${name}-ar`);
-      await page.locator('[data-achievements-past]').click();
+      if (name === 'phone') await page.locator('[data-achievements-more]').click();
+      await expect(past).toHaveText('إضافة عمل سابق');
+      await past.click();
       await expect(page).toHaveURL(/achievements\/past$/);
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       await grid(page).getByLabel('التقرير المصدر').click();

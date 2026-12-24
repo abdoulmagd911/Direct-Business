@@ -496,7 +496,7 @@ export function SetupStarting({ setup }: { setup: Setup }) {
                 key={b.label}
                 className="rounded-pill border border-border-strong px-2.5 py-0.5 text-sm text-strong"
               >
-                {b.label}{' '}
+                <bdi>{b.label}</bdi>{' '}
                 <span className="font-data">
                   {num(b.from_pct)}–{num(b.to_pct)}
                 </span>

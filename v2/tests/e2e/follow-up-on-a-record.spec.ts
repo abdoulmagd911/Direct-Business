@@ -1,6 +1,6 @@
 /**
  * Remind me on a record (V632 Stage 2, V282, V283; the oversight's production walk of 14 Oct, findings 1–5). On a client
- * and on a task, Remind me is a visible action with the page's others; it opens the one Capture sheet (#242) on the
+ * and on a task, Remind me is a visible action with the page's others (on a phone, behind the ⋯: V641, V816); it opens the one Capture sheet (#242) on the
  * record, which names it and starts with no words. Save makes ONE follow-up — one note carrying one reminder, about the
  * record, titled "Follow-up" and never with the record's name (QA-560) — and My day lists it once, as a reminder above
  * My notes, tagged with its record, never again as a plain note. The record page then shows its author the follow-up
@@ -57,13 +57,13 @@ async function followUpOnce(
   table: string,
   id: string,
   label: string,
-  behindTheDots = false,
+  dots: string | null = null,
 ) {
   const button = page.getByRole('button', { name: 'Remind me', exact: true });
-  if (behindTheDots) {
-    // a phone's task page keeps Done and the dots on one row: Remind me is the dots' second entry (V641)
+  if (dots) {
+    // a phone keeps the one main action and the dots on the row: Remind me is the dots' second entry (V641, V816)
     await expect(button, 'on a phone Remind me is not on the row').toBeHidden();
-    await page.locator('[data-task-more]').click();
+    await page.locator(dots).click();
     await page.getByRole('menuitem', { name: 'Remind me', exact: true }).click();
   } else {
     await expect(button, 'Remind me is a visible action on the record').toBeVisible();
@@ -114,9 +114,7 @@ async function listedOnceOnMyDay(page: Page, noteId: string, label: string) {
 }
 
 for (const w of WIDTHS) {
-  test(`${w.name}: on a client Remind me is visible, saves one follow-up, and Watch is named Watch`, async ({
-    browser,
-  }) => {
+  test(`${w.name}: on a client Remind me saves one follow-up, and Watch is named Watch`, async ({ browser }) => {
     const admin = await adminWithTeam();
     const { ctx, page } = await signedIn(browser, admin, w.width, w.height);
     const name = `Test Org Follow ${Math.random().toString(36).slice(2, 8)}`;
@@ -128,18 +126,27 @@ for (const w of WIDTHS) {
 
     await page.goto(`/partners/${id}`);
     await hydrated(page);
-    await expect(page.locator('[data-follow]'), 'watching a record is named Watch, not Follow').toHaveText(
-      /^Watch(ing)?$/,
-    );
+    const phone = w.width < 640;
     await page.locator('[data-partner-more]').click();
-    await expect(page.getByRole('menuitem', { name: 'Remind me' }), 'no second Remind me in the menu').toHaveCount(0);
-    await page.keyboard.press('Escape');
-    const [watch, more] = await Promise.all([
-      page.locator('[data-follow]').boundingBox(),
-      page.locator('[data-partner-more]').boundingBox(),
-    ]);
-    expect(Math.abs(watch!.y - more!.y), 'Watch and ⋯ sit on one line').toBeLessThan(4);
-    const noteId = await followUpOnce(page, admin, 'partner.partner', id, name);
+    if (phone) {
+      // V816: Log activity is the one action on the row; Edit, Remind me and Watch are the dots' first entries
+      await expect(page.locator('[data-menu-follow]'), 'watching a record is named Watch, not Follow').toHaveText(
+        /^Watch(ing)?$/,
+      );
+      await page.keyboard.press('Escape');
+    } else {
+      await expect(page.getByRole('menuitem', { name: 'Remind me' }), 'no second Remind me in the menu').toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-follow]'), 'watching a record is named Watch, not Follow').toHaveText(
+        /^Watch(ing)?$/,
+      );
+      const [watch, more] = await Promise.all([
+        page.locator('[data-follow]').boundingBox(),
+        page.locator('[data-partner-more]').boundingBox(),
+      ]);
+      expect(Math.abs(watch!.y - more!.y), 'Watch and ⋯ sit on one line').toBeLessThan(4);
+    }
+    const noteId = await followUpOnce(page, admin, 'partner.partner', id, name, phone ? '[data-partner-more]' : null);
     await listedOnceOnMyDay(page, noteId, name);
     await ctx.close();
   });
@@ -180,7 +187,7 @@ for (const w of WIDTHS) {
     }
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-no-notes]')).toHaveText('No notes');
-    const noteId = await followUpOnce(page, admin, 'work.task', id, `${number} · ${title}`, true);
+    const noteId = await followUpOnce(page, admin, 'work.task', id, `${number} · ${title}`, '[data-task-more]');
     await expect(page.locator('[data-no-notes]'), 'beside a follow-up, an empty Notes says No other notes').toHaveText(
       'No other notes',
     );

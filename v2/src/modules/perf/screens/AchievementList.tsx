@@ -11,6 +11,7 @@ import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { ExportButton } from '@/ui/ExportButton';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { MonthPicker } from '@/ui/MonthPicker';
 import { PageHeader } from '@/ui/PageHeader';
@@ -111,7 +112,7 @@ export function AchievementList({
             {seesCareer ? (
               <Link
                 href="/kpis/career"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
+                className={cn(buttonVariants({ variant: 'secondary' }), canLog ? 'max-sm:hidden' : 'max-sm:h-11')}
                 data-achievements-career
               >
                 {tc('nav.career')}
@@ -120,7 +121,7 @@ export function AchievementList({
             {canLog ? (
               <Link
                 href="/kpis/achievements/past"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
+                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
                 data-achievements-past
               >
                 {t('past.title')}
@@ -135,6 +136,30 @@ export function AchievementList({
                 <Plus aria-hidden="true" />
                 {t('log')}
               </Link>
+            ) : null}
+            {/* V816: on a phone Log achievement is the one action; the others stand behind the ⋯ */}
+            {canLog ? (
+              <Menu>
+                <MenuTrigger asChild>
+                  <Button aria-label={tc('common.more')} className="sm:hidden" data-achievements-more>
+                    ⋯
+                  </Button>
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem asChild>
+                    <Link href="/kpis/achievements/past" data-menu-achievements-past>
+                      {t('past.title')}
+                    </Link>
+                  </MenuItem>
+                  {seesCareer ? (
+                    <MenuItem asChild>
+                      <Link href="/kpis/career" data-menu-achievements-career>
+                        {tc('nav.career')}
+                      </Link>
+                    </MenuItem>
+                  ) : null}
+                </MenuContent>
+              </Menu>
             ) : null}
           </>
         }
