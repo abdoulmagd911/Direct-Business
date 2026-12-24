@@ -602,6 +602,7 @@
         "value": "Value (SAR)",
         "kindMissing": "No category",
         "kindUnknown": "Unknown category",
+        "categories": "The categories",
         "atLine": "Line {line}: {why}"
       },
       "invoices": {

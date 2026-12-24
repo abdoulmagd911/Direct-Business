@@ -282,6 +282,7 @@
         "value": "القيمة (ريال)",
         "kindMissing": "لا فئة",
         "kindUnknown": "فئة غير معروفة",
+        "categories": "الفئات",
         "atLine": "السطر {line}: {why}"
       },
       "invoices": {
