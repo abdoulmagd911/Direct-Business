@@ -21,7 +21,7 @@ carrying out V513 and V515 · database files 20261225204000 and 20261225204100 (
 ## Notes for whoever joins it
 
 - `core.module_switch` is in `scripts/ops/reset-scope.json` as setup that the reset keeps.
-- The migration rewrites 21 existing functions, each from the statement the database held with only this feature's lines
+- The migration rewrites 27 existing functions, each from the statement the database held with only this feature's lines
   added. **A later migration that rewrites one of them must keep those lines** (`core.table_off`, `core.page_off`). Known:
   `v2/c-figures-follow-their-page` (20261225205930) rewrites `authz.can_see_as` and `authz.can_see_among`. Whoever joins the
   second of the two adds a file after both that holds both rules, and makes the registry sync again. MOD-01 turns red
@@ -29,4 +29,4 @@ carrying out V513 and V515 · database files 20261225204000 and 20261225204100 (
 
 Tests: `MOD-01` (SQL: every module for an admin, a head and a member; records, bell, search, jobs, Undo),
 `a-module-that-is-off-says-so-at-every-address` (unit), `landing-99-modules.alone.spec.ts` (PC and phone, English and
-Arabic). Sabotages: `landing-99-modules.mjs` (3) and two in SQL.
+Arabic). Sabotages: `landing-99-modules.mjs` (3) and five in SQL.

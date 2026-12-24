@@ -404,89 +404,78 @@ AS $$
 $$;
 
 -- a change to a record of a module that is off is not undone while it is off: its data stays as it was
-create or replace function audit.undo_allowed(q audit.request, me uuid)
- RETURNS boolean
+create or replace function audit.undo_ticketed(p_request uuid, p_ticket uuid)
+ RETURNS jsonb
  LANGUAGE plpgsql
- STABLE SECURITY DEFINER
+ SECURITY DEFINER
  SET search_path TO ''
 AS $$
 declare
-  window_h int := coalesce((core.setting_at('audit.undo_window_hours', null, core.riyadh_today()) #>> '{}')::int, 24);
+  me uuid := authz.me();
+  q audit.request;
+  c audit.change;
+  req uuid;
+  holder text;
+  resync uuid[];
+  money boolean;
+  twice text[];
 begin
-  if exists (select 1 from audit.change c where c.request_id = q.id and core.table_off(c.table_name)) then
-    return false;
+  if me is null then
+    raise exception using errcode = '42501', message = 'auth.no_active_person';
   end if;
-  -- A rule-only record (a private My day note, V454) is undone only by someone its own rule lets see every row the
-  -- request touched — admins included, ahead of their shortcut (QA-211).
-  if exists (select 1 from audit.change c
-             join core.entity e on e.table_name = c.table_name and e.active and e.rule_only
-             where c.request_id = q.id and not authz.can_see_as(me, c.table_name, c.row_id)) then
-    return false;
+  select * into q from audit.request where id = p_request for update;
+  if q.id is null then
+    raise exception using errcode = 'P0002', message = 'common.not_found';
   end if;
-  if authz.is_admin() then
-    return true;
+  if q.kind in ('system', 'job') then
+    raise exception using errcode = 'P0001', message = 'undo.not_undoable', detail = q.kind;
   end if;
-  if audit.touches_access(q.id) then
-    return false;
+  if q.undone_by is not null then
+    raise exception using errcode = 'P0001', message = 'undo.already_undone';
   end if;
-  -- a client's credit limit is taken back only by one who may set it, as restoring a removed one asks (V589, V70); a merge
-  -- that only moved it to the kept organisation changed no limit, so it is undone as any merge
-  if exists (select 1 from audit.change c where c.request_id = q.id and c.table_name = 'partner.credit_limit'
-                                                       and not (c.action = 'update' and c.fields <@ array['partner_id']))
-     and not authz.can_of(me, 'finance.credit_control') then
-    return false;
+  if not exists (select 1 from audit.change x where x.request_id = q.id) then
+    raise exception using errcode = 'P0001', message = 'undo.nothing_to_undo';
   end if;
-  -- My profile (V9, V97): a change you made to your own names or your own profile is yours to undo within the window,
-  -- whatever your level on the people pages — exactly what api.profile_update let you change.
-  if q.actor_id = me and q.at > core.clock() - pg_catalog.make_interval(hours => window_h)
-     and not exists (
-       select 1 from audit.change c
-       where c.request_id = q.id
-         and not ((c.table_name = 'core.person' and c.row_id = me
-                   and c.fields <@ array['full_name_en', 'full_name_ar', 'nickname_en', 'nickname_ar'])
-                  or (c.table_name = 'core.person_profile'
-                      and exists (select 1 from core.person_profile pp where pp.id = c.row_id and pp.person_id = me)))) then
-    return true;
+  if exists (select 1 from audit.change x where x.request_id = q.id and core.table_off(x.table_name))
+     or not audit.undo_allowed(q, me) then
+    raise exception using errcode = '42501', message = 'undo.not_allowed';
   end if;
-  if exists (select 1 from audit.change c where c.request_id = q.id and not authz.can_see_as(me, c.table_name, c.row_id)) then
-    return false;
+  if audit.touches_sign_in(q.id) and not core.auth_ticket_take(p_ticket, 'undo', q.id::text) then
+    raise exception using errcode = 'P0001', message = 'undo.via_admin_route', detail = '/auth/admin/undo';
   end if;
-  -- a Finance entry of an invoice: undone by whoever may change it now, so after the client moved to a colleague it is
-  -- the colleague's to put right (V545, Landing 63)
-  if not finance.may_undo(q.id) then
-    return false;
+  -- a Finance entry brought back never counts beside another copy of the same document (V544)
+  money := exists (select 1 from audit.change x where x.request_id = q.id
+                   and x.table_name in ('finance.exclusion_rule', 'finance.invoice', 'work.import_record'));
+  if money then
+    twice := finance.twice_now();
   end if;
-  -- a tender's client ID is named on Finance with Full on Finance (V614), so its undo is judged there too, not on the
-  -- tender's Pipeline page (QA-539)
-  if authz.level_of(me, 'finance') = 'full'
-     and not exists (select 1 from audit.change c where c.request_id = q.id
-                     and not (c.table_name = 'pipeline.tender' and c.fields <@ array['client_identifier_id'])) then
-    return true;
+  req := audit.begin('undo', 'undo.done', pg_catalog.jsonb_build_object('request', q.id, 'label', q.label_key), null);
+  begin
+    for c in select * from audit.change x where x.request_id = q.id order by x.id desc loop
+      perform audit.revert_change(c, q.id, req, me);
+    end loop;
+  exception when unique_violation then
+    get stacked diagnostics holder = pg_exception_detail;
+    raise exception using errcode = '23505', message = 'undo.blocked_by_duplicate', detail = holder;
+  end;
+  perform audit.refuse_in_use(q.id);
+  if money then
+    perform finance.refuse_twice(twice);
   end if;
-  if not exists (select 1 from audit.change c
-                 left join core.entity e on e.table_name = c.table_name and e.active
-                 where c.request_id = q.id
-                   and (e.id is null or authz.record_level(me, c.table_name, c.row_id) < 'full')) then
-    return true;
-  end if;
-  if q.at <= core.clock() - pg_catalog.make_interval(hours => window_h) then
-    return false;
-  end if;
-  -- an owner of every record it changed, with at least Own on each one's page. For a comment the "record" is the
-  -- record the comment sits on (its entity_table), and the comment's author counts as its owner.
-  return not exists (
-    select 1 from audit.change c
-    left join core.entity e on e.table_name = c.table_name and e.active
-    left join core.comment cc on c.table_name = 'core.comment' and cc.id = c.row_id
-    left join core.entity er on cc.entity_table = er.table_name and er.active
-    where c.request_id = q.id
-      and ((c.table_name <> 'core.comment' and e.id is null)
-           or (c.table_name = 'core.comment' and er.id is null)
-           or not (((c.table_name = 'core.comment' and er.page_key is null and er.level is null)
-                    or (c.table_name <> 'core.comment' and e.page_key is null and e.level is null))
-                   or authz.record_level(me, c.table_name, c.row_id) >= 'own')
-           or (q.actor_id is distinct from me and not (me = any (core.owners_of(c.table_name, c.row_id))
-                                                        or (cc.id is not null and me = cc.created_by)))));
+  perform audit.undo_mark(q, req);
+  -- an update logs only the fields it changed, so the person comes from the row itself
+  select pg_catalog.array_agg(distinct x.pid) into resync
+  from (select coalesce((c2.after ->> 'person_id')::uuid, (c2.before ->> 'person_id')::uuid,
+                        (select e.person_id from core.person_email e where e.id = c2.row_id),
+                        (select a.person_id from core.person_auth a where a.id = c2.row_id)) as pid
+        from audit.change c2 where c2.request_id = q.id and c2.table_name in ('core.person_email', 'core.person_auth')
+        union
+        select c2.row_id from audit.change c2
+        where c2.request_id = q.id and c2.table_name = 'core.person' and c2.fields && array['active', 'can_sign_in', 'kind']) x
+  where x.pid is not null;
+  perform audit.end();
+  return pg_catalog.jsonb_build_object('request_id', req, 'undone', q.id,
+                                       'auth_resync', coalesce(pg_catalog.to_jsonb(resync), '[]'::jsonb));
 end
 $$;
 
@@ -1068,4 +1057,199 @@ begin
       'drawer_pinned', pr.drawer_pinned, 'notify', pr.notify, 'version', pr.version) end
   );
 end
+$$;
+
+-- a note is its writer's without asking a level, so the door every change to one goes through asks for My day
+create or replace function my.note_mine(p_id uuid)
+ RETURNS my.note
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+declare
+  me uuid := authz.me();
+  n my.note;
+begin
+  if me is null then
+    raise exception using errcode = '42501', message = 'auth.no_active_person';
+  end if;
+  if core.page_off('my_day') then
+    raise exception using errcode = '42501', message = 'module.switched_off',
+      detail = pg_catalog.jsonb_build_object('page', 'my_day')::text;
+  end if;
+  select * into n from my.note where id = p_id and deleted_at is null;
+  if n.id is null or not my.note_visible(p_id, me) then
+    raise exception using errcode = 'P0002', message = 'common.not_found';
+  end if;
+  if n.person_id <> me then
+    raise exception using errcode = '42501', message = 'note.not_yours';
+  end if;
+  return n;
+end
+$$;
+
+-- and the reading of one
+create or replace function my.note_visible(p_id uuid, p_person uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+  select coalesce((
+    select n.person_id = p_person
+        or (n.visibility in ('team', 'workspace') and n.deleted_at is null
+            and exists (select 1 from core.person p
+                        where p.id = p_person and p.kind = 'staff' and p.active and p.deleted_at is null)
+            and (n.visibility = 'workspace'
+                 or my.team_sees(n.person_id, p_person)
+                 or exists (select 1 from core.person p join core.role r on r.id = p.role_id
+                            where p.id = p_person and r.is_admin)))
+        -- V524: shared with named colleagues, those colleagues alone read it (admins as for a private note: never)
+        or (n.visibility = 'person' and p_person = any(n.shared_with) and n.deleted_at is null
+            and exists (select 1 from core.person p
+                        where p.id = p_person and p.kind = 'staff' and p.active and p.deleted_at is null))
+    from my.note n where n.id = p_id and not core.page_off('my_day')), false)
+$$;
+
+-- a reminder the same
+create or replace function core.reminder_move(p_id uuid, p_at timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+declare
+  me uuid := authz.me();
+  r core.reminder;
+  req uuid;
+begin
+  if me is null then
+    raise exception using errcode = '42501', message = 'auth.no_active_person';
+  end if;
+  if core.page_off('my_day') then
+    raise exception using errcode = '42501', message = 'module.switched_off',
+      detail = pg_catalog.jsonb_build_object('page', 'my_day')::text;
+  end if;
+  select * into r from core.reminder x where x.id = p_id and x.person_id = me and x.deleted_at is null for update;
+  if r.id is null then
+    raise exception using errcode = 'P0002', message = 'common.not_found';
+  end if;
+  if p_at is null then
+    raise exception using errcode = 'P0001', message = 'reminder.time_required';
+  end if;
+  if p_at <= core.clock() then
+    raise exception using errcode = 'P0001', message = 'reminder.time_passed';
+  end if;
+  req := audit.begin('ui', 'reminder.moved', pg_catalog.jsonb_build_object('from', r.remind_at, 'to', p_at));
+  update core.reminder set remind_at = p_at, sent_at = null where id = r.id;
+  update notify.notification set read_at = core.clock()
+  where person_id = me and entity_table = 'core.reminder' and entity_id = r.id and read_at is null;
+  perform audit.end();
+  return pg_catalog.jsonb_build_object('id', r.id, 'remind_at', p_at, 'request_id', req);
+end
+$$;
+
+create or replace function core.reminders_remove(p_ids uuid[], p_reason text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+declare
+  me uuid := authz.me();
+  req uuid;
+  k int;
+begin
+  if me is null then
+    raise exception using errcode = '42501', message = 'auth.no_active_person';
+  end if;
+  if core.page_off('my_day') then
+    raise exception using errcode = '42501', message = 'module.switched_off',
+      detail = pg_catalog.jsonb_build_object('page', 'my_day')::text;
+  end if;
+  if p_ids is null or pg_catalog.cardinality(p_ids) = 0 then
+    raise exception using errcode = 'P0001', message = 'common.nothing_selected';
+  end if;
+  if exists (select 1 from pg_catalog.unnest(p_ids) i(id)
+             left join core.reminder r on r.id = i.id and r.deleted_at is null and r.person_id = me
+             where r.id is null) then
+    raise exception using errcode = 'P0002', message = 'common.not_found';
+  end if;
+  req := audit.begin('ui', 'reminder.removed', pg_catalog.jsonb_build_object('count', pg_catalog.cardinality(p_ids)), p_reason);
+  update core.reminder set deleted_at = core.clock(), deleted_by = me, delete_reason = p_reason where id = any (p_ids);
+  get diagnostics k = row_count;
+  perform audit.end();
+  return pg_catalog.jsonb_build_object('count', k, 'request_id', req);
+end
+$$;
+
+-- a next step written while Tasks is off leaves the task it made before as it was
+create or replace function work.next_step_task()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+declare
+  demo boolean := exists (select 1 from partner.activity_outcome o where o.id = new.outcome_id and o.meaning = 'demo_set');
+  heading text;
+  team uuid;
+  mgr uuid;
+begin
+  if new.kind <> 'activity' or not (new.entity_table = 'partner.partner' or new.internal_counterpart_id is not null)
+     or new.deleted_at is not null
+     or new.next_step_on is null or (new.next_step is null and not demo)
+     or (select r.kind from audit.request r
+         where r.id = nullif(pg_catalog.current_setting('app.request_id', true), '')::uuid) is distinct from 'ui' then
+    return new;
+  end if;
+  heading := pg_catalog.left(coalesce(new.next_step, 'Demo'), 300);
+  if new.next_step_task_id is not null then
+    if core.table_off('work.task') then
+      return new;
+    end if;
+    update work.task t set title = heading, due_on = new.next_step_on
+    where t.id = new.next_step_task_id and t.closed_at is null and t.deleted_at is null
+      and (t.title is distinct from heading or t.due_on is distinct from new.next_step_on);
+    return new;
+  end if;
+  select p.team_id, p.manager_id into team, mgr from core.person p where p.id = new.created_by;
+  -- QA-241: an author below Own on Tasks (the pilot's stage 0) could neither open nor close it — no task for them
+  if team is null or not work.person_ok(new.created_by) or authz.level_of(new.created_by, 'tasks') < 'own' then
+    return new;
+  end if;
+  insert into work.task (number, title, owner_id, team_id, department_id, status_id, work_type, partner_id, due_on,
+                         origin, happened_on)
+  values (core.format_number('TSK', pg_catalog.date_part('year', new.happened_on)::int,                   -- V531
+                             core.next_number('task', pg_catalog.date_part('year', new.happened_on)::int)),
+          heading, new.created_by, team, (select t.department_id from core.team t where t.id = team),
+          (select s.id from work.task_status s where s.is_default and s.deleted_at is null),
+          case when new.internal_counterpart_id is null then 'client' else 'internal' end,
+          case when new.internal_counterpart_id is null then new.entity_id end, new.next_step_on, 'next_step', new.happened_on)
+  returning id into new.next_step_task_id;
+  if demo and mgr is not null and work.person_ok(mgr) then
+    insert into work.task_helper (task_id, person_id) values (new.next_step_task_id, mgr);
+    if not work.is_past(new.happened_on) then
+      perform notify.push_assigned(mgr, 'helper_added', 'work.task', new.next_step_task_id);
+    end if;
+  end if;
+  return new;
+end
+$$;
+
+-- a tender signed while Achievements is off logs none, as in a department without a plan
+create or replace function perf.contract_category_for_tender(p_tender uuid, p_day date)
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+  select c.id
+  from pipeline.tender t
+  join core.person p on p.id = t.owner_id
+  cross join lateral (select perf.plan_of(p.department_id, pg_catalog.date_part('year', p_day)::int) as plan_id) pl
+  join perf.achievement_category c on c.plan_id = pl.plan_id and c.code = 'CONTRACT' and c.deleted_at is null and c.active
+  where t.id = p_tender and p.department_id is not null and perf.person_ok(t.owner_id)
+    and p_day >= date '2025-01-01'
+    and not core.table_off('perf.achievement')
 $$;

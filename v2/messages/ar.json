@@ -3413,6 +3413,7 @@
       },
       "accessChanged": "{role} + {count, plural, one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}}",
       "accessShowAll": "عرض الكل",
+      "moduleOff": "متوقفة",
       "adminHasAll": "للمسؤول أعلى مستوى في كل صفحة — يحدده الدور لا اختيار هنا",
       "accessHide": "عرض أقل",
       "add": "إضافة شخص",

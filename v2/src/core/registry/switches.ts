@@ -18,6 +18,14 @@ export function moduleOn(me: Pick<Me, 'modules_off'>, key: string): boolean {
   return !(me.modules_off ?? []).includes(key);
 }
 
+/** Whether a page (by its key) belongs to a module that is off. A module's Settings page never does: that is setup. */
+export function pageOff(me: Pick<Me, 'modules_off'>, page: string): boolean {
+  if (!me.modules_off?.length || page.startsWith('settings.')) return false;
+  const key = modules.find((m) => m.pages?.some((p) => p.key === page))?.key;
+  const own = key ? switchOf(key) : null;
+  return !!own && !moduleOn(me, own);
+}
+
 /** Where the logo leads: My day, or the root (the start page) while My day is off. */
 export const homeOf = (me: Pick<Me, 'modules_off'>) => (moduleOn(me, 'my_day') ? '/my-day' : '/');
 

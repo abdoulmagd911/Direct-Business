@@ -11,7 +11,7 @@ import ar from '../../../messages/ar.json';
 import type { Me } from '@/core/auth/me';
 import { MeProvider } from '@/core/auth/me-context';
 import { modules } from '@/core/registry';
-import { homeOf, offPageAt, switchOf } from '@/core/registry/switches';
+import { homeOf, offPageAt, pageOff, switchOf } from '@/core/registry/switches';
 import { SwitchedOff } from '@/ui/shell/SwitchedOff';
 
 let path = '/tasks';
@@ -84,6 +84,17 @@ describe('the switches', () => {
     '/tasksx',
   ])('%s stays open whatever is off', (at) => {
     expect(offPageAt(meWith(modules.map((m) => m.key)), at)).toBeNull();
+  });
+
+  it('says which pages of a person are switched off, never a Settings page or the core', () => {
+    const me = meWith(['appraisal', 'finance', 'partners']);
+    expect(['appraisal', 'career', 'finance'].map((p) => pageOff(me, p))).toEqual([true, true, true]);
+    expect(['kpis', 'partners', 'settings.finance', 'tasks'].map((p) => pageOff(me, p))).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it('leads the logo to the start page while My day is off', () => {
