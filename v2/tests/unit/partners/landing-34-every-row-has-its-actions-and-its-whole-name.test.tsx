@@ -189,7 +189,7 @@ describe('a failed list says why', () => {
   it('a read beside the list that failed does not take the list down', () => {
     const html = draw({ answer, partial: true });
     expect(html).toContain('data-partners-partial');
-    expect(html).toContain('Owners and types did not load.');
+    expect(html).toContain('The Responsible and types did not load.');
     expect(html).toContain('data-partners-partial-retry');
     expect(html.match(/data-partner-card="/g), 'the rows are still drawn').toHaveLength(3);
     expect(draw({ answer })).not.toContain('data-partners-partial');

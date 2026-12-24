@@ -110,9 +110,9 @@ describe('the list opens in the order its address names', () => {
     draw();
     expect(sorted()).toEqual([]);
   });
-  it('?sort=owner_id.desc: the Owner column is sorted, Z to A', () => {
+  it('?sort=owner_id.desc: the Responsible column is sorted, Z to A', () => {
     draw('sort=owner_id.desc');
-    expect(sorted()).toEqual(['Owner:descending']);
+    expect(sorted()).toEqual(['Responsible:descending']);
   });
   it('?sort=trade_name_en: the name column, A to Z', () => {
     draw('sort=trade_name_en');
@@ -131,15 +131,15 @@ describe('a press on a column writes the order into the address', () => {
     draw();
     // the table picks a column's first direction itself; the address says whichever it is, and the next press the other
     const address = () =>
-      sorted()[0] === 'Owner:descending' ? '/partners?sort=owner_id.desc' : '/partners?sort=owner_id';
-    act(() => headerButton('Owner').click());
+      sorted()[0] === 'Responsible:descending' ? '/partners?sort=owner_id.desc' : '/partners?sort=owner_id';
+    act(() => headerButton('Responsible').click());
     const first = sorted()[0];
-    expect(['Owner:ascending', 'Owner:descending']).toContain(first);
+    expect(['Responsible:ascending', 'Responsible:descending']).toContain(first);
     expect(replace).toHaveBeenCalledTimes(1);
     // the router takes the new address as the page's own only when no state of its own is handed back
     expect(replace.mock.calls[0]![0], 'the state handed to the browser').toBeNull();
     expect(replace.mock.calls[0]![2]).toBe(address());
-    act(() => headerButton('Owner').click());
+    act(() => headerButton('Responsible').click());
     expect(sorted()[0], 'the second press turns the order round').not.toBe(first);
     expect(replace.mock.calls[1]![2]).toBe(address());
     expect(push, 'Back still leaves the list in one step').not.toHaveBeenCalled();

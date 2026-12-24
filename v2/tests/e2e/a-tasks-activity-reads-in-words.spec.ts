@@ -1,6 +1,6 @@
 /**
  * B (26 Oct): a task's History tab reads in words.
- * - People by name, never an id ("Owner: <name> → <name>").
+ * - People by name, never an id ("Responsible: <name> → <name>").
  * - Days as "2 Nov 2026", never "2026-11-02".
  * - A line when a helper is added, naming them.
  * - A line when the reader sets a follow-up on it, with its time. Only its author sees that line.
@@ -77,7 +77,7 @@ for (const width of [1280, 375]) {
     );
     await expect(rows.filter({ hasText: 'Helper added' }), 'a helper added is a line, by name').toContainText(mateName);
     await expect(page.locator('[data-history-field="owner_id"]'), 'people by name').toHaveText(
-      `Owner: ${ownerName} → ${mateName}`,
+      `Responsible: ${ownerName} → ${mateName}`,
     );
     const followRow = rows.filter({ hasText: 'Follow-up added' });
     await expect(followRow, 'the follow-up set is a line, with its time').toContainText(aheadWords);
