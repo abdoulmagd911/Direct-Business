@@ -222,6 +222,32 @@ test('a code’s page links to its invoices in Finance and says why a use was re
     '650',
   );
 
+  // V843: a colleague with Discount codes and no Finance sees both uses and the code, and no money in the list or on it
+  const other = await personAs('head');
+  await sql(
+    `insert into core.person_page_level (person_id, page_key, level, reason, created_by)
+     values ($1, 'finance', 'none', 'Made up: no Finance', $1)`,
+    [other.id],
+  );
+  const them = await signedInAs(browser, other, '/codes');
+  await hydrated(them.page);
+  const line = them.page.locator('tr, li').filter({ hasText: text }).first();
+  await expect(line, 'the code is listed').toBeVisible();
+  await expect(line, 'without its 650').not.toContainText('650');
+  await them.page.goto(`/codes?code=${code.id!}`);
+  await hydrated(them.page);
+  await expect(them.page.locator('[data-code-use]'), 'the same two invoices').toHaveCount(2);
+  const figures = async (page: typeof me.page) => {
+    const words = await page.locator('[data-codes-page]').innerText();
+    return [650, 400, 250].filter((n) => new RegExp(`(?<![\\d.,])${n}(\\.00)?(?![\\d.,])`).test(words));
+  };
+  await me.page.goto(`/codes?code=${code.id!}`);
+  await hydrated(me.page);
+  await expect(me.page.locator('[data-code-use]')).toHaveCount(2);
+  expect(await figures(me.page), 'with Finance: 650 in all, 400 and 250').toEqual([650, 400, 250]);
+  expect(await figures(them.page), 'without Finance: none of them').toEqual([]);
+  await them.context.close();
+
   // nothing scrolls sideways on a phone
   await me.page.setViewportSize({ width: 375, height: 800 });
   await me.page.goto(`/codes?code=${code.id!}`);
