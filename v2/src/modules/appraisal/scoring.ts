@@ -198,7 +198,8 @@ export type Draft = {
 };
 export type DraftKey = keyof Draft;
 
-const NUMBER = /^-?\d+(\.\d+)?$/;
+/** At most two decimals: "1.250" may be meant as 1250, so it is refused (V841). */
+const NUMBER = /^-?\d+(\.\d{1,2})?$/;
 const VALUE_KEYS: readonly DraftKey[] = ['self_value', 'manager_value', 'target'];
 
 /** A typed number is digits with an optional decimal part; anything else is refused before it is sent. */

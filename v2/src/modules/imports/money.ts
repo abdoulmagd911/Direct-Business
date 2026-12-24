@@ -3,6 +3,8 @@
 // that into a row problem with a plain reason. Arabic-Indic digits, a decimal comma, and
 // an accounting (500) negative are all read as the person wrote them.
 
+import { withoutTurns } from '@/core/numbers/read';
+
 const AR_DIGITS: Record<string, string> = {
   '٠': '0',
   '١': '1',
@@ -33,26 +35,36 @@ function asciiDigits(value: string): string {
   return value.replace(/[٠-٩۰-۹٫٬−]/g, (c) => AR_DIGITS[c] ?? c);
 }
 
-/** Money as a number, or null when the cell is empty or cannot be read. Never 0 by guess. */
+const RIYAL = String.raw`(?:sar|s\.?r\.?|ريال(?: سعودي)?|ر\.\s?س\.?|﷼)`;
+/** The word for riyals before the amount or after it; between digits it is no currency word ("12SAR50"). */
+const CURRENCY = new RegExp(`^([-+(]?\\s*)${RIYAL}|${RIYAL}(\\s*\\)?)$`, 'gi');
+
+/** The digits of a file's amount with a point as the decimal mark, or null when it is not one number (V842). */
+function plainMoney(text: string): string | null {
+  if (/^\d*\.\d+$|^\d+\.?$/.test(text)) return text; // 1250.50 · 1250; an export's point is always the decimal mark
+  if (/^\d+(?:\.\d+)?e[+-]?\d+$/i.test(text)) return text; // 7.0000000000000007E-2 is 0.07
+  if (/^[1-9]\d{0,2}(?:([, \u00a0\u202f])\d{3})(?:\1\d{3})*(?:\.\d+)?$/.test(text)) return text.replace(/[^\d.]/g, '');
+  if (/^[1-9]\d{0,2}(?:\.\d{3})+,\d{1,2}$/.test(text)) return text.replace(/\./g, '').replace(',', '.'); // 1.250,50
+  if (/^[1-9]\d{0,2}(?:\.\d{3}){2,}$/.test(text)) return text.replace(/\./g, ''); // 1.250.000
+  if (/^\d+,\d{1,2}$|^0,\d+$/.test(text)) return text.replace(',', '.'); // 1250,50
+  return null;
+}
+
+/** Money as a number, or null when the cell is empty or is not one number. Never 0, and never a number, by guess. */
 export function parseMoney(value: unknown): number | null {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
-  const ascii = asciiDigits(String(value)).trim();
-  if (ascii === '') return null;
-  const negative = /^\(.*\)$/.test(ascii) || /^-/.test(ascii.replace(/[^\d.,-]/g, ''));
-  let cleaned = ascii.replace(/[^\d.,]/g, '');
-  if (cleaned === '') return null;
-  if (/,\d{1,2}$/.test(cleaned) && cleaned.includes('.') && cleaned.lastIndexOf('.') < cleaned.lastIndexOf(',')) {
-    cleaned = cleaned.replace(/\./g, '').replace(',', '.'); // 1.250,50
-  } else if (/,\d{1,2}$/.test(cleaned) && !cleaned.includes('.') && (cleaned.match(/,/g) ?? []).length === 1) {
-    cleaned = cleaned.replace(',', '.'); // 1250,50
-  } else {
-    cleaned = cleaned.replace(/,/g, ''); // 1,250.50
-  }
-  const parsed = Number.parseFloat(cleaned);
-  if (!Number.isFinite(parsed)) return null;
-  const rounded = Math.round(parsed * 100) / 100;
-  return negative ? -Math.abs(rounded) : rounded;
+  const bare = asciiDigits(withoutTurns(String(value)))
+    .trim()
+    .replace(CURRENCY, '$1$2')
+    .trim();
+  const inside = /^\((.*)\)$/.exec(bare)?.[1]?.trim();
+  const signed = /^([+-]?)\s*(.*)$/.exec(inside ?? bare)!;
+  const plain = plainMoney(signed[2]!);
+  if (plain === null) return null;
+  const rounded = Math.round(Number(plain) * 100) / 100;
+  if (!Number.isFinite(rounded)) return null;
+  return rounded !== 0 && (inside !== undefined || signed[1] === '-') ? -rounded : rounded;
 }
 
 /** A date cell of an Excel file is a count of days since 30 Dec 1899, its time a part of a day: written here as text. */

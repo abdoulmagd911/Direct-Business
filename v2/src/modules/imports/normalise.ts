@@ -542,6 +542,13 @@ function normaliseTransactionList(header: string[], rows: string[][], options: N
       held.push(hold(rowNo, { code: 'no_transaction_ref' }));
       return;
     }
+    const written = read.get(row, 'AMOUNT (SAR)');
+    const amount = parseMoney(written);
+    // an empty amount stays empty; one that is written and is not a number is a problem of its row (V842)
+    if (amount === null && written) {
+      held.push(hold(rowNo, { code: 'transaction_amount', values: { written: written.slice(0, 40) } }));
+      return;
+    }
     const issuing = read.get(row, 'INVOICE ISSUING');
     const invoiceRef = parseIssuedInvoice(issuing);
     const gateRaw = read.get(row, 'EXPENSE STATUS');
@@ -552,7 +559,7 @@ function normaliseTransactionList(header: string[], rows: string[][], options: N
     const record = baseRow('transaction', [rowNo]);
     record.transaction_ref = ref;
     record.invoice_ref = invoiceRef;
-    record.amount = parseMoney(read.get(row, 'AMOUNT (SAR)'));
+    record.amount = amount;
     record.record_date = parseDate(read.get(row, 'CREATED AT'));
     record.product = read.get(row, 'PRODUCT') || null;
     record.expense_gate = gate;

@@ -1,6 +1,8 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { readNumber } from '@/core/numbers/read';
 import { Button } from '@/ui/Button';
 import { Checkbox } from '@/ui/Checkbox';
 import { DatePicker } from '@/ui/DatePicker';
@@ -64,6 +66,33 @@ export function boxesOf(properties: Record<string, SettingSchema>): [string, Set
   return Object.entries(properties).sort(([a], [b]) => at(a) - at(b));
 }
 
+/**
+ * A number setting's box. It is text: the browser's number box drops a typed comma, so "12,5" became 125. What is not
+ * surely a number is handed on as typed, which the schema refuses, so Save stays off (V841).
+ */
+function NumberBox({ id, value, onChange }: { id?: string; value: unknown; onChange: (v: unknown) => void }) {
+  const [typed, setTyped] = useState('');
+  const read = (s: string) => {
+    if (s.trim() === '') return null;
+    const n = readNumber(s);
+    return n === null ? s : Number(n);
+  };
+  const held = value ?? null;
+  return (
+    <Input
+      id={id}
+      inputMode="decimal"
+      value={read(typed) === held ? typed : String(held ?? '')}
+      aria-invalid={typeof held === 'string' || undefined}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        onChange(read(e.target.value));
+      }}
+      className="max-w-40 font-data"
+    />
+  );
+}
+
 /** The control for one schema: switch, select, number, text, a checklist for enum arrays, one line each for string arrays. */
 export function SchemaEditor({
   settingKey,
@@ -99,19 +128,7 @@ export function SchemaEditor({
       />
     );
   if (schema.type === 'integer' || schema.type === 'number')
-    return (
-      <Input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={schema.minimum}
-        max={schema.maximum}
-        step={schema.type === 'integer' ? 1 : 'any'}
-        value={typeof value === 'number' ? value : ''}
-        onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
-        className="max-w-40 font-data"
-      />
-    );
+    return <NumberBox id={id} value={value} onChange={onChange} />;
   if (schema.type === 'array' && schema.items?.enum) {
     const list = Array.isArray(value) ? (value as (string | number)[]) : [];
     // kept in the order the choices are listed, not the order they were clicked in

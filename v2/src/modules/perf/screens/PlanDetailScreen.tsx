@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
+import { readNumber } from '@/core/numbers/read';
 import { bannedIn } from '@/core/words/banned';
 import { useWords } from '@/modules/partners/screens/record/words';
 import { assignablePeople } from '@/modules/org/pickers';
@@ -138,11 +139,12 @@ export function PlanDetailScreen({
   // a typed KPI's month has one target, its value; a counted one's has a count, and a deal value where it carries one
   const typedTarget = !!chosenTargetCategory && isTyped(chosenTargetCategory);
   const targetTakesValue = typedTarget || !!chosenTargetCategory?.has_deal_value;
-  const targetOk =
-    targetCat !== '' &&
-    targetMonth !== '' &&
-    (typedTarget || /^\d+$/.test(targetCount)) &&
-    (!targetTakesValue || (targetValue === '' && !typedTarget) || /^\d+(\.\d{1,2})?$/.test(targetValue));
+  // a browser's number box drops a typed comma ("12,5" became 125), so these are text, read by the one reader (V841)
+  const countRead = readNumber(targetCount);
+  const valueRead = readNumber(targetValue);
+  const countOk = /^\d+$/.test(countRead ?? '');
+  const valueOk = targetValue.trim() === '' ? !typedTarget : /^\d+(\.\d{1,2})?$/.test(valueRead ?? '');
+  const targetOk = targetCat !== '' && targetMonth !== '' && (typedTarget || countOk) && (!targetTakesValue || valueOk);
   const startTargetAdd = () => {
     setEditingTarget(null);
     setTargetCat('');
@@ -166,16 +168,16 @@ export function PlanDetailScreen({
     if (editingTarget === null) {
       values.category = targetCat;
       values.month = targetMonth;
-      if (!typedTarget) values.target_count = Number(targetCount);
-      values.target_value = targetTakesValue && targetValue !== '' ? targetValue : null;
+      if (!typedTarget) values.target_count = Number(countRead);
+      values.target_value = targetTakesValue ? valueRead : null;
     } else {
       if (targetCat !== editingTarget.category_id) values.category = targetCat;
       if (targetMonth !== editingTarget.month) values.month = targetMonth;
-      const count = typedTarget ? 0 : Number(targetCount);
+      const count = typedTarget ? 0 : Number(countRead);
       if (count !== editingTarget.target_count) values.target_count = count;
       if (targetTakesValue) {
-        const v = targetValue === '' ? null : Number(targetValue);
-        if (v !== editingTarget.target_value) values.target_value = targetValue === '' ? null : targetValue;
+        const v = valueRead === null ? null : Number(valueRead);
+        if (v !== editingTarget.target_value) values.target_value = valueRead;
       } else if (editingTarget.target_value !== null) {
         // the new category holds no deal values: a target value it cannot compare to is cleared, not left behind
         values.target_value = null;
@@ -917,13 +919,13 @@ export function PlanDetailScreen({
             )}
           </Field>
           {!typedTarget ? (
-            <Field label={t('pages.achievements.fields.count')}>
+            <Field
+              label={t('pages.achievements.fields.count')}
+              error={targetCount.trim() && !countOk ? t('settings.kpis.problem.number') : undefined}
+            >
               {(p) => (
                 <Input
                   {...p}
-                  type="number"
-                  min={0}
-                  step={1}
                   inputMode="numeric"
                   value={targetCount}
                   onChange={(e) => setTargetCount(e.target.value)}
@@ -932,13 +934,13 @@ export function PlanDetailScreen({
             </Field>
           ) : null}
           {targetTakesValue ? (
-            <Field label={t(typedTarget ? 'settings.targets.targetTyped' : 'settings.targets.targetValue')}>
+            <Field
+              label={t(typedTarget ? 'settings.targets.targetTyped' : 'settings.targets.targetValue')}
+              error={targetValue.trim() && !valueOk ? t('pages.achievements.valueNotNumber') : undefined}
+            >
               {(p) => (
                 <Input
                   {...p}
-                  type="number"
-                  min={0}
-                  step="0.01"
                   inputMode="decimal"
                   value={targetValue}
                   onChange={(e) => setTargetValue(e.target.value)}

@@ -3,6 +3,7 @@
 // an admin change it by role, and so does a person whose own record says "Allowed" on Change credit limits (Landing 40);
 // a person set to "View only" there does not. The database decides (finance.credit_limit_can_change, CCL-01, XTR-02) and
 // says so in its answer (`can_edit`); the screen adds one rule of its own: a Viewer is never offered the form.
+import { readNumber } from '@/core/numbers/read';
 
 /** The setting behind the figure (core.setting_def). */
 export const CREDIT_LIMIT_KEY = 'finance.credit_limit';
@@ -36,12 +37,12 @@ export function mayChangeCreditLimit(me: WithRole): boolean {
 
 /**
  * What was typed, as whole riyals: digits, with the thousands commas and spaces a person types or pastes
- * (`1,250,000`, `1 250 000`). Null for anything else — empty, a fraction, a sign, letters, zero, or more than the
+ * (`1,250,000`, `1 250 000`). Null for anything else — empty, a fraction, a comma out of place (V841), a sign, letters, zero, or more than the
  * setting takes: Save stays off and the box says why.
  */
 export function parseCreditLimit(text: string): number | null {
-  const s = text.replace(/[\s,  ]/g, '');
-  if (!/^\d{1,10}$/.test(s)) return null;
+  const s = readNumber(text);
+  if (s === null || !/^\d{1,10}$/.test(s)) return null;
   const n = Number(s);
   return Number.isSafeInteger(n) && n >= 1 && n <= CREDIT_LIMIT_MAX ? n : null;
 }

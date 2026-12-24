@@ -2,6 +2,7 @@
 // before it is sent, and the live totals beside it. The database decides what counts once the rows are saved — the
 // totals here are only what the person is about to enter, worked out the way V611 says.
 
+import { readNumber } from '@/core/numbers/read';
 import { commissionTypeOf, type CommissionKind, type CommissionType } from './deal-type';
 
 export type InvoiceKind = 'transaction' | 'standalone' | 'billing' | 'wallet_topup';
@@ -87,12 +88,11 @@ export type Lists = {
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-/** A typed amount: blank is nothing, anything that is not a plain number is invalid (null). */
+/** A typed amount: blank is nothing, anything that is not surely one number is invalid (V841). */
 export function amountOf(s: string): number | null | 'invalid' {
-  const t = s.trim().replace(/,/g, '');
-  if (t === '') return null;
-  if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return 'invalid';
-  return Number(t);
+  if (s.trim() === '') return null;
+  const n = readNumber(s);
+  return n === null ? 'invalid' : Number(n);
 }
 
 export function lineTotal(l: Pick<LineDraft, 'qty' | 'price'>): number | null {
