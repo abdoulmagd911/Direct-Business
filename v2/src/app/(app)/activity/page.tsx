@@ -19,7 +19,7 @@ import { buttonVariants } from '@/ui/button-variants';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { PageHeader } from '@/ui/PageHeader';
-import type { HistoryRow } from '@/ui/record/history';
+import { loggedRows, type HistoryRow } from '@/ui/record/history';
 import { canSee } from '@/ui/person';
 import { Page } from '@/ui/shell/Page';
 import { isAdmin } from '@/ui/shell/nav';
@@ -96,11 +96,7 @@ export default async function ActivityPage({
     if (tab === 'settings' && isAdmin(me)) {
       // The settings log (api.settings_log — V97, P3-6d): every request that touched a settings page, with each
       // change's before and after, so Revert knows the value that stood before without another read.
-      const log =
-        ((await serverRpc('settings_log', { p_limit: 100 })) as unknown as (Omit<HistoryRow, 'undone'> & {
-          undone_by: string | null;
-        })[]) ?? [];
-      return { rows: log.map(({ undone_by, ...r }) => ({ ...r, undone: undone_by !== null })) };
+      return { rows: loggedRows(await serverRpc('settings_log', { p_limit: 100 })) };
     }
     // A half-typed Since ("2026-1", "20 Oct") is not a date yet: new Date() on it throws on toISOString()
     // and the whole page falls — only a full YYYY-MM-DD reaches the read, and the box keeps its text so the
@@ -123,7 +119,7 @@ export default async function ActivityPage({
                 .filter(Boolean),
             }
           : {};
-    const read = (await serverRpc('activity', {
+    const read = await serverRpc('activity', {
       p_actor: filters.actor || undefined,
       ...entityFilter,
       p_since: sinceIso,
@@ -131,8 +127,8 @@ export default async function ActivityPage({
       // A page is ACTIVITY_PAGE changes and one more is asked for: that one only says whether older ones wait (V790).
       // Older pages load on "Show earlier" in the screen, by (at, id) from the oldest row read (F-B4-04).
       p_limit: ACTIVITY_PAGE + 1,
-    })) as unknown as HistoryRow[] | null;
-    return { ...activityPage(read ?? []), sinceIso };
+    });
+    return { ...activityPage(loggedRows(read)), sinceIso };
   };
   // Landing 28: each read is caught on its own (the codes page's readAgain), so one failing read never takes the
   // whole page into the error screen — the three were awaited together with no catch, and one refusal drew
@@ -196,6 +192,7 @@ export default async function ActivityPage({
         readError={failure.ref}
         earlier={earlier}
         sinceIso={sinceIso}
+        view={str(q.view)}
       />
     </Page>
   );

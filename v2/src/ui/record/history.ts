@@ -26,6 +26,13 @@ export type HistoryRow = {
   names?: Record<string, { en: string | null; ar: string | null }> | null;
 };
 
+/** The log says who undid a request; the screens ask whether it was undone (never Undo on a request already undone). */
+export const loggedRows = (raw: unknown): HistoryRow[] =>
+  ((raw ?? []) as (HistoryRow & { undone_by?: string | null })[]).map(({ undone_by, ...r }) => ({
+    ...r,
+    undone: r.undone ?? undone_by != null,
+  }));
+
 /** One change as api.record_history lists it (flat, one per field group); the timeline groups them by request. */
 export type RecordChange = {
   change_id: number;

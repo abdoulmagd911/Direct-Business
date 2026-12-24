@@ -2,7 +2,7 @@
 // two never say different figures. The words come from the caller's translator, in the language of the export.
 import { formatDate, formatNumber } from '@/core/i18n/format';
 import type { FunnelAnswer } from '@/modules/overview/types';
-import { csvCell } from '@/modules/perf/screens/ReportSummary';
+import { csvCell } from '@/core/export/sheet';
 import {
   pickName,
   placeOf,

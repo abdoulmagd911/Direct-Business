@@ -10,23 +10,12 @@ import { PageHeader } from '@/ui/PageHeader';
 import { formatFileSize } from '@/ui/record/file-size';
 import { Page } from '@/ui/shell/Page';
 import { FileDownloadButton } from './files-download-button';
+import { FilesBar } from './FilesBar';
+import type { FilesAsked } from '../files-export';
 import { ArchiveDateRange } from './ArchiveDateRange';
 import { ArchiveFilters } from './files-archive-filters';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './files-archive-constants';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES, RECORD_TYPE_KEY } from './files-archive-constants';
 import { tradeName, type AllFilesAnswer, type AllFilesRow, type HoverPartner, type ListEntry } from '../types';
-
-/** The message key for a record type (the tables carry dots, which the catalogue reads as nesting). A discount
- *  code's own files sit on its identifier row (F157) and read as a discount code too; a type with no words here
- *  reads as "Other", never as a missing key. */
-const RECORD_TYPE_KEY: Record<string, string> = {
-  'work.task': 'task',
-  'perf.achievement': 'achievement',
-  'my.note': 'note',
-  'partner.partner': 'partner',
-  'work.import_batch': 'importBatch',
-  'partner.campaign_code': 'campaignCode',
-  'partner.identifier': 'campaignCode',
-};
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined);
 
@@ -69,6 +58,7 @@ export async function FilesArchivePage({
   const queryKey = JSON.stringify(q);
   const hasFilter = Boolean(search || entity || company || kind || uploader || from || to || purpose || side || status);
 
+  const view = one(q.view);
   const href = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
     const all: Record<string, string | undefined> = {
@@ -86,12 +76,29 @@ export async function FilesArchivePage({
       group: group === 'none' ? undefined : group,
       size: size === DEFAULT_PAGE_SIZE ? undefined : String(size),
       page: page === 0 ? undefined : String(page),
+      view,
       ...patch,
     };
     for (const [k, v] of Object.entries(all)) if (v !== undefined) params.set(k, v);
     const s = params.toString();
     return s ? `/files?${s}` : '/files';
   };
+
+  const asked: FilesAsked = { p_sort: sort };
+  if (company) {
+    asked.p_entity = 'partner.partner';
+    asked.p_record = company;
+  } else if (entity) asked.p_entity = entity;
+  if (kind) asked.p_kind = kind;
+  if (uploader) asked.p_uploader = uploader;
+  if (from) asked.p_from = from;
+  if (to) asked.p_to = to;
+  if (purpose) asked.p_purpose = purpose;
+  if (side) asked.p_side = side;
+  if (status) asked.p_status = status;
+  if (search) asked.p_search = search;
+  // what a saved view keeps: the address as it stands, without the page of it or the view that is open
+  const kept = Object.fromEntries(new URLSearchParams(href({ page: undefined, view: undefined }).split('?')[1] ?? ''));
 
   let answer: AllFilesAnswer | null = null;
   let kinds: ListEntry[] = [];
@@ -101,36 +108,13 @@ export async function FilesArchivePage({
     ? (serverRpc('hover_partner', { p_id: company }) as unknown as Promise<HoverPartner | null>).catch(() => null)
     : Promise.resolve(null);
   try {
-    const args: {
-      p_entity?: string;
-      p_record?: string;
-      p_kind?: string;
-      p_uploader?: string;
-      p_from?: string;
-      p_to?: string;
-      p_purpose?: string;
-      p_side?: string;
-      p_status?: string;
-      p_search?: string;
-      p_sort?: string;
-      p_locale?: string;
-      p_limit?: number;
-      p_offset?: number;
-    } = { p_sort: sort, p_locale: locale, p_limit: size, p_offset: page * size };
-    if (company) {
-      args.p_entity = 'partner.partner';
-      args.p_record = company;
-    } else if (entity) args.p_entity = entity;
-    if (kind) args.p_kind = kind;
-    if (uploader) args.p_uploader = uploader;
-    if (from) args.p_from = from;
-    if (to) args.p_to = to;
-    if (purpose) args.p_purpose = purpose;
-    if (side) args.p_side = side;
-    if (status) args.p_status = status;
-    if (search) args.p_search = search;
     const [a, k] = await Promise.all([
-      serverRpc('all_files', args) as unknown as Promise<AllFilesAnswer>,
+      serverRpc('all_files', {
+        ...asked,
+        p_locale: locale,
+        p_limit: size,
+        p_offset: page * size,
+      }) as unknown as Promise<AllFilesAnswer>,
       (serverRpc('list', { p_list: 'file_kind' }) as unknown as Promise<ListEntry[] | null>).catch(() => []),
     ]);
     answer = a;
@@ -235,6 +219,7 @@ export async function FilesArchivePage({
           </Link>
         </p>
       ) : null}
+      <FilesBar query={kept} view={view ?? ''} asked={asked} filtered={hasFilter} />
       {/* Wide screens: search and filters in one row. Keyed by the address, so Clear filters remounts the
           controls with fresh defaults (F146) instead of leaving the old values showing. The key carries the
           breakpoint too: the two forms are siblings, and the same key on both broke React reconciliation and

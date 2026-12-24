@@ -3,24 +3,28 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ArrowDownWideNarrow, Banknote, ExternalLink, Receipt, Search, Tag, Ticket, TrendingUp } from 'lucide-react';
+import { Banknote, ExternalLink, Receipt, Search, Tag, Ticket, TrendingUp } from 'lucide-react';
 import { command, type CommandWords } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
-import { formatDate, formatMoney } from '@/core/i18n/format';
+import { useSheetWords } from '@/core/export/use-sheet-words';
+import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { Button } from '@/ui/Button';
 import { buttonVariants } from '@/ui/button-variants';
 import { StatusChip, type Tone } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
+import { ExportButton } from '@/ui/ExportButton';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
 import { KpiTile } from '@/ui/KpiTile';
 import { Money } from '@/ui/Money';
 import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
+import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
 import { codeLedgerHref, invoiceHrefOf } from '../links';
-import { filterCodes, searchCodes, sortCodes } from '../state';
+import { codesSheet } from '../export';
+import { CODE_SORTS, codesView, filterCodes, searchCodes, sortCodes, type CodeSort } from '../state';
 import { toggleOf, type RowToggle } from '../toggle';
 import type { CodeDetail, CodeReasons, CodeRow, CompanyCodeRow, CodeState, PartnerOption } from '../types';
 import { CodeTermsCard } from './CodeTerms';
@@ -125,6 +129,21 @@ export function CodesScreen({
   const sar = t('common.sar');
   const [state, setState] = useState<CodeState | 'all'>('all');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<CodeSort>('discount');
+  const [saved, setSaved] = useState<string | null>(null);
+  const sheetWords = useSheetWords();
+  // a search or an order chosen on a saved view leaves the view: its pill is pressed only while the list is what it kept
+  const change = (set: () => void) => {
+    set();
+    setSaved(null);
+  };
+  const openView = (v: { key: string; query?: Record<string, unknown> }) => {
+    const kept = v.query ? codesView(v.query) : { state: codesView({ state: v.key }).state, q: query, sort };
+    setState(kept.state);
+    setQuery(kept.q);
+    setSort(kept.sort);
+    setSaved(v.query ? v.key : null);
+  };
   const [removeUseId, setRemoveUseId] = useState<string | null>(null);
   const [removeAttributionId, setRemoveAttributionId] = useState<string | null>(null);
   const [invoiceRef, setInvoiceRef] = useState('');
@@ -143,7 +162,7 @@ export function CodesScreen({
     setToggle(next);
   };
 
-  const sorted = sortCodes(rows);
+  const sorted = sortCodes(rows, sort, (r) => nameIn(r, locale) ?? '');
   const visible = searchCodes(filterCodes(sorted, state), query);
   const counts = {
     all: sorted.length,
@@ -655,32 +674,32 @@ export function CodesScreen({
         meta={listFailed ? undefined : <span data-codes-count>{t('pages.codes.count', { count: rows.length })}</span>}
       />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t('pages.codes.filter.label')}>
-          {(['all', 'active', 'inactive', 'expired'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setState(s)}
-              aria-pressed={state === s}
-              data-codes-filter={s}
-              className={cn(
-                'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3.5 text-base font-medium leading-5 transition-colors duration-[var(--dur-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus max-sm:h-11',
-                state === s
-                  ? 'border-sel bg-sel font-semibold text-on-sel'
-                  : 'border-border-strong bg-raised text-text hover:bg-surface active:bg-pressed',
-              )}
-            >
-              {t(`pages.codes.filterPill.${s}`)}
-              <span className="font-data text-xs tabular">{counts[s]}</span>
-            </button>
-          ))}
-        </div>
+        <SavedViewsBar
+          page="codes"
+          fixed={(['all', 'active', 'inactive', 'expired'] as const).map((s) => ({
+            key: s,
+            label: `${t(`pages.codes.filterPill.${s}`)} ${formatNumber(counts[s], locale)}`,
+          }))}
+          current={saved ?? state}
+          query={{ state, q: query, sort }}
+          onOpen={openView}
+          canShare={full}
+          onDefault={openView}
+        >
+          <ExportButton
+            name="discount-codes"
+            filtered={visible.length < rows.length}
+            read={async (everything) => codesSheet(sheetWords, everything ? sorted : visible)}
+          />
+        </SavedViewsBar>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">
-          {/* the list's one order, said in words (the board's sort control has nothing else to offer here) */}
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted" data-codes-order>
-            <ArrowDownWideNarrow className="size-4 shrink-0" aria-hidden="true" />
-            {t('pages.codes.sortedBy')}
-          </span>
+          <Select
+            aria-label={t('pages.codes.sort.label')}
+            className="w-full sm:w-60"
+            value={sort}
+            options={CODE_SORTS.map((k) => ({ value: k, label: t(`pages.codes.sort.${k}`) }))}
+            onValueChange={(v) => change(() => setSort(v as CodeSort))}
+          />
           <form
             role="search"
             className="relative w-full sm:w-64"
@@ -692,7 +711,7 @@ export function CodesScreen({
             <Input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => change(() => setQuery(e.target.value))}
               aria-label={t('pages.codes.search.label')}
               placeholder={t('pages.codes.search.placeholder')}
               className="ps-9"

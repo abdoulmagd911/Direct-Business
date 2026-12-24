@@ -2,7 +2,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { inputClass } from '@/ui/Input';
 import type { ListEntry } from '../types';
-import { PAGE_SIZES } from './files-archive-constants';
+import { PAGE_SIZES, RECORD_TYPE_KEY } from './files-archive-constants';
 
 const RECORD_TYPES = [
   'work.task',
@@ -12,15 +12,6 @@ const RECORD_TYPES = [
   'work.import_batch',
   'partner.campaign_code',
 ] as const;
-/** The message key for a record type (the tables carry dots, which the catalogue reads as nesting). */
-const RECORD_TYPE_KEY: Record<string, string> = {
-  'work.task': 'task',
-  'perf.achievement': 'achievement',
-  'my.note': 'note',
-  'partner.partner': 'partner',
-  'work.import_batch': 'importBatch',
-  'partner.campaign_code': 'campaignCode',
-};
 
 /**
  * The archive's filter selects (FIX-08): record type, kind, added by, purpose, status, sort, group by, page size.

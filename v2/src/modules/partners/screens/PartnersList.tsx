@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSheetWords } from '@/core/export/use-sheet-words';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
 import type { Me } from '@/core/auth/me';
@@ -39,6 +40,7 @@ import { PageHeader } from '@/ui/PageHeader';
 import { PhoneFilter } from '@/ui/PhoneFilter';
 import { PartnerLogo } from '@/ui/PartnerLogo';
 import { PersonChip } from '@/ui/PersonChip';
+import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
@@ -65,6 +67,7 @@ import { clearStale, listIsStale, markPartnersChanged, sawList } from '../list/f
 import { KpiCards, PhoneChips } from '../list/KpiCards';
 import type { KpiCounts } from '../list/kpi';
 import { useElementWidth } from '../list/useElementWidth';
+import { partnersSheet } from '../export';
 import type { ReadFailure } from '../read-failure';
 import { compareFlags, compareOwner } from '../sort';
 import {
@@ -140,6 +143,7 @@ export function PartnersList({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  const sheetWords = useSheetWords();
   const phone = useMediaQuery('(max-width: 639px)');
   const base = SIDE_ROUTE[side];
   const page = SIDE_PAGE[side];
@@ -467,7 +471,15 @@ export function PartnersList({
         query={{ ...filtersNow, view: undefined } as unknown as Record<string, unknown>}
         onOpen={openView}
         canShare={full}
-      />
+      >
+        <ExportButton
+          name={side === 'client' ? 'partners' : 'suppliers'}
+          filtered={activeFilters > 0}
+          read={(everything) =>
+            partnersSheet(sheetWords, everything, { side, filters: filtersNow, types, tiers, priorities })
+          }
+        />
+      </SavedViewsBar>
       <div className="flex flex-wrap items-center gap-2" data-partners-chips>
         <PhoneFilter label={t('common.filter')} count={activeFilters}>
           <form
