@@ -78,7 +78,7 @@ const WORDS: Record<Target, string> = {
  * number, and money (a credit limit, a tender's amount) is entered where someone approves it.
  */
 const LEFT_OUT = new Set(
-  'id type|id number|identity type|identity number|national id|credit limit|credit term days|credit days|billing cycle|tender no|tender number|tender amount|expected cogs|expected gp|status|balance|password|serial|serial number|no|sn|s n|bank name|user name|username|نوع الهوية|رقم الهوية|الحد الائتماني|حد الائتمان|دورة الفوترة|رقم المناقصة|قيمة المناقصة|الحالة|الرصيد|م|مسلسل|الرقم التسلسلي|اسم البنك|اسم المستخدم'
+  'id type|id number|identity type|identity number|national id|credit limit|credit term days|credit days|billing cycle|tender no|tender number|tender amount|expected cogs|expected gp|status|balance|password|serial|serial number|no|sn|s n|bank name|user name|username|نوع الهوية|رقم الهوية|الحد الائتماني|حد الائتمان|دورة الفوترة|رقم المنافسة|قيمة المنافسة|رقم المناقصة|قيمة المناقصة|الحالة|الرصيد|م|مسلسل|الرقم التسلسلي|اسم البنك|اسم المستخدم'
     .split('|')
     .map((w) => headingKey(w)),
 );
