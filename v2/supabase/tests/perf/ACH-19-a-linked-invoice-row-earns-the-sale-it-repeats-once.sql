@@ -46,10 +46,12 @@ create function pg_temp.rec(ref text, st text, amount numeric) returns jsonb lan
 create function pg_temp.finance() returns int language sql as $$
   select (api.finance_period('2026-11-01', '2026-11-30') ->> 'revenue')::numeric::int $$;
 grant execute on function pg_temp.rec(text, text, numeric), pg_temp.finance() to public;
-select set_config('t.r', pg_temp.rec('9900000801', 'Pending', 650) ->> 'request_id', true);
+select pg_temp.link('9900000802');
+select test.eq(pg_temp.beside(), 1000, 'a sale linked by the list''s own row earns too');
+select set_config('t.r', pg_temp.rec('9900000802', 'Pending', 450) ->> 'request_id', true);
 select test.eq(pg_temp.finance(), 1000, 'recorded and not paid: Finance still counts the imported sale');
-select test.eq(pg_temp.beside(), 600, 'and so does the achievement');
+select test.eq(pg_temp.beside(), 1000, 'and so does the achievement');
 select api.undo(current_setting('t.r')::uuid);
-select pg_temp.rec('9900000801', 'Fully Paid', 650);
+select pg_temp.rec('9900000802', 'Fully Paid', 450);
 select test.eq(pg_temp.finance(), 1050, 'recorded and paid: Finance counts the one recorded here');
-select test.eq(pg_temp.beside(), 650, 'and so does the achievement, once');
+select test.eq(pg_temp.beside(), 1050, 'and so does the achievement, once');
