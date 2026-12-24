@@ -41,3 +41,9 @@ twenty deliberate breaks.
 V810 came after the join: `20261225195000` makes the self-check name a sale typed here under a billing invoice's number (TWC-04). It
 changes no figure. An imported sale beside a typed one of another kind or with no client was already named (V544). `20261225195100` lists
 a sale cancelled here whose imported row is paid (V811, HLD-05); which status stands is the owner's to decide.
+
+`20261225205000` makes an expense the same one from a CSV and from an Excel file, and two equal ones two when their file tells them
+apart (V833, V834, CKY-02); it adds the column `work.import_line.alike`. Reading an expense file again puts right what an earlier
+read had taken as one. `20261225205100` lists in Checks what an invoice adds to its listed sales and an imported expense whose sale is
+recorded here (V835, V836, HLD-06); it adds the column `work.import_record.invoice_total_sar`. It moves no figure. An amount
+of an invoice file that cannot be read holds its invoice on that row (V837); no database part.
