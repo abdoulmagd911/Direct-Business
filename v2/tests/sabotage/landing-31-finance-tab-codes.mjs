@@ -117,8 +117,8 @@ export const sabotages = [
     edits: [
       {
         file: CODES,
-        find: '<span className="font-data text-xs tabular">{counts[s]}</span>',
-        replace: '<span className="font-data text-xs tabular opacity-80">{counts.all}</span>',
+        find: '${formatNumber(counts[s], locale)}',
+        replace: '${formatNumber(counts.all, locale)}',
       },
     ],
   },

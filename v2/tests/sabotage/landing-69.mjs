@@ -90,7 +90,7 @@ export const sabotages = [
     name: 'l69-earlier-pages-forget-the-search',
     breaks: [SCREEN_TEST],
     expect: '> "Show earlier" asks for older pages of the same search',
-    edits: [{ file: SCREEN, find: '      p_q: searchAsked(search),\n', replace: '' }],
+    edits: [{ file: SCREEN, find: '    p_q: searchAsked(search),\n', replace: '' }],
   },
   {
     name: 'l69-no-match-says-no-changes-yet',
