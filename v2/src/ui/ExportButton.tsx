@@ -8,7 +8,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from './Menu';
 import { toast } from './Toast';
 
 /**
- * Export on a list (V780, V83, V391): every column the list holds, also the ones not on screen, and every row to the
+ * Export on a list (V800, V83, V391): every column the list holds, also the ones not on screen, and every row to the
  * last page. A list with a filter on asks which rows — the view's, or everything this person may open; without one,
  * one press saves the file. A read that fails saves nothing and says so.
  */

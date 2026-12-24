@@ -4,7 +4,7 @@ import type { SheetWords } from '@/core/export/use-sheet-words';
 import type { Kind, ReportRow, ReportsAnswer } from '../types';
 import { periodName, reportName, type Speak } from './outline';
 
-/** The list of reports as a file (V780): the rows on screen, or every year's the reader may open. */
+/** The list of reports as a file (V800): the rows on screen, or every year's the reader may open. */
 export async function reportsSheet(
   w: SheetWords,
   t: Speak,

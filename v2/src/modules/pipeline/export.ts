@@ -7,7 +7,7 @@ import type { BoardField, Card, Screen } from './types';
 
 type Row = { screen: Screen; card: Card };
 
-/** The Pipeline as a file (V780): this board's cards as filtered, or every card of every board the reader may open. */
+/** The Pipeline as a file (V800): this board's cards as filtered, or every card of every board the reader may open. */
 export async function pipelineSheet(
   w: SheetWords,
   everything: boolean,

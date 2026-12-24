@@ -1,12 +1,12 @@
-// Landing 95 — a list saved to a file (tests/unit/export/…) and the saved views of four more pages
-// (tests/e2e/landing-95-views-and-export.spec.ts).
+// Landing 97 — a list saved to a file (tests/unit/export/…) and the saved views of four more pages
+// (tests/e2e/landing-97-views-and-export.spec.ts).
 const UNIT = 'unit:tests/unit/export/a-list-is-saved-whole-to-a-file.test.ts';
-const E2E = 'e2e:tests/e2e/landing-95-views-and-export.spec.ts';
+const E2E = 'e2e:tests/e2e/landing-97-views-and-export.spec.ts';
 const SHEET = 'src/core/export/sheet.ts';
 const LOG = 'src/modules/settings/activity-export.ts';
 const BUTTON = 'src/ui/ExportButton.tsx';
 const one = (name, breaks, expect, file, find, replace) => ({
-  name: `l95-${name}`,
+  name: `l97-${name}`,
   breaks: [breaks],
   expect,
   edits: [{ file, find, replace }],

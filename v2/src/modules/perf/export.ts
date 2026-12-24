@@ -11,7 +11,7 @@ import {
   type ListFilter,
 } from './types';
 
-/** Achievements as a file (V780): this view's, or every one the reader may open — drafts and past work too. */
+/** Achievements as a file (V800): this view's, or every one the reader may open — drafts and past work too. */
 export async function achievementsSheet(w: SheetWords, everything: boolean, filter: ListFilter): Promise<Sheet> {
   const asked = everything ? {} : apiFilter(filter);
   const read = await readToEnd(

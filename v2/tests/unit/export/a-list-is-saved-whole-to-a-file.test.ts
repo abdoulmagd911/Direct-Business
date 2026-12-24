@@ -20,7 +20,7 @@ import type { HistoryRow } from '@/ui/record/history';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 
-// V780: every list saves to a file with every row it holds, past any page's cap. Every name is made up (rule 7).
+// V800: every list saves to a file with every row it holds, past any page's cap. Every name is made up (rule 7).
 
 const words = (locale: 'en' | 'ar'): SheetWords => {
   const t = createTranslator({ locale, messages: (locale === 'ar' ? ar : en) as never }) as unknown as SheetWords['t'];

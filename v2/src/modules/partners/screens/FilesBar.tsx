@@ -7,7 +7,7 @@ import { ExportButton } from '@/ui/ExportButton';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { filesSheet, type FilesAsked } from '../files-export';
 
-/** The saved views of All files and its Export (V781, V780): a view keeps the filters of the address, never the page of it. */
+/** The saved views of All files and its Export (V801, V800): a view keeps the filters of the address, never the page of it. */
 export function FilesBar({
   query,
   view,

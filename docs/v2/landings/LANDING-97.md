@@ -1,7 +1,7 @@
-# Landing 95 — Every list has views, filters, sorting and a full export
+# Landing 97 — Every list has views, filters, sorting and a full export
 
-24 Dec 2026 · branch `v2/c-landing-95-views-and-export`, from `v2/c-next-joined-after-445` (04171eeb) · tracker row 110 ·
-no pull request of its own. Decisions V780 to V782; V783 to V789 were not used. **No migration, no setting, no new
+24 Dec 2026 · branch `v2/c-landing-97-views-and-export`, from `v2/c-next-joined-after-445` (04171eeb) · tracker row 110 ·
+no pull request of its own. Decisions V800 to V802; V803 to V809 were not used. **No migration, no setting, no new
 table**: neither the registry nor the reset list changes.
 
 ## Page by page
@@ -19,7 +19,7 @@ table**: neither the registry nor the reset list changes.
 | Monthly summary, Appraisal           | —           | month   | —                 | had                                                     |
 
 My day, Overview, KPI pace, Career, Vision, sign-ins, the settings log and Recently deleted are not lists of records:
-they get no export (V781). The Finance ledger's file still holds the counted rows only, by its own rule (Landing 32),
+they get no export (V801). The Finance ledger's file still holds the counted rows only, by its own rule (Landing 32),
 and has no sorting: Finance is being changed on another branch.
 
 ## Buttons
@@ -29,7 +29,7 @@ none. No menu entry. On Discount codes the four state pills became the page's vi
 
 ## Found on the way and fixed
 
-- Activity offered Undo on a request already undone (V782).
+- Activity offered Undo on a request already undone (V802).
 - The Finance ledger's file let a name that starts with "=" run as a formula, and opened Arabic as broken letters.
 
 ## For whoever joins this branch

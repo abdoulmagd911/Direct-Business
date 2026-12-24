@@ -5,7 +5,7 @@ import { readSheetNames } from '@/modules/partners/export-names';
 import { progressOf } from './project';
 import type { Layout, Project } from './types';
 
-/** Projects as a file (V780): the rows given, with every column of the page — the hidden ones too — and what the page says of each. */
+/** Projects as a file (V800): the rows given, with every column of the page — the hidden ones too — and what the page says of each. */
 export async function projectsSheet(w: SheetWords, rows: Project[], layout: Layout): Promise<Sheet> {
   const n = await readSheetNames(w);
   const { head, date, locale } = w;

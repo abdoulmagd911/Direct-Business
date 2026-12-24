@@ -2,7 +2,7 @@ import { sheetOf, type Sheet } from '@/core/export/sheet';
 import type { SheetWords } from '@/core/export/use-sheet-words';
 import type { CodeRow } from './types';
 
-/** Discount codes as a file (V780): the rows given; a code with no counted use has no figure, never 0. */
+/** Discount codes as a file (V800): the rows given; a code with no counted use has no figure, never 0. */
 export function codesSheet({ head, date, pick, t }: SheetWords, rows: CodeRow[]): Sheet {
   return sheetOf<CodeRow>(
     [

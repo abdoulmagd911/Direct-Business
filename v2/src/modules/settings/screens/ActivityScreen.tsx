@@ -124,7 +124,7 @@ export function ActivityScreen({
   readFailed?: boolean;
   /** What ended that read — the error's kind and code; null when it did not fail. */
   readError?: string | null;
-  /** The saved view the address opens (V781). */
+  /** The saved view the address opens (V801). */
   view?: string;
 }) {
   const t = useTranslations();

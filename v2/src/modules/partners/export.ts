@@ -6,7 +6,7 @@ import { readSheetNames } from './export-names';
 import { readFilters, type ListFilters } from './list/filters';
 import { nameOf, type ListEntry, type PartnerRow, type PartnersAnswer, type Side } from './types';
 
-/** A list of organisations as a file (V780): this view's, or every one on the side — the archived ones too. */
+/** A list of organisations as a file (V800): this view's, or every one on the side — the archived ones too. */
 export async function partnersSheet(
   w: SheetWords,
   everything: boolean,

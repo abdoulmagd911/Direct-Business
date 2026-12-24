@@ -15,7 +15,7 @@ const readTasks = (filter: Record<string, unknown>) =>
     (r) => r.id,
   );
 
-/** The Tasks list as a file (V780): this view's tasks, or every task the reader may open — past work too. */
+/** The Tasks list as a file (V800): this view's tasks, or every task the reader may open — past work too. */
 export async function tasksSheet(
   w: SheetWords,
   everything: boolean,

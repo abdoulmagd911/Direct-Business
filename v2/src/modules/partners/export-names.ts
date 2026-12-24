@@ -4,7 +4,7 @@ import type { SheetWords } from '@/core/export/use-sheet-words';
 import { nameOf, type OrgAnswer } from '@/modules/org/types';
 import { tradeName, type PartnersAnswer } from './types';
 
-/** Names for the ids a list's rows carry, for its file (V780): '' for no id, and said in words for one the reader may not see. */
+/** Names for the ids a list's rows carry, for its file (V800): '' for no id, and said in words for one the reader may not see. */
 export type SheetNames = Record<
   'person' | 'team' | 'department' | 'partner',
   (id: string | null | undefined) => string

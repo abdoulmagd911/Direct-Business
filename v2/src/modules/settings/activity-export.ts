@@ -26,7 +26,7 @@ export async function readLog(asked: LogAsked): Promise<HistoryRow[]> {
   }
 }
 
-/** The change log as a file (V780): one row for each change, with what stood before and after in words. */
+/** The change log as a file (V800): one row for each change, with what stood before and after in words. */
 export function activitySheet(
   w: SheetWords,
   rows: HistoryRow[],

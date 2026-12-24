@@ -23,7 +23,7 @@ export type FilesAsked = Partial<
   >
 >;
 
-/** The list of files as a file (V780) — what each is and where it belongs, never the files themselves. */
+/** The list of files as a file (V800) — what each is and where it belongs, never the files themselves. */
 export async function filesSheet(w: SheetWords, asked: FilesAsked): Promise<Sheet> {
   const rows = await readToEnd(
     (p_limit, p_offset) =>

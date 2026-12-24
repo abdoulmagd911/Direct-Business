@@ -12,7 +12,7 @@ export function codeState(validFrom: string | null, validTo: string | null, toda
   return 'active';
 }
 
-/** What the list can be ordered by (V781); total discount first is the order it opens in. */
+/** What the list can be ordered by (V801); total discount first is the order it opens in. */
 export const CODE_SORTS = ['discount', 'collected', 'code', 'partner'] as const;
 export type CodeSort = (typeof CODE_SORTS)[number];
 

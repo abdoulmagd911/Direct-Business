@@ -199,7 +199,7 @@ export type ListFilter = {
   needsOwner?: boolean;
   /** FIX-01: the list's sort; absent, the server's own order (newest logged first) stands. */
   sort?: AchievementSortKey;
-  /** The saved view that is open (V781): it says which pill is pressed and narrows nothing by itself. */
+  /** The saved view that is open (V801): it says which pill is pressed and narrows nothing by itself. */
   view?: string;
 };
 

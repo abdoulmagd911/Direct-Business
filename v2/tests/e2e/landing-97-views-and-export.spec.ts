@@ -1,10 +1,10 @@
 /**
- * Landing 95 — every list saves to a file, and Achievements, Discount codes, Files and Activity keep saved views
- * (V780, V781). An admin saves the pipeline as a file, this view's cards and every board's; a filter kept as a view
+ * Landing 97 — every list saves to a file, and Achievements, Discount codes, Files and Activity keep saved views
+ * (V800, V801). An admin saves the pipeline as a file, this view's cards and every board's; a filter kept as a view
  * opens again from its pill, stands in the address and lets go when the filter changes; a list that cannot be read to
  * its end saves no file and says so; on a phone Export is a full touch target and nothing scrolls sideways. Every value
  * is made up (rule 7).
- * Sabotage: tests/sabotage/landing-95-views-and-export.mjs.
+ * Sabotage: tests/sabotage/landing-97-views-and-export.mjs.
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';

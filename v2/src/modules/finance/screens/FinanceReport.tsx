@@ -150,7 +150,7 @@ export function FinanceReport({
       },
       nameOf,
     );
-    // the byte-order mark (V780): a spreadsheet then opens the file as UTF-8 and the Arabic reads as Arabic
+    // the byte-order mark (V800): a spreadsheet then opens the file as UTF-8 and the Arabic reads as Arabic
     saveCsv(`finance-ledger-${report.from}-${report.to}`, `\uFEFF${csv}`);
   };
   const flagLabel = (f: string) => (t.has(`finance.ledger.flag.${f}`) ? t(`finance.ledger.flag.${f}`) : f);
