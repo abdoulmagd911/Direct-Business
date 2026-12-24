@@ -5,7 +5,8 @@
 # repository is public).
 #
 # GitHub starts a schedule only from the default branch, and the production environment admits only v2/main. So this
-# same file stands on both: there the clock asks for the run, here the run is made.
+# file stands on both: on the default branch the clock asks for the run, on v2/main the run is made. The clock waits for
+# it and ends as it ends: GitHub mails a failed run to whoever it belongs to, and the run on v2/main belongs to a robot.
 name: nightly backup
 on:
   schedule:
@@ -15,16 +16,34 @@ permissions:
   contents: read
 jobs:
   clock:
-    name: the clock asks v2/main for tonight's backup
+    name: the clock asks v2/main for tonight's backup and waits for it
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 100 # the backup's own 45, and a run by hand that may stand before it
     permissions:
       actions: write
     steps:
-      - run: gh workflow run nightly-backup.yml --repo "$GITHUB_REPOSITORY" --ref v2/main
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/nightly-backup.yml/runs?event=workflow_dispatch&branch=v2/main&per_page=20
+        run: |
+          before=$(gh api "$RUNS" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run nightly-backup.yml --repo "$GITHUB_REPOSITORY" --ref v2/main
+          id=
+          for _ in $(seq 30); do
+            sleep 10
+            id=$(gh api "$RUNS" --jq "[.workflow_runs[].id | select(. > $before)] | min // empty") || id=
+            if [ -n "$id" ]; then break; fi
+          done
+          if [ -z "$id" ]; then echo "::error title=No backup tonight::the run on v2/main did not start"; exit 1; fi
+          echo "the run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
+          # a look that fails is only looked again; the job's own time limit ends it
+          end=
+          until [ -n "$end" ]; do
+            sleep 30
+            end=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq 'select(.status == "completed") | .conclusion') || end=
+          done
+          if [ "$end" != success ]; then echo "::error title=No backup tonight::the run on v2/main ended: $end"; exit 1; fi
   backup:
     name: back up, then prove it by a restore
     if: github.ref == 'refs/heads/v2/main' && (github.event_name == 'workflow_dispatch')
