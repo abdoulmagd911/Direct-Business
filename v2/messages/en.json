@@ -597,6 +597,13 @@
       "find": "Find a setting"
     },
     "achievements": {
+      "past": {
+        "title": "Add past work",
+        "value": "Value (SAR)",
+        "kindMissing": "No category",
+        "kindUnknown": "Unknown category",
+        "atLine": "Line {line}: {why}"
+      },
       "invoices": {
         "title": "Invoices",
         "none": "No invoice linked",
@@ -742,6 +749,9 @@
         "improvements": "Improvements"
       },
       "errors": {
+        "list": {
+          "unknown_value": "This category is not in that year's plan"
+        },
         "achievement": {
           "kpi_reason_required": "Say why it does not count for KPI",
           "invoice_taken": "That invoice is already linked here",
@@ -769,6 +779,7 @@
           "category_typed": "This KPI is typed each month"
         },
         "common": {
+          "date_in_future": "The date is after today",
           "reason_required": "Say why"
         }
       },
@@ -814,7 +825,7 @@
         "log": "A person logs it with Log achievement, at the top of this page.",
         "task": "Or opens a done task and picks Log achievement from its ⋯ menu.",
         "past": "Work from before the app went live is added in",
-        "pastLink": "Tasks → Past work",
+        "pastLink": "Add past work",
         "notByItself": "Finishing a task does not log an achievement by itself.",
         "readOnly": "You can read achievements here; logging one needs Own or Full on Achievements in People & access."
       },
@@ -1252,9 +1263,9 @@
           "none": "Owner unknown: no one has this name",
           "many": "Owner unknown: more than one person has this name"
         },
-        "summary": "{ready} rows ready · {refused} refused",
-        "save": "Save {rows} rows",
-        "saved": "{rows} rows saved as past work",
+        "summary": "{ready, plural, one {# row} other {# rows}} ready · {refused} refused",
+        "save": "Save {rows, plural, one {# row} other {# rows}}",
+        "saved": "{rows, plural, one {# row} other {# rows}} saved as past work",
         "failed": "Could not check or save the rows. Try again.",
         "ownerLine": "Add an Owner column, or pick an owner for these rows",
         "ownerFor": "Owner for these rows"

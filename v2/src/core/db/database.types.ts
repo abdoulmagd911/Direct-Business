@@ -620,6 +620,7 @@ export type Database = {
       partner_import: { Args: { p_request: Json }; Returns: Json };
       partner_import_check: { Args: { p_rows: Json; p_side: string }; Returns: Json };
       partner_merge: { Args: { p_kept: string; p_merged: string; p_reason: string }; Returns: Json };
+      partner_names_match: { Args: { p_names: string[] }; Returns: Json };
       partner_owner_set: {
         Args: { p_from?: string; p_id: string; p_person: string; p_reason?: string; p_side: string };
         Returns: Json;
@@ -890,7 +891,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'api'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
