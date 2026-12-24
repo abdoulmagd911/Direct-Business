@@ -116,7 +116,8 @@
       "finance": "المالية",
       "work": "العمل",
       "app": "التطبيق",
-      "look": "المظهر"
+      "look": "المظهر",
+      "modules": "الوحدات"
     },
     "settings_home": "الإعدادات",
     "clients": "الشركاء",
@@ -269,7 +270,11 @@
     "noAccess": "ليس لديك صلاحية الوصول إلى {what}",
     "empty": "لا شيء هنا بعد",
     "notMeasured": "غير مقاس",
-    "loading": "جارٍ تحميل {what}"
+    "loading": "جارٍ تحميل {what}",
+    "switchedOff": "صفحة {what} متوقفة حاليًا، ولم يُحذف منها شيء.",
+    "switchedOffAdmin": "صفحة {what} متوقفة عن الجميع، ولم يُحذف منها شيء.",
+    "toModules": "فتح الوحدات",
+    "toStart": "إلى صفحة البداية"
   },
   "confirm": {
     "title": "إزالة {item}؟",
@@ -2610,7 +2615,8 @@
     "commission_kind": "نوع العمولة",
     "achievement_invoice": "فاتورة إنجاز",
     "impact_level": "مستوى الأثر",
-    "ask_kind": "ما يمكن طلبه"
+    "ask_kind": "ما يمكن طلبه",
+    "module_switch": "تشغيل وحدة"
   },
   "status": {
     "done": "منجزة",
@@ -3132,6 +3138,10 @@
       },
       "partner": {
         "imported": "تحميل جهات من ملف"
+      },
+      "module": {
+        "switched_on": "تشغيل {module, select, my_day {يومي} overview {نظرة عامة} tasks {المهام} projects {المشاريع} pipeline {الفرص} finance {المالية} codes {أكواد الخصم} perf {الإنجازات} appraisal {تقييم الأداء} reports {التقارير} vision {لوحة الرؤية} other {{module}}}",
+        "switched_off": "إيقاف {module, select, my_day {يومي} overview {نظرة عامة} tasks {المهام} projects {المشاريع} pipeline {الفرص} finance {المالية} codes {أكواد الخصم} perf {الإنجازات} appraisal {تقييم الأداء} reports {التقارير} vision {لوحة الرؤية} other {{module}}}"
       }
     },
     "loadMore": "عرض الأقدم",
@@ -3993,6 +4003,19 @@
         "too_light": "فاتح جداً: تصعب قراءة الكلام الأبيض على زر بهذا اللون. اختر لوناً أغمق.",
         "too_dark": "داكن جداً: تصعب قراءة الكلام بهذا اللون في الوضع الداكن. اختر لوناً أفتح."
       }
+    },
+    "modules": {
+      "lead": "الوحدة المتوقفة تختفي عن الجميع، والمسؤولون منهم. تبقى سجلاتها كما هي وتعود عند تشغيلها. الشركاء والأشخاص والصلاحيات والإعدادات وسجل النشاط تعمل دائمًا.",
+      "on": "تعمل",
+      "off": "متوقفة",
+      "with": "مع {names}",
+      "offSince": "متوقفة منذ {day}، بواسطة {name}: {reason}",
+      "isOn": "تم تشغيل {name}",
+      "isOff": "تم إيقاف {name}",
+      "offTitle": "إيقاف {name}؟",
+      "offBody": "تختفي من القائمة والبحث والإشعارات والصفحات الأخرى عن الجميع، ولا يمكن لأحد الإضافة إليها أو التعديل فيها. لا يُحذف شيء، وتبقى المجاميع المحسوبة في الصفحات الأخرى.",
+      "switchOff": "إيقاف",
+      "reasonRequired": "اذكر السبب"
     }
   },
   "errors": {
@@ -4473,6 +4496,11 @@
       "health_line_required": "اكتب سطرًا واحدًا عنه",
       "owner_has_no_department": "المسؤول ليس في أي قسم بعد",
       "partner_fixed": "مهام المشروع لهذا الشريك، فيبقى الشريك"
+    },
+    "module": {
+      "switched_off": "هذه الوحدة متوقفة حاليًا",
+      "no_switch": "هذا الجزء من التطبيق يعمل دائمًا",
+      "reason_too_long": "السبب 500 حرف كحد أقصى"
     }
   },
   "notifications": {

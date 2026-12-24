@@ -15,6 +15,7 @@ import { KeyboardInset } from './KeyboardInset';
 import { NavProgress } from './NavProgress';
 import { NotificationsPanel } from './NotificationsPanel';
 import { RefetchBridge } from './RefetchBridge';
+import { SwitchedOff } from './SwitchedOff';
 import { TestSwitchBar } from './TestSwitchBar';
 import { TopBar } from './TopBar';
 
@@ -58,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
           <ReminderAlert />
           <main id="main" className="flex min-h-0 flex-1 overflow-hidden">
-            {children}
+            <SwitchedOff>{children}</SwitchedOff>
           </main>
           <BottomBar />
         </div>

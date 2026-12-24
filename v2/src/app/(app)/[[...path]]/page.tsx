@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { accountOf } from '@/core/auth/account';
 import { requireMe } from '@/core/auth/require-me';
+import { moduleOn } from '@/core/registry/switches';
 import { getAppSettings } from '@/core/settings/app';
 import { openTo } from '@/ui/shell/nav';
 
@@ -16,6 +17,8 @@ export async function startRoute(): Promise<string> {
     const entry = key ? entries.find((e) => e.page === key) : undefined;
     if (entry) return entry.route;
   }
+  // My day itself may be switched off (V847): then the first page that opens
+  if (!moduleOn(me, 'my_day')) return entries[0]?.route ?? '/profile';
   return '/my-day';
 }
 

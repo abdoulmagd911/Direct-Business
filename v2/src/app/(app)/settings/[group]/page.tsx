@@ -13,6 +13,7 @@ import { OrgAccess, type OrgAnswer, type PeopleAnswer, type MatrixAnswer } from 
 import { CreditLimitCard } from '@/modules/settings/screens/CreditLimitCard';
 import { ExclusionListCard } from '@/modules/settings/screens/ExclusionListCard';
 import { MergeListCard } from '@/modules/settings/screens/MergeListCard';
+import { ModuleSwitches, type ModuleRow } from '@/modules/settings/screens/ModuleSwitches';
 import { SettingsGroup } from '@/modules/settings/screens/SettingsGroup';
 import { SettingsMenuList } from '@/modules/settings/screens/SettingsMenuList';
 import { TargetsScreen } from '@/modules/perf/screens/TargetsScreen';
@@ -113,6 +114,24 @@ export default async function SettingsGroupPage({
         </div>
       </Page>
     );
+  // Modules (V847): the switches, and nothing else to read
+  if (group === 'modules') {
+    const rows = (await orNull(serverRpc('modules', {} as never) as Promise<unknown>)) as ModuleRow[] | null;
+    return (
+      <SettingsShell current={group} title={t(def.label)}>
+        {Array.isArray(rows) ? (
+          <ModuleSwitches rows={rows} />
+        ) : (
+          <DataState
+            kind="failed"
+            what={t(def.label)}
+            message={t('state.failed', { what: t(def.label) })}
+            action={retry}
+          />
+        )}
+      </SettingsShell>
+    );
+  }
   // W47: every read of the page goes out together, one round after me — the settings, the organisation, each list,
   // and on Organization & access the people and the access matrix — not in three rounds one after the other.
   const listDefs = listsOf(def.page);

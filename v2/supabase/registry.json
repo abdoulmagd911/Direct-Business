@@ -144,6 +144,14 @@
       "levels": ["none", "full"]
     },
     {
+      "key": "settings.modules",
+      "module": "settings",
+      "route": "/settings/modules",
+      "nav_group": "settings",
+      "nav_order": 74,
+      "levels": ["none", "full"]
+    },
+    {
       "key": "settings.org",
       "module": "org",
       "route": "/settings/org",
@@ -2289,6 +2297,18 @@
       "rule_only": false
     },
     {
+      "key": "module_switch",
+      "table": "core.module_switch",
+      "page": "settings.modules",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false
+    },
+    {
       "key": "month_close",
       "table": "finance.month_close",
       "page": "finance",
@@ -3243,6 +3263,7 @@
     { "role": "admin", "page": "settings.app", "level": "full" },
     { "role": "admin", "page": "settings.finance", "level": "full" },
     { "role": "admin", "page": "settings.look", "level": "full" },
+    { "role": "admin", "page": "settings.modules", "level": "full" },
     { "role": "admin", "page": "settings.org", "level": "full" },
     { "role": "admin", "page": "settings.partners", "level": "full" },
     { "role": "admin", "page": "settings.performance", "level": "full" },
@@ -3268,6 +3289,7 @@
     { "role": "head", "page": "settings.app", "level": "none" },
     { "role": "head", "page": "settings.finance", "level": "none" },
     { "role": "head", "page": "settings.look", "level": "none" },
+    { "role": "head", "page": "settings.modules", "level": "none" },
     { "role": "head", "page": "settings.org", "level": "none" },
     { "role": "head", "page": "settings.partners", "level": "none" },
     { "role": "head", "page": "settings.performance", "level": "none" },
@@ -3293,6 +3315,7 @@
     { "role": "manager", "page": "settings.app", "level": "none" },
     { "role": "manager", "page": "settings.finance", "level": "none" },
     { "role": "manager", "page": "settings.look", "level": "none" },
+    { "role": "manager", "page": "settings.modules", "level": "none" },
     { "role": "manager", "page": "settings.org", "level": "none" },
     { "role": "manager", "page": "settings.partners", "level": "none" },
     { "role": "manager", "page": "settings.performance", "level": "none" },
@@ -3318,6 +3341,7 @@
     { "role": "member", "page": "settings.app", "level": "none" },
     { "role": "member", "page": "settings.finance", "level": "none" },
     { "role": "member", "page": "settings.look", "level": "none" },
+    { "role": "member", "page": "settings.modules", "level": "none" },
     { "role": "member", "page": "settings.org", "level": "none" },
     { "role": "member", "page": "settings.partners", "level": "none" },
     { "role": "member", "page": "settings.performance", "level": "none" },
@@ -3343,6 +3367,7 @@
     { "role": "viewer", "page": "settings.app", "level": "none" },
     { "role": "viewer", "page": "settings.finance", "level": "none" },
     { "role": "viewer", "page": "settings.look", "level": "none" },
+    { "role": "viewer", "page": "settings.modules", "level": "none" },
     { "role": "viewer", "page": "settings.org", "level": "none" },
     { "role": "viewer", "page": "settings.partners", "level": "none" },
     { "role": "viewer", "page": "settings.performance", "level": "none" },

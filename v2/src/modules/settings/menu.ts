@@ -5,6 +5,7 @@ import {
   Palette,
   SlidersHorizontal,
   Target,
+  ToggleRight,
   Users,
   Wallet,
   type LucideIcon,
@@ -20,6 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   work: ListChecks,
   app: SlidersHorizontal,
   look: Palette,
+  modules: ToggleRight,
 };
 
 export function settingsIcon(slug: string): LucideIcon {
