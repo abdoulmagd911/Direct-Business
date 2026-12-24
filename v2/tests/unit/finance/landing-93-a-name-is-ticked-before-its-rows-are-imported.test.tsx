@@ -154,6 +154,7 @@ describe('Checks', () => {
         row('cost_not_paid'),
         row('billing_alone'),
         row('billing_cancelled'),
+        row('cancelled_here'),
       ],
       totals: {},
     });
@@ -163,6 +164,7 @@ describe('Checks', () => {
       'cost_not_paid',
       'billing_alone',
       'billing_cancelled',
+      'cancelled_here',
     ]);
   });
 });
