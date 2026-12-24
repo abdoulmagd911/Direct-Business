@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$and m.pay_state in ('cancelled', 'void')$r$;
-  repl text := $r$and false$r$;
+  cut text := $r$on c.own = m.own and (m.partner_id is null$r$;
+  repl text := $r$on false and (m.partner_id is null$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.held_rows(date,date)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

@@ -88,7 +88,12 @@ export function toApplyPayload(
     rows,
     held: preview.problems
       .filter((h) => !remembered.includes(h))
-      .map(({ row_no, reason, why }) => ({ row_no, reason, ...(why ? { why } : {}) })),
+      .map(({ row_no, reason, why, billing_number }) => ({
+        row_no,
+        reason,
+        ...(why ? { why } : {}),
+        ...(billing_number ? { billing_number } : {}),
+      })),
     decisions,
   };
 }

@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$then coalesce(t.partner_id::text, '') else t.id::text end as copy$r$;
-  repl text := $r$then t.id::text else t.id::text end as copy$r$;
+  cut text := $r$coalesce(t.copy, 'none') as copy$r$;
+  repl text := $r$t.id::text as copy$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.reconciliation(date,date)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

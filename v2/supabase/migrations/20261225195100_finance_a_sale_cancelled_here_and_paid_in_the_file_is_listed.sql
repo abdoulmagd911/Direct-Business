@@ -37,6 +37,14 @@ begin
       union all
       select source, number, unit_kind, partner_id, created_on, amount, counted from imported
     ),
+    cancelled as materialized (
+      select distinct m.ref as number, pg_catalog.upper(m.ref) as own, m.partner_id from finance.money_row m
+      where m.excluded_by is null and m.pay_state in ('cancelled', 'void')
+    ),
+    sold as materialized (
+      select c.number, pg_catalog.upper(c.number) as own, c.unit_kind, c.partner_id, c.day, c.revenue
+      from finance.counted_unit c where c.source = 'import' and exists (select 1 from cancelled)
+    ),
     held as (
       select 'no_organisation'::text as reason, e.* from every e where e.partner_id is null
       union all
@@ -98,10 +106,25 @@ begin
       -- A cancelled copy of another organisation is how a wrong one is put right (V542), and is not listed.
       union all
       select distinct 'cancelled_here', 'import', c.number, c.unit_kind, c.partner_id, c.day, c.revenue, true
-      from finance.counted_unit c
-      join finance.money_row m on pg_catalog.upper(m.ref) in (pg_catalog.upper(c.transaction_ref), pg_catalog.upper(c.invoice_ref))
-        and (m.partner_id is null or m.partner_id = c.partner_id)
-      where c.source = 'import' and c.day between p_from and p_to and m.excluded_by is null and m.pay_state in ('cancelled', 'void')
+      from cancelled m join sold c on c.own = m.own and (m.partner_id is null or m.partner_id = c.partner_id)
+      where c.day between p_from and p_to
+      -- a billing invoice cancelled here is listed once, under its own number, with the sales it bills that count
+      union all
+      select 'cancelled_here', 'import', m.number, 'billing', l.partner_id, pg_catalog.max(c.day), pg_catalog.sum(c.revenue), true
+      from cancelled m
+      join (select b.number, b.sale, b.partner_id from finance.listed_billing b where b.number in (select x.own from cancelled x)
+            union
+            select pg_catalog.upper(r.invoice_ref), pg_catalog.upper(coalesce(i.transaction_ref, i.invoice_ref)), r.partner_id
+            from finance.billing_sales() s join work.import_record r on r.id = s.bill join work.import_record i on i.id = s.sale
+            where exists (select 1 from work.import_record x join cancelled y on y.own = pg_catalog.upper(x.invoice_ref)
+                          where x.deleted_at is null and x.billing)) l on l.number = m.own and (m.partner_id is null or m.partner_id = l.partner_id)
+      join sold c on c.own = l.sale and c.day between p_from and p_to
+      where not exists (select 1 from sold o where o.own = m.own)
+        -- cancelled in the file too, it is said there (V549)
+        and not exists (select 1 from work.import_record r where r.deleted_at is null and r.transaction_ref is null
+                        and pg_catalog.upper(r.invoice_ref) = m.own
+                        and norm.fold(r.status_text) in ('cancelled', 'canceled', 'void', 'voided'))
+      group by m.number, l.partner_id
     ),
     named as (
       select h.*, p.number as partner_number, p.trade_name_en, p.trade_name_ar,

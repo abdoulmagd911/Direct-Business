@@ -1,11 +1,11 @@
 -- Sabotage: a-sale-typed-under-a-marked-billing-number-is-not-said
 -- Breaks: sql:TWC-04
 -- Expect: typed under the marked number it is one to look at
--- A sale typed under a marked billing number doubles the month unsaid (V810).
+-- A sale recorded under a marked billing number is not named (V810).
 do $sabotage$
 declare
   src text;
-  cut text := $r$where c.source = 'recorded'$r$;
+  cut text := $r$where c.source = 'recorded' or (c.frozen and c.transaction_ref is null)$r$;
   repl text := $r$where false$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.reconciliation(date,date)'::regprocedure) into src;

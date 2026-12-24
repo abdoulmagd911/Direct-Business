@@ -2,7 +2,7 @@
 -- for a person (V811), with its organisation or with none, and as another kind. Paid here too, or cancelled in the file too, it
 -- is not listed; nor is a cancelled copy of another organisation (V542). Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-sale-cancelled-here-only-is-not-listed.sql,
--- a-cancelled-copy-of-another-organisation-is-listed.sql.
+-- a-cancelled-copy-of-another-organisation-is-listed.sql, a-billing-invoice-cancelled-here-is-not-listed.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.imp(ref text, d text, status text, at text) returns jsonb language sql as $$
   select api.import_apply((api.import_batch_start(current_setting('t.a')::uuid, 'invoice_export', 'made-up.csv') ->> 'id')::uuid,
@@ -41,3 +41,16 @@ select test.eq(pg_temp.sees('2026-05'), '1 1000', 'paid in both it counts once a
 select pg_temp.typed('9900000004', 'standalone', '990572', '2026-04-05', 'Cancelled');
 select pg_temp.imp('9900000004', '2026-04-05', 'Fully Paid', '2026-04-05T10:00:00+03:00');
 select test.eq(pg_temp.sees('2026-04'), '1 1000', 'a cancelled copy of another organisation is not listed');
+
+-- a billing invoice cancelled here is listed once under its own number, by the file's mark and by the list
+select api.import_apply((api.import_batch_start(current_setting('t.a')::uuid, 'invoice_export', 'made-up.csv') ->> 'id')::uuid,
+  (select jsonb_agg(jsonb_build_object('row_no', n, 'kind', 'invoice', 'invoice_ref', '990000001' || n, 'record_date', '2026-03-05', 'amount', a, 'wallet_topup', 0,
+    'status_text', 'Fully Paid', 'fully_paid', true, 'status_at', '2026-03-05T10:00:00+03:00', 'billing', n = 4, 'tax_no', case when n = 4 then 'DPIN-T-0014' end,
+    'items', i)) from (values (2, 600, '[{"product": "Made up", "name": "a", "total": 600}]'::jsonb), (3, 400, '[{"product": "Made up", "name": "b", "total": 400}]'),
+    (4, 1000, '[{"product": "Made up", "name": "a", "total": 600}, {"product": "Made up", "name": "b", "total": 400}]')) v(n, a, i)));
+select pg_temp.typed('9900000014', 'standalone', '990571', '2026-03-05', 'Cancelled');
+select test.eq(pg_temp.sees('2026-03'), '2 1000 cancelled_here 9900000014 1000', 'a billing invoice cancelled here is listed once, by the mark');
+select api.import_apply((api.import_batch_start(current_setting('t.a')::uuid, 'corporate_transaction_list', 'made-up.csv') ->> 'id')::uuid,
+  '[{"row_no": 2, "kind": "transaction", "transaction_ref": "9900000012", "invoice_ref": "9900000014", "record_date": "2026-03-05", "amount": 600},
+    {"row_no": 3, "kind": "transaction", "transaction_ref": "9900000013", "invoice_ref": "9900000014", "record_date": "2026-03-05", "amount": 400}]');
+select test.eq(pg_temp.sees('2026-03'), '2 1000 cancelled_here 9900000014 1000', 'and by the list');

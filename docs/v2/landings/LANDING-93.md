@@ -38,6 +38,6 @@ twenty deliberate breaks.
 - An appraisal locked before this landing counted nothing, and shows nothing.
 - A spreadsheet program may drop a zero in front of a number when it opens the file; the file itself has it.
 
-V810 came after the join: `20261225194000` makes the self-check name a sale typed here under a billing invoice's number (TWC-04). It
-changes no figure. An imported sale beside a typed one of another kind or with no client was already named (V544). `20261225194100` lists
+V810 came after the join: `20261225195000` makes the self-check name a sale typed here under a billing invoice's number (TWC-04). It
+changes no figure. An imported sale beside a typed one of another kind or with no client was already named (V544). `20261225195100` lists
 a sale cancelled here whose imported row is paid (V811, HLD-05); which status stands is the owner's to decide.

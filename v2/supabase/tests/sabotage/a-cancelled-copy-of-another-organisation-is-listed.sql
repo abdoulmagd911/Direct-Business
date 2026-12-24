@@ -5,8 +5,8 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$(m.partner_id is null or m.partner_id = c.partner_id)$r$;
-  repl text := $r$true$r$;
+  cut text := $r$c.own = m.own and (m.partner_id is null or m.partner_id = c.partner_id)$r$;
+  repl text := $r$c.own = m.own$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.held_rows(date,date)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

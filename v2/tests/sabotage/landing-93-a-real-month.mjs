@@ -160,4 +160,12 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'a-billing-invoice-the-page-held-sends-no-number',
+    breaks: ['unit:tests/unit/imports/landing-87-one-invoice-sits-under-one-organisation.test.ts'],
+    expect: 'sends the number of a billing invoice it held',
+    edits: [
+      { file: 'src/modules/imports/apply.ts', find: '...(billing_number ? { billing_number } : {}),', replace: '' },
+    ],
+  },
 ];

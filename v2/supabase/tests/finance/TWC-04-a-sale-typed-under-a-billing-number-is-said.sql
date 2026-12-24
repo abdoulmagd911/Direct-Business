@@ -3,7 +3,8 @@
 -- riyals too much are one copy's, however many sales the invoice bills. Checks only says it: no figure moves, no copy is
 -- dropped. One typed as another kind than the imported sale stays named too (V544). Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-sale-typed-under-a-listed-billing-number-is-not-said.sql,
--- a-sale-typed-under-a-marked-billing-number-is-not-said.sql, the-sales-of-one-invoice-are-copies-of-it.sql.
+-- a-sale-typed-under-a-marked-billing-number-is-not-said.sql, the-sales-of-one-invoice-are-copies-of-it.sql,
+-- the-list-takes-the-warning-off-a-closed-month.sql, a-billing-invoice-held-back-is-forgotten.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.imp(sig text, rows jsonb) returns jsonb language sql as $$
   select api.import_apply((api.import_batch_start(current_setting('t.a')::uuid, sig, 'made-up.csv') ->> 'id')::uuid, rows) $$;
@@ -50,3 +51,36 @@ select test.eq(pg_temp.sees('2026-05'), '1 90', 'with no imported sale beside it
 select pg_temp.imp('invoice_export', jsonb_build_array(pg_temp.inv(2, '9900000041', '2026-04-20', 50)));
 select pg_temp.typed('9900000041', 'transaction', '2026-04-20', 50);
 select test.eq(pg_temp.sees('2026-04'), '2 100 counted_twice 9900000041 50', 'a sale typed as another kind is named');
+
+-- a month closed before the list came: its sales carry no link, and the number is still named when the list says it
+select pg_temp.imp('invoice_export', jsonb_build_array(pg_temp.inv(2, '9900000051', '2026-03-05', 80),
+  pg_temp.inv(3, '9900000052', '2026-03-20', 80, '{"billing": true, "tax_no": "DPIN-T-0052"}')));
+select api.finance_month_close('2026-03-01', 'made up');
+select pg_temp.typed('9900000052', 'standalone', '2026-08-02', 80);
+select test.eq(pg_temp.sees('2026-08'), '1 80 maybe_twice 9900000052 80', 'typed after the close under the marked number');
+select pg_temp.imp('corporate_transaction_list', '[{"row_no": 2, "kind": "transaction", "transaction_ref": "9900000051", "invoice_ref": "9900000052", "record_date": "2026-03-05", "amount": 80}]');
+select test.eq(pg_temp.sees('2026-08'), '1 80 counted_twice 9900000052 80', 'the list makes it certain for a closed month too');
+select test.eq(pg_temp.sees('2026-03'), '1 80 counted_twice 9900000052 80', 'and it is named in the closed month');
+
+-- the sales recorded here in place of the imported ones, one of them after the billing number by day
+select pg_temp.imp('invoice_export', jsonb_build_array(pg_temp.inv(2, '9900000061', '2026-02-05', 60), pg_temp.inv(3, '9900000062', '2026-02-06', 40),
+  pg_temp.inv(4, '9900000063', '2026-02-20', 100)));
+select pg_temp.imp('corporate_transaction_list', '[{"row_no": 2, "kind": "transaction", "transaction_ref": "9900000061", "invoice_ref": "9900000063", "record_date": "2026-02-05", "amount": 60},
+  {"row_no": 3, "kind": "transaction", "transaction_ref": "9900000062", "invoice_ref": "9900000063", "record_date": "2026-02-06", "amount": 40}]');
+select api.identifier_add(current_setting('t.a')::uuid, 'payments_client_id', '990571', 'made up', 'postpaid');
+select api.finance_row_add('invoice', '{"ref": "9900000061", "kind": "transaction", "status": "Fully Paid", "client_id": "990571", "created_on": "2026-02-05", "total_sar": 60}', 'made up');
+select test.eq(pg_temp.sees('2026-02'), '2 100', 'a sale recorded here stands for the imported one');
+select pg_temp.typed('9900000063', 'standalone', '2026-02-01', 100);
+select test.eq(pg_temp.sees('2026-02'), '3 200 counted_twice 9900000063 100', 'the sales are one copy, recorded here or imported');
+
+-- the billing number recorded here first, with no client: the import holds the row back and Checks remembers it
+select pg_temp.typed('9900000073', 'standalone', '2026-01-21', 90);
+select test.eq(pg_temp.sees('2026-01'), '1 90', 'nothing says yet that it is a billing invoice');
+select set_config('t.b', api.import_batch_start(current_setting('t.a')::uuid, 'invoice_export', 'made-up.csv') ->> 'id', true);
+select api.import_apply(current_setting('t.b')::uuid, jsonb_build_array(pg_temp.inv(2, '9900000071', '2026-01-05', 90),
+  pg_temp.inv(3, '9900000073', '2026-01-20', 90, '{"billing": true, "tax_no": "DPIN-T-0073"}')));
+select test.eq(pg_temp.sees('2026-01'), '2 180 maybe_twice 9900000073 90', 'a billing invoice held back is one to look at');
+select set_config('t.b', api.import_batch_start(current_setting('t.a')::uuid, 'invoice_export', 'made-up.csv') ->> 'id', true);
+select pg_temp.typed('9900000074', 'standalone', '2026-09-21', 30);
+select api.import_apply(current_setting('t.b')::uuid, '[]', '[{"row_no": 2, "reason": "made up", "billing_number": "9900000074"}]');
+select test.eq(pg_temp.sees('2026-09'), '1 30 maybe_twice 9900000074 30', 'also when the page held it before Confirm');
