@@ -76,11 +76,11 @@ select test.eq(api.kpi_pace()::text, current_setting('t.pace'), 'the KPI''s own 
 select test.eq(pg_temp.money(), current_setting('t.money'), 'and no Finance figure did');
 
 -- Finance's list names them by number, and an invoice names its achievements
-select test.eq((select string_agg(x ->> 'title' || ': ' || (x ->> 'invoices'), ' | ' order by x ->> 'title')
+select test.eq((select string_agg(x ->> 'title' || ': ' || (x ->> 'invoices'), ' | ' order by x ->> 'title' collate "C")
                 from jsonb_array_elements(api.finance_achievements('2026-11-01', '2026-11-30') -> 'rows') x),
   'Made-up fix one: ["9900000701", "TEST-71", "TEST-72"] | Made-up fix two: ["9900000702", "TEST-71"] | Made-up fix, theirs: []',
   'Finance''s list of achievements carries the numbers');
-select test.eq((select string_agg(x ->> 'title', ' | ' order by x ->> 'title')
+select test.eq((select string_agg(x ->> 'title', ' | ' order by x ->> 'title' collate "C")
                 from jsonb_array_elements(api.finance_invoice_achievements((pg_temp.find('TEST-71') ->> 'invoice_id')::uuid)) x),
   'Made-up fix one | Made-up fix two', 'an invoice lists the achievements it stands under');
 
