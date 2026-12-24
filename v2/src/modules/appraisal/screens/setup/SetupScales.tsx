@@ -14,6 +14,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
+import { useChanged } from '@/ui/use-changed';
 import {
   bandForms,
   bandsOf,
@@ -154,6 +155,7 @@ export function SetupPoints({ setup }: { setup: Setup }) {
   const locale = useLocale() as 'en' | 'ar';
   const { busy, act } = useAct();
   const [form, setForm] = useState<PointsForm | null>(null);
+  const changed = useChanged(form === null ? null : 'open', form);
   const [tried, setTried] = useState(false);
   const [gone, setGone] = useState<PointsTable | null>(null);
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
@@ -269,7 +271,7 @@ export function SetupPoints({ setup }: { setup: Setup }) {
         title={form?.isNew ? ts('addPoints') : ts('editPoints', { name: form?.name_en ?? '' })}
         closeLabel={tc('close')}
         size="md"
-        dirty
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setForm(null)}>{tc('cancel')}</Button>

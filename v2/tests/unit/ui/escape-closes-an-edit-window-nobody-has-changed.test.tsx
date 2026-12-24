@@ -11,6 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 import type { Me } from '../../../src/core/auth/me';
+import { SetupCycles } from '../../../src/modules/appraisal/screens/setup/SetupCycles';
+import { SetupPoints } from '../../../src/modules/appraisal/screens/setup/SetupScales';
+import { NodeDialog } from '../../../src/modules/appraisal/screens/setup/SetupTree';
 import { OrgAccess } from '../../../src/modules/org/screens/OrgAccess';
 import type { OrgAnswer } from '../../../src/modules/org/types';
 import {
@@ -18,6 +21,8 @@ import {
   ContractDialog,
   ReferenceDialog,
 } from '../../../src/modules/partners/screens/record/RailDialogs';
+import { FiguresDialog } from '../../../src/modules/reports/screens/FiguresDialog';
+import { LinesDialog } from '../../../src/modules/reports/screens/LinesDialog';
 import { ListEditor } from '../../../src/modules/settings/screens/ListEditor';
 
 vi.mock('next/navigation', () => ({
@@ -60,6 +65,30 @@ const access = (tab: string) => (
 );
 const rail = { open: true, partnerId: 'p', onDone: () => {} };
 
+const setup = {
+  points_tables: [
+    { key: 'made_up', ...names, full_marks: 5, bands: [{ from_pct: 0, points: 0 }], used: 0, locked: false },
+  ],
+  categories: [],
+  templates: [],
+  cycles: [
+    {
+      id: 'y1',
+      name: 'Made up',
+      starts_on: '2026-04-01',
+      ends_on: '2027-03-31',
+      status: 'open',
+      pass_mark: 60,
+      template_id: 't',
+      template_name: 'Made up',
+      appraisals: 0,
+      locked: 0,
+      nodes: [],
+    },
+  ],
+  next_cycle: null,
+} as never;
+
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -97,9 +126,10 @@ const escape = () =>
 const box = () => document.querySelector('[role="dialog"]');
 /** The first text box of the window that already holds something. */
 const type = () => {
-  const input = [...box()!.querySelectorAll('input')].find((i) => i.value !== '')!;
+  const input = [...box()!.querySelectorAll<HTMLInputElement>('input, textarea')].find((i) => i.value !== '')!;
+  const kind = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
   act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, `${input.value} more`);
+    Object.getOwnPropertyDescriptor(kind.prototype, 'value')!.set!.call(input, `${input.value} more`);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 };
@@ -121,6 +151,8 @@ describe('Escape on an Edit window', () => {
     ['a team', access('teams'), 0],
     ['a department', access('teams'), 1],
     ['a role', access('access'), 0],
+    ['an appraisal cycle', <SetupCycles key="c" setup={setup} today="2026-10-26" />, 0],
+    ['a points table', <SetupPoints key="p" setup={setup} />, 0],
   ];
   for (const locale of ['en', 'ar'] as const)
     it.each(pages)(`${locale}: %s closes untouched, and stays once changed`, (_name, el, nth) => {
@@ -151,7 +183,50 @@ describe('Escape on an Edit window', () => {
       'contract',
       (o: (v: boolean) => void) => <ContractDialog {...rail} onOpenChange={o} current={contract} sidesOn={[]} />,
     ],
-  ] as const)('a %s on an organisation does the same', (_name, el) => {
+    [
+      'section of a report',
+      (o: (v: boolean) => void) => (
+        <LinesDialog
+          report={{ id: 'r' } as never}
+          section={{ id: 's', type: 'challenges' } as never}
+          name="Made up"
+          lines={[{ id: 'l1', body: 'Made up', person_id: null, on: null, open: true }]}
+          people={[]}
+          names={{}}
+          onClose={() => o(false)}
+        />
+      ),
+    ],
+    [
+      'figure of a report',
+      (o: (v: boolean) => void) => (
+        <FiguresDialog
+          report={{ id: 'r' } as never}
+          rows={[{ id: 'i1', source: 'typed', ...names, target: 10, actual: 5, hidden: false } as never]}
+          onClose={() => o(false)}
+        />
+      ),
+    ],
+    [
+      'appraisal section',
+      (o: (v: boolean) => void) => (
+        <NodeDialog
+          ask={{
+            node: { id: 'n1', kind: 'section', code: 'A', title_en: 'Made up', title_ar: 'مختلق', weight: 50 } as never,
+            kind: 'section',
+            parent: null,
+          }}
+          nodes={[]}
+          tables={[]}
+          categories={[]}
+          cap={120}
+          busy={false}
+          onClose={() => o(false)}
+          onSave={() => {}}
+        />
+      ),
+    ],
+  ] as const)('a %s does the same', (_name, el) => {
     const asked = vi.fn();
     draw('en', el(asked));
     escape();

@@ -27,6 +27,7 @@ import { DayBanner } from './DayBanner';
 import { card, CardHead, cardLink, emptyInCard, pill } from './look';
 import { NoteRow } from './NoteBits';
 import { SinceBlock } from './SinceBlock';
+import { TaskTitle, useTasksOpen } from './TaskTitle';
 import { TodayBlock } from './TodayBlock';
 import { TeamStreaks, TodaysThree } from './TodaysThree';
 import type { TaskRow, TaskStatus } from '@/modules/tasks/types';
@@ -73,6 +74,7 @@ export function MyDay({ data }: { data: MyDayData }) {
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const words = useWords();
+  const tasksOpen = useTasksOpen();
   const { scope, answer, all, kind } = data;
   const [wrapping, setWrapping] = useState(false);
   // "Shared with me": a client-side filter over the already-loaded team rows, not a fourth tab or a new read.
@@ -87,7 +89,7 @@ export function MyDay({ data }: { data: MyDayData }) {
   // Where a question's row leads: the record, on its Discussion tab — the answer box lives there, not on this page
   const askHref = (a: OpenAsk) => {
     const base = entityRoute(a.entity, a.entity_id);
-    if (!base) return null;
+    if (!base || (a.entity === 'task' && !tasksOpen)) return null;
     return a.entity === 'task' || a.entity === 'achievement' || a.entity === 'partner'
       ? `${base}?tab=discussion`
       : base;
@@ -215,9 +217,9 @@ export function MyDay({ data }: { data: MyDayData }) {
                   data-waiting-need-help={r.id}
                 >
                   <span className="min-w-0 flex-1">
-                    <Link href={`/tasks/${r.number}`} className="break-words text-base font-medium hover:underline">
+                    <TaskTitle number={r.number}>
                       <bdi>{r.title}</bdi>
-                    </Link>
+                    </TaskTitle>
                     <span className="block text-sm text-muted">
                       {r.number}
                       {r.escalated_at ? ` · ${formatDate(r.escalated_at, locale, { dateStyle: 'medium' })}` : ''}
@@ -316,9 +318,9 @@ export function MyDay({ data }: { data: MyDayData }) {
                   data-waiting-need-help-by-me={r.id}
                 >
                   <span className="min-w-0 flex-1">
-                    <Link href={`/tasks/${r.number}`} className="break-words text-base font-medium hover:underline">
+                    <TaskTitle number={r.number}>
                       <bdi>{r.title}</bdi>
-                    </Link>
+                    </TaskTitle>
                     <span className="block text-sm text-muted">
                       {r.number}
                       {r.escalated_at ? ` · ${formatDate(r.escalated_at, locale, { dateStyle: 'medium' })}` : ''}
@@ -398,9 +400,9 @@ export function MyDay({ data }: { data: MyDayData }) {
                   data-starred-task={task.id}
                 >
                   <span className="min-w-0 flex-1">
-                    <Link href={`/tasks/${task.number}`} className="break-words text-base font-medium hover:underline">
+                    <TaskTitle number={task.number}>
                       <bdi>{task.title}</bdi>
-                    </Link>
+                    </TaskTitle>
                     <span className="block text-sm text-muted">{task.number}</span>
                   </span>
                 </li>

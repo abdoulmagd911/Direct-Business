@@ -13,6 +13,7 @@ import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import {
   formOf,
   kindsUnder,
@@ -293,6 +294,7 @@ export function NodeDialog({
   const parentCode =
     ask.parent?.code ?? (ask.node?.parent_id ? (nodes.find((n) => n.id === ask.node!.parent_id)?.code ?? '') : '');
   const [f, setF] = useState<NodeForm>(() => formOf(ask.node, ask.kind, parentCode, cap));
+  const changed = useChanged('open', f);
   const [tried, setTried] = useState(false);
   const bad = nodeProblems(f, fixed);
   const err = (k: keyof NodeForm, words: string) => (tried && bad.includes(k) ? words : undefined);
@@ -315,7 +317,7 @@ export function NodeDialog({
       title={title}
       closeLabel={tc('close')}
       size="lg"
-      dirty
+      dirty={changed}
       footer={
         <>
           <Button onClick={onClose}>{tc('cancel')}</Button>

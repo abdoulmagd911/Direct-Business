@@ -251,6 +251,7 @@
     "breadcrumb": "Breadcrumb"
   },
   "datePicker": {
+    "calendar": "Calendar",
     "thisMonth": "This month",
     "clear": "Clear",
     "clearMonth": "Clear month",
@@ -5036,7 +5037,7 @@
       "remove": "Remove identifier",
       "removeTitle": "Remove {value}?",
       "kind": "Kind",
-      "subkind": "Kind of client",
+      "subkind": "Payment kind",
       "value": "Value",
       "validFrom": "Valid from",
       "validTo": "Valid to",
