@@ -7,7 +7,6 @@
  * Every value is made up (rule 7).
  * Sabotage: tests/sabotage/landing-64-e2e.mjs.
  */
-import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { callAs, makePerson, signIn, sql } from './support/stack';
 
@@ -97,7 +96,7 @@ test('a removed note with no title is found in Recently deleted by its words, on
   const gone = await callAs(ctx, 'my_notes_remove', { p_ids: [id], p_reason: 'made up: cleared' });
   expect(gone.status, JSON.stringify(gone.body)).toBe(200);
 
-  await page.goto(`/my-day/notes/${randomUUID()}`);
+  await page.goto(`/my-day/notes/${id}`);
   await hydrated(page);
   const way = page.locator('[data-note-recently-deleted]');
   await expect(way, 'a note that is not there offers Recently deleted').toBeVisible();
@@ -111,6 +110,31 @@ test('a removed note with no title is found in Recently deleted by its words, on
   await expect(row).toHaveCount(0);
   const back = await callAs(ctx, 'my_note', { p_id: id });
   expect(back.status, 'the restored note opens again').toBe(200);
+});
+
+test('a note removed on its own page reads as not there at once, and Undo opens it again', async ({ page }) => {
+  const { member, tag } = await twoOnATeam();
+  await signIn(page, member.email, '/my-day');
+  await hydrated(page);
+  const title = `Made-up note ${tag}`;
+  const note = await callAs(page.context(), 'note_capture', { p_kind: 'sticky', p_values: { title } });
+  expect(note.status, JSON.stringify(note.body)).toBe(200);
+
+  await page.goto(`/my-day/notes/${(note.body as { id: string }).id}`);
+  await hydrated(page);
+  await page.locator('[data-note-menu]').click();
+  await page.locator('[data-note-remove]').click();
+  const ask = page.getByRole('dialog');
+  await ask.getByRole('textbox').fill('made up: cleared');
+  await ask.getByRole('button', { name: 'Remove', exact: true }).click();
+
+  const way = page.locator('[data-note-recently-deleted]');
+  await expect(way, 'the page of a note just removed says it is not there').toBeVisible();
+  await expect(page.locator('[data-note-menu]')).toHaveCount(0);
+
+  await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('[data-note-menu]'), 'Undo opens the note again where it was').toBeVisible();
+  await expect(way).toHaveCount(0);
 });
 
 test('a partner typed in the achievement form and not picked says so under the box', async ({ page }) => {
