@@ -46,7 +46,7 @@ them, and each is enforced by something that runs, not by good intentions (P5).
 | A17 | Generated columns and expression indexes silently stale after their function changed; `create or replace view` can only append columns | Stored normalized keys carry `norm_version`; any migration that changes a `norm.*` function must call `norm.rebuild()`; views are dropped and re-created in the migration that changes them (dependents re-created too) | CI check `norm-rebuild-called`; SQL test `NORM-DRIFT` |
 | A18 | Two builders collided on decision numbers and file numbers | Migrations are timestamped (no numbers to collide). v2 decision IDs: architect/oversight V1–V99, builder A V100–V199, builder B V200–V299, builder C V300–V399, ~~owner decisions V400–V499~~ **[SUPERSEDED — V519 and the ID ranges in DECISIONS: owner decisions V400–V599; also the architect V600–V649, builder A 650–699, builder D 270–299, builder E 370–399; ~~`v2-ids` checks V1–V699~~; from 24 Dec V750–V999 in blocks, and `v2-ids` checks V1–V999 (V575)]** (V410; the QA session records none). Test ports: A 9300–9399, B 9400–9499, C 9500–9599, the QA session 9600–9699 | `check-v2-ids` |
 | A19 | Screens full of explanations, notes and warnings (the owner's biggest complaint about the old app) | Screens carry data and controls only; every entity is a link (§2.5) | UI kit without banner/callout/hint components; `ui-no-hints` check; `UI-entity-links` walk |
-| A20 | Names typed into records went stale when a person or partner was renamed | Every person and partner reference is an ID rendered with the current name — frozen reports keep entity tokens (V58) | FLOW-10; a check that no table stores a person or partner name as text outside the person and partner tables |
+| A20 | Names typed into records went stale when a person or partner was renamed | Every person and partner reference is an ID rendered with the current name ~~— frozen reports keep entity tokens~~ (V58) **[SUPERSEDED in part — V715: an issued report keeps a person by id and an organisation's name as it stood]** | ~~FLOW-10~~ RPT-09; a check that no table stores a person or partner name as text outside the person and partner tables |
 
 Standing product rules that shape every section below: nothing stores a copy of a figure (§1a) — the only stored figures
 are **frozen snapshots** (issued reports, locked appraisals) and they say so; ~~nothing is hard-deleted by the app~~ **[SUPERSEDED — V534: nothing is hard-deleted except a file an admin purges (`api.file_purge`) — the stored file goes, the log keeps who, when and the name]**; every
@@ -578,7 +578,7 @@ Each threshold is a setting; each alert links to its record.
 - **Names are always live** (owner rule — V58). Every reference to a person or a partner is stored as its **ID** and
   shown with its **current** display name — in tasks, helpers, activity, notifications, file names and report
   screens. Nothing stores a person's or partner's name as text, except the frozen wording of an issued report, which
-  keeps IDs in it as entity tokens (§3.9). A test renames a helper and checks the task, the activity and a report view.
+  keeps ~~IDs in it as entity tokens~~ a person by ID and an organisation's name as it stood (§3.9, V715). A test renames a helper and checks the task, the activity and a report view.
 - **Activity timeline per record** (the record's detail): the record's changes, newest first, each with who, when, what
   changed, and **Undo** where allowed (§ above).
 - **Bulk actions**: lists allow multi-select; a bulk action (assign, change status, add a follower, link, remove) is
@@ -1688,11 +1688,14 @@ carried over), revenue by service. `report.draft_suggestions` lists achievements
   loader takes the newest report's figure and notes the older one.
 - **Masked money for readers without Finance** (V458): an issued report's money tiles and money lines are hidden in the
 render for a reader with no View on Finance — the snapshot keeps them; the KPI figures and achievement lines show.
-**Live names in frozen reports** (V58). The snapshot freezes figures and wording, but every person or partner in it is
+**Live names in frozen reports** (V58). ~~The snapshot freezes figures and wording, but every person or partner in it is
   an **entity token** (`{{partner:<id>}}`, `{{person:<id>}}`), never a typed name; the line editor inserts tokens when
   an editor picks a partner or a person. On screen, and in a PDF or PPTX rendered at download, tokens show the current
   name. The hash covers the tokens, so a rename never changes it. A test renames a partner and a helper and checks an
-  issued report's screen and download.
+  issued report's screen and download.~~ **[SUPERSEDED — V715, as built: a person is kept by ID and shown with the
+  current name; an organisation's name inside an achievement's line, and a KPI's or a section's name, stay as they stood
+  at issue. After an organisation's rename the report's page says what changed since it was issued, the line before and after (V773).
+  Test RPT-09.]**
 - **The Reports landing is the archive** (V57): every issued monthly and quarterly report, newest first, filterable by
   kind and year — including the **legacy** reports of 2024–2026, loaded once from the department's issued PDFs in
   Drive (a person uploads each PDF with its kind and period; the record has status `legacy`, no snapshot, and is
@@ -2341,8 +2344,8 @@ made-up Government-segment partner's tender moves Identified → Submitted on 10
 achievement (Contract signed)~~ **[SUPERSEDED — V503, V603: moving the tender on to Signed, which logs the Contract signed achievement itself,]** raises "government entity contracts" by 1; the Overview with segment Government shows all
 three and the funnel; Undo of the award reverts every figure); **FLOW-10 live names** (V58: rename
 helper AM2's display name and partner Test Co A's name → the task, its helpers, the activity timeline, the
-notifications, the file names, the partner card and an **issued** report's screen and PDF all show the new names, and
-the issued report's hash is unchanged); **FLOW-09 billing and the tax invoice** (two made-up
+notifications, the file names, the partner card ~~and an **issued** report's screen and PDF~~ all show the new names~~, and
+the issued report's hash is unchanged~~ **[SUPERSEDED in part — V715: an issued report is held by RPT-09]**); **FLOW-09 billing and the tax invoice** (two made-up
 transactions of 6,000 and 4,000 with approved expenses 5,000 and 3,000; a billing invoice of 10,000 re-billing both,
 its DPIN of 2,000 and a receipt of 10,000: revenue stays 10,000 — the billing invoice adds nothing; collections show
 10,000 received on the billing invoice; both transactions turn Final; the check passes; a billing total of 9,500 or a
@@ -2371,7 +2374,7 @@ reconciliation and cost status of §3.6) · `COST-*` (ported COST-01…11, P7) �
 (income by service adds up to the revenue tile) · `IMP-*` (P7: any order, newer wins per field, blank never wipes, same
 file twice, resume after a stopped chunk, held rows listed) · `KPI-*` (sources, aggregation, cumulative pace, not
 measured ≠ 0, effective-dated targets and mappings) · `RPT-*` (snapshot frozen, drift, correction numbering, legacy PDFs
-in the archive, compare aligns sections and marks differences, entity tokens render live) · `PRT-*` (sides — V98: the
+in the archive, compare aligns sections and marks differences, ~~entity tokens render live~~ a new name leaves an issued report as it was (RPT-09)) · `PRT-*` (sides — V98: the
 Finance tab only with the Client side on; each side's status; the one status chip picks the most urgent flag; period
 switch totals equal Finance for the same filters; the Finance deep link reproduces the card's figures) · `CTR-*`
 (contract status Active / Expires in N days / Expired / Not started at the boundaries, from 30 days; a reminder on each
