@@ -31,6 +31,7 @@ export const WHY = {
   no_transaction_ref: 'No transaction number on this row, so it cannot be matched',
   // promo export
   promo_ref: 'Invoice number is not 10 digits, so it cannot be matched to an invoice',
+  transaction_amount: 'Amount "{written}" cannot be read, so this transaction is not brought in',
   promo_amounts: 'Discount amounts cannot be read, so this row is not counted',
   promo_not_paid: 'Not fully paid ({status}): never counted',
   // the whole file

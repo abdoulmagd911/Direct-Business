@@ -3,6 +3,8 @@
 // that into a row problem with a plain reason. Arabic-Indic digits, a decimal comma, and
 // an accounting (500) negative are all read as the person wrote them.
 
+import { withoutTurns } from '@/core/numbers/read';
+
 const AR_DIGITS: Record<string, string> = {
   '٠': '0',
   '١': '1',
@@ -33,7 +35,9 @@ function asciiDigits(value: string): string {
   return value.replace(/[٠-٩۰-۹٫٬−]/g, (c) => AR_DIGITS[c] ?? c);
 }
 
-const CURRENCY = /(?:sar|s\.?r\.?|ريال(?: سعودي)?|ر\.\s?س\.?|﷼)/gi;
+const RIYAL = String.raw`(?:sar|s\.?r\.?|ريال(?: سعودي)?|ر\.\s?س\.?|﷼)`;
+/** The word for riyals before the amount or after it; between digits it is no currency word ("12SAR50"). */
+const CURRENCY = new RegExp(`^([-+(]?\\s*)${RIYAL}|${RIYAL}(\\s*\\)?)$`, 'gi');
 
 /** The digits of a file's amount with a point as the decimal mark, or null when it is not one number (V842). */
 function plainMoney(text: string): string | null {
@@ -50,7 +54,10 @@ function plainMoney(text: string): string | null {
 export function parseMoney(value: unknown): number | null {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
-  const bare = asciiDigits(String(value)).replace(CURRENCY, '').trim();
+  const bare = asciiDigits(withoutTurns(String(value)))
+    .trim()
+    .replace(CURRENCY, '$1$2')
+    .trim();
   const inside = /^\((.*)\)$/.exec(bare)?.[1]?.trim();
   const signed = /^([+-]?)\s*(.*)$/.exec(inside ?? bare)!;
   const plain = plainMoney(signed[2]!);

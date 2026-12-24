@@ -2,11 +2,13 @@
 // Before: "12,5" was sent as 125 by every form, and 0.07 in a spreadsheet was read as 7. Values are made up.
 // Sabotage: tests/sabotage/numbers-read-one-way.mjs.
 import { describe, expect, it } from 'vitest';
+import { formatMoney } from '@/core/i18n/format';
 import { readNumber } from '@/core/numbers/read';
 import { isNumber as isScore } from '@/modules/appraisal/scoring';
 import { isNumber as isSetup } from '@/modules/appraisal/setup';
 import { amountOf } from '@/modules/finance/invoice-form';
 import { parseMoney } from '@/modules/imports/money';
+import { normaliseFile } from '@/modules/imports/normalise';
 import { plainNumber, readFile } from '@/modules/partners/load/read-file';
 import { emptyResult, resultProblems, resultValues } from '@/modules/perf/result';
 import { readDealValue } from '@/modules/perf/screens/LogAchievement';
@@ -16,6 +18,7 @@ import { parseCreditLimit } from '@/modules/settings/credit-limit';
 import { readAmount } from '@/ui/grid/rows';
 import { workbook } from '../partners/xlsx-of';
 
+const MARKS = [...'\u200e\u200f\u061c\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'];
 const TWO_WAYS = ['12,5', '12,50', '1.250', '1.250,50', '1,25,0', '12 5', '0,125', '1 250,000', '1,250 000', '١٢٬٥'];
 
 describe('V841 — a typed number', () => {
@@ -34,6 +37,16 @@ describe('V841 — a typed number', () => {
       ['0', '0'],
     ] as const)
       expect(readNumber(typed), typed).toBe(read);
+  });
+
+  it('is read with the unseen direction marks the app itself writes on an Arabic screen', () => {
+    expect(formatMoney(-1250.5, 'ar', 2)).toMatch(/[\u200e\u200f\u061c]/);
+    for (const mark of MARKS) {
+      expect(readNumber(`${mark}-1,250.50${mark}`), mark.codePointAt(0)!.toString(16)).toBe('-1250.50');
+      expect(readNumber(`${mark}12,5${mark}`), 'a mark does not make two readings one').toBeNull();
+      expect(parseMoney(`${mark}1,250.00${mark} ر.س.${mark}`)).toBe(1250);
+      expect(readAmount(`${mark}1,250 ر.س.${mark}`)).toBe(1250);
+    }
   });
 
   it('is refused when it can be read two ways, or is no number', () => {
@@ -108,8 +121,39 @@ describe('V842 — a number in a file', () => {
       expect(parseMoney(cell), cell).toBe(money);
   });
 
+  it('a transaction whose amount is written and cannot be read is held with its words; an empty one stays empty', () => {
+    const header = ['RECEIPT REF.', 'INVOICE ISSUING', 'EXPENSE STATUS', 'AMOUNT (SAR)', 'CREATED AT', 'PRODUCT'];
+    const row = (ref: string, amount: string) => [ref, '', 'Ready', amount, '2026-11-05', 'Hotels'];
+    const { records, held } = normaliseFile('corporate_transaction_list', header, [
+      row('990001', 'USD 1000'),
+      row('990002', ''),
+      row('990003', '1,250.50'),
+    ]);
+    expect(records.map((r) => [r.transaction_ref, r.amount])).toEqual([
+      ['990002', null],
+      ['990003', 1250.5],
+    ]);
+    expect(held.map((h) => [h.row_no, h.why])).toEqual([
+      [2, { code: 'transaction_amount', values: { written: 'USD 1000' } }],
+    ]);
+  });
+
   it('is a problem of its row when it is not one number, never a guess', () => {
-    for (const bad of ['5 of 7', '12-5', '1,2,3', '1.2.3', '12abc', '10%', 'USD 500', '1250,500', '500-', '1,25,000'])
+    for (const bad of [
+      '5 of 7',
+      '12-5',
+      '1,2,3',
+      '1.2.3',
+      '12abc',
+      '10%',
+      'USD 500',
+      '1250,500',
+      '500-',
+      '1,25,000',
+      '12SAR50',
+      '5ريال25',
+    ])
       expect(parseMoney(bad), bad).toBeNull();
+    expect(readAmount('12SAR50'), 'past work').toBeNull();
   });
 });

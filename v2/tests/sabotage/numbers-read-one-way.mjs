@@ -7,6 +7,20 @@ const MONEY = 'src/modules/imports/money.ts';
 
 export const sabotages = [
   {
+    name: 'an-unreadable-transaction-amount-goes-in-empty',
+    breaks: [TEST],
+    expect: '> a transaction whose amount is written and cannot be read is held',
+    edits: [
+      { file: 'src/modules/imports/normalise.ts', find: 'if (amount === null && written) {', replace: 'if (false) {' },
+    ],
+  },
+  {
+    name: 'an-unseen-mark-spoils-a-number',
+    breaks: [TEST],
+    expect: '> is read with the unseen direction marks',
+    edits: [{ file: READ, find: "s.replace(TURNS, '')", replace: 's' }],
+  },
+  {
     name: 'a-typed-comma-is-dropped',
     breaks: [TEST],
     expect: '> is refused by every form, never sent as another number',

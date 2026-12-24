@@ -5914,6 +5914,7 @@
       "expense_not_approved": "Expense not approved yet ({status}), so it is not counted as cost",
       "no_transaction_ref": "No transaction number on this row, so it cannot be matched",
       "promo_ref": "Invoice number is not 10 digits, so it cannot be matched to an invoice",
+      "transaction_amount": "Amount \"{written}\" cannot be read, so this transaction is not brought in",
       "promo_amounts": "Discount amounts cannot be read, so this row is not counted",
       "promo_not_paid": "Not fully paid ({status}): never counted",
       "file_no_code": "This file has no discount-code column, so it cannot be imported until you say which code it belongs to. Nothing was saved.",

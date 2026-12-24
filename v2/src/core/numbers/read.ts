@@ -1,8 +1,12 @@
 // One reader for every number a person types or pastes (V841). A comma is a thousands mark to one person and a decimal
 // mark to another, so a number that can be read two ways is refused: the form asks again, it never guesses.
 
+/** The unseen marks Arabic screens and sheets write round a number to turn its direction. They carry no meaning. */
+const TURNS = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
+export const withoutTurns = (s: string): string => s.replace(TURNS, '');
+
 const latin = (s: string) =>
-  s
+  withoutTurns(s)
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/−/g, '-');
