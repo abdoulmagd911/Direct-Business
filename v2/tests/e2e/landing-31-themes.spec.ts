@@ -144,7 +144,7 @@ for (const locale of ['en'] as ('en' | 'ar')[]) {
         locale === 'en' ? 'Direct Corporate Workspace' : /.+/,
       );
       const pill = heading.locator('.door-heading-pill');
-      await expect(pill, 'its last word sits in the pill').toHaveText(locale === 'en' ? 'Workspace' : 'مساحة العمل');
+      await expect(pill, 'its last word sits in the pill').toHaveText(locale === 'en' ? 'Workspace' : 'منصّة العمل');
       const colours = await pill.evaluate((e) => {
         const s = getComputedStyle(e);
         return { bg: s.backgroundColor, fg: s.color };

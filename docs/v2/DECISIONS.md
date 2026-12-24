@@ -1974,3 +1974,36 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 **V841 — A typed number that can be read two ways is refused, never guessed (extends V382 to every form).** ACTIVE · 2026-12-24. "12,5" typed as a KPI result was sent as 125; invoices, Pipeline and Projects numbers, deal values, credit limits and report figures did the same, and a browser's own number box drops the comma before the app sees it. One reader now reads them all (`core/numbers/read`): Latin, Arabic and Eastern digits; a point or `٫` before at most two decimals; a comma, `٬` or space only between groups of three digits, one and the same mark throughout. "12,5", "12,50", "1.250" and "1.250,50" are refused, and the box shows how to write it. "1,250" is 1250, because that is how the app writes it. The unseen direction marks an Arabic screen or sheet writes round a number are taken out first, here and in files. A plan's targets and number settings are text boxes for the same reason. Appraisal numbers and a KPI's yearly targets take digits and a point only; a weight keeps its three decimals. This replaces the ruling of 16 Oct that a deal value takes a comma anywhere.
 
 **V842 — A number in a file is read as the spreadsheet shows it, or its row is a problem.** ACTIVE · 2026-12-24. Excel stores 0.07 as `7.0000000000000007E-2`, and the import read 7. A spreadsheet's number is now written out to the 15 digits Excel shows, never with an exponent; a long whole reference keeps every digit. An amount in text is read with either decimal mark where one reading fits ("1250,50", "1.250,50", "1.250.000"), and an export's single point is always the decimal mark. The word for riyals is taken off the two ends only. What is not one amount in riyals ("5 of 7", "12SAR50", "12-5", "10%", "USD 500") is unreadable instead of being glued into a number: a transaction, an expense or a promo row is held with its reason, and an invoice by V837. A quantity, unit price or discount of an invoice line that cannot be read is left empty; no figure is counted from them.
+
+**V826 — One Arabic word for each term (tracker row 105; refines V490 and V576; `landings/ONE-ARABIC-WORD-FOR-EACH-TERM.md`).** ACTIVE · 2026-12-24. **These 26 words are recommendations: the owner has not confirmed them word by word, and any of them can be changed back.** Row 105 stays open until they have seen them. The English and the keys do not change. The words V490 decided (Admin «مسؤول النظام», Department «الإدارة») and its spelling (ًا) are now the same everywhere. A check refuses the replaced words in `messages/ar.json`.
+
+| #   | English                                           | Arabic now               | Before                  |
+| --- | ------------------------------------------------- | ------------------------ | ----------------------- |
+| 1   | Workspace (the app's name)                        | منصّة العمل              | مساحة العمل             |
+| 2   | Partner, Organisation (also when only a supplier) | الشريك                   | الجهة                   |
+| 3   | Ledger (Finance)                                  | السجل المالي             | دفتر الحسابات           |
+| 4   | Provisional                                       | مبدئي                    | مؤقت                    |
+| 5   | Revenue                                           | الإيراد                  | الإيرادات، الدخل        |
+| 6   | Splitting revenue between people                  | تقسيم الإيراد            | إسناد مشترك             |
+| 7   | Cost pending                                      | التكلفة قيد الانتظار     | التكلفة معلقة           |
+| 8   | Promo pool                                        | مجموعة الأكواد الترويجية | رصيد أكواد الخصم        |
+| 9   | Tender                                            | منافسة                   | مناقصة                  |
+| 10  | Pipeline                                          | مسار الفرص               | الفرص                   |
+| 11  | Quiet (no paid invoice for long)                  | بلا مشتريات              | هادئ                    |
+| 12  | At risk                                           | في خطر                   | معرّض للخطر، مهددة      |
+| 13  | Target                                            | الهدف                    | المستهدف                |
+| 14  | Actual                                            | المحقق                   | الفعلي                  |
+| 15  | Evidence                                          | الإثبات                  | الأدلة، دليل            |
+| 16  | Score (appraisal)                                 | الدرجة                   | النتيجة                 |
+| 17  | Pass or fail                                      | تحقق أو لم يتحقق         | نجاح أو رسوب            |
+| 18  | Drop (at wrap-up)                                 | إسقاط                    | unchanged               |
+| 19  | Streak                                            | أيام متتالية             | سلسلة، مواظبة           |
+| 20  | Checklist                                         | قائمة مراجعة             | قائمة مهام              |
+| 21  | Watch                                             | تتبّع                    | مراقبة                  |
+| 22  | Set your password                                 | أنشئ كلمة المرور         | عيّن كلمة مرورك         |
+| 23  | Work email                                        | بريد العمل               | البريد الإلكتروني للعمل |
+| 24  | Filters                                           | عوامل التصفية            | المرشحات، التصفيات      |
+| 25  | History (tab on a record)                         | سجل التعديلات            | السجل                   |
+| 26  | Nickname                                          | اسم الشهرة               | اسم التعريف             |
+
+V827 to V829 were not used.

@@ -15,8 +15,14 @@ const wordingOf = (/** @type {string} */ line) =>
   line
     .replace(/^(\s*"(?:[^"\\]|\\.)*"\s*:)/, (key) => ' '.repeat(key.length))
     .replace(/\{\w+\}/g, (name) => ' '.repeat(name.length));
+/**
+ * V826 and V490: the Arabic words that were replaced, so one English word keeps one Arabic word. Read in ar.json only:
+ * a file's column heading may still say any of them and is still understood.
+ */
+const RETIRED_ARABIC =
+  /مساحة (?:ال)?عمل|دفتر الحسابات|مناقص|مستهدف|المرشح|التصفيات|مراقبة|هادئ|مهددة|مواظبة|الأدلة|رسوب|مورّد|معرّف العميل|أحد المسؤولين|المشرف|اً/g;
 /** The one owner on screen: the person whose workspace this is, who alone may sign in as a test user (V656). */
-const WORKSPACE_OWNER = /workspace owner's account|حساب مالك مساحة العمل/g;
+const WORKSPACE_OWNER = /workspace owner's account|حساب مالك منصّة العمل/g;
 
 /**
  * Labels let through by the owner's own exact words. Landing 34 (the 19 Nov test round, item 18) let Finance's
@@ -37,6 +43,7 @@ export default defineCheck({
     const out = [];
     const say = (/** @type {string} */ found) => `"${found}" on screen — say Partner / Revenue · Cost · Profit`;
     const sayHolder = (/** @type {string} */ found) => `"${found}" on screen — say Responsible / Partner (V576)`;
+    const sayArabic = (/** @type {string} */ found) => `"${found}" was replaced — see the table of V826`;
     for (const file of select(ctx, ['messages/*.json'])) {
       const text = file.endsWith('/en.json') ? withoutOwnerLabels(ctx.read(file)) : ctx.read(file);
       SCREEN_WORDS.lastIndex = 0;
@@ -46,6 +53,9 @@ export default defineCheck({
         const words = wordingOf(line).replace(WORKSPACE_OWNER, ' ');
         for (const m of words.matchAll(HOLDER_WORDS))
           out.push({ check: CHECK, file, line: i + 1, message: sayHolder(m[0]) });
+        if (file.endsWith('/ar.json'))
+          for (const m of words.matchAll(RETIRED_ARABIC))
+            out.push({ check: CHECK, file, line: i + 1, message: sayArabic(m[0]) });
       });
     }
     for (const file of select(ctx, ['src/**/*.{ts,tsx,js,jsx}'])) {

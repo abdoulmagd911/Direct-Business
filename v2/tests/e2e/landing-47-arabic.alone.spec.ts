@@ -103,7 +103,7 @@ test('Arabic: the deal types, the agreement check, the pursue list, the held row
       await expect(row(paid), `${at}: the row is listed`).toBeVisible({ timeout: 45_000 });
       // the marks, in Arabic
       await expect(row(paid).locator('[data-ledger-deal-type]'), `${at}: the deal type is said in Arabic`).toHaveText(
-        'آجل الدفع',
+        'دفع آجل',
       );
       await expect(row(paid).locator('[data-ledger-receivable]'), `${at}: paid but receivable, in Arabic`).toHaveText(
         'مدفوعة · مستحقة التحصيل',

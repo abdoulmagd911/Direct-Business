@@ -33,9 +33,29 @@ describe('the screen-words check refuses Owner and client on screen (V576)', () 
         null,
         1,
       ),
-      'messages/ar.json': JSON.stringify({ test: 'حساب مالك مساحة العمل وحده', id: 'رقم العميل' }, null, 1),
+      'messages/ar.json': JSON.stringify({ test: 'حساب مالك منصّة العمل وحده', id: 'رقم العميل' }, null, 1),
       'src/ui/a.tsx': `const owner = row.owner;\nexport const A = () => <h1 data-owner={owner}>Responsible</h1>;\n`,
     });
     expect(await findings(check, root)).toEqual([]);
+  });
+
+  // Sabotage: tests/sabotage/screens.mjs "blind-retired-arabic".
+  it('refuses an Arabic word that was replaced, in the Arabic catalog only', async () => {
+    const root = fixture({
+      'messages/en.json': JSON.stringify({ a: 'Tender', b: 'Target' }, null, 1),
+      'messages/ar.json': JSON.stringify(
+        { a: 'مناقصة', b: 'المستهدف', c: 'منافسة', d: 'الهدف', e: 'مساحة العمل', f: 'منصّة العمل', g: 'يومًا' },
+        null,
+        1,
+      ),
+      'src/a.ts': `export const headings = ['مناقصة'];\n`,
+    });
+    const got = await findings(check, root);
+    expect(got.map((x) => `${x.file}:${x.line}`)).toEqual([
+      'messages/ar.json:2',
+      'messages/ar.json:3',
+      'messages/ar.json:6',
+    ]);
+    expect(got[0]?.message).toContain('V826');
   });
 });

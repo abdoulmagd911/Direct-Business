@@ -121,9 +121,12 @@ describe('a failed read says why, and Try again is seen to work', () => {
     );
   });
   it('says the same in Arabic', () => {
-    mount(<ReadFailed message="تعذّر تحميل الجهات." failure={{ kind: 'timeout', ref: 'Unavailable · 57014' }} />, 'ar');
+    mount(
+      <ReadFailed message="تعذّر تحميل الشركاء." failure={{ kind: 'timeout', ref: 'Unavailable · 57014' }} />,
+      'ar',
+    );
     expect(document.querySelector('[data-state="failed"]')?.textContent).toContain(
-      'استغرق التحميل وقتاً طويلاً فتم إيقافه.',
+      'استغرق التحميل وقتًا طويلًا فتم إيقافه.',
     );
   });
 });

@@ -104,7 +104,7 @@ describe('a quiet row says so on the list', () => {
     );
   });
   it('in Arabic too', () => {
-    expect(draw({ answer, locale: 'ar' }).match(QUIET)?.[0]).toContain('هادئة');
+    expect(draw({ answer, locale: 'ar' }).match(QUIET)?.[0]).toContain('بلا مشتريات');
   });
   it('with Quiet on: its card is on, and the filter can be cleared like any other', () => {
     const html = draw({ answer, filters: { quiet: true } });

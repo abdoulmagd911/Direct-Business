@@ -183,7 +183,7 @@ test('the sign-in page links to set-password; a temporary password leads to choo
   await expect(link, 'the sign-in page has a set-password link').toBeVisible();
   // the language button still switches the whole page, and the link with it
   await their.locator('[data-door-language]:visible').click();
-  await expect(their.getByRole('link', { name: 'لديك كلمة مرور مؤقتة؟ عيّن كلمة مرورك' })).toBeVisible();
+  await expect(their.getByRole('link', { name: 'لديك كلمة مرور مؤقتة؟ أنشئ كلمة المرور' })).toBeVisible();
   await their.locator('[data-door-language]:visible').click();
   await expect(link).toBeVisible();
 

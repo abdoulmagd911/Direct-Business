@@ -77,7 +77,7 @@ describe('the tab title', () => {
     locale.current = 'en';
     expect((await signInMetadata()).title).toEqual({ absolute: 'Sign in · Direct Corporate Workspace' });
     locale.current = 'ar';
-    expect((await signInMetadata()).title).toEqual({ absolute: 'تسجيل الدخول · مساحة عمل دايركت للشركات' });
+    expect((await signInMetadata()).title).toEqual({ absolute: 'تسجيل الدخول · منصّة دايركت للشركات' });
   });
 });
 
@@ -91,7 +91,7 @@ describe('the words', () => {
     expect(t('en')('sign_in.heading.pill')).toBe('Workspace');
     expect(t('en')('app.name')).toBe('Direct Corporate Workspace');
     expect(t('ar')('sign_in.heading.lead')).toBe('دايركت للشركات');
-    expect(t('ar')('app.name')).toBe('مساحة عمل دايركت للشركات');
+    expect(t('ar')('app.name')).toBe('منصّة دايركت للشركات');
   });
   it('nothing the app says still calls the workspace "Commercial Workspace"', () => {
     expect(JSON.stringify(en)).not.toContain('Commercial Workspace');

@@ -102,7 +102,7 @@ describe('the figure cards', () => {
     for (const label of ['Revenue — Recorded here', 'Cost — Recorded here', 'Profit — Recorded here'])
       expect(out, label).toContain(label);
     const arabic = html(whole, { locale: 'ar' });
-    for (const label of ['الإيرادات — المسجّلة هنا', 'التكلفة — المسجّلة هنا', 'الربح — المسجّل هنا'])
+    for (const label of ['الإيراد — المسجّل هنا', 'التكلفة — المسجّلة هنا', 'الربح — المسجّل هنا'])
       expect(arabic, label).toContain(label);
     expect(out, 'Months and By service say their source').toContain('· Recorded here');
   });

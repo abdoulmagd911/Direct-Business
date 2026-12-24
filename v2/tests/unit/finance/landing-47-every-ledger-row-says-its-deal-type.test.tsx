@@ -82,7 +82,7 @@ describe('A5 — every row says its deal type', () => {
 
   it('says it in Arabic too', () => {
     const ar = html(report(rows(), { byDealType: LINES }), { locale: 'ar' });
-    expect(rowOf(ar, 2)).toContain('آجل الدفع');
+    expect(rowOf(ar, 2)).toContain('دفع آجل');
     expect(rowOf(ar, 5)).toContain('نوع التعامل غير محدد');
   });
 

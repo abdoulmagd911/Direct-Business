@@ -219,7 +219,7 @@ describe("Today's three as the board draws it", () => {
     act(() => root?.unmount());
     document.body.innerHTML = '';
     await draw('ar');
-    expect(text('[data-streak-line]')).toBe('سلسلة 6 أيام · 2 من 4 مكتملة اليوم');
+    expect(text('[data-streak-line]')).toBe('6 أيام متتالية · 2 من 4 مكتملة اليوم');
   });
 });
 

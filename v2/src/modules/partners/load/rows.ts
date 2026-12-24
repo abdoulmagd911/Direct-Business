@@ -86,7 +86,7 @@ const latinDigits = (s: string) =>
 /** The kind of client a payment word means; undefined when it says neither. */
 export function kindOf(raw: string): ClientKind | undefined {
   const k = headingKey(raw);
-  if (/(^| )(tender|tenders|مناقصه|مناقصات)( |$)/.test(k)) return 'tender';
+  if (/(^| )(tender|tenders|منافسه|منافسات|مناقصه|مناقصات)( |$)/.test(k)) return 'tender';
   if (/post ?paid|(^| )(credit|deferred|اجل|الاجل|لاحق)( |$)/.test(k)) return 'postpaid';
   if (/pre ?paid|(^| )(prepayment|advance|wallet|مسبق|مقدم|محفظه)( |$)/.test(k)) return 'prepaid';
   return undefined;
