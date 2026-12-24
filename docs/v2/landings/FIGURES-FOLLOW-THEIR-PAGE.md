@@ -24,6 +24,9 @@ Finance whose whole log is entries of Finance, so that the log is walked to its 
 ## When joining
 
 - The registry sync must be the newest one: make it again after joining a branch that has its own (V726).
+- `v2/c-module-switches` (`20261225204000`) also redefines `authz.can_see_as` and `authz.can_see_among`. Git shows no
+  conflict, but the file here runs later and would drop its `core.table_off` lines. Joined, a file after both holds
+  each function with both rules: its `core.table_off` test at the top, and `owners_need_page` before the owners.
 - `CodesScreen.tsx` is also changed by `v2/c-code-count-and-typed-total`: keep both. `CodeLedgerRow` there may have no use.
 - One new line in `grants.expected`.
 
