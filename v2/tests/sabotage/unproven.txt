@@ -29,7 +29,6 @@ done-toast-names-the-number-only
 e2e-api-sent-to-sign-in
 e2e-ar-a-grade-is-drawn-backwards
 e2e-ar-a-new-card-is-not-sent
-e2e-ar-the-set-up-tabs-run-off-a-phone
 e2e-l34-a-failed-add-task-says-nothing-in-the-form
 e2e-l34-my-day-has-no-todays-three
 e2e-l34-the-bar-offers-no-other-test-user
@@ -42,7 +41,6 @@ e2e-l77-a-task-is-added-without-its-kind-of-work
 e2e-l77-a-tick-does-nothing
 e2e-l78-a-hidden-block-is-still-drawn
 e2e-l79-a-closed-section-stays-closed-on-paper
-e2e-l79-an-issue-offers-an-undo
 e2e-no-security-headers
 e2e-select-list-runs-off-the-phone
 e2e-tasks-blocked-saved-without-its-reason
