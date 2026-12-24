@@ -1,6 +1,6 @@
 -- Sabotage: a-code-held-in-turn-counts-twice
 -- Breaks: sql:CODE-06
--- Expect: a sale is once under one code text
+-- Expect: and is counted once, for the partner
 -- A sale is listed once for each holder of the same code text.
 do $sab$
 declare src text := pg_catalog.pg_get_viewdef('finance.code_sale'::regclass);

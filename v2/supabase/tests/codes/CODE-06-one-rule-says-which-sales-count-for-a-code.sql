@@ -145,3 +145,8 @@ select test.eq((select string_agg(concat_ws(' ', x ->> 'code', x ->> 'held_by'),
 select test.eq((select bool_and(x -> 'profit' = 'null'::jsonb) from jsonb_array_elements(api.finance_sales_by_code('2026-07-01', '2026-08-31')) x), true,
   'L: sales by code gives no profit while no cost is known');
 select test.eq((api.company_summary(current_setting('t.x')::uuid) -> 'codes' -> 0 -> 'profit')::text, 'null', 'nor does the partner''s tab');
+
+-- with 3,000 sales, asking for one code took over a minute when its key was looked for inside the joins
+select test.as_owner();
+select test.eq(pg_catalog.strpos(pg_catalog.pg_get_viewdef('finance.code_sale'::regclass), 'named AS MATERIALIZED') > 0, true,
+  'the sales are named once, before one code is asked for');

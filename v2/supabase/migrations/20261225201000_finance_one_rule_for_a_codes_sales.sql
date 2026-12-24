@@ -6,12 +6,13 @@
 create view finance.code_sale with (security_invoker = true) as
 with cu as materialized (select * from finance.counted_unit),
 -- the code of an imported sale, as Finance reads it: its own row's or its invoice row's, a closed month's as it was kept
-coded as materialized (select u.id, u.source_promo, u.promo_discount_sar from finance.import_unit u where u.source_promo is not null),
+coded as materialized (select u.id, norm.code_key(u.source_promo) as code_key, u.source_promo, u.promo_discount_sar
+                       from finance.import_unit u where u.source_promo is not null),
 -- an invoice recorded here that Finance counts by its imported copy instead (it is not paid here, or its month was closed
 -- before): what a person typed on it is the copy's. The copy is found by its number and organisation; its kind changes
 -- when the transaction list arrives, so it only breaks a tie
 stands_for as materialized (
-  select distinct on (i.id) i.id as invoice_id, i.code_key, i.discount_code_raw, u.id as unit_id, u.unit_kind
+  select distinct on (i.id) i.id as invoice_id, i.code_key, i.discount_code_raw, u as unit
   from finance.invoice i
   join cu u on u.source = 'import' and u.number = i.ref
   where i.deleted_at is null and i.kind in ('transaction', 'standalone', 'billing')
@@ -21,34 +22,35 @@ stands_for as materialized (
   order by i.id, (u.unit_kind = case when i.kind = 'transaction' then 'transaction' else 'standalone' end) desc, u.id
 ),
 carries as (
-  select u.source, u.id, u.unit_kind, i.code_key, i.discount_code_raw as code, null::numeric as discount_sar
+  select u as unit, i.code_key, i.discount_code_raw as code, null::numeric as discount_sar
   from cu u join finance.invoice i on i.id = u.id where u.source = 'recorded' and i.code_key is not null
   union all
-  select u.source, u.id, u.unit_kind, norm.code_key(r.source_promo), r.source_promo, r.promo_discount_sar
-  from cu u join coded r on r.id = u.id where u.source = 'import' and norm.code_key(r.source_promo) is not null
+  select u, r.code_key, r.source_promo, r.promo_discount_sar
+  from cu u join coded r on r.id = u.id where u.source = 'import' and r.code_key is not null
   union all
-  select 'import', t.unit_id, t.unit_kind, t.code_key, t.discount_code_raw, null from stands_for t where t.code_key is not null
+  select t.unit, t.code_key, t.discount_code_raw, null from stands_for t where t.code_key is not null
 ),
 uses as (
-  select u.source, u.id, u.unit_kind, s.id as use_id, s.code_id, s.discount_sar, s.created_at
+  select u as unit, s.id as use_id, s.code_id, s.discount_sar, s.created_at
   from finance.code_use s join cu u on u.source = 'recorded' and u.id = s.invoice_id where s.deleted_at is null
   union all
-  select 'import', t.unit_id, t.unit_kind, s.id, s.code_id, s.discount_sar, s.created_at
+  select t.unit, s.id, s.code_id, s.discount_sar, s.created_at
   from finance.code_use s join stands_for t on t.invoice_id = s.invoice_id where s.deleted_at is null
 ),
-named as (
-  select k.source, k.id, k.unit_kind, k.code_key, coalesce(d.value_raw, k.code) as code, d.id as code_id, d.partner_id as holder_id,
+-- kept whole, so asking for one code does not make the joins above be worked out row by row
+named as materialized (
+  select (k.unit).source, (k.unit).id, (k.unit).unit_kind, k.unit, k.code_key, coalesce(d.value_raw, k.code) as code, d.id as code_id, d.partner_id as holder_id,
          c.id as campaign_code_id, null::uuid as use_id, k.discount_sar, null::timestamptz as used_at
   from carries k
-  join cu u on u.source = k.source and u.id = k.id and u.unit_kind = k.unit_kind
   left join partner.identifier d on d.kind = 'discount_code' and d.value_key = k.code_key and d.deleted_at is null
-    and (d.valid_from is null or d.valid_from <= u.day) and (d.valid_to is null or u.day <= d.valid_to)
+    and (d.valid_from is null or d.valid_from <= (k.unit).day) and (d.valid_to is null or (k.unit).day <= d.valid_to)
   left join partner.campaign_code c on c.code_key = k.code_key and c.deleted_at is null
-    and (c.valid_from is null or c.valid_from <= u.day) and (c.valid_to is null or u.day <= c.valid_to)
+    and (c.valid_from is null or c.valid_from <= (k.unit).day) and (c.valid_to is null or (k.unit).day <= c.valid_to)
   union all
-  select s.source, s.id, s.unit_kind, d.value_key, d.value_raw, d.id, d.partner_id, null, s.use_id, s.discount_sar, s.created_at
+  select (s.unit).source, (s.unit).id, (s.unit).unit_kind, s.unit, d.value_key, d.value_raw, d.id, d.partner_id, null, s.use_id, s.discount_sar, s.created_at
   from uses s join partner.identifier d on d.id = s.code_id and d.kind = 'discount_code' and d.deleted_at is null
 ),
+-- (the unit goes along whole: looking it up again would go through all of them for every row)
 -- once for each code: a use a person recorded says whose the code was, before the day does; of several, the newest
 once as (
   select distinct on (n.source, n.id, n.unit_kind, n.code_key) n.*,
@@ -58,10 +60,10 @@ once as (
   order by n.source, n.id, n.unit_kind, n.code_key, (n.use_id is not null) desc, n.used_at desc, n.use_id, (n.code_id is not null) desc,
            n.code_id, n.campaign_code_id
 )
-select u.source, u.id, u.unit_kind, u.number, u.partner_id, u.day, u.month_on, u.revenue, u.cost, u.provisional,
-       o.code_key, o.code, o.code_id, o.holder_id, o.campaign_code_id, o.use_id,
+select o.source, o.id, o.unit_kind, (o.unit).number, (o.unit).partner_id, (o.unit).day, (o.unit).month_on, (o.unit).revenue,
+       (o.unit).cost, (o.unit).provisional, o.code_key, o.code, o.code_id, o.holder_id, o.campaign_code_id, o.use_id,
        coalesce(o.discount_sar, o.carried_discount) as discount_sar
-from once o join cu u on u.source = o.source and u.id = o.id and u.unit_kind = o.unit_kind;
+from once o;
 revoke all on finance.code_sale from public;
 comment on view finance.code_sale is
   'V820: every counted sale of every discount code, once for each code. The one place that says which sales count for a code: read it, never copy it.';
