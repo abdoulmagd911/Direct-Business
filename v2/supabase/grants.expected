@@ -269,6 +269,7 @@ function api.partner_create(p_partner jsonb, p_reason text) execute authenticate
 function api.partner_import(p_request jsonb) execute authenticated
 function api.partner_import_check(p_side text, p_rows jsonb) execute authenticated
 function api.partner_merge(p_kept uuid, p_merged uuid, p_reason text) execute authenticated
+function api.partner_names_match(p_names text[]) execute authenticated
 function api.partner_owner_set(p_id uuid, p_side text, p_person uuid, p_from date, p_reason text) execute authenticated
 function api.partner_page(p_id uuid) execute authenticated
 function api.partner_pipeline(p_partner uuid) execute authenticated
@@ -679,6 +680,7 @@ function partner.identifier_remove(p_id uuid, p_reason text) execute authenticat
 function partner.import_plan(p_side text, p_rows jsonb) execute authenticated
 function partner.import_rows(p_request jsonb) execute authenticated
 function partner.individual_add(p_name text, p_reason text) execute authenticated
+function partner.names_match(p_names text[]) execute authenticated
 function partner.partner_archive(p_id uuid, p_reason text) execute authenticated
 function partner.partner_create(p_partner jsonb, p_reason text) execute authenticated
 function partner.partner_get(p_id uuid) execute authenticated

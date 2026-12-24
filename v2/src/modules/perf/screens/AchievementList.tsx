@@ -119,6 +119,15 @@ export function AchievementList({
             ) : null}
             {canLog ? (
               <Link
+                href="/kpis/achievements/past"
+                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
+                data-achievements-past
+              >
+                {t('past.title')}
+              </Link>
+            ) : null}
+            {canLog ? (
+              <Link
                 href="/kpis/achievements/new"
                 className={buttonVariants({ variant: 'primary' })}
                 data-log-achievement
@@ -274,12 +283,14 @@ function HowTheyGetHere({ canLog }: { canLog: boolean }) {
       <ul className="flex list-disc flex-col gap-1 ps-5">
         <li>{t('log')}</li>
         <li>{t('task')}</li>
-        <li>
-          {t('past')}{' '}
-          <Link href="/tasks?view=past" className="text-accent-ink underline" data-achievements-how-past>
-            {t('pastLink')}
-          </Link>
-        </li>
+        {canLog ? (
+          <li>
+            {t('past')}{' '}
+            <Link href="/kpis/achievements/past" className="text-accent-ink underline" data-achievements-how-past>
+              {t('pastLink')}
+            </Link>
+          </li>
+        ) : null}
         <li>{t('notByItself')}</li>
       </ul>
       {canLog ? null : <p data-achievements-how-read-only>{t('readOnly')}</p>}

@@ -54,7 +54,7 @@ export const sabotages = [
     edits: [
       {
         file: PREVIEW,
-        find: '(carriers.length > 0 ? carriers : [match])',
+        find: '(carriers.length > 0 ? carriers : row.billing ? [] : [match])',
         replace: '[match]',
       },
     ],

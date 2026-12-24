@@ -97,7 +97,7 @@ export const sabotages = [
   {
     name: 'l66-the-list-forgets-the-sort-in-its-address',
     breaks: [SORT],
-    expect: '> ?sort=owner_id.desc: the Owner column is sorted, Z to A',
+    expect: '> ?sort=owner_id.desc: the Responsible column is sorted, Z to A',
     edits: [
       {
         file: LIST,
