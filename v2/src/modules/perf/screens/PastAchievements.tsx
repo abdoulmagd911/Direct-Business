@@ -44,8 +44,8 @@ export function PastAchievements({
   year: firstYear,
   org,
 }: {
-  /** The plan's categories of `year`, in the person's own department. */
-  categories: Category[];
+  /** The plan's categories of `year`, in the person's own department; null when the read did not answer. */
+  categories: Category[] | null;
   year: number;
   org: OrgAnswer | null;
 }) {
@@ -62,11 +62,11 @@ export function PastAchievements({
     .map((p) => ({ value: p.id, label: nameOf(p, locale) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const [owner, setOwner] = useState<{ id: string; name: string } | null>(null);
-  const [categories, setCategories] = useState(first);
+  const [categories, setCategories] = useState(first ?? []);
   const [year, setYear] = useState(firstYear);
   const [repeats, setRepeats] = useState<MayRepeat[]>([]);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(first === null);
 
   // The department whose plan the rows go into: the person's own, else the one of the person picked for the rows.
   const departmentOf = (personId: string | undefined) =>

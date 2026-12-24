@@ -32,13 +32,14 @@ export default async function PastAchievementsPage() {
   const year = Number(
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric' }).format(new Date()),
   );
+  // null = the read did not answer: the screen says so and offers to read again, never "no plan"
   const [categories, org] = await Promise.all([
-    (serverRpc('achievement_categories', { p_year: year }) as Promise<unknown>).catch(() => []),
+    (serverRpc('achievement_categories', { p_year: year }) as Promise<unknown>).catch(() => null),
     (serverRpc('org', {} as never) as Promise<unknown>).catch(() => null),
   ]);
   return (
     <Page page="kpis" title={title}>
-      <PastAchievements categories={categories as Category[]} year={year} org={org as OrgAnswer | null} />
+      <PastAchievements categories={categories as Category[] | null} year={year} org={org as OrgAnswer | null} />
     </Page>
   );
 }

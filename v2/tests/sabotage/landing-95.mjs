@@ -46,6 +46,12 @@ export const sabotages = [
     edits: [{ file: PANEL, find: '.catch(() => null)) as unknown', replace: '.catch(() => [])) as unknown' }],
   },
   {
+    name: 'l95-a-failed-first-read-is-no-plan',
+    breaks: [CATEGORIES],
+    expect: 'a failed first read is not a year without a plan',
+    edits: [{ file: PANEL, find: 'useState(first === null)', replace: 'useState(false)' }],
+  },
+  {
     name: 'l95-a-typed-kpi-takes-a-pasted-row',
     breaks: [CATEGORIES],
     expect: 'offers no KPI that is typed each month',
