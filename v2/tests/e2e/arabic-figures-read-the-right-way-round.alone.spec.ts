@@ -82,6 +82,21 @@ test('Arabic on a phone: grades, percentages and years are drawn as they are wri
         await page.goto('/appraisal/setup?part=starting');
         await hydrated(page);
         expect(await drawn(page.locator('[data-setup-start="grade_bands_start"]'), 'B+')).toBe('B+');
+
+        // the box a grade is typed in, and a locked appraisal's card on the Scores page (V817)
+        await page.goto('/appraisal/setup?part=bands');
+        await hydrated(page);
+        const typed = page.locator('[data-setup-band="0"]').getByRole('textbox').first();
+        await expect(typed).toHaveValue('C+');
+        await expect(typed, 'a grade is typed from left to right').toHaveCSS('direction', 'ltr');
+        await fits(page, 'ar-bands-375');
+        const [cycle] = await sql<{ id: string }>(`select id from appraisal.cycle where name = $1`, [seed.last]);
+        await page.goto(`/appraisal/scoring?cycle=${cycle!.id}`);
+        await hydrated(page);
+        const card = page.locator('[data-card-grade]').filter({ hasText: 'C+' });
+        await expect(card).toBeVisible();
+        expect(await drawn(card, 'C+')).toBe('C+');
+        await fits(page, 'ar-scores-375');
         await page.goto('/activity');
         await hydrated(page);
         const line = page.locator('main').getByText('C+').first();

@@ -450,7 +450,9 @@ export function AppraisalScoring({
                             <dt className="text-muted">{t('gap')}</dt>
                             <dd className="text-end font-data">{gapText(gapOf(got))}</dd>
                             <dt className="text-muted">{t('grade')}</dt>
-                            <dd className="text-end">{got.grade ?? '—'}</dd>
+                            <dd className="text-end" data-card-grade>
+                              {got.grade ? <bdi>{got.grade}</bdi> : '—'}
+                            </dd>
                           </dl>
                           {open(r, t('open'))}
                         </li>

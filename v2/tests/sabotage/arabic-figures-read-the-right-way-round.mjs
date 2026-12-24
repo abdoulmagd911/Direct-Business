@@ -69,6 +69,22 @@ export const sabotages = [
     '<>{b.label}</>',
   ),
   one(
+    'e2e-ar-a-score-card-grade-is-drawn-backwards',
+    E2E,
+    FIGURES,
+    'src/modules/appraisal/screens/AppraisalScoring.tsx',
+    '{got.grade ? <bdi>{got.grade}</bdi> : ',
+    '{got.grade ? <>{got.grade}</> : ',
+  ),
+  one(
+    'e2e-ar-a-grade-is-typed-backwards',
+    E2E,
+    FIGURES,
+    'src/modules/appraisal/screens/setup/SetupScales.tsx',
+    '                    dir="auto"\n                    maxLength={40}\n                    value={r.label}',
+    '                    maxLength={40}\n                    value={r.label}',
+  ),
+  one(
     'ar-a-logged-grade-is-drawn-backwards',
     'unit:tests/unit/shell/the-shared-diff-renderer-reads-values-in-words.test.ts',
     'a grade in an Arabic line stands in its own run',
