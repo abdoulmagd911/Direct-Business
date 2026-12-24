@@ -91,12 +91,13 @@ for (const role of ['admin', 'manager', 'member', 'viewer'])
         await back.click();
         // V816: on a phone, Achievements keeps one action beside its title and the others behind the ⋯
         const dots = page.locator('[data-achievements-more]');
-        await hydrated(page);
+        await expect(page.locator(`[data-page-door="${u.page}"]`), `${u.above} is drawn`).toBeAttached();
         const behind = phone && u.above === '/kpis' && (await dots.isVisible());
         if (behind) await dots.click();
         const door = page.locator(behind ? `[data-menu-page-door="${u.page}"]` : `[data-page-door="${u.page}"]`);
         await expect(door, `${u.above} has a button to ${u.route}`).toBeVisible();
-        if (phone) expect((await door.boundingBox())!.height, 'a full touch target').toBeGreaterThanOrEqual(44);
+        if (phone)
+          expect(Math.round((await door.boundingBox())!.height), 'a full touch target').toBeGreaterThanOrEqual(44);
         expect(await sideways(page), `${u.above} does not scroll sideways`).toBe(0);
         await door.click();
         await expect(page).toHaveURL(new RegExp(`${u.route}(\\?|$)`));

@@ -59,7 +59,7 @@ test('a phone shows one main action and the dots on Achievements, an organisatio
   await open('/kpis/achievements');
   await oneAndTheDots(page, page.locator('[data-log-achievement]'), 'Log achievement', 'achievements');
   await page.locator('[data-achievements-more]').click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Add past work', 'Appraisal', 'Career view']);
+  await expect(page.getByRole('menuitem')).toHaveText(['Add past work', 'Career view', 'Appraisal']);
   await entry(page, 'Career view').click();
   await expect(page).toHaveURL(/\/kpis\/career/);
 
@@ -98,7 +98,7 @@ test('a desk keeps every action of those pages on the row', async ({ page }) => 
   });
   await page.setViewportSize(DESKTOP);
   for (const [at, main, words] of [
-    ['/kpis/achievements', '[data-log-achievement]', ['Career view', 'Add past work', 'Log achievement']],
+    ['/kpis/achievements', '[data-log-achievement]', ['Career view', 'Appraisal', 'Add past work', 'Log achievement']],
     [`/clients/${org.id}`, '[data-activity-log]', ['Log activity', 'Edit', 'Remind me', 'Watch', '⋯']],
     [`/people/${other.id}`, '[data-person-edit]', ['Edit', 'Watch', 'Switch off', '⋯']],
   ] as const) {
