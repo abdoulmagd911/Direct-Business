@@ -56,7 +56,7 @@ which product or kind? If it is "Other Income", no rule may exclude Other Income
 Productivity comes first (V632); none of these holds up Stage 2 or 3. Each has the answer the spec assumes until the
 owner rules.
 
-**Q53 — A leaver's open work.** **[Built as recommended: marking a person as left asks for one receiver. Pipeline cards follow since Landing 85; draft reports wait in pull request 445, Landing 86. The KPIs a leaver is Responsible for are not handed over yet]** When someone leaves, who takes their open tasks, follow-ups and records they own?
+**Q53 — A leaver's open work.** **[Built as recommended: marking a person as left asks for one receiver. Pipeline cards follow since Landing 85; draft reports (Landing 86) and the KPIs a leaver is Responsible for (V595) since pull request 446]** When someone leaves, who takes their open tasks, follow-ups and records they own?
 *Recommended:* turning a person off asks for one receiver, and their open tasks, follow-ups and owned records move to
 that person in one step with Undo, all logged. For 30 days the receiver's Today shows "Taken over from <name>". Private
 notes and ideas are never handed over (V454); they stay with the leaver's account, which is off. *Effect:* a new step
