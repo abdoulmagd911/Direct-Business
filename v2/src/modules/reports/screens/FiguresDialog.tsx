@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { Input } from '@/ui/Input';
+import { useChanged } from '@/ui/use-changed';
 import { measureName } from '../export/outline';
 import { saveFigures } from '../save';
 import { typedFigure, type IndicatorRow, type Report } from '../types';
@@ -38,6 +39,7 @@ export function FiguresDialog({
       typed.map((r) => [r.id, { target: r.target?.toString() ?? '', actual: r.actual?.toString() ?? '' }]),
     ),
   );
+  const changed = useChanged('open', values);
   const [busy, setBusy] = useState(false);
   const read = typed.map((r) => ({
     id: r.id,
@@ -60,7 +62,7 @@ export function FiguresDialog({
   return (
     <Dialog
       open
-      dirty
+      dirty={changed}
       onOpenChange={(o) => (o ? undefined : onClose())}
       title={t('types.plan_indicators')}
       footer={

@@ -16,6 +16,19 @@ export const sabotages = [
     ],
   },
   {
+    // V522: the segment is Individuals.
+    name: 'plant-forbidden-b2c',
+    breaks: ['check:forbidden-words'],
+    expect: j('messages/en.json:3 [forbidden-words] "B', '2C" — the app never says B', '2C'),
+    edits: [
+      {
+        file: 'messages/en.json',
+        find: '"name": "Direct Corporate Workspace"',
+        replace: j('"name": "B', '2C Workspace"'),
+      },
+    ],
+  },
+  {
     name: 'plant-forbidden-gmv',
     breaks: ['check:forbidden-words'],
     expect: j('messages/en.json:3 [forbidden-words] "GM', 'V" — the app never says Sales (GMV)'),

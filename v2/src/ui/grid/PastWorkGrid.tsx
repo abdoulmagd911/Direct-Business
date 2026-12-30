@@ -138,8 +138,11 @@ export interface PastWorkGridProps {
    */
   ownerNeeded?: boolean;
   fallbackOwner?: { id: string; name: string } | null;
-  /** The words for a refused save, when the screen has better ones than `labels.failed` (V605). */
-  failedSaying?: (error: unknown) => string | null;
+  /**
+   * The words for a refused save, when the screen has better ones than `labels.failed` (V605). `lineOf` turns the row
+   * the database names (its place in the request, from 0) into its line in the paste (V780).
+   */
+  failedSaying?: (error: unknown, lineOf: (row: number) => number | null) => string | null;
   undo?: (requestId: string) => Promise<void>;
   onSaved?: (result: { requestId: string | null; rows: number }) => void;
   /** Riyadh's today; tests pass one. */
@@ -338,7 +341,8 @@ export function PastWorkGrid(props: PastWorkGridProps) {
       props.onSaved?.({ requestId, rows: request.rows.length });
       setText('');
     } catch (e) {
-      toast.failed(props.failedSaying?.(e) ?? labels.failed);
+      const sent = rows.filter((r) => r.problems.length === 0);
+      toast.failed(props.failedSaying?.(e, (row) => sent[row]?.line ?? null) ?? labels.failed);
     } finally {
       setSaving(false);
     }
@@ -396,7 +400,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
         rows={table.length ? 3 : 6}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="font-data"
+        className="!rounded-lg font-data"
         data-past-work-paste
       />
 
@@ -405,7 +409,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
           <div className="flex flex-wrap items-end gap-3" data-past-work-mapping>
             <label className="flex items-center gap-2 text-sm max-sm:min-h-11" data-past-work-header-tick>
               <Checkbox
-                className="relative size-6 before:absolute before:-inset-2.5 before:content-['']"
+                className="relative size-6 before:absolute"
                 label={labels.hasHeader}
                 checked={mapping.hasHeader}
                 onCheckedChange={(v) => setMapping({ ...mapping, hasHeader: v })}
@@ -468,7 +472,7 @@ export function PastWorkGrid(props: PastWorkGridProps) {
                     <td className={cn(CELL, 'font-data text-muted')}>{r.line}</td>
                     <td className={CELL}>{r.title}</td>
                     <td className={CELL} data-date-from-report={r.dateFromReport || undefined}>
-                      <span className="font-data">{r.happenedOn ?? ''}</span>
+                      <span className="font-data sm:whitespace-nowrap">{r.happenedOn ?? ''}</span>
                       {r.dateFromReport ? <span className="ms-2 text-muted">{labels.fromReport}</span> : null}
                     </td>
                     <td className={CELL}>{choiceName(r.kind)}</td>

@@ -137,3 +137,6 @@ select set_config('t.prj', api.project_save(null, '{"name": "Made-up opening", "
 select set_config('t.joined', api.project_member_set(current_setting('t.prj')::uuid, current_setting('t.head')::uuid, true) ->> 'request_id', true);
 select test.eq(pg_temp.line(current_setting('t.joined')) -> 'home',
   jsonb_build_object('entity', 'project', 'id', current_setting('t.prj')), 'a project''s people live on the project');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('HIST-04''s own records and people');

@@ -17,6 +17,7 @@ const stored = (patch: Partial<ExistingRecord>): ExistingRecord => ({
   wallet_topup: 0,
   cost: null,
   status_text: 'Fully Paid',
+  status_at: null,
   fully_paid: true,
   provisional: false,
   source_promo: null,

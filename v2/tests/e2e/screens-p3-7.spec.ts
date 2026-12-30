@@ -5,6 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { THEMES, fitToPage, setPrefs, shot } from './helpers';
+import { atRest } from './support/at-rest';
 import { makePerson, removeAs, signIn, sql } from './support/stack';
 
 const hydrated = (page: Page) => page.waitForFunction(() => !!document.querySelector('[data-hydrated]'));
@@ -93,6 +94,7 @@ for (const width of [1500, 400] as const) {
     await page.getByRole('dialog').getByLabel('Job title', { exact: true }).fill('Lead of sample matters');
     await page.getByRole('dialog').locator('[data-person-save]').click();
     await expect(page.locator('[data-conflict-dialog]')).toBeVisible();
+    await atRest(page); // the edit form fades out while this box fades in: contrast is read once both are done
     await page.screenshot({ path: shot(`conflict-direct-${width}`) });
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(

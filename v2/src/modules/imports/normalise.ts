@@ -1,8 +1,10 @@
 // Turning file rows into records, one signature at a time. Plain rules:
 //
-// - Customer names, emails and phones are never copied into a record: they are read for
-//   detection only. A VAT column is never read at all, and a settlement column is never
-//   read at all — both are dropped at import, by construction, not by filtering later.
+// - A customer's email and phone are never copied into a record. The email is read only to ask
+//   whose a row is, apart from the records (`emails`, V598), and it is never stored. The customer's name, client
+//   number, branch and salesman are kept as the file writes them, and so is each item with its
+//   product (V547). A VAT column is never read at all, and a settlement column is never read at
+//   all — both are dropped at import, by construction, not by filtering later.
 // - Invoice rows come one per line: rows sharing one Invoice Reference # are grouped into
 //   one invoice before anything else, in any order (order never matters).
 // - The record date is the creation date. When a file row has no creation date, the
@@ -10,8 +12,10 @@
 //   no date at all is held.
 // - "Waiting for Issuing" is not a payment verdict: it marks a provisional invoice (inside
 //   Direct, not a tax invoice yet). Such a row is written and flagged provisional, never
-//   counted as fully-paid revenue. Every other not-fully-paid payment status is excluded
-//   by rule and not written.
+//   counted as fully-paid revenue. An invoice that is issued and not paid yet is written too,
+//   unpaid, so Owed shows it (V597). Every other not-fully-paid payment status is excluded
+//   by rule and not written, unless the invoice is already stored: then its newer status is
+//   written over it, and it stops counting (Landing 87, V541).
 // - A wallet top-up only invoice is excluded by rule ("wallet top-up only, not a sale").
 //   A wallet line inside a real sale (product "Direct Wallet", or a line named Wallet
 //   Balance / رصيد المحفظة) is split off: revenue is the invoice amount less that part.
@@ -25,7 +29,7 @@
 //   column, so the code id must be given at import time; without it the whole file stops.
 
 import { headerKey, type SignatureKey } from './signatures';
-import { parseDate, parseIssuedInvoice, parseMoney, tenDigitRef } from './money';
+import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, tenDigitRef } from './money';
 import { fullyPaidVerdict, isApprovedExpense } from './paid';
 import { whyText, type Why } from './reasons';
 
@@ -54,6 +58,8 @@ export type NormalisedRow = {
   /** How many of the lines the database found to be repeats of an expense already counted (set by the preview). */
   expense_repeats: number;
   status_text: string | null;
+  /** When the source last changed that status (an ISO time in Riyadh), or null when the file does not say. */
+  status_at: string | null;
   fully_paid: boolean;
   audit_required: boolean;
   /** Waiting for Issuing: inside Direct, not a tax invoice yet. */
@@ -70,22 +76,64 @@ export type NormalisedRow = {
   direct_url: string | null;
   /** The Direct reference itself, always kept so a link can be built later. */
   direct_ref: string | null;
+  /** Who and where, as the invoice file writes them (V547). */
+  customer: string | null;
+  client_id: string | null;
+  /** Every client number the file's rows give this invoice, each once: more than one may be two organisations (V548). */
+  client_ids: string[];
+  branch: string | null;
+  salesman: string | null;
+  /** The file marks it as a billing invoice: a tax invoice number and no sale branch (V549). Null when the file has no such
+   * columns, so nothing is said either way. */
+  billing: boolean | null;
+  /** The invoice's own lines (invoice rows only). */
+  items: InvoiceItem[];
 };
 
-/** One Approved expense line: its amount, its approval time as the file wrote it, and its expense type. */
-export type ExpenseLine = { amount: number; approved_at: string; expense_type: string };
+/** One line of an invoice as the file writes it: its product is what places it under a service. */
+export type InvoiceItem = {
+  product: string;
+  name: string;
+  qty: number | null;
+  unit_price: number | null;
+  discount: number | null;
+  total: number;
+};
+
+/** One Approved expense line: its amount, its approval time as the file wrote it, and its expense type, which tell it from
+ * another; and the rest of what the file says of it (V547). */
+export type ExpenseLine = {
+  amount: number;
+  approved_at: string;
+  expense_type: string;
+  supplier?: string;
+  id_reference?: string;
+  submitter?: string;
+  approver?: string;
+  created_at?: string;
+  submitted_at?: string;
+};
 
 /** A reference that is a tax invoice number — DPIN (Direct payment) or TTIN (Techtic) — never a transaction number. */
 export const isTaxInvoiceRef = (ref: string): boolean => /^(DPIN|TTIN)/i.test(ref.trim());
 
 /** A row that is not written: its row number, its reason in English (what the database stores) and as a code (`why`,
  * worded on the review screen in the person's language). A held row read back from storage has no `why`. */
-export type HeldRow = { row_no: number; reason: string; why?: Why };
+export type HeldRow = {
+  row_no: number;
+  reason: string;
+  why?: Why;
+  /** An invoice that does not count (cancelled, part paid…): held when it is new, but when it is already stored its
+   * newer status is written, so an invoice cancelled after it was paid stops counting (V541). */
+  row?: NormalisedRow;
+};
 
 export type NormaliseResult = {
   records: NormalisedRow[];
   /** Rows that were not written, each with a plain reason and its row number. */
   held: HeldRow[];
+  /** The customer's email by the row it is on (invoice files): asked with whose the row is, never part of a record. */
+  emails?: Map<number, string>;
   /** A whole-file stop (e.g. promo file with no code given). Null when the file ran. */
   fileProblem: string | null;
   /** The same stop as a reason code, for the review screen. */
@@ -149,6 +197,7 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     lines: [],
     expense_repeats: 0,
     status_text: null,
+    status_at: null,
     fully_paid: false,
     audit_required: false,
     provisional: false,
@@ -160,6 +209,13 @@ function baseRow(kind: NormalisedRow['kind'], rowNos: number[]): NormalisedRow {
     expense_gate: null,
     direct_url: null,
     direct_ref: null,
+    customer: null,
+    client_id: null,
+    client_ids: [],
+    branch: null,
+    salesman: null,
+    billing: null,
+    items: [],
   };
 }
 
@@ -167,9 +223,25 @@ function isWalletLine(product: string, name: string): boolean {
   return product === 'Direct Wallet' || /Wallet Balance|رصيد المحفظة/i.test(name);
 }
 
+/** An invoice a file carries twice, whole, brings each of its lines twice: they are its lines once (V547). */
+function onceOnly(items: InvoiceItem[], copies: number): InvoiceItem[] {
+  if (copies < 2) return items;
+  const seen = new Map<string, number>();
+  for (const i of items) seen.set(JSON.stringify(i), (seen.get(JSON.stringify(i)) ?? 0) + 1);
+  if ([...seen.values()].some((n) => n % copies !== 0)) return items;
+  const left = new Map([...seen].map(([key, n]) => [key, n / copies]));
+  return items.filter((i) => {
+    const key = JSON.stringify(i);
+    const n = left.get(key) ?? 0;
+    left.set(key, n - 1);
+    return n > 0;
+  });
+}
+
 function normaliseInvoices(header: string[], rows: string[][], options: NormaliseOptions): NormaliseResult {
   const read = makeReader(header);
   const held: HeldRow[] = [];
+  const emails = new Map<number, string>();
   type Group = {
     ref: string;
     rowNos: number[];
@@ -181,12 +253,19 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     status: string | null;
     statusAt: string | null;
     total: number | null;
-    items: { product: string; name: string; total: number }[];
+    items: InvoiceItem[];
+    customer: string | null;
+    clientId: string | null;
+    clientIds: string[];
+    branch: string | null;
+    salesman: string | null;
     receiptFullyApplied: boolean;
+    /** How many times the file carries the invoice's own row. */
+    copies: number;
   };
   const groups = new Map<string, Group>();
   const order: string[] = [];
-  const groupFor = (ref: string, rowNo: number): Group => {
+  const groupFor = (ref: string, rowNo: number, client: string): Group => {
     let group = groups.get(ref);
     if (!group) {
       group = {
@@ -201,12 +280,19 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         statusAt: null,
         total: null,
         items: [],
+        customer: null,
+        clientId: null,
+        clientIds: [],
+        branch: null,
+        salesman: null,
         receiptFullyApplied: false,
+        copies: 0,
       };
       groups.set(ref, group);
       order.push(ref);
     }
     group.rowNos.push(rowNo);
+    if (client && !group.clientIds.includes(client)) group.clientIds.push(client);
     return group;
   };
 
@@ -215,13 +301,19 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     if (blankRow(row)) return;
     const type = read.get(row, 'Type').toLowerCase();
     const ref = read.get(row, 'Invoice Reference #');
+    const client = read.get(row, 'Client ID #');
+    // the line above an invoice's items carries nothing of its own
+    if (type === 'group') return;
     if (!ref) {
       held.push(hold(rowNo, { code: 'no_invoice_ref' }));
       return;
     }
     if (type === 'invoice' || type === 'credit_note') {
-      const group = groupFor(ref, rowNo);
-      const statusAt = parseDate(read.get(row, 'Last Status At'));
+      const group = groupFor(ref, rowNo, client);
+      const email = read.get(row, 'Customer Email', 'Email');
+      if (email && !emails.has(group.rowNos[0]!)) emails.set(group.rowNos[0]!, email);
+      group.copies += 1;
+      const statusAt = parseStamp(read.get(row, 'Last Status At'));
       // A repeated copy of one invoice keeps the newer status, whichever comes last.
       if (group.type === null || (statusAt !== null && (group.statusAt === null || statusAt > group.statusAt))) {
         group.type = type;
@@ -232,36 +324,41 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         group.status = read.get(row, 'Invoice Status') || null;
         group.statusAt = statusAt;
         group.total = parseMoney(read.get(row, 'Invoice Total'));
+        group.customer = read.get(row, 'Customer Name') || group.customer;
+        group.clientId = client || group.clientId;
+        group.branch = read.get(row, 'Sale Branch') || group.branch;
+        group.salesman = read.get(row, 'Salesman') || group.salesman;
       }
     } else if (type === 'item') {
-      const group = groupFor(ref, rowNo);
+      const group = groupFor(ref, rowNo, client);
       const total = parseMoney(read.get(row, 'Item Total'));
       group.items.push({
         product: read.get(row, 'Product'),
         name: read.get(row, 'Name'),
+        qty: parseMoney(read.get(row, 'Qty', 'Quantity', 'Item Quantity')),
+        unit_price: parseMoney(read.get(row, 'Unit Price', 'Item Unit Price', 'Item Price')),
+        discount: parseMoney(read.get(row, 'Item Discount')),
         total: total ?? 0,
       });
     } else if (type === 'payment_receipt') {
-      const group = groupFor(ref, rowNo);
+      const group = groupFor(ref, rowNo, client);
       if (/fully applied/i.test(row.join(' '))) group.receiptFullyApplied = true;
     } else {
       held.push(hold(rowNo, { code: 'row_type', values: { type: read.get(row, 'Type') } }));
     }
   });
 
+  const marks = read.index.has(headerKey('Invoice Number')) && read.index.has(headerKey('Sale Branch'));
   const records: NormalisedRow[] = [];
   for (const ref of order) {
     const group = groups.get(ref) as Group;
+    group.items = onceOnly(group.items, group.copies);
     if (group.type === 'credit_note') {
       held.push(hold(group.rowNos[0] ?? 2, { code: 'credit_note' }));
       continue;
     }
     const itemTotal = group.items.reduce((sum, item) => sum + item.total, 0);
     const total = group.total ?? (group.items.length > 0 ? Math.round(itemTotal * 100) / 100 : null);
-    if (total === null) {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'no_amount' }));
-      continue;
-    }
     let wallet = 0;
     let serviceItems = 0;
     for (const item of group.items) {
@@ -269,19 +366,21 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       else serviceItems += 1;
     }
     wallet = Math.round(wallet * 100) / 100;
-    const topup = wallet > 0 && (serviceItems === 0 || wallet >= total - 0.01);
-    if (topup) {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'wallet_only' }));
-      continue;
-    }
     const statusText = group.status;
-    const statusLower = (statusText ?? '').trim().toLowerCase();
     const record = baseRow('invoice', group.rowNos);
     record.invoice_ref = ref;
     record.tax_no = group.taxNo;
     record.amount = total;
     record.wallet_topup = wallet;
     record.status_text = statusText;
+    record.status_at = group.statusAt;
+    record.customer = group.customer;
+    record.client_id = group.clientId;
+    record.client_ids = group.clientIds;
+    record.branch = group.branch;
+    record.salesman = group.salesman;
+    record.billing = marks ? group.taxNo !== null && group.branch === null : null;
+    record.items = group.items;
     record.direct_ref = ref;
     record.direct_url = directUrl(options.directUrlTemplate, ref);
     if (group.created) {
@@ -292,30 +391,48 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     } else if (group.generated) {
       record.record_date = group.generated;
       record.date_note = { code: 'date_from_generate' };
-    } else {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'no_date' }));
+    }
+    const waiting = (statusText ?? '').trim().toLowerCase() === 'waiting for issuing';
+    const verdict = fullyPaidVerdict(statusText, null);
+    // An invoice whose status does not count travels with its hold, whatever else the row lacks: if it is already
+    // stored, the preview writes the status over it (V541).
+    const holdRow = (why: Why) =>
+      held.push({
+        ...hold(group.rowNos[0] ?? 2, why),
+        ...(verdict.outcome === 'ignored' && !waiting ? { row: record } : {}),
+      });
+    if (total === null) {
+      holdRow({ code: 'no_amount' });
       continue;
     }
-    if (statusLower === 'waiting for issuing') {
+    if (wallet > 0 && (serviceItems === 0 || wallet >= total - 0.01)) {
+      holdRow({ code: 'wallet_only' });
+      continue;
+    }
+    if (record.record_date === null) {
+      holdRow({ code: 'no_date' });
+      continue;
+    }
+    if (waiting) {
       // Provisional: inside Direct, not a tax invoice yet. Written and flagged, never
       // counted as fully-paid revenue.
       record.provisional = true;
-      record.fully_paid = false;
       records.push(record);
       continue;
     }
-    const verdict = fullyPaidVerdict(statusText, null);
     if (verdict.outcome === 'counts' || (verdict.outcome === 'unknown' && group.receiptFullyApplied)) {
       record.fully_paid = true;
       record.audit_required = verdict.auditRequired;
       records.push(record);
+    } else if (verdict.owed) {
+      records.push(record);
     } else if (verdict.outcome === 'ignored') {
-      held.push(hold(group.rowNos[0] ?? 2, { code: 'not_paid', values: { status: statusText ?? '' } }));
+      holdRow({ code: 'not_paid', values: { status: statusText ?? '' } });
     } else {
-      held.push(hold(group.rowNos[0] ?? 2, verdict.why));
+      holdRow(verdict.why);
     }
   }
-  return { records, held, fileProblem: null, fileWhy: null };
+  return { records, held, emails, fileProblem: null, fileWhy: null };
 }
 
 function normaliseExpenses(header: string[], rows: string[][]): NormaliseResult {
@@ -359,6 +476,12 @@ function normaliseExpenses(header: string[], rows: string[][]): NormaliseResult 
       amount,
       approved_at: read.get(row, 'Approval/Rejection Date'),
       expense_type: read.get(row, 'Expense Type'),
+      supplier: read.get(row, 'Merchant'),
+      id_reference: read.get(row, 'ID Reference'),
+      submitter: read.get(row, 'Submitter'),
+      approver: read.get(row, 'Approver/Rejector'),
+      created_at: read.get(row, 'Created At'),
+      submitted_at: read.get(row, 'Submission Date'),
     });
     if (group.date === null) group.date = parseDate(read.get(row, 'Created At'));
   });
@@ -462,9 +585,9 @@ function normalisePromo(header: string[], rows: string[][], options: NormaliseOp
 }
 
 /**
- * Normalise one parsed file (header row + data rows, header is row 1). Customer names,
- * emails, phones, VAT and settlement are never copied into a record: no field for them
- * exists on the record, so they cannot leak through.
+ * Normalise one parsed file (header row + data rows, header is row 1). Customer emails,
+ * phones, VAT and settlement are never copied into a record: no field for them exists on
+ * the record, so they cannot leak through.
  */
 export function normaliseFile(
   signatureKey: SignatureKey,

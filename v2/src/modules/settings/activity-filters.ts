@@ -44,3 +44,14 @@ export function saysAll(words: (string | null | undefined)[], typed: string): bo
     .split(' ')
     .every((w) => hay.includes(w));
 }
+
+/** How many changes one page of the log shows; the read is asked for one more (V790). */
+export const ACTIVITY_PAGE = 500;
+
+/**
+ * A page of the log out of what was read: its rows, and whether older ones wait. The log is not counted for that (a
+ * count goes through all of it): the read brings one more than the page shows, and that one says it (V790).
+ */
+export function activityPage<Row>(read: Row[]): { rows: Row[]; earlier: boolean } {
+  return { rows: read.slice(0, ACTIVITY_PAGE), earlier: read.length > ACTIVITY_PAGE };
+}

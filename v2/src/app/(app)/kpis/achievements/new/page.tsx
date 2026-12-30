@@ -43,10 +43,11 @@ export default async function NewAchievementPage({
   const year = Number(
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric' }).format(new Date()),
   );
-  const [categories, org, systems] = await Promise.all([
+  const [categories, org, systems, impacts] = await Promise.all([
     (serverRpc('achievement_categories', { p_year: year }) as Promise<unknown>).catch(() => []),
     (serverRpc('org', {} as never) as Promise<unknown>).catch(() => null),
     (serverRpc('list', { p_list: 'ref_system' }) as Promise<unknown>).catch(() => []),
+    (serverRpc('list', { p_list: 'impact_level' }) as Promise<unknown>).catch(() => []),
   ]);
   const people = ((org as OrgAnswer | null)?.people ?? [])
     .filter((p) => p.department_id === me.person.department_id)
@@ -59,6 +60,7 @@ export default async function NewAchievementPage({
         year={year}
         people={people}
         systems={(systems as ListEntry[]).map((s) => ({ key: s.key, name: lang === 'ar' ? s.name_ar : s.name_en }))}
+        impacts={(impacts as ListEntry[]).map((s) => ({ key: s.key, name: lang === 'ar' ? s.name_ar : s.name_en }))}
         meId={me.person.id}
         initialTitle={fromTask}
         sourceTaskId={fromTaskId}

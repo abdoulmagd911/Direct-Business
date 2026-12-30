@@ -34,6 +34,12 @@ export const sabotages = [
     ],
   },
   {
+    name: 'l62c-the-hr-file-says-the-day-in-london',
+    breaks: [UNIT],
+    expect: '> writes the HR file with one column for each section, and no cell that a spreadsheet would run',
+    edits: [{ file: SCORING, find: 'riyadhDay(new Date(r.locked_at))', replace: 'r.locked_at.slice(0, 10)' }],
+  },
+  {
     name: 'l62c-the-manager-column-always-shows',
     breaks: [UNIT],
     expect: '> gives the person their own column to fill in the self step, and no manager column',

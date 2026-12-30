@@ -67,7 +67,7 @@ type Row = {
 const STATUS: Record<Row['status'], { tone: 'success' | 'info' | 'warning' | 'danger' | 'neutral'; label: string }> = {
   done: { tone: 'success', label: 'Done' },
   inProgress: { tone: 'info', label: 'In progress' },
-  waiting: { tone: 'warning', label: 'Waiting on client' },
+  waiting: { tone: 'warning', label: 'Waiting on partner' },
   overdue: { tone: 'danger', label: 'Overdue' },
   draft: { tone: 'neutral', label: 'Draft' },
 };
@@ -146,7 +146,7 @@ export function KitGallery() {
       },
       {
         accessorKey: 'owner',
-        header: 'Owner',
+        header: 'Responsible',
         enableSorting: false,
         cell: ({ row }) => <PersonChip person={row.original.owner} href="/profile" />,
       },
@@ -242,7 +242,7 @@ export function KitGallery() {
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip tone="success">Done</StatusChip>
             <StatusChip tone="info">In progress</StatusChip>
-            <StatusChip tone="warning">Waiting on client</StatusChip>
+            <StatusChip tone="warning">Waiting on partner</StatusChip>
             <StatusChip tone="danger">Overdue</StatusChip>
             <StatusChip tone="neutral">Draft</StatusChip>
           </div>
@@ -258,9 +258,9 @@ export function KitGallery() {
               />
             ))}
             <FilterChip
-              field="Owner"
-              addLabel="Add filter: Owner"
-              onClick={() => setFilters((fs) => [...fs, { field: 'Owner', value: 'Me', count: 6 }])}
+              field="Responsible"
+              addLabel="Add filter: Responsible"
+              onClick={() => setFilters((fs) => [...fs, { field: 'Responsible', value: 'Me', count: 6 }])}
             />
             <FilterChip
               field="Due"
@@ -500,7 +500,7 @@ export function KitGallery() {
             <dd>
               <Money value={formatMoney(selected.amount)} />
             </dd>
-            <dt>Owner</dt>
+            <dt>Responsible</dt>
             <dd>
               <PersonChip person={selected.owner} href="/profile" />
             </dd>

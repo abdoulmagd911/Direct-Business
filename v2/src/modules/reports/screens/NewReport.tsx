@@ -11,7 +11,7 @@ import { Field } from '@/ui/Field';
 import { Select } from '@/ui/Select';
 import { periodName, reportName } from '../export/outline';
 import { addReport } from '../save';
-import { nextPeriod, periodsOf, pickName, type ReportsAnswer } from '../types';
+import { nextPeriod, nextYearStart, periodsOf, pickName, type ReportsAnswer } from '../types';
 import { useReportWords } from './words';
 
 /** A new draft: its kind, its period (one that has no report yet), its Responsible. It opens at once. */
@@ -41,7 +41,10 @@ export function NewReport({
   const free = periodsOf(kind, year, answer.starts).filter(
     (p) => !answer.taken.some((x) => x.kind_id === kindId && x.from === p),
   );
-  const start = picked && free.includes(picked) ? picked : nextPeriod(free, kind.months, today);
+  const start =
+    picked && free.includes(picked)
+      ? picked
+      : nextPeriod(free, kind.months, today, nextYearStart(kind, year, answer.starts));
   const add = async () => {
     if (!start || !person) return;
     setBusy(true);

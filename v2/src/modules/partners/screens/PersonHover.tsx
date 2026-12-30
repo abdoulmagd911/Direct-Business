@@ -29,6 +29,7 @@ export function PersonHover({ id, children }: { id: string; children: ReactNode 
   const pick = (en: string | null, ar: string | null) => (locale === 'ar' && ar ? ar : en) ?? '';
   return (
     <HoverCard<HoverPerson | null>
+      label={t('entity.person')}
       load={async () => (await rpc('hover_person', { p_id: id })) as unknown as HoverPerson | null}
       render={(p, state) =>
         state === 'failed' || (state === 'ready' && !p) ? (

@@ -40,6 +40,7 @@ function draw() {
   act(() => {
     root!.render(
       <HoverCard<Answer>
+        label="Made up"
         load={load}
         render={(d, state) => (d ? <span data-made-up-card>{d.name}</span> : <span data-made-up-loading>{state}</span>)}
       >

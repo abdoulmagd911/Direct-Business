@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireMe } from '@/core/auth/require-me';
+import { recordIdOrNotFound } from '@/core/db/record-id';
 import { serverRpc } from '@/core/db/server-rpc';
 import type { OrgAnswer } from '@/modules/org/types';
 import { historyRows, type RecordChange } from '@/ui/record/history';
@@ -32,6 +33,7 @@ export async function PartnerRecordPage({
   }>;
 }) {
   const [{ id }, { tab, filter, hideImported, view }, me] = await Promise.all([params, searchParams, requireMe()]);
+  recordIdOrNotFound(id);
   type PageAnswer = {
     card: PartnerCard;
     org: OrgAnswer;

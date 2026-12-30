@@ -112,6 +112,10 @@ export function FinanceReconciliationView({
     g.kind === 'sides' || g.kind === 'organisations'
       ? t(`finance.reconcile.gap.${g.kind}`, { figure: t(`finance.reconcile.figure.${g.figure ?? 'revenue'}`) })
       : t(`finance.reconcile.gap.${g.kind}`, { number: g.number ?? '—' });
+  const gapsLine =
+    data.failing === 0 && data.gaps.some((g) => g.kind === 'maybe_twice')
+      ? t('finance.reconcile.lookLine')
+      : t('finance.reconcile.gapsLine', { failing: data.failing });
   return card(
     <div className="flex flex-col gap-3 pb-4">
       <p
@@ -128,7 +132,7 @@ export function FinanceReconciliationView({
             <StatusChip tone={data.failing > 0 ? 'danger' : 'warning'}>
               {t('finance.reconcile.gaps', { count: data.gaps.length })}
             </StatusChip>
-            <span className="text-text">{t('finance.reconcile.gapsLine', { failing: data.failing })}</span>
+            <span className="text-text">{gapsLine}</span>
           </>
         )}
       </p>
@@ -172,8 +176,14 @@ export function FinanceReconciliationView({
                 <span className="text-muted">{t('finance.reconcile.difference')} </span>
                 <bdi className="font-data tabular">{fig(g.difference, g.figure === 'units')}</bdi>
               </span>
-              <StatusChip tone={g.failing ? 'danger' : 'neutral'}>
-                {t(g.failing ? 'finance.reconcile.failing' : 'finance.reconcile.small')}
+              <StatusChip tone={g.failing ? 'danger' : g.kind === 'maybe_twice' ? 'warning' : 'neutral'}>
+                {t(
+                  g.failing
+                    ? 'finance.reconcile.failing'
+                    : g.kind === 'maybe_twice'
+                      ? 'finance.reconcile.look'
+                      : 'finance.reconcile.small',
+                )}
               </StatusChip>
             </li>
           ))}

@@ -1,8 +1,8 @@
 'use client';
 import { Bookmark, Check, MoreHorizontal, Star, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
-import { useMe } from '@/core/auth/me-context';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useMaybeMe } from '@/core/auth/me-context';
 import { isAdmin } from './shell/nav';
 import type { CommandWords } from '@/core/commands/command';
 import { useSavedViews, type SavedView } from '@/core/views/useSavedViews';
@@ -32,6 +32,7 @@ export function SavedViewsBar({
   onDefault,
   saveHint,
   className,
+  children,
 }: {
   page: string;
   /** The page's own views (All, Government …), by key. */
@@ -47,8 +48,11 @@ export function SavedViewsBar({
   /** One line saying what Save view keeps on this page: shown on the button's hover and in the save box. */
   saveHint?: string;
   className?: string;
+  /** What stands after Save view: the list's Export. */
+  children?: ReactNode;
 }) {
-  const admin = isAdmin(useMe());
+  const me = useMaybeMe();
+  const admin = !!me && isAdmin(me);
   const t = useTranslations();
   const words: CommandWords = {
     done: t('views.saved'),
@@ -199,6 +203,7 @@ export function SavedViewsBar({
         <Bookmark className="size-4" aria-hidden="true" />
         {t('views.save')}
       </Button>
+      {children}
       <Dialog
         open={saving}
         onOpenChange={setSaving}

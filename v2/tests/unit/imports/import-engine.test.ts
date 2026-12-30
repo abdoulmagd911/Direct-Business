@@ -174,8 +174,9 @@ describe('invoice normalising', () => {
     expect(records[0]!.tax_no).toBe('DPIN-T-100');
     expect(records[0]!.record_date).toBe('2026-01-05');
     expect(records[0]!.fully_paid).toBe(true);
-    // Customer name, email and phone are never stored on the record.
-    expect(Object.keys(records[0]!).join(' ')).not.toMatch(/customer|email|phone/);
+    // The customer's name is kept as the file writes it (V547); an email or a phone never is.
+    expect(records[0]!.customer).toBe('A company');
+    expect(Object.keys(records[0]!).join(' ')).not.toMatch(/email|phone/);
   });
 
   it('splits a wallet line off a sale: revenue is the amount less the wallet part', () => {

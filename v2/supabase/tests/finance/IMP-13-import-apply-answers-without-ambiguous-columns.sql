@@ -7,7 +7,7 @@
 -- The rows exercise every ambiguous site the fix renames: an invoice row hits the
 -- invoice-only lookup (kind <> 'promo'); a transaction row completing that invoice hits
 -- the progressive-fill lookup (kind <> 'promo'); a transaction row filling an invoice
--- number an invoice-only row already holds hits the clash check (kind <> 'promo'); a
+-- number an invoice-only row already holds takes that row's status (kind <> 'promo'); a
 -- promo row in its own promo batch hits the promo-branch lookup (kind <> 'promo'); and
 -- the final UPDATE of the batch carries the problems assignment. Every value is made up.
 select set_config('t.head', test.person('Test Finance Head', 'head')::text, true);
@@ -22,7 +22,7 @@ select set_config('t.b', api.import_batch_start(current_setting('t.p')::uuid, 'i
 -- Six rows in the UI's toApplyPayload shape: row 2 an invoice-only row, row 3 the
 -- transaction that completes it, row 4 a transaction with no invoice yet, row 5 a second
 -- invoice-only row, row 6 a transaction carrying a new invoice number, row 7 the same
--- transaction as row 4 now naming row 5's invoice number (a clash: both rows stay).
+-- transaction as row 4 now naming row 5's invoice number (both rows stay, and the two count as one sale).
 select set_config('t.rows', jsonb_build_array(
   jsonb_build_object('row_no', 2, 'kind', 'invoice', 'transaction_ref', null, 'invoice_ref', '1163000001',
     'tax_no', '300000000001233', 'record_date', current_setting('t.d'), 'amount', 1000, 'wallet_topup', 0,
@@ -62,16 +62,15 @@ select set_config('t.held', jsonb_build_array(
 select set_config('t.r', api.import_apply(current_setting('t.b')::uuid, current_setting('t.rows')::jsonb,
   current_setting('t.held')::jsonb)::text, true);
 -- traced through the engine: row 2 needs linking, row 3 updates it, row 4 needs linking,
--- row 5 needs linking, row 6 is new, row 7 updates (and raises the clash problem)
+-- row 5 needs linking, row 6 is new, row 7 updates (no problem: that is the usual case)
 select test.eq(current_setting('t.r')::jsonb -> 'counts',
   '{"new": 1, "updated": 2, "unchanged": 0, "excluded": 1, "needs_linking": 3}'::jsonb,
   'one new, two updated, one excluded, three needing linking');
-select test.eq(jsonb_array_length(current_setting('t.r')::jsonb -> 'problems'), 2,
-  'two problems: the clash and the held row');
+select test.eq(jsonb_array_length(current_setting('t.r')::jsonb -> 'problems'), 1,
+  'one problem, the held row: a transaction that names a stored billing invoice is no clash (V549)');
 select test.eq((select jsonb_agg(p ->> 'reason' order by (p ->> 'row_no')::int)
                 from jsonb_array_elements(current_setting('t.r')::jsonb -> 'problems') p),
-  '["Invoice number is already on another row: held for a person, nothing merged by guess", "made-up held reason"]'::jsonb,
-  'each problem says why, the clash first');
+  '["made-up held reason"]'::jsonb, 'the problem says why');
 
 -- what was stored
 select test.as_owner();
@@ -93,7 +92,7 @@ select test.eq((select jsonb_build_object('amount', amount_sar, 'revenue', reven
                 'missing_inv', missing_invoice, 'needs', needs_linking)
                 from work.import_record where transaction_ref = 'TX-IMP13-2'),
   '{"amount": 250.00, "revenue": 250.00, "invoice": "1163000002", "missing_inv": false, "needs": false}'::jsonb,
-  'the clash row kept its own amount and took the invoice number, and is no longer needing linking');
+  'row 7 kept its own amount and took the invoice number, and is no longer needing linking');
 select test.eq((select jsonb_build_object('amount', amount_sar, 'revenue', revenue_sar, 'invoice', invoice_ref,
                 'missing_inv', missing_invoice, 'needs', needs_linking)
                 from work.import_record where transaction_ref = 'TX-IMP13-3'),

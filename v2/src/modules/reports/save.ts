@@ -29,6 +29,10 @@ export async function issueReport(r: Ref): Promise<Written> {
   return {};
 }
 
+/** The issued report stays as it is: its correction is a draft of the next version, and its page is opened (V770). */
+export const correctReport = (id: string, reason: string) =>
+  written(rpc('report_correct', { p_id: id, p_reason: reason }));
+
 type KindSetUp = Omit<SetUpAnswer['kinds'][number], 'id'> & { id: string | null };
 export function saveSetUp({ sections, indicators, id, ...kind }: KindSetUp, numbering: Numbering) {
   return written(

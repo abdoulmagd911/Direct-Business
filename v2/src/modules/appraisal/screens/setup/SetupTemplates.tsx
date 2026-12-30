@@ -199,6 +199,7 @@ export function SetupTemplates({ setup }: { setup: Setup }) {
                 <div className="border-t border-border">
                   <SetupTree
                     nodes={tpl.nodes}
+                    categories={setup.categories}
                     busy={busy}
                     label={tpl.name}
                     acts={{
@@ -300,6 +301,7 @@ export function SetupTemplates({ setup }: { setup: Setup }) {
           ask={nodeAsk}
           nodes={tpl.nodes}
           tables={setup.points_tables}
+          categories={setup.categories}
           cap={setup.starting.item_cap_pct}
           busy={busy}
           onClose={() => setNodeAsk(null)}

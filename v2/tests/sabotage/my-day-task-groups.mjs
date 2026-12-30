@@ -20,7 +20,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/my-day/screens/TodayBlock.tsx',
-        find: '{helping ? null : <DoneTick',
+        find: '{helping || !tasksOpen ? null : <DoneTick',
         replace: '{false ? null : <DoneTick',
       },
     ],

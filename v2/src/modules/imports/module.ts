@@ -20,5 +20,12 @@ export default defineModule({
       label: 'entity.import_record',
       owners: 'created_by',
     },
+    {
+      key: 'import_line',
+      table: 'work.import_line',
+      page: 'finance',
+      label: 'entity.import_line',
+      owners: 'created_by',
+    },
   ],
 });

@@ -1,6 +1,6 @@
 -- Sabotage: the-overview-guard-forgets-the-kind
 -- Breaks: sql:FND-09
--- Expect: the Overview counts all six documents
+-- Expect: the Overview counts all five documents
 -- The Overview drops an imported document that only shares a number with a unit recorded here (finding 9).
 create or replace function finance.period_figures(p_from date, p_to date) returns jsonb
 language plpgsql stable security definer set search_path = ''

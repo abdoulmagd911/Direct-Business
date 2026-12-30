@@ -71,3 +71,6 @@ begin
   end;
   perform test.eq(n, 0, 'and nobody signed out sees any file');
 end $$;
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('FILE-03''s own records and people');

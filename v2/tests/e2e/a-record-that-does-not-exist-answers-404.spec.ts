@@ -6,13 +6,17 @@
  * ("This organisation is not here", deliberate L23 product behaviour, with the way back to Partners), while a task,
  * person or settings group draws the plain "Page not found". The Partners/Suppliers loading frame is scoped to the
  * list only via the (list) route group, so the record route's notFound() yields a real 404.
- * Sabotage: tests/sabotage/an-app-wide-loading-frame.mjs.
+ * V585: text that is no record's id (a record's number, a word, a cut address) is Not found too, never "the server did
+ * not answer".
+ * Sabotages: tests/sabotage/an-app-wide-loading-frame.mjs, tests/sabotage/an-address-that-is-no-record-id.mjs.
  */
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { makePerson, signIn } from './support/stack';
 
-test('signed in, a task, organisation, person or settings group that does not exist answers 404', async ({ page }) => {
+test('signed in, a task, organisation, person, achievement, plan or settings group that does not exist answers 404', async ({
+  page,
+}) => {
   const person = await makePerson({ admin: true });
   await signIn(page, person.email, '/my-day');
   for (const { path, heading } of [
@@ -21,6 +25,12 @@ test('signed in, a task, organisation, person or settings group that does not ex
     { path: `/suppliers/${randomUUID()}`, heading: 'This organisation is not here' },
     { path: `/people/${randomUUID()}`, heading: 'Page not found' },
     { path: '/settings/no-such-group', heading: 'Page not found' },
+    { path: '/partners/DK-P-9999', heading: 'This organisation is not here' },
+    { path: '/suppliers/DK-S-9999', heading: 'This organisation is not here' },
+    { path: '/kpis/achievements/ACH-1999-0001', heading: 'Page not found' },
+    { path: `/kpis/achievements/${randomUUID()}`, heading: 'Page not found' },
+    { path: '/settings/performance/no-such-plan', heading: 'Page not found' },
+    { path: `/settings/performance/${randomUUID()}`, heading: 'Page not found' },
   ]) {
     const res = await page.goto(path);
     expect(res?.status(), `${path} answers 404`).toBe(404);

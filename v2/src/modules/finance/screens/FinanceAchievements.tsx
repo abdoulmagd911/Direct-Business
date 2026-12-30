@@ -22,6 +22,8 @@ export type FinanceAchievement = {
   partner_ar: string | null;
   owner_en: string | null;
   owner_ar: string | null;
+  /** The invoices it stands on, by number only (V594). */
+  invoices: string[];
 };
 export type FinanceAchievementsAnswer = { rows: FinanceAchievement[]; total: number; more: boolean };
 
@@ -49,6 +51,7 @@ export function financeAchievementsOf(answer: unknown): FinanceAchievementsAnswe
       partner_ar: text(r.partner_ar),
       owner_en: text(r.owner_en),
       owner_ar: text(r.owner_ar),
+      invoices: Array.isArray(r.invoices) ? r.invoices.filter((x): x is string => text(x) !== null) : [],
     }));
   const total = typeof a.total === 'number' && Number.isFinite(a.total) ? a.total : rows.length;
   return { rows, total, more: a.more === true };
@@ -157,6 +160,17 @@ export function FinanceAchievementsView({
               <span className="font-data text-xs text-muted" data-finance-achievement-day>
                 {formatDate(a.happened_on, locale, { dateStyle: 'medium' })}
               </span>
+              {a.invoices.length ? (
+                <span className="min-w-0 break-words text-xs text-muted" data-finance-achievement-invoices>
+                  {t('finance.achievements.invoices')}{' '}
+                  {a.invoices.map((ref, n) => (
+                    <span key={ref}>
+                      {n > 0 ? ' · ' : ''}
+                      <bdi className="font-data">{ref}</bdi>
+                    </span>
+                  ))}
+                </span>
+              ) : null}
             </li>
           );
         })}

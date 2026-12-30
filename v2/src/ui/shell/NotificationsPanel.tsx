@@ -20,7 +20,7 @@ import { entityRoute } from '../entity-route';
 import { Field } from '../Field';
 import { IconButton } from '../IconButton';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../Menu';
-import { dueState, groupOf, recordName, riyadhDay } from './bell-words';
+import { askWords, dueState, groupOf, recordName, riyadhDay } from './bell-words';
 import { navStartedTo } from './nav-pending';
 import { fieldLabel, listSeparator } from '../record/diff-words';
 import { Tabs } from '../Tabs';
@@ -114,6 +114,18 @@ export function NotificationsPanel({
     const key =
       (n.label_key && byLabel[n.label_key]) ||
       (due && due !== 'coming' ? `notifications.kinds.due_${due}` : `notifications.kinds.${n.kind}`);
+    // V761: a question that says what is asked for and by when, and an answer that is a Yes or a No, say so
+    const asks = askWords(n, locale);
+    if (asks) {
+      const by = asks.by ? formatDate(asks.by, locale, { dateStyle: 'medium' }) : '';
+      return [
+        t(`notifications.kinds.${n.kind}`, { actor, record }),
+        asks.kind ?? (asks.yes === null ? null : t(asks.yes ? 'common.yes' : 'common.no')),
+        by ? t('record.comments.byDay', { day: by }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    }
     // the Thursday weekly item names how many done tasks wait to be logged (N7): the count the alert carries
     const count = Number((n.label_args as Record<string, unknown> | null)?.count ?? 0) || 0;
     return t.has(key) ? t(key, { actor, what, record, count }) : t('notifications.kinds.other', { actor, record });

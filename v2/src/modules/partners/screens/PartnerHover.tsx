@@ -30,6 +30,7 @@ export function PartnerHover({
   };
   return (
     <HoverCard<HoverPartner | null>
+      label={t('entity.partner')}
       load={async () => (await rpc('hover_partner', { p_id: id })) as unknown as HoverPartner | null}
       render={(p, state) =>
         state === 'failed' || (state === 'ready' && !p) ? (

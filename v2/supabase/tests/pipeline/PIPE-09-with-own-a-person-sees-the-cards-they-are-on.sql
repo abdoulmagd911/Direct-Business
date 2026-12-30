@@ -32,3 +32,6 @@ select test.as_person(current_setting('t.am2')::uuid);
 select test.eq(pg_temp.titles(), '["Made-up given deal", "Made-up own deal"]'::jsonb, 'the setting opens the department''s cards');
 select test.raises(format('select api.pipeline_card_save(%L, %L, %L, 1)', 'corporate', current_setting('t.own'),
   '{"title": "Changed"}'), '42501', 'to be read, not changed', 'access.needs_level');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('PIPE-09''s own records and people');

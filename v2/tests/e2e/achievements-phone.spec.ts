@@ -2,7 +2,7 @@
  * The Achievements list on a phone (the owner's screenshots, the Architect's order of 22 Oct), at 375 and 320 px, and
  * at 1,440 px for the same page: a long title wraps inside its card over at most three lines (V653), never past either edge, and the
  * page never scrolls sideways; the month box says what it is ("Month") and what it holds when empty ("Any month"),
- * never only dashes; Backfilled, Past work and Needs owner are switches with a one-line meaning, on or off, that reach
+ * never only dashes; Backfilled, Past work and Nobody Responsible are switches with a one-line meaning, on or off, that reach
  * the address. Every value is made up.
  * Sabotage: tests/sabotage/achievements.mjs "list-row-centres-its-title", "month-box-is-only-dashes",
  * "list-switches-explain-nothing", "list-title-is-cut-to-one-line".
@@ -125,7 +125,7 @@ for (const [label, width, height] of [
     for (const [key, name, meaning] of [
       ['backfilled', 'Added later', 'Added later from earlier records'],
       ['past', 'Past work', 'From before the app went live'],
-      ['needsOwner', 'Needs owner', 'No owner is named yet'],
+      ['needsOwner', 'Nobody Responsible', 'Nobody is Responsible yet'],
     ] as const) {
       const row = page.locator(`[data-achievement-switch="${key}"]`);
       await expect(row, `${name} has a name`).toContainText(name);

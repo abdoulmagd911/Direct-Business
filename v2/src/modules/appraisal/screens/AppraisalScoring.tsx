@@ -64,6 +64,9 @@ export function AppraisalScoring({
   const [ask, setAsk] = useState<Startable | null>(null);
   const [only, setOnly] = useState<Step | 'all'>('all');
   const [busy, setBusy] = useState(false);
+  /** How many people in the file just downloaded have no HR number (V750): HR cannot match their row by it. */
+  const [file, setFile] = useState({ cycle: '', missing: 0 });
+  const noNumber = file.cycle === cycle ? file.missing : 0;
 
   const name = (en: string, ar: string | null) => (locale === 'ar' && ar) || en;
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
@@ -109,7 +112,9 @@ export function AppraisalScoring({
     setBusy(true);
     await command(words(t('exported')), async () => {
       const out = (await rpc('appraisal_hr_export', { p_cycle: here.id })) as unknown as HrRow[];
+      setFile({ cycle: here.id, missing: (out ?? []).filter((r) => !r.hr_number).length });
       const csv = hrCsv(out ?? [], {
+        number: t('hr.number'),
         name: t('hr.name'),
         nameAr: t('hr.nameAr'),
         cycle: t('cycle'),
@@ -268,7 +273,12 @@ export function AppraisalScoring({
                       {t('managerScore')}:{' '}
                       <span className="font-data text-strong">
                         {pct(settled(mine).manager)}
-                        {settled(mine).grade ? ` · ${settled(mine).grade}` : ''}
+                        {settled(mine).grade ? (
+                          <>
+                            {' · '}
+                            <bdi>{settled(mine).grade}</bdi>
+                          </>
+                        ) : null}
                       </span>
                     </span>
                   ) : null}
@@ -322,6 +332,11 @@ export function AppraisalScoring({
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {locked.length === 0 ? <span className="text-sm text-muted">{t('noneLocked')}</span> : null}
+                  {noNumber > 0 ? (
+                    <span className="text-sm text-danger" role="status" data-hr-missing={noNumber}>
+                      {t('hrMissing', { count: noNumber })}
+                    </span>
+                  ) : null}
                   <Button
                     variant="primary"
                     onClick={() => void download()}
@@ -339,7 +354,7 @@ export function AppraisalScoring({
                   <span className="text-sm text-muted">{t('grade')}</span>
                   {grades.map((g) => (
                     <StatusChip key={g.grade} tone="neutral">
-                      {g.grade} · {num(g.count)}
+                      <bdi>{g.grade}</bdi> · {num(g.count)}
                     </StatusChip>
                   ))}
                 </div>
@@ -378,7 +393,13 @@ export function AppraisalScoring({
                                 {gapText(gapOf(got))}
                               </td>
                               <td className="p-3" data-grade>
-                                {got.grade ? <StatusChip tone="success">{got.grade}</StatusChip> : '—'}
+                                {got.grade ? (
+                                  <StatusChip tone="success">
+                                    <bdi>{got.grade}</bdi>
+                                  </StatusChip>
+                                ) : (
+                                  '—'
+                                )}
                               </td>
                               <td className="p-3 text-end">{open(r, t('open'))}</td>
                             </tr>

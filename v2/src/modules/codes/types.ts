@@ -52,6 +52,20 @@ export type CodeAttribution = {
   is_promo: boolean;
 };
 
+/** One set of a code's terms (V65, V471): an empty services or channels list means all of them. */
+export type CodeTerms = {
+  id: string;
+  fee_percent: number;
+  effective_from: string;
+  review_on: string | null;
+  approved_by: string;
+  approved_on: string;
+  countries: string[];
+  tiers: unknown[];
+  services: { id: string; name_en: string; name_ar: string | null }[];
+  channels: { id: string; name_en: string; name_ar: string | null }[];
+};
+
 export type CodeDetail = {
   id: string;
   code: string;
@@ -64,6 +78,8 @@ export type CodeDetail = {
   partner_name_ar?: string | null;
   /** The configured discount value (the latest code_terms row's fee_percent); empty when no terms row exists, never 0. */
   fee_percent: number | null;
+  /** The code's terms, the newest first; none: it covers every service. */
+  terms?: CodeTerms[];
   totals: {
     total_discount: number | null;
     total_collected: number | null;

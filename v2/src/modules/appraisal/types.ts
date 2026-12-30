@@ -1,3 +1,5 @@
+import type { TypedUnit } from '@/modules/perf/pace';
+
 /**
  * The appraisal's evidence view (Landing 62; V666): what `api.appraisal_evidence` answers, and the grouping the page
  * draws — a person's own achievements of a cycle by appraisal section, each flagged when it does not count (V68).
@@ -27,9 +29,11 @@ export type AppraisalKpi = {
   name_en: string;
   name_ar: string;
   year: number;
-  target: number;
-  actual: number;
-  mine: number;
+  /** Set for a KPI whose result is typed (Landing 62f): it has no counted share of one's own. */
+  unit?: TypedUnit | null;
+  target: number | null;
+  actual: number | null;
+  mine: number | null;
 };
 
 export type AppraisalPerson = { id: string; full_name_en: string; full_name_ar: string | null; me: boolean };

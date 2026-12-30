@@ -18,7 +18,7 @@ import { formatDate, formatNumber } from '@/core/i18n/format';
 import { useMaybeMe } from '@/core/auth/me-context';
 import { ReportsTabs } from '@/modules/reports/screens/ReportsTabs';
 import { AppraisalBanner } from '@/modules/appraisal/screens/AppraisalBanner';
-import { barFill, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
+import { barFill, kpiName, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
 import { buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
@@ -318,7 +318,7 @@ function Block({ board, block, title }: { board: Board; block: BoardBlock; title
                   <Bar
                     key={r.id}
                     id={r.id}
-                    label={r.measure === 'value' ? tc('pages.kpiPace.dealValueOf', { name: label }) : label}
+                    label={kpiName(label, r, (k, v) => tc(`pages.kpiPace.${k}`, v))}
                     detail={r.pace === null ? tc(`pages.kpiPace.status.${r.status}`) : null}
                     pct={r.pace}
                     value={pct(r.pace)}

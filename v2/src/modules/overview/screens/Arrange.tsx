@@ -195,7 +195,7 @@ export function Arrange({ layout }: { layout: Layout }) {
             </label>
             <Select
               id={appliesId}
-              className="w-52"
+              className="w-52 max-w-full"
               value={applies}
               options={[
                 { value: 'person', label: t('onlyMe') },

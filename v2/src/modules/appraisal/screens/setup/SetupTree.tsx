@@ -13,6 +13,7 @@ import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
+import { useChanged } from '@/ui/use-changed';
 import {
   formOf,
   kindsUnder,
@@ -20,6 +21,7 @@ import {
   nodeValues,
   parentsFor,
   rowsOf,
+  type Category,
   type Kind,
   type NodeForm,
   type PointsTable,
@@ -63,11 +65,13 @@ export type TreeActs = {
  */
 export function SetupTree({
   nodes,
+  categories,
   acts,
   busy,
   label,
 }: {
   nodes: SetupNode[];
+  categories: Category[];
   acts: TreeActs;
   busy: boolean;
   label: string;
@@ -136,6 +140,11 @@ export function SetupTree({
                     <span>{t(`ruleOf.${n.scoring}`, { max: n.rating_max === null ? '—' : num(n.rating_max) })}</span>
                     <span>{t(n.direction === 'lower' ? 'lowerBetter' : 'higherBetter')}</span>
                     <span data-setup-cap>{t('cappedAt', { n: num(n.cap_pct) })}</span>
+                    {n.category ? (
+                      <span data-setup-category={n.category}>
+                        {ts('category')}: <bdi>{categoryName(categories, n.category, locale)}</bdi>
+                      </span>
+                    ) : null}
                     {n.source === 'corporate' ? (
                       <span data-setup-corporate>
                         {t('corporate')}
@@ -238,17 +247,27 @@ export function SetupTree({
   );
 }
 
+/** "None" in the category's list: a list's choice is never empty text. */
+const NO_CATEGORY = '-';
+
+/** A category by its name, or by its code where no plan has it any more. */
+const categoryName = (all: Category[], code: string, locale: 'en' | 'ar') => {
+  const c = all.find((x) => x.code === code);
+  return c ? (locale === 'ar' ? c.name_ar : c.name_en) : code;
+};
+
 export type NodeAsk = { node: SetupNode | null; kind: Kind; parent: SetupNode | null };
 
 /**
  * The form of one section, group or item. A template's node asks everything; a cycle's item (`fixed`) only what may
- * still be corrected there — its words, weight, unit, target, direction and cap. Save stays shut until every box
+ * still be corrected there — its words, weight, unit, target, direction, cap and achievement category. Save stays shut until every box
  * holds; a box that does not says so in words under it.
  */
 export function NodeDialog({
   ask,
   nodes,
   tables,
+  categories,
   cap,
   fixed = false,
   busy,
@@ -258,6 +277,8 @@ export function NodeDialog({
   ask: NodeAsk;
   nodes: SetupNode[];
   tables: PointsTable[];
+  /** The achievement categories an item may be tied to. */
+  categories: Category[];
   /** The cap a new item starts with (the setting). */
   cap: number;
   fixed?: boolean;
@@ -273,6 +294,7 @@ export function NodeDialog({
   const parentCode =
     ask.parent?.code ?? (ask.node?.parent_id ? (nodes.find((n) => n.id === ask.node!.parent_id)?.code ?? '') : '');
   const [f, setF] = useState<NodeForm>(() => formOf(ask.node, ask.kind, parentCode, cap));
+  const changed = useChanged('open', f);
   const [tried, setTried] = useState(false);
   const bad = nodeProblems(f, fixed);
   const err = (k: keyof NodeForm, words: string) => (tried && bad.includes(k) ? words : undefined);
@@ -295,7 +317,7 @@ export function NodeDialog({
       title={title}
       closeLabel={tc('close')}
       size="lg"
-      dirty
+      dirty={changed}
       footer={
         <>
           <Button onClick={onClose}>{tc('cancel')}</Button>
@@ -396,6 +418,22 @@ export function NodeDialog({
                   className="font-data"
                   value={f.cap_pct}
                   onChange={(e) => set('cap_pct', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={ts('category')}>
+              {(p) => (
+                <Select
+                  {...p}
+                  value={f.category || NO_CATEGORY}
+                  onValueChange={(v) => set('category', v === NO_CATEGORY ? '' : v)}
+                  options={[
+                    { value: NO_CATEGORY, label: ts('noCategory') },
+                    ...categories.map((c) => ({ value: c.code, label: locale === 'ar' ? c.name_ar : c.name_en })),
+                    ...(f.category && !categories.some((c) => c.code === f.category)
+                      ? [{ value: f.category, label: f.category }]
+                      : []),
+                  ]}
                 />
               )}
             </Field>

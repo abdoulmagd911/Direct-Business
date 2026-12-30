@@ -171,6 +171,10 @@
   :lang(ar) .text-sm {
     font-size: var(--t-base);
   }
+  /* a figure keeps its own order beside Arabic words: "70%", never "%70" */
+  [dir='rtl'] .font-data {
+    unicode-bidi: isolate;
+  }
   [dir='rtl'] .flip-rtl {
     transform: scaleX(-1);
   }

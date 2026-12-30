@@ -1,6 +1,6 @@
 -- Sabotage: an-outcome-in-use-is-removed
 -- Breaks: sql:MORE-08
--- Expect: an outcome
+-- Expect: an outcome's use is counted
 -- An entry held beside another column is not counted as used.
 create or replace function core.list_holders(p_table text) returns table (tbl text, col text, by_key boolean, soft boolean)
 language sql stable security definer set search_path = ''

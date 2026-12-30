@@ -1,6 +1,15 @@
 // Sabotages for the Architect's order of 16 Oct (builder B): Log activity's reason line and in-place header, and the
 // Tier box that is not shown while it has no choices.
 const UNIT = 'unit:tests/unit/partners/a-box-with-no-choices-is-not-shown-and-a-disabled-save-says-why.test.tsx';
+// One break, planted for each of its two tests: CI runs unit and end-to-end breaks in different jobs (V556).
+const NO_REASON_LINE = [
+  {
+    file: 'src/modules/partners/screens/record/LogActivityDialog.tsx',
+    find: '        {!ok && why ? (',
+    replace: '        {false && !ok && why ? (',
+  },
+];
+
 export const sabotages = [
   {
     name: 'an-empty-tier-box-is-shown',
@@ -16,15 +25,15 @@ export const sabotages = [
   },
   {
     name: 'a-disabled-save-says-nothing',
-    breaks: [UNIT, 'e2e:tests/e2e/log-activity.spec.ts'],
+    breaks: [UNIT],
     expect: 'the line under the form',
-    edits: [
-      {
-        file: 'src/modules/partners/screens/record/LogActivityDialog.tsx',
-        find: '        {!ok && why ? (',
-        replace: '        {false && !ok && why ? (',
-      },
-    ],
+    edits: NO_REASON_LINE,
+  },
+  {
+    name: 'e2e-a-disabled-save-says-nothing',
+    breaks: ['e2e:tests/e2e/log-activity.spec.ts'],
+    expect: 'the line under the form',
+    edits: NO_REASON_LINE,
   },
   {
     name: 'the-header-stays-old-after-saving',

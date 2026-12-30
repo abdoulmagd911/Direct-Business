@@ -30,7 +30,7 @@ function read(args: string) {
 beforeAll(() => {
   repo = fs.mkdtempSync(path.join(os.tmpdir(), 'sabotage-last-line-'));
   execFileSync('git', ['init', '-q'], { cwd: repo });
-  for (const f of ['sabotage.mjs', 'sabotage-select.mjs'])
+  for (const f of ['sabotage.mjs', 'sabotage-select.mjs', 'sabotage-red.mjs'])
     fs.cpSync(path.join(V2, 'scripts', f), path.join(repo, 'v2/scripts', f));
   // a check that is red only while the word "good" is gone from the demo file
   write('v2/demo.txt', 'good\n');

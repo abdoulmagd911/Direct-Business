@@ -1,6 +1,7 @@
 'use client';
 import { Download, FileText, Hash, Pencil, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { command } from '@/core/commands/command';
@@ -8,14 +9,16 @@ import { Pills } from '@/modules/overview/screens/Pills';
 import { useCommandWords } from '@/modules/tasks/screens/words';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
+import { buttonVariants } from '@/ui/button-variants';
 import { Confirm } from '@/ui/Confirm';
 import { DatePicker } from '@/ui/DatePicker';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
+import { ReasonDialog } from '@/ui/ReasonDialog';
 import { Select } from '@/ui/Select';
 import { day, periodName, reportName, type Outline } from '../export/outline';
-import { changeReport, issueReport, removeReport } from '../save';
+import { changeReport, correctReport, issueReport, removeReport } from '../save';
 import { FORMATS, type Format, type Report } from '../types';
 import { download, fileName } from './download';
 import { StatusPill } from './StatusPill';
@@ -70,7 +73,7 @@ export function ReportCard({
   const tc = useTranslations('common');
   const router = useRouter();
   const words = useCommandWords();
-  const [ask, setAsk] = useState<'issue' | 'remove' | 'change' | null>(null);
+  const [ask, setAsk] = useState<'issue' | 'remove' | 'change' | 'correct' | null>(null);
   const person = (id: string | null) =>
     id ? (
       <span className="inline-flex items-center gap-2">
@@ -80,6 +83,11 @@ export function ReportCard({
     ) : (
       '—'
     );
+  const version = (v: { id: string; number: string }) => (
+    <Link href={`/reports/${v.id}`} className="text-link underline-offset-2 hover:underline">
+      <bdi className="font-data">{v.number}</bdi>
+    </Link>
+  );
   const name = `${reportName(report.kind, locale, t)} · ${periodName(report.kind, report.from, locale, t, true, report.year_start)}`;
   return (
     <Card
@@ -99,8 +107,11 @@ export function ReportCard({
           {day(report.from, locale)} – {day(report.to, locale)}
         </Fact>
         <Fact label={t('cols.status')}>
-          <StatusPill status={report.status} />
+          <StatusPill status={report.status} replaced={!!report.replaced_by} />
         </Fact>
+        {report.edition > 1 ? <Fact label={t('version')}>{report.edition}</Fact> : null}
+        {report.corrects ? <Fact label={t('corrects')}>{version(report.corrects)}</Fact> : null}
+        {report.replaced_by ? <Fact label={t('replacedBy')}>{version(report.replaced_by)}</Fact> : null}
         {report.status === 'issued' ? (
           <>
             <Fact label={t('issued')}>{day(report.issued_on, locale)}</Fact>
@@ -126,11 +137,48 @@ export function ReportCard({
           </Button>
         </div>
       ) : null}
+      {report.can_correct || report.correction ? (
+        <div className="flex border-t border-border px-5 py-4">
+          {report.correction ? (
+            <Link
+              href={`/reports/${report.correction}`}
+              className={`${buttonVariants({ variant: 'secondary' })} flex-1 max-sm:h-11`}
+              data-report-correction
+            >
+              {t('openCorrection')}
+            </Link>
+          ) : (
+            <Button className="flex-1 max-sm:h-11" onClick={() => setAsk('correct')} data-report-correct>
+              {t('correct')}
+            </Button>
+          )}
+        </div>
+      ) : null}
+      <ReasonDialog
+        open={ask === 'correct'}
+        onOpenChange={(o) => (o ? undefined : setAsk(null))}
+        title={t('correctTitle', { number: `\u2066${report.number ?? ''}\u2069` })}
+        body={t('correctBody')}
+        words={{
+          reason: t('reason'),
+          save: t('startCorrection'),
+          cancel: tc('cancel'),
+          reasonRequired: t('reasonNeeded'),
+        }}
+        onSave={async (reason) => {
+          const { id } = await correctReport(report.id, reason);
+          router.push(`/reports/${id}`);
+        }}
+      />
       <Confirm
         open={ask === 'issue'}
         onOpenChange={(o) => (o ? undefined : setAsk(null))}
         title={t('issueTitle', { name, number: `\u2066${report.next_number ?? ''}\u2069` })}
-        body={t('issueBody')}
+        body={
+          report.corrects
+            ? t('issueBodyCorrection', { number: `\u2066${report.corrects.number}\u2069` })
+            : t('issueBody')
+        }
         cancelLabel={tc('cancel')}
         confirmLabel={t('issue')}
         destructive={false}

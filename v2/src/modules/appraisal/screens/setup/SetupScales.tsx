@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { rpc } from '@/core/db/rpc';
 import { formatNumber } from '@/core/i18n/format';
 import { Button, buttonVariants } from '@/ui/Button';
+import { StatusChip } from '@/ui/Chip';
 import { cn } from '@/ui/cn';
 import { Confirm } from '@/ui/Confirm';
 import { DataState } from '@/ui/DataState';
@@ -13,6 +14,7 @@ import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
+import { useChanged } from '@/ui/use-changed';
 import {
   bandForms,
   bandsOf,
@@ -147,11 +149,13 @@ type PointsForm = { isNew: boolean; key: string; name_en: string; name_ar: strin
  * items use it.
  */
 export function SetupPoints({ setup }: { setup: Setup }) {
+  const t = useTranslations('pages.appraisal');
   const ts = useTranslations('pages.appraisal.setup');
   const tc = useTranslations('common');
   const locale = useLocale() as 'en' | 'ar';
   const { busy, act } = useAct();
   const [form, setForm] = useState<PointsForm | null>(null);
+  const changed = useChanged(form === null ? null : 'open', form);
   const [tried, setTried] = useState(false);
   const [gone, setGone] = useState<PointsTable | null>(null);
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
@@ -220,6 +224,11 @@ export function SetupPoints({ setup }: { setup: Setup }) {
                     {locale === 'ar' ? x.name_ar : x.name_en}
                   </h3>
                   <span className="font-data text-sm text-muted">{x.key}</span>
+                  {x.locked ? (
+                    <StatusChip tone="neutral">
+                      <span data-setup-points-locked>{t('step.locked')}</span>
+                    </StatusChip>
+                  ) : null}
                 </span>
                 <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                   <span>
@@ -232,10 +241,12 @@ export function SetupPoints({ setup }: { setup: Setup }) {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" className="max-sm:h-11" onClick={() => open(x)} data-setup-act="edit-points">
-                  <Pencil aria-hidden="true" />
-                  {tc('edit')}
-                </Button>
+                {!x.locked ? (
+                  <Button size="sm" className="max-sm:h-11" onClick={() => open(x)} data-setup-act="edit-points">
+                    <Pencil aria-hidden="true" />
+                    {tc('edit')}
+                  </Button>
+                ) : null}
                 <Button
                   size="sm"
                   className="max-sm:h-11"
@@ -260,7 +271,7 @@ export function SetupPoints({ setup }: { setup: Setup }) {
         title={form?.isNew ? ts('addPoints') : ts('editPoints', { name: form?.name_en ?? '' })}
         closeLabel={tc('close')}
         size="md"
-        dirty
+        dirty={changed}
         footer={
           <>
             <Button onClick={() => setForm(null)}>{tc('cancel')}</Button>

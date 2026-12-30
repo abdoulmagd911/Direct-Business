@@ -355,3 +355,34 @@ begin
   return audit.end();
 end
 $$;
+
+-- V790: a test that made records and people ends by asking, for every one of its people and every row its changes
+-- wrote, whether the log's answer for many rows at once (authz.can_see_among) is the answer for each row alone
+-- (authz.can_see_as). `mixed` also requires that some pairs may be seen and some may not, so the question is a real one.
+create function test.same_sight(what text, mixed boolean default true) returns void
+language plpgsql as $$
+declare
+  odd text;
+  yes bigint;
+  no bigint;
+begin
+  perform test.as_owner();
+  with who as (select p.id from core.person p where p.created_at = now()),
+  sets as (select c.table_name, array_agg(distinct c.row_id) || gen_random_uuid() as ids
+           from audit.change c where c.at = now() group by c.table_name),
+  pairs as (
+    select w.id as person_id, s.table_name, x.id = any (m.seen) as among, authz.can_see_as(w.id, s.table_name, x.id) as alone
+    from who w cross join sets s
+    cross join lateral (select authz.can_see_among(w.id, s.table_name, s.ids) as seen offset 0) m
+    cross join lateral unnest(s.ids) x (id))
+  select string_agg(distinct p.table_name, ', ') filter (where p.among is distinct from p.alone),
+         count(*) filter (where p.alone), count(*) filter (where not p.alone)
+    into odd, yes, no from pairs p;
+  if odd is not null then
+    perform test.fail(format('%s — the rows together are not answered as each row alone: %s', what, odd));
+  end if;
+  if mixed and (yes = 0 or no = 0) then
+    perform test.fail(format('%s — nothing to compare (%s seen, %s not)', what, yes, no));
+  end if;
+end
+$$;

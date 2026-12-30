@@ -60,6 +60,11 @@ describe('OLD-059 — a pasted name is matched by the database, never guessed', 
     expect(guessMapping(table).columns.person ?? null, 'not offered').toBeNull();
   });
 
+  it.each(['Responsible', 'المسؤول'])('V576: a column headed %s is the same column', (head) => {
+    const renamed = PASTE.map((row, i) => (i === 0 ? [...row.slice(0, 5), head] : row));
+    expect(guessMapping(readPastedTable(excelPaste(renamed)), FIELDS).columns.person).toBe(5);
+  });
+
   it('OLD-059, V491: keeps exactly one match, saves no one, more than one and an empty cell as Unknown, and waits for a name not yet answered', () => {
     const rows = readRows(table, {
       mode: 'tasks',
@@ -208,10 +213,10 @@ describe('the grid on a screen', () => {
     ).toEqual([
       null,
       null,
-      'Owner unknown: more than one person has this name',
-      'Owner unknown: no one has this name',
-      'Owner unknown: no name',
-      'Owner unknown: no one has this name',
+      'Responsible unknown: more than one person has this name',
+      'Responsible unknown: no one has this name',
+      'Responsible unknown: no name',
+      'Responsible unknown: no one has this name',
     ]);
     act(() => saveButton().click());
     await settle();

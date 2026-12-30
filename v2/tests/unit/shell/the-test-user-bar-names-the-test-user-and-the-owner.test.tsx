@@ -100,7 +100,9 @@ describe('a refusal of the switch is said in plain words', () => {
     }
   });
   it("says test_switch.not_allowed as only the owner's account", () => {
-    expect(tr('en')('errors.test_switch.not_allowed')).toBe("Only the owner's account can sign in as a test user.");
+    expect(tr('en')('errors.test_switch.not_allowed')).toBe(
+      "Only the workspace owner's account can sign in as a test user.",
+    );
   });
 });
 

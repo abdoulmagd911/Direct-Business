@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { formatDate } from '@/core/i18n/format';
@@ -25,6 +25,7 @@ import {
 } from '../logic';
 import type { MyDayAnswer } from '../types';
 import { tomorrowDayNameOf } from '../when';
+import { useTasksOpen } from './TaskTitle';
 
 const choiceClass = (on: boolean) =>
   cn(
@@ -49,24 +50,27 @@ export function WrapUpDialog({
   const t = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
   const words = useWords();
+  // a task is offered only to a person who may open Tasks: a choice on one would be refused, and the notes with it
+  const tasksOpen = useTasksOpen();
   const [items, setItems] = useState<WrapItem[] | null>(null);
   const [states, setStates] = useState<Record<string, WrapChoice | undefined>>({});
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState<WrapItem[]>([]);
+  const rowsOf = useCallback((a: MyDayAnswer) => wrapItems(tasksOpen ? (a.tasks ?? []) : [], a.notes), [tasksOpen]);
   useEffect(() => {
     if (!open) return;
     let live = true;
     rpc('my_day', { p_scope: 'me', p_limit: 200 })
       .then((a) => {
         const answer = a as unknown as MyDayAnswer;
-        if (live) setItems(wrapItems(answer.tasks ?? [], answer.notes));
+        if (live) setItems(rowsOf(answer));
       })
       .catch(() => live && setItems([]));
     return () => {
       live = false;
       setItems(null);
     };
-  }, [open]);
+  }, [open, rowsOf]);
   // tapping the chosen word again takes the choice back: the row is left alone
   const choose = (id: string, c: WrapChoice) => setStates({ ...states, [id]: states[id] === c ? undefined : c });
   // before and inside the weekend the next working day is not tomorrow: the choice is called by its day
@@ -93,7 +97,7 @@ export function WrapUpDialog({
       // refused as a whole (an item changed under the dialog): read the rows again, name what left, keep every other choice
       try {
         const answer = (await rpc('my_day', { p_scope: 'me', p_limit: 200 })) as unknown as MyDayAnswer;
-        const fresh = wrapItems(answer.tasks ?? [], answer.notes);
+        const fresh = rowsOf(answer);
         const back = wrapRecover(items, fresh);
         setGone(back.gone);
         setItems(back.items);

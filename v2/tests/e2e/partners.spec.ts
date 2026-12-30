@@ -134,9 +134,9 @@ test('twenty organisations are assigned in one command, with one Undo', async ({
   await expect(bulk.locator('[data-bulk-count]')).toHaveText('20 selected');
   await bulk.locator('[data-bulk-action="assign"]').click();
   // this test's own person becomes the owner, picked by name
-  await page.getByRole('combobox', { name: 'Owner' }).click();
+  await page.getByRole('combobox', { name: 'Responsible' }).click();
   await page.getByRole('option', { name: ownerName, exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Owner' })).toHaveText(ownerName);
+  await expect(page.getByRole('combobox', { name: 'Responsible' })).toHaveText(ownerName);
   const owner = fresh.id;
   await page.locator('[data-assign-save]').click();
   await expect(toast(page, '20 assigned')).toBeVisible();

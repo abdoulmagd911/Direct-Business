@@ -143,6 +143,8 @@ export default defineModule({
       owners: 'core.comment_owners',
       visible: 'core.comment_visible',
       level: 'core.comment_level',
+      // V762: an ask for feedback or help is its people's alone, an admin included only when named (V524's rule)
+      ruleOnly: true,
       history: false,
     },
     {

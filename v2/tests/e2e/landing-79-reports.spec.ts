@@ -13,6 +13,10 @@ import { seedTeam, shot } from './support/landing-78';
 import { signIn, sql } from './support/stack';
 import { small } from './support/taps';
 
+// One after another: the numbers are one line for everyone, and an admin who saves the set-up while another case issues
+// a report is told, rightly, that the next number is used by now.
+test.describe.configure({ mode: 'default' });
+
 const section = (page: Page, type: string) => page.locator(`[data-report-section="${type}"]`);
 const file = async (page: Page, click: () => Promise<void>) => {
   const [d] = await Promise.all([page.waitForEvent('download'), click()]);
@@ -86,7 +90,11 @@ test('a manager starts a month’s report, types in it and issues it; then nobod
     page.getByRole('button', { name: /^Edit |^Change report|^Remove/ }),
     'nothing left to change',
   ).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Undo' }), 'an issue is not undone').toHaveCount(0);
+  // read in the notice of the issue itself: counting every Undo on the page waits until the notices are gone, and then
+  // finds none whatever they offered
+  const notice = page.locator('[data-sonner-toast]').filter({ hasText: / issued/ });
+  await expect(notice).toBeVisible();
+  await expect(notice, 'an issue is not undone').not.toContainText('Undo');
   await page.reload();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await shot(page, 'r-issued-1440');

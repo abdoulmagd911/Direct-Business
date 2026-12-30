@@ -74,11 +74,13 @@ export async function GET(
     return refusal(503, 'record.files.downloadFailed', locale);
   }
   const db = await serverDb();
-  const signed = await db.storage
-    .from(info.bucket)
-    .createSignedUrl(info.path, info.expires_in, { download: info.download_name });
+  const signed = await db.storage.from(info.bucket).createSignedUrl(info.path, info.expires_in);
   if (signed.error || !signed.data) return refusal(503, 'record.files.downloadFailed', locale);
-  const go = NextResponse.redirect(signed.data.signedUrl, 303);
+  // The name is put on the address here, never handed to the storage library: it encodes the name twice (2.117.2), so
+  // "Offer · عرض.pdf" was saved as "Offer %C2%B7 %D8%B9…".
+  const to = new URL(signed.data.signedUrl);
+  to.searchParams.set('download', info.download_name);
+  const go = NextResponse.redirect(to, 303);
   go.headers.set('cache-control', 'no-store');
   return go;
 }

@@ -21,7 +21,8 @@ export function FileLinkButton({ fileId, size = 'xs' }: { fileId: string; size?:
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      // with the site's address: pasted in an e-mail or a new tab, the path alone opens nothing
+      await navigator.clipboard.writeText(new URL(url, window.location.origin).href);
       setCopied(true);
     } catch {
       // The link is shown below, so the person can copy it by hand.

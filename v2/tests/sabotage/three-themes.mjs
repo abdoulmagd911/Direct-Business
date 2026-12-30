@@ -6,13 +6,26 @@ const AVATAR = 'unit:tests/unit/ui/the-avatar-has-no-colour-ring.test.tsx';
 export const sabotages = [
   {
     name: 'colorful-is-offered-again',
-    breaks: [UNIT, E2E],
+    breaks: [UNIT],
     expect: 'Light, Dark, Direct',
     edits: [
       {
         file: 'src/core/prefs/index.ts',
         find: "export const THEMES = ['light', 'dark', 'direct', 'turquoise', 'system'] as const;",
         replace: "export const THEMES = ['light', 'dark', 'colorful', 'direct', 'turquoise', 'system'] as const;",
+      },
+    ],
+  },
+  {
+    name: 'e2e-colorful-is-offered-again',
+    breaks: [E2E],
+    expect: 'five themes, no Colorful',
+    // the page draws the modes the settings allow, not THEMES, so the card itself is planted
+    edits: [
+      {
+        file: 'src/modules/org/screens/MyProfile.tsx',
+        find: 'modes={look.modes}',
+        replace: "modes={[...look.modes, 'colorful' as never]}",
       },
     ],
   },

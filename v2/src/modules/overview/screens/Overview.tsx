@@ -25,7 +25,7 @@ import type { ReactNode } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
 import { dayHeading } from '@/modules/my-day/my-work';
 import { DayBanner } from '@/modules/my-day/screens/DayBanner';
-import { barFill, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
+import { barFill, kpiFigure, kpiName, STATUS_TONE, type PaceStatus } from '@/modules/perf/pace';
 import { periodName, reportName } from '@/modules/reports/export/outline';
 import { StatusPill } from '@/modules/reports/screens/StatusPill';
 import { useReportWords } from '@/modules/reports/screens/words';
@@ -471,7 +471,10 @@ const WAIT_ICON: Record<WaitKind, LucideIcon> = {
 function useReportName(): (r: ReportHead) => string {
   const { t, locale } = useReportWords();
   return (r) =>
-    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}`;
+    `${reportName({ name_en: r.kind_en, name_ar: r.kind_ar }, locale, t)} · ${periodName(r, r.from, locale, t, true, r.year_start)}${
+      // an issued one says its version in its number
+      r.edition > 1 && !r.number ? ` · ${t('versionN', { n: r.edition })}` : ''
+    }`;
 }
 
 /** The last report issued of each kind, then the drafts. */
@@ -600,14 +603,26 @@ function KpiQuarter({ a, asked, rows }: { a: KpiQuarterAnswer; asked: Asked; row
             <ul className="flex flex-col gap-3">
               {a.rows.slice(0, rows).map((r) => {
                 const own = pick(locale, r.name_en, r.name_ar);
-                const name = r.measure === 'value' ? tk('dealValueOf', { name: own }) : own;
-                const figure = (v: number) =>
-                  r.measure === 'value' ? formatMoney(Number(v), locale) : formatNumber(Number(v), locale);
+                const name = kpiName(own, r, tk);
+                const figure = (v: number | null) => kpiFigure(v, r, locale);
+                const missing = r.measure === 'typed' && (r.measured ?? 0) < (r.months ?? 0);
                 const pace = r.pace === null ? '—' : `${formatNumber(r.pace, locale)}%`;
                 return (
                   <li key={r.id} className="flex flex-col gap-1.5" data-overview-kpi={r.status}>
                     <div className={cn(cols, 'items-baseline text-sm')}>
-                      <bdi className="break-words font-medium text-strong">{name}</bdi>
+                      <span className="min-w-0">
+                        <bdi className="break-words font-medium text-strong">{name}</bdi>
+                        {missing ? (
+                          <span className="block text-xs text-muted" data-overview-typed-months>
+                            {tk('typedMonths', { measured: r.measured ?? 0, months: r.months ?? 0 })}
+                          </span>
+                        ) : null}
+                        {r.provisional ? (
+                          <span className="block text-xs text-muted" data-overview-typed-provisional>
+                            {t('provisional')}
+                          </span>
+                        ) : null}
+                      </span>
                       <span className="text-end font-data tabular">
                         <span className="sr-only">{t('quarterTarget', { quarter: a.quarter })} </span>
                         {figure(r.target)}
@@ -671,7 +686,7 @@ function MyKpis({ a, asked, rows }: { a: MyKpisAnswer; asked: Asked; rows: numbe
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <bdi className="min-w-0 break-words font-medium text-strong">{name}</bdi>
                   <span className="shrink-0 font-data tabular">
-                    <span className="text-muted">{of}</span> <span className="font-semibold text-strong">{pct}</span>
+                    <span className="text-muted">{of}</span> <bdi className="font-semibold text-strong">{pct}</bdi>
                   </span>
                 </div>
                 <div className="flex">
@@ -862,6 +877,11 @@ function Finance({ a }: { a: FinanceAnswer }) {
   const locale = useLocale() as 'en' | 'ar';
   return (
     <Pad>
+      {Number(a.provisional.units) > 0 ? (
+        <p className="pb-2" data-overview-provisional>
+          <StatusChip tone="warning">{t('provisional')}</StatusChip>
+        </p>
+      ) : null}
       <Tiles
         items={(['revenue', 'cost', 'profit'] as const).map((k) => ({
           key: k,

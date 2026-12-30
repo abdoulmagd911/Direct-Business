@@ -67,6 +67,7 @@ export const SIGNATURES: Signature[] = [
       'Last Status At',
       'Invoice Total',
       'Sale Branch',
+      'Client ID #',
       'Salesman',
       'Product',
       'Name',

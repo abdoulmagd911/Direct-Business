@@ -26,6 +26,8 @@ export type SetupNode = {
   rating_max: number | null;
   cap_pct: number;
   hidden: boolean;
+  /** An item tied to an achievement category (V751), by the category's code. */
+  category?: string | null;
   /** A cycle's item only: the corporate figure entered for everyone, when its source is corporate. */
   actual?: number | null;
 };
@@ -40,6 +42,8 @@ export type PointsTable = {
   full_marks: number;
   bands: PointsBand[];
   used: number;
+  /** A locked appraisal was scored by it, so it does not change any more (V753). */
+  locked?: boolean;
 };
 export type SetupTemplate = { id: string; name: string; notes: string | null; cycles: number; nodes: SetupNode[] };
 export type SetupCycle = {
@@ -55,6 +59,8 @@ export type SetupCycle = {
   locked: number;
   nodes: SetupNode[];
 };
+/** An achievement category an item may be tied to: one for each code, whatever the year's plan (V751). */
+export type Category = { code: string; name_en: string; name_ar: string };
 export type StartSection = { code: string; title_en: string; title_ar: string; weight: number };
 export type Setup = {
   starting: {
@@ -67,6 +73,7 @@ export type Setup = {
   bands_saved: boolean;
   bands: Band[];
   points_tables: PointsTable[];
+  categories: Category[];
   templates: SetupTemplate[];
   cycles: SetupCycle[];
   /** The dates a new cycle starts from: the first appraisal year no cycle covers (V743). Boxes the person may change. */
@@ -171,6 +178,7 @@ export type NodeForm = {
   points_table: string;
   rating_max: string;
   cap_pct: string;
+  category: string;
 };
 
 export function formOf(n: SetupNode | null, kind: Kind, parentCode: string, cap: number): NodeForm {
@@ -191,6 +199,7 @@ export function formOf(n: SetupNode | null, kind: Kind, parentCode: string, cap:
     points_table: n?.points_table ?? '',
     rating_max: s(n?.rating_max),
     cap_pct: s(n?.cap_pct ?? cap),
+    category: n?.category ?? '',
   };
 }
 
@@ -232,6 +241,7 @@ export function nodeValues(f: NodeForm, isNew: boolean, fixed = false): Record<s
     out.target = f.target.trim() === '' ? null : Number(f.target);
     out.direction = f.direction;
     out.cap_pct = Number(f.cap_pct);
+    out.category = f.category;
   }
   if (fixed) return out;
   if (isNew) {
@@ -314,5 +324,9 @@ export function setupOf(answer: unknown): Setup | null {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
   const a = answer as Partial<Setup>;
   if (!a.starting || !Array.isArray(a.templates) || !Array.isArray(a.cycles) || !Array.isArray(a.bands)) return null;
-  return { ...(a as Setup), points_tables: Array.isArray(a.points_tables) ? a.points_tables : [] };
+  return {
+    ...(a as Setup),
+    points_tables: Array.isArray(a.points_tables) ? a.points_tables : [],
+    categories: Array.isArray(a.categories) ? a.categories : [],
+  };
 }

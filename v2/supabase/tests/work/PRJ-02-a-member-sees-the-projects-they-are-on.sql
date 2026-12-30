@@ -53,3 +53,6 @@ select test.as_person(current_setting('t.on')::uuid);
 select test.eq(pg_temp.names(), '["Made-up given project"]'::jsonb, 'set to the department, the whole team sees it');
 select test.as_person(current_setting('t.far')::uuid);
 select test.eq(pg_temp.names(), '[]'::jsonb, 'another department never does');
+
+-- V790: the log asks about many rows at once, and is answered as for each row alone.
+select test.same_sight('PRJ-02''s own records and people');

@@ -40,6 +40,11 @@ const month = (m: number, count: number, value: number | null = null): KpiMonth 
   version: 1,
 });
 const kpi = (over: Partial<PlanKpi> & { code: string }): PlanKpi => ({
+  source: 'counted',
+  unit: 'number',
+  direction: 'higher',
+  combine: 'sum',
+  source_fixed: null,
   category_id: `c-${over.code}`,
   name_en: `Made-up ${over.code.toLowerCase()}`,
   name_ar: `تجريبي ${over.code}`,

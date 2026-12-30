@@ -44,6 +44,8 @@ export default defineModule({
     // Statuses on four locked meanings (V401), the task's category (V438), the projects' statuses.
     { key: 'task_status', table: 'work.task_status', page: 'settings.work', label: 'entity.task_status', list: true },
     { key: 'task_type', table: 'work.task_type', page: 'settings.work', label: 'entity.task_type', list: true },
+    // What one person may ask another for on a record (V761): a decision is answered Yes or No.
+    { key: 'ask_kind', table: 'work.ask_kind', page: 'settings.work', label: 'entity.ask_kind', list: true },
     {
       key: 'project_status',
       table: 'work.project_status',
@@ -143,6 +145,15 @@ export default defineModule({
       label: 'setting.work.no_update_days',
       schema: z.number().int().min(1).max(60),
       default: 7,
+      effectiveDated: true,
+    },
+    {
+      // V762: after this many working days the person who asked sees "No answer yet"
+      key: 'work.ask_no_answer_days',
+      group: 'settings.work',
+      label: 'setting.work.ask_no_answer_days',
+      schema: z.number().int().min(1).max(30),
+      default: 2,
       effectiveDated: true,
     },
     {

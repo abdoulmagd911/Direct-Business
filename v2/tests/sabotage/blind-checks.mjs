@@ -113,7 +113,21 @@ export const sabotages = [
     name: 'v2-ids-range-to-499',
     breaks: [unit('the-ids-check-refuses-a-duplicate-decision-or-a-foreign-port')],
     expect: '> allows unique IDs in range',
-    edits: [{ file: 'scripts/checks/v2-ids.mjs', find: 'id <= 749', replace: 'id <= 499' }],
+    edits: [{ file: 'scripts/checks/v2-ids.mjs', find: 'id <= 999', replace: 'id <= 499' }],
+  },
+  {
+    // V575: V750–V999 are in range; a check still stopping at V749 refuses them.
+    name: 'v2-ids-range-to-749',
+    breaks: [unit('the-ids-check-refuses-a-duplicate-decision-or-a-foreign-port')],
+    expect: '> allows unique IDs in range',
+    edits: [{ file: 'scripts/checks/v2-ids.mjs', find: 'id <= 999', replace: 'id <= 749' }],
+  },
+  {
+    // V575: the numbers stay at three digits; a check with no upper limit lets V1000 in.
+    name: 'v2-ids-no-upper-limit',
+    breaks: [unit('the-ids-check-refuses-a-duplicate-decision-or-a-foreign-port')],
+    expect: '> refuses them',
+    edits: [{ file: 'scripts/checks/v2-ids.mjs', find: '(id >= 1 && id <= 999)', replace: '(id >= 1)' }],
   },
   {
     name: 'blind-allow-comment',

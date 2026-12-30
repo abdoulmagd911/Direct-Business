@@ -6,6 +6,10 @@ Every question so far has been answered and now lives in `docs/v2/DECISIONS.md`:
 → V126, the starting theme Direct, confirmed by the owner on 29 Sep; Q33 → V73; Q34, Q35 and Q36 → V99; Q41 → V473;
 Q42 and Q44 → V492 and V493; Q39 → V520, Q40 → V521, Q43 → V522, Q45 → V523, Q37 → V524, Q38 parked → V525).
 
+**Where this page stands (24 Dec 2026).** Still open below: Q49, Q51, Q54, Q56 and Q57; each has the answer the app
+assumes, and none blocks the build. A further round of 15 questions was collected on 22 Dec; it is kept with the owner, not
+here, and each has a recommended answer.
+
 ## Open — Finance, from the owner's rules of 5 Oct (asked 7 Oct)
 
 Each is one plain question, the recommended answer the spec assumes until it is answered, and what the answer changes.
@@ -52,7 +56,7 @@ which product or kind? If it is "Other Income", no rule may exclude Other Income
 Productivity comes first (V632); none of these holds up Stage 2 or 3. Each has the answer the spec assumes until the
 owner rules.
 
-**Q53 — A leaver's open work.** When someone leaves, who takes their open tasks, follow-ups and records they own?
+**Q53 — A leaver's open work.** **[Built as recommended: marking a person as left asks for one receiver. Pipeline cards follow since Landing 85; draft reports wait in pull request 445, Landing 86. The KPIs a leaver is Responsible for are not handed over yet]** When someone leaves, who takes their open tasks, follow-ups and records they own?
 *Recommended:* turning a person off asks for one receiver, and their open tasks, follow-ups and owned records move to
 that person in one step with Undo, all logged. For 30 days the receiver's Today shows "Taken over from <name>". Private
 notes and ideas are never handed over (V454); they stay with the leaver's account, which is off. *Effect:* a new step
@@ -75,7 +79,7 @@ go-live. The stopgap is a daily "New lead tickets" task, with the ticket number 
 assign. *Recommended:* keep the stopgap through the pilot and decide after the first month, from how many lead tickets
 come in. *Effect:* either nothing, or a Leads inbox brief and its step.
 
-**Q59 — May the app read an uploaded file's text to suggest its name?** **[Answered 20 Oct — V650: yes, in the background, with privacy limits, a cost approval and a monthly cap]** (owner ideas of 20 Oct, MD-39) V648 names a file from its record (number, kind, organisation, date) and the person confirms. Reading what is inside the file would need an outside AI service: it costs per file, can be wrong, and sends client documents out of Direct's own storage. *Recommended:* no for now; keep the confirmed suggestion and decide after a month of use. *Effect:* if yes, a later brief with a cost cap and a list of file kinds that may never be read (contracts, IDs, bank letters).
+**Q59 — May the app read an uploaded file's text to suggest its name?** **[Answered 20 Oct — ~~V650: yes, in the background, with privacy limits, a cost approval and a monthly cap~~ SUPERSEDED — V655 (B): no paid reader at all]** (owner ideas of 20 Oct, MD-39) V648 names a file from its record (number, kind, organisation, date) and the person confirms. Reading what is inside the file would need an outside AI service: it costs per file, can be wrong, and sends client documents out of Direct's own storage. *Recommended:* no for now; keep the confirmed suggestion and decide after a month of use. *Effect:* if yes, a later brief with a cost cap and a list of file kinds that may never be read (contracts, IDs, bank letters).
 
 ## Answered
 
@@ -89,8 +93,7 @@ Q45 the report periods → **V523** (monthly). Q41 was answered on 29 Sep (V473)
 invoices in a joint design session; until then the old safe default holds — only admins and managers with Full on
 Finance undo a change to money.
 
-**Later, not open:** the Vision board's direction is set (V527: a read-only view over what is recorded, about
-November); whose board it is and who sees it wait for its brief — `FUTURE-MODULES.md`, module 10.
+**Later, not open:** ~~the Vision board waits for its brief~~ **[BUILT — V672, Landing 74]**.
 
 No default is pending: the Scout's money rulings V420–V425 were made ACTIVE by the owner on 29 Sep 12:55 (V434), their
 numbers and switches now admin settings.

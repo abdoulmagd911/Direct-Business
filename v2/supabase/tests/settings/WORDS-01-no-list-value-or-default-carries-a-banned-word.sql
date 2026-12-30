@@ -1,10 +1,11 @@
 -- WORDS-01 — the banned words cover the data too (V404, V156): on the database built from zero, no value of any setting
 -- list, no setting default and no wording carries a name the app never says — the segment is Government, never with
--- "B2G" after it; the list editor refuses a value that carries one, adding or renaming, and names it; so does the
+-- "B2G" after it, nor Individuals with "B2C" (V522); the list editor refuses a value that carries one, adding or renaming, and names it; so does the
 -- side-field editor, in a label or an option, and the department, team and role editors in a name (QA-68). Google,
 -- Zoom and GMV are banned on screens only: in data they are ordinary words (QA-67). Every value is made up.
 -- Sabotages: supabase/tests/sabotage/the-list-editor-takes-a-banned-word.sql, supabase/tests/sabotage/a-banned-seed.sql,
---            supabase/tests/sabotage/an-org-name-takes-a-banned-word.sql.
+--            supabase/tests/sabotage/an-org-name-takes-a-banned-word.sql,
+--            supabase/tests/sabotage/the-consumer-word-is-let-in.sql.
 do $$
 declare
   e record;
@@ -28,6 +29,7 @@ begin
 end $$;
 
 select test.eq(core.banned_word('Government (B2G)'), 'B2G', 'a banned word is named');
+select test.eq(core.banned_word('Individuals (b 2 C)'), 'B2C', 'the consumer one too (V522)');
 select test.eq(core.banned_word('a b-2-b desk'), 'B2B', 'however it is spaced');
 select test.eq(core.banned_word('Direct KSA travel'), 'Direct KSA', 'or cased');
 select test.eq(core.banned_word('Government · Corporate · microphone · zooming'), null::text, 'ordinary words pass');

@@ -58,7 +58,7 @@ describe('a field label', () => {
 describe('a key in words', () => {
   it('names a setting, a capability and a start page', () => {
     expect(keyWord(t, 'app.arabic_enabled')).toBe('Arabic');
-    expect(keyWord(t, 'tasks.assign_own')).toBe('Assign a task I own or created');
+    expect(keyWord(t, 'tasks.assign_own')).toBe('Assign a task I am Responsible for or created');
     expect(keyWord(t, 'my_day')).toBe('My day');
     expect(keyWord(t, 'no_such_key')).toBeNull();
   });
@@ -80,7 +80,7 @@ describe('a value in words', () => {
   it('reads a setting key and a capability key by their words', () => {
     expect(words('key', 'app.arabic_enabled')).toBe('Arabic');
     expect(words('key', 'notify.kinds_enabled')).toBe('Notifications sent');
-    expect(words('capability_key', 'clients.assign_own')).toBe('Bulk-assign partners I own');
+    expect(words('capability_key', 'clients.assign_own')).toBe('Bulk-assign partners I am Responsible for');
   });
   it('names a person for their id, and says nothing for an unknown one', () => {
     expect(words('owner_id', PERSON_A)).toBe('TEST Person A');

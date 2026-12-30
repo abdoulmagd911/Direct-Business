@@ -262,6 +262,7 @@ export function DatePicker({
           </RP.Trigger>
           <RP.Portal>
             <RP.Content
+              aria-label={t('datePicker.calendar')}
               sideOffset={4}
               align="start"
               className="motion-menu z-50 w-72 origin-[var(--radix-popover-content-transform-origin)] rounded-lg border border-border bg-raised p-3 text-text shadow-2"

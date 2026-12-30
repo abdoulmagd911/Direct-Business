@@ -18,7 +18,8 @@ export function Funnel({ board, cards, onEdit }: { board: Board; cards: Card[]; 
   const first = f.steps[0]?.stage;
   if (!first) return null;
   if (!board.funnel_count && !board.funnel_value && !board.funnel_conversion && !onEdit) return null;
-  const pct = (n: number) => formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 });
+  // the sign every other page writes: Intl's Arabic percent is another one (٪)
+  const pct = (n: number) => `${formatNumber(Math.round(n * 100), locale)}%`;
   const won =
     board.funnel_conversion && f.won && f.wonRate !== null && f.won.id !== first.id
       ? t('funnel.rate', { from: named(first, locale), to: named(f.won, locale), rate: pct(f.wonRate) })

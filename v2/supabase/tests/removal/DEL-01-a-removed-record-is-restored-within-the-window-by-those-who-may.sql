@@ -154,6 +154,11 @@ select set_config('t.cl', (select id::text from partner.credit_limit where partn
 select test.as_person(current_setting('t.am1')::uuid);
 select test.raises(format('select api.restore(%L, %L)', 'identifier', current_setting('t.vat')), '42501',
   'an identifier comes back only with its side''s identify capability', 'access.needs_capability');
+-- the client's account manager has no limit of their own to bring back (CRL-02), so this is asked of a manager, whose
+-- Full on Partners would do it if the limit asked for nothing more (V589)
+select test.as_owner();
+select set_config('t.mgr_cl', test.person('Test Desk Manager', 'manager')::text, true);
+select test.as_person(current_setting('t.mgr_cl')::uuid);
 select test.raises(format('select api.restore(%L, %L)', 'credit_limit', current_setting('t.cl')), '42501',
   'a credit limit only with finance.credit_control', 'access.needs_capability');
 select test.as_person(current_setting('t.admin')::uuid);

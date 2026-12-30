@@ -1,7 +1,7 @@
 // The People list's own search (Settings → People & access), as one pure rule — the wide table and the phone cards
 // both draw the rows this answers (Landing 34b).
 //
-// What it reads of a person: the English and the Arabic full name, both nicknames, both job titles and every allowed
+// What it reads of a person: the English and the Arabic full name, both nicknames, both job titles, the HR number and every allowed
 // e-mail; the screen adds the names of the person's department and team. A field that is empty — a person with only
 // an Arabic name, or only a nickname — is simply not read: it never stops the search and never matches by accident.
 //
@@ -21,6 +21,7 @@ export type Searchable = {
   nickname_ar?: string | null;
   job_title_en?: string | null;
   job_title_ar?: string | null;
+  hr_number?: string | null;
   emails?: readonly { email?: string | null }[] | null;
 };
 
@@ -59,6 +60,7 @@ export function personHaystack(person: Searchable, more: readonly (string | null
     person.nickname_ar,
     person.job_title_en,
     person.job_title_ar,
+    person.hr_number,
     ...(person.emails ?? []).map((e) => e?.email),
     ...more,
   ]

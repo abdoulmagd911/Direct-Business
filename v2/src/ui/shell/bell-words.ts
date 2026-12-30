@@ -41,3 +41,19 @@ export function dueState(n: Notification, now: Date): 'overdue' | 'today' | 'com
   const today = riyadhDay(now);
   return due < today ? 'overdue' : due === today ? 'today' : 'coming';
 }
+
+/**
+ * What a question's notice adds to its line (V761): the kind asked for in the language on screen and the day the answer
+ * is wanted by, or the Yes or No of an answer. Null for any other notice, and for a plain question.
+ */
+export function askWords(
+  n: Notification,
+  locale: 'en' | 'ar',
+): { kind: string | null; by: string | null; yes: boolean | null } | null {
+  if (n.kind !== 'asked' && n.kind !== 'question_answered') return null;
+  const a = (n.label_args ?? {}) as Record<string, unknown>;
+  const kind = (locale === 'ar' ? text(a.kind_ar) : null) ?? text(a.kind_en);
+  const by = text(a.answer_by);
+  const yes = typeof a.yes === 'boolean' ? a.yes : null;
+  return kind || by || yes !== null ? { kind, by, yes } : null;
+}

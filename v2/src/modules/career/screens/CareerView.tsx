@@ -19,12 +19,15 @@ const LINK = 'text-link underline underline-offset-[3px]';
 /** A figure with its unit: "86%", "12 visits". */
 function useFigures() {
   const locale = useLocale() as 'en' | 'ar';
+  const t = useTranslations('common');
   const n = (x: number) => formatNumber(x, locale);
+  // the money unit is kept as its code; the screen writes the language's own word
+  const word = (unit: string) => (unit === 'SAR' ? t('sar') : unit);
   return {
     locale,
     n,
     pct: (x: number) => `${n(x)}%`,
-    withUnit: (x: number, unit: string | null) => (unit === '%' ? `${n(x)}%` : unit ? `${n(x)} ${unit}` : n(x)),
+    withUnit: (x: number, unit: string | null) => (unit === '%' ? `${n(x)}%` : unit ? `${n(x)} ${word(unit)}` : n(x)),
   };
 }
 
@@ -209,7 +212,7 @@ function Cycles({ title, cycles, person }: { title: string; cycles: CareerCycle[
                     c.result.grade ? (
                       <StatusChip tone={c.result.passed ? 'success' : 'warning'}>
                         <span className="sr-only">{t('grade')} </span>
-                        {c.result.grade}
+                        <bdi>{c.result.grade}</bdi>
                       </StatusChip>
                     ) : null
                   ) : (

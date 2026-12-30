@@ -13,7 +13,18 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { openFinanceTab, blocksSettled } from './support/finance-blocks';
 import { num, ownMonth, rowNo, seedImported, seedOrg, signedInAdmin } from './support/landing-32';
-import { DESKTOP, PHONE, doorOf, hydrated, seedTask, sideways, signedInAs, staffAs, tag } from './support/landing-34';
+import {
+  DESKTOP,
+  PHONE,
+  doorOf,
+  hydrated,
+  seedTask,
+  sideways,
+  signedInAs,
+  staffAs,
+  tag,
+  today,
+} from './support/landing-34';
 import { ensureAchievementPlan } from './support/achievement-plan';
 import { project } from './support/projects';
 import { callAs, sql } from './support/stack';
@@ -132,7 +143,7 @@ for (const role of ROLES) {
         p_values: {
           category: cat!.code,
           title: `Made-up result ${n}`,
-          happened_on: new Date().toISOString().slice(0, 10),
+          happened_on: today(),
         },
       });
       expect(made.status, JSON.stringify(made.body)).toBe(200);

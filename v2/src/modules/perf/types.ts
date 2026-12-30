@@ -2,6 +2,7 @@
 // api.achievement, api.achievement_categories. Plain types, no React.
 
 import type { OrgDepartment } from '@/modules/org/types';
+import type { TypedUnit } from './pace';
 
 /**
  * FIX-36 F073: a line's category prefix is not doubled at render — when the title already starts with the prefix
@@ -50,6 +51,14 @@ export type AchievementRow = {
   source_task_number: string | null;
   date_from_report: boolean;
   use_as_example: boolean;
+  /** Landing 92 (V591): false leaves it out of every KPI, with its reason; `may_count`: the reader may count it again. */
+  counts_for_kpi: boolean;
+  kpi_reason: string | null;
+  may_count: boolean;
+  /** Its impact level (V592), an entry of the list in Settings → Targets; null when none was given. */
+  impact: string | null;
+  impact_en: string | null;
+  impact_ar: string | null;
   version: number;
   line_en: string;
   line_ar: string;
@@ -123,6 +132,9 @@ export type Category = {
   scope?: 'department' | 'personal';
   /** For a personal category, the appraisal section it feeds; null for a department one. */
   appraisal_section_code?: string | null;
+  /** How its KPI is measured, and a typed one's unit (Landing 62f). */
+  kpi_source?: 'counted' | 'typed';
+  kpi_unit?: TypedUnit;
   version: number;
 };
 
@@ -141,6 +153,8 @@ export type TargetRow = {
   target_value: number | null;
   achieved_count: number;
   achieved_value: number;
+  /** A typed KPI's result for the month; null until one is typed. */
+  typed_value?: number | null;
   version: number;
 };
 
@@ -185,6 +199,8 @@ export type ListFilter = {
   needsOwner?: boolean;
   /** FIX-01: the list's sort; absent, the server's own order (newest logged first) stands. */
   sort?: AchievementSortKey;
+  /** The saved view that is open (V801): it says which pill is pressed and narrows nothing by itself. */
+  view?: string;
 };
 
 /** FIX-01: the achievements sort — newest or oldest logged, title, or the achievement's own date. */
@@ -237,6 +253,7 @@ export function filterOf(q: Record<string, string | string[] | undefined>): List
     past: one('past') === '1' || undefined,
     needsOwner: one('owner') === 'none' || undefined,
     sort: sort && (ACHIEVEMENT_SORTS as readonly string[]).includes(sort) ? (sort as AchievementSortKey) : undefined,
+    view: one('view') || undefined,
   };
 }
 
@@ -262,6 +279,7 @@ export function hrefOf(f: ListFilter): string {
   if (f.past) q.set('past', '1');
   if (f.needsOwner) q.set('owner', 'none');
   if (f.sort) q.set('sort', f.sort);
+  if (f.view) q.set('view', f.view);
   const s = q.toString();
   return `/kpis/achievements${s ? `?${s}` : ''}`;
 }

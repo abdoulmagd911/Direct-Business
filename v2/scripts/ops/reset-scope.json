@@ -1,0 +1,202 @@
+{
+  "about": "What the go-live reset keeps and what it wipes (V562). To change it, move a table's line from one list to another: every table of the app stands in exactly one list, and the reset refuses to run while one is missing, or while something kept would point at something wiped. keep = the rows stay. wipe = every row goes. people = the rows of the accounts that stay are kept, everyone else's go. not_ours = tables of another app in the same database: never touched.",
+  "keep": {
+    "Settings and wording": ["core.setting", "core.setting_def", "core.wording", "core.file_kind"],
+    "Pages, roles and access levels": [
+      "core.page",
+      "core.entity",
+      "core.capability",
+      "core.role",
+      "core.role_capability",
+      "core.role_page_level",
+      "core.team_page_level"
+    ],
+    "Departments and teams": ["core.department", "core.team"],
+    "Lists of tasks and projects": [
+      "work.ask_kind",
+      "work.priority",
+      "work.project_column",
+      "work.project_section",
+      "work.project_status",
+      "work.ref_system",
+      "work.task_status",
+      "work.task_type",
+      "work.task_template"
+    ],
+    "Lists of clients and suppliers": [
+      "partner.activity_outcome",
+      "partner.activity_type",
+      "partner.code_channel",
+      "partner.contact_role",
+      "partner.identifier_block",
+      "partner.internal_counterpart",
+      "partner.side_field",
+      "partner.side_status_reason",
+      "partner.side_tier",
+      "partner.side_type",
+      "partner.term"
+    ],
+    "Pipeline boards": [
+      "pipeline.board",
+      "pipeline.field",
+      "pipeline.lost_reason",
+      "pipeline.source",
+      "pipeline.stage"
+    ],
+    "Lists of Finance": [
+      "finance.channel",
+      "finance.commission_kind",
+      "finance.commission_word",
+      "finance.expense_status_word",
+      "finance.import_map",
+      "finance.item_class",
+      "finance.item_service",
+      "finance.product",
+      "finance.service",
+      "finance.status_map",
+      "finance.wallet_rule"
+    ],
+    "Plans and their KPI categories, without figures": ["perf.plan", "perf.achievement_category"],
+    "Impact levels of achievements": ["perf.impact_level"],
+    "Report kinds, sections and numbering": ["report.indicator", "report.kind", "report.numbering", "report.section"],
+    "Appraisal templates and grades": [
+      "appraisal.grade_band",
+      "appraisal.points_band",
+      "appraisal.points_table",
+      "appraisal.template",
+      "appraisal.template_node"
+    ]
+  },
+  "people": {
+    "Accounts": [
+      "core.person",
+      "core.person_auth",
+      "core.person_capability",
+      "core.person_department",
+      "core.person_email",
+      "core.person_page_level",
+      "core.person_profile",
+      "core.person_team_assist"
+    ],
+    "Overview blocks (a person's own go with them)": ["overview.block"]
+  },
+  "wipe": {
+    "Clients and suppliers": [
+      "partner.campaign_code",
+      "partner.code_terms",
+      "partner.contact",
+      "partner.contract",
+      "partner.contract_term",
+      "partner.credit_limit",
+      "partner.identifier",
+      "partner.individual_name",
+      "partner.match_pin",
+      "partner.merge",
+      "partner.partner",
+      "partner.partner_side",
+      "partner.reference",
+      "partner.side_owner",
+      "partner.side_status_change"
+    ],
+    "Tasks and projects": [
+      "work.action_item",
+      "work.action_item_helper",
+      "work.import_batch",
+      "work.import_line",
+      "work.import_record",
+      "work.project",
+      "work.project_health",
+      "work.project_member",
+      "work.task",
+      "work.task_comment",
+      "work.task_contact",
+      "work.task_helper",
+      "work.task_occurrence",
+      "work.task_ref",
+      "work.task_status_change"
+    ],
+    "My day, notes, comments and notices": [
+      "core.comment",
+      "core.mention",
+      "core.note",
+      "core.reminder",
+      "my.carry",
+      "my.note",
+      "my.note_link",
+      "my.note_mention",
+      "notify.follow",
+      "notify.notification"
+    ],
+    "Pipeline cards": [
+      "pipeline.card_task",
+      "pipeline.deal",
+      "pipeline.opportunity",
+      "pipeline.stage_change",
+      "pipeline.tender"
+    ],
+    "Achievements and KPI figures": [
+      "perf.achievement",
+      "perf.achievement_invoice",
+      "perf.achievement_participant",
+      "perf.achievement_ref",
+      "perf.kpi_reading",
+      "perf.kpi_responsible",
+      "perf.target"
+    ],
+    "Finance": [
+      "finance.billing_link",
+      "finance.billing_proposal",
+      "finance.code_attribution",
+      "finance.code_use",
+      "finance.credit_split",
+      "finance.exclusion_rule",
+      "finance.expense_line",
+      "finance.import_batch",
+      "finance.import_difference",
+      "finance.import_held",
+      "finance.invoice",
+      "finance.invoice_line",
+      "finance.merge_rule",
+      "finance.month_close",
+      "finance.receipt",
+      "finance.tax_invoice"
+    ],
+    "Reports": ["report.figure", "report.line", "report.report"],
+    "Appraisals": [
+      "appraisal.appraisal",
+      "appraisal.corporate_actual",
+      "appraisal.cycle",
+      "appraisal.cycle_node",
+      "appraisal.item_param",
+      "appraisal.score"
+    ],
+    "Uploaded files": ["core.file", "core.file_link"],
+    "Automatic numbers, back to 1": ["core.counter"],
+    "Saved views, devices and the logs": [
+      "audit.change",
+      "audit.request",
+      "core.auth_ticket",
+      "core.device_session",
+      "core.person_default_view",
+      "core.person_last_seen",
+      "core.saved_view",
+      "core.sign_in_log",
+      "core.test_switch_holder"
+    ]
+  },
+  "not_ours": ["api.at_activity_logs", "api.at_allowed_users", "api.at_suppliers"],
+  "goes_with": ["core.setting.department_id", "overview.block.role_id"],
+  "switched_off_without": ["work.task_template.owner_id"],
+  "changes_by_itself": [
+    "audit.change",
+    "audit.request",
+    "core.auth_ticket",
+    "core.device_session",
+    "core.person_last_seen",
+    "core.reminder",
+    "core.sign_in_log",
+    "notify.follow",
+    "notify.notification"
+  ],
+  "kept_accounts_choose_a_new_password": true
+}

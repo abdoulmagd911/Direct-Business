@@ -3,6 +3,7 @@ import { Download, Pencil } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { saveCsv } from '@/core/export/sheet';
 import { formatMoney, formatStoredDate } from '@/core/i18n/format';
 import { Button } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
@@ -149,12 +150,8 @@ export function FinanceReport({
       },
       nameOf,
     );
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `finance-ledger-${report.from}-${report.to}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    // the byte-order mark (V800): a spreadsheet then opens the file as UTF-8 and the Arabic reads as Arabic
+    saveCsv(`finance-ledger-${report.from}-${report.to}`, `\uFEFF${csv}`);
   };
   const flagLabel = (f: string) => (t.has(`finance.ledger.flag.${f}`) ? t(`finance.ledger.flag.${f}`) : f);
   /** The flags said as text: the two code flags are a warning pill on the row instead (codePill). */
@@ -173,12 +170,20 @@ export function FinanceReport({
         ? 'ambiguous'
         : r.code_state === 'not_found' || r.flags?.includes('code_not_found')
           ? 'not_found'
-          : null;
+          : r.code_state === 'overlap'
+            ? 'overlap'
+            : null;
     if (!state) return null;
     return (
       <span className="mt-1 block" data-ledger-code-state={state}>
         <StatusChip tone="warning" className="h-auto min-h-6 whitespace-normal py-0.5">
-          {t(state === 'not_found' ? 'finance.ledger.codeNotFound' : 'finance.ledger.codeHeld')}
+          {t(
+            state === 'not_found'
+              ? 'finance.ledger.codeNotFound'
+              : state === 'overlap'
+                ? 'finance.ledger.codeOverlaps'
+                : 'finance.ledger.codeHeld',
+          )}
         </StatusChip>
       </span>
     );

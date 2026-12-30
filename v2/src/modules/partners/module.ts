@@ -69,7 +69,6 @@ export default defineModule({
         ['partner_side', 'partner.partner_side', 'partner.partner_side_owners'],
         ['side_status', 'partner.side_status_change', 'partner.side_status_change_owners'],
         ['side_owner', 'partner.side_owner', 'partner.side_owner_owners'],
-        ['credit_limit', 'partner.credit_limit', 'partner.credit_limit_owners'],
         ['identifier', 'partner.identifier', 'partner.identifier_owners'],
         ['match_pin', 'partner.match_pin', 'partner.match_pin_owners'],
         ['contact', 'partner.contact', 'partner.contact_owners'],
@@ -88,6 +87,14 @@ export default defineModule({
       // A side's status changes are its history: never rewritten, not even by retiring a reason (V161).
       ...(key === 'side_status' ? { history: true } : {}),
     })),
+    // A client's credit limit is Finance's to show (V136, V589), so no `owners`, who would see it without Finance.
+    {
+      key: 'credit_limit',
+      table: 'partner.credit_limit',
+      page: 'clients',
+      label: 'entity.credit_limit',
+      level: 'partner.credit_limit_level',
+    },
     // Client-side matters with no organisation of their own (V65, D25).
     { key: 'code_terms', table: 'partner.code_terms', page: 'clients', label: 'entity.code_terms' },
     {
@@ -115,6 +122,7 @@ export default defineModule({
         ['internal_counterpart', 'partner.internal_counterpart'],
         ['activity_outcome', 'partner.activity_outcome'],
         ['contract_term', 'partner.term'],
+        ['code_channel', 'partner.code_channel'],
       ] as const
     ).map(([key, table]) => ({ key, table, page: 'settings.partners', label: `entity.${key}`, list: true })),
   ],
@@ -209,9 +217,10 @@ export default defineModule({
       default: 90,
     },
     {
-      key: 'partner.one_code_per_partner',
+      // V471: two live codes of one organisation never share a service on the same day (off: they may).
+      key: 'partner.one_code_per_service',
       group: 'settings.partners',
-      label: 'setting.partner.one_code_per_partner',
+      label: 'setting.partner.one_code_per_service',
       schema: z.boolean(),
       default: true,
     },

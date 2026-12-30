@@ -33,8 +33,8 @@ export const sabotages = [
     expect: 'sorts my tasks into its four boxes, stars one, ticks one done with Undo and opens one',
     edits: [
       {
-        file: 'src/modules/my-day/screens/TodayBlock.tsx',
-        find: 'href={`/tasks/${task.number}`}',
+        file: 'src/modules/my-day/screens/TaskTitle.tsx',
+        find: 'href={`/tasks/${number}`}',
         replace: 'href="/my-day"',
       },
     ],

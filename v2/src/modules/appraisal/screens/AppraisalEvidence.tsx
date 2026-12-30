@@ -7,7 +7,8 @@ import { appraisalLabel } from '@/modules/overview/types';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { Select } from '@/ui/Select';
-import { sectionsOf, type AppraisalEvidence as Evidence, type AppraisalPerson } from '../types';
+import { kpiFigure, kpiName, type Measured } from '@/modules/perf/pace';
+import { sectionsOf, type AppraisalEvidence as Evidence, type AppraisalKpi, type AppraisalPerson } from '../types';
 import { AppraisalHeader } from './AppraisalHeader';
 
 const day = (d: string, locale: 'en' | 'ar') =>
@@ -21,8 +22,11 @@ const day = (d: string, locale: 'en' | 'ar') =>
  */
 export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence; cycle: string; person: string }) {
   const t = useTranslations('pages.appraisal');
+  const tk = useTranslations('pages.kpiPace');
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
+  const measured = (k: AppraisalKpi): Measured => ({ measure: k.unit ? 'typed' : 'count', unit: k.unit });
+  const figure = (k: AppraisalKpi, v: number | null) => kpiFigure(v, measured(k), locale);
   const name = (p: { full_name_en: string; full_name_ar: string | null }) =>
     (locale === 'ar' && p.full_name_ar) || p.full_name_en;
   const hrefOf = (c: string, p: string) => `/appraisal?cycle=${c}${p ? `&person=${p}` : ''}`;
@@ -86,7 +90,12 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
                 <span className="font-data font-normal text-muted">· {formatNumber(s.counted, locale)}</span>
               </h3>
               {s.categories.map((c) => (
-                <div key={c.id} className="flex flex-col gap-1" data-appraisal-category={c.code}>
+                <div
+                  key={c.id}
+                  id={`category-${c.code}`}
+                  className="flex scroll-mt-20 flex-col gap-1"
+                  data-appraisal-category={c.code}
+                >
                   <h4 className="text-sm font-medium text-muted">
                     {locale === 'ar' ? c.name_ar : c.name_en} · {t('count', { count: c.rows.length })}
                   </h4>
@@ -146,10 +155,10 @@ export function AppraisalEvidence({ answer, cycle, person }: { answer: Evidence;
               <tbody className="divide-y divide-border">
                 {answer.kpis.map((k) => (
                   <tr key={`${k.category_id}:${k.year}`} data-appraisal-kpi={k.code}>
-                    <td className="p-3">{locale === 'ar' ? k.name_ar : k.name_en}</td>
-                    <td className="font-data p-3 text-end">{formatNumber(k.target, locale)}</td>
-                    <td className="font-data p-3 text-end">{formatNumber(k.actual, locale)}</td>
-                    <td className="font-data p-3 text-end">{formatNumber(k.mine, locale)}</td>
+                    <td className="p-3">{kpiName(locale === 'ar' ? k.name_ar : k.name_en, measured(k), tk)}</td>
+                    <td className="font-data p-3 text-end">{figure(k, k.target)}</td>
+                    <td className="font-data p-3 text-end">{figure(k, k.actual)}</td>
+                    <td className="font-data p-3 text-end">{figure(k, k.mine)}</td>
                   </tr>
                 ))}
               </tbody>

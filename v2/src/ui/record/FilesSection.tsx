@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { browserDb } from '@/core/db/client';
+import { DbError } from '@/core/db/errors';
 import { rpc } from '@/core/db/rpc';
+import { errorKey } from '@/core/db/words';
 import { command } from '@/core/commands/run';
 import { recordFileDownloadUrl } from '@/core/files/download-url';
 import { formatDate } from '@/core/i18n/format';
@@ -76,6 +78,10 @@ export async function sha256HexFile(file: File): Promise<string> {
     .join('');
 }
 
+/** The storage's answer for a path that holds a file already. */
+const alreadyThere = (e: { message?: string; statusCode?: string | number }) =>
+  String(e.statusCode) === '409' || /already exists|duplicate/i.test(e.message ?? '');
+
 /** One upload that failed while this screen still holds the file: it can be tried again from memory. */
 type PendingUpload = {
   key: string;
@@ -83,7 +89,10 @@ type PendingUpload = {
   kind: string;
   purpose: string;
   reviewOn: string | null;
+  /** The row the first try registered: the next try fills that one, so the file is never listed twice. */
+  begun: Begun | null;
 };
+type Begun = { id: string; bucket: string; path: string };
 
 /**
  * A record's files (Phase 3, the generic form of the company Files section): upload through the existing file
@@ -94,7 +103,8 @@ type PendingUpload = {
  * offered (evidence on a task or an achievement); the company page keeps the kind picker. A review date is
  * asked only for a kind that needs one (a travel policy), at upload time. A file whose upload never finished
  * shows a retry button while the upload is still in memory; after a reload the row says the upload failed and
- * asks the person to pick the file again. No preview. The list is refreshed through onDone — an upload is
+ * asks the person to pick the file again. A file the database refuses (empty, too large, a kind that is not accepted)
+ * is refused with its reason and is not offered again: trying again could never work. No preview. The list is refreshed through onDone — an upload is
  * never assumed to appear at once.
  */
 export function FilesSection({
@@ -159,25 +169,39 @@ export function FilesSection({
   const needsReview = selected?.reviewRequired === true;
   const canUpload = picked.length > 0 && !!selected && (!needsReview || reviewOn !== '');
 
+  // what the last try registered and why it failed: command() says the refusal and answers only "not saved"
+  const last = useRef<{ begun: Begun | null; why: unknown }>({ begun: null, why: null });
   const attempt = async (file: File, kindOpt: FileKindOption, review: string | null) => {
-    const begun = (await rpc('file_begin', {
-      p_entity: entity,
-      p_id: recordId,
-      p_kind: kindOpt.kind,
-      p_purpose: kindOpt.purpose,
-      p_original_name: file.name,
-      p_size: file.size,
-      p_mime: file.type || 'application/octet-stream',
-      ...(review ? { p_review_on: review } : {}),
-    })) as unknown as { id: string; bucket: string; path: string };
+    if (file.size === 0) throw new DbError('RuleBroken', 'file.empty');
+    const again = last.current.begun;
+    const begun =
+      again ??
+      ((await rpc('file_begin', {
+        p_entity: entity,
+        p_id: recordId,
+        p_kind: kindOpt.kind,
+        p_purpose: kindOpt.purpose,
+        p_original_name: file.name,
+        p_size: file.size,
+        p_mime: file.type || 'application/octet-stream',
+        ...(review ? { p_review_on: review } : {}),
+      })) as unknown as Begun);
+    last.current.begun = begun;
     const stored = await browserDb().storage.from(begun.bucket).upload(begun.path, file);
-    if (stored.error) throw stored.error;
+    // on another try the file may be there already: only the answer was lost the first time
+    if (stored.error && !(again && alreadyThere(stored.error))) throw stored.error;
     // file_finish answers the request id of the store, so the upload's toast carries Undo (F-B1-05):
     // undoing that request puts the file back to pending — the upload undone. The storage object and the
     // pending row stay, as after any interrupted upload; the row can then be removed.
-    return (await rpc('file_finish', { p_id: begun.id, p_sha256: await sha256HexFile(file) })) as unknown as {
-      request_id?: string | null;
-    };
+    try {
+      return (await rpc('file_finish', { p_id: begun.id, p_sha256: await sha256HexFile(file) })) as unknown as {
+        request_id?: string | null;
+      };
+    } catch (e) {
+      // it was finished before: only the answer was lost
+      if (again && e instanceof DbError && e.key === 'file.already_stored') return { request_id: null };
+      throw e;
+    }
   };
 
   /**
@@ -185,13 +209,30 @@ export function FilesSection({
    * the bare rpc + onDone() before it showed no toast at all. A failed file gets the refusal toast and no
    * refresh, so the pending retry row stays on the page (F163).
    */
-  const uploadOne = async (file: File, kindOpt: FileKindOption, review: string | null): Promise<boolean> => {
+  const uploadOne = async (
+    file: File,
+    kindOpt: FileKindOption,
+    review: string | null,
+    begun: Begun | null = null,
+  ): Promise<{ ok: true } | { ok: false; begun: Begun | null; refused: string | null }> => {
+    last.current = { begun, why: null };
     const done = await command(
       words(t('record.files.uploaded', { name: file.name })),
-      () => attempt(file, kindOpt, review),
+      () =>
+        attempt(file, kindOpt, review).catch((e: unknown) => {
+          last.current.why = e;
+          throw e;
+        }),
       { after: () => onDone() },
     );
-    return done !== undefined;
+    if (done !== undefined) return { ok: true };
+    const { why } = last.current;
+    const refused = why instanceof DbError && why.kind !== 'Unavailable' ? errorKey(why, t.has) : null;
+    return {
+      ok: false,
+      begun: last.current.begun,
+      refused: refused && `${file.name}: ${t(refused.key, { detail: refused.detail })}`,
+    };
   };
 
   const uploadPicked = async () => {
@@ -199,22 +240,26 @@ export function FilesSection({
     setBusy(true);
     setError(null);
     const failed: PendingUpload[] = [];
+    const refused: string[] = [];
     for (const file of picked) {
-      const ok = await uploadOne(file, selected, needsReview ? reviewOn : null);
-      if (!ok) {
+      const r = await uploadOne(file, selected, needsReview ? reviewOn : null);
+      if (!r.ok && r.refused) refused.push(r.refused);
+      else if (!r.ok) {
         failed.push({
           key: `${file.name}-${file.size}-${file.lastModified}`,
           file,
           kind: selected.kind,
           purpose: selected.purpose,
           reviewOn: needsReview ? reviewOn : null,
+          begun: r.begun,
         });
       }
     }
     setPending((prev) => [...prev, ...failed]);
     setPicked([]);
     if (inputRef.current) inputRef.current.value = '';
-    if (failed.length) setError(t('record.files.uploadFailed'));
+    if (failed.length || refused.length)
+      setError([...refused, ...(failed.length ? [t('record.files.uploadFailed')] : [])].join(' · '));
     setBusy(false);
     // each landed file already refreshed through command()'s after(); on a total failure nothing refreshed,
     // so the pending retry rows stay on the page instead of the record throwing away into the full-page crash
@@ -226,12 +271,10 @@ export function FilesSection({
     if (!kindOpt) return;
     setBusy(true);
     setError(null);
-    const ok = await uploadOne(p.file, kindOpt, p.reviewOn);
-    if (ok) {
-      setPending((prev) => prev.filter((x) => x.key !== p.key));
-    } else {
-      setError(t('record.files.uploadFailed'));
-    }
+    const r = await uploadOne(p.file, kindOpt, p.reviewOn, p.begun);
+    if (r.ok || r.refused) setPending((prev) => prev.filter((x) => x.key !== p.key));
+    else setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, begun: r.begun } : x)));
+    if (!r.ok) setError(r.refused ?? t('record.files.uploadFailed'));
     setBusy(false);
   };
 
@@ -239,6 +282,9 @@ export function FilesSection({
     if (!list) return;
     setPicked((prev) => [...prev, ...Array.from(list)]);
   };
+
+  // a file still waiting for its next try stands once, above, with its Try again
+  const listed = (files ?? []).filter((f) => f.status === 'stored' || !pending.some((p) => p.begun?.id === f.id));
 
   return (
     <section
@@ -338,9 +384,9 @@ export function FilesSection({
           onRetry={onDone}
           retryLabel={t('common.tryAgain')}
         />
-      ) : files.length ? (
+      ) : listed.length ? (
         <ul className="divide-y divide-border">
-          {files.map((f) => {
+          {listed.map((f) => {
             // The row's name is the stored uploaded filename (FIX-38), never the generated display name.
             const name = f.original_name;
             return (

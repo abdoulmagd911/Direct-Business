@@ -1,6 +1,6 @@
 // What the Vision board reads (api.vision_board, Landing 74). Every figure is the database's; the helpers below only
 // place what was read on the screen.
-import type { PaceStatus } from '@/modules/perf/pace';
+import type { Measure, PaceStatus } from '@/modules/perf/pace';
 import type { Step } from '@/modules/appraisal/scoring';
 import type { BOARD_ROWS } from './module';
 
@@ -44,7 +44,7 @@ export type VisionPace = {
     id: string;
     name_en: string;
     name_ar: string;
-    measure: 'count' | 'value';
+    measure: Measure;
     pace: number | null;
     status: PaceStatus;
   }[];

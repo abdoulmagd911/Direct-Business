@@ -261,6 +261,7 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
     const csv = hrCsv(
       [
         {
+          hr_number: '0042',
           name_en: 'Test Person, One',
           name_ar: null,
           cycle: 'Made-up 2026-27',
@@ -270,10 +271,12 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
           ],
           final_pct: 68,
           grade: 'Made-up Low',
-          locked_at: '2027-04-02T10:00:00Z',
+          // half past one at night in Riyadh: the day is Riyadh's, as on the appraisal's own page
+          locked_at: '2027-04-01T22:30:00Z',
           evidence: '2026-05-01 · Made-up win · ACH-2026-0001',
         },
         {
+          hr_number: null,
           name_en: '=Test Person Two',
           name_ar: null,
           cycle: 'Made-up 2026-27',
@@ -285,6 +288,7 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
         },
       ],
       {
+        number: 'HR number',
         name: 'Name',
         nameAr: 'Name (Arabic)',
         cycle: 'Cycle',
@@ -294,11 +298,13 @@ describe('the appraisal’s arithmetic (Landing 62c)', () => {
         evidence: 'Evidence',
       },
     ).split('\r\n');
-    expect(csv[0]).toBe('Name,Name (Arabic),Cycle,Made-up section %,Made-up other %,Final %,Grade,Locked on,Evidence');
-    expect(csv[1]).toBe(
-      '"Test Person, One",,Made-up 2026-27,60,100,68,Made-up Low,2027-04-02,2026-05-01 · Made-up win · ACH-2026-0001',
+    expect(csv[0]).toBe(
+      'HR number,Name,Name (Arabic),Cycle,Made-up section %,Made-up other %,Final %,Grade,Locked on,Evidence',
     );
-    expect(csv[2]).toBe("'=Test Person Two,,Made-up 2026-27,70,,70,Made-up Good,,");
+    expect(csv[1]).toBe(
+      '0042,"Test Person, One",,Made-up 2026-27,60,100,68,Made-up Low,2027-04-02,2026-05-01 · Made-up win · ACH-2026-0001',
+    );
+    expect(csv[2]).toBe(",'=Test Person Two,,Made-up 2026-27,70,,70,Made-up Good,,");
     expect(csvCell('a "quoted" word')).toBe('"a ""quoted"" word"');
   });
 });
@@ -399,7 +405,7 @@ describe('one appraisal’s page (Landing 62c)', () => {
     expect(html).toContain('Locked on 2 Apr 2027');
     expect(html).toContain('Nothing can be scored after locking.');
     expect(html, 'the grade reached is marked among the bands in force').toMatch(
-      /aria-current="true"[^>]*>\s*<span[^>]*>Made-up Low/,
+      /aria-current="true"[^>]*>\s*<(?:span|bdi)[^>]*>Made-up Low/,
     );
     expect(html).toContain('Acknowledged by Test Person One on 1 Apr 2027');
     expect(html).toContain('Locked by Test Boss Two on 2 Apr 2027');

@@ -9,6 +9,7 @@
  *     and the words typed after the picked name open no list (a "No match" box used to sit under the comment);
  *     on a phone each row is a 44 px target and a tap picks; "see you @ 5" offers nobody. The same on a My day note,
  *     where the list holds only the colleagues who can see the note.
+ *  2b The caret stands after a picked name at once, also when the screen draws late: the letters typed next follow it.
  *  3  HAND OVER, as the task's Responsible — a team member and a manager, on a PC and on a phone: the button beside
  *     Responsible and the ⋯ menu each open the Hand over dialog, with the task's number, the people picker (never the
  *     Responsible themself), the reason box and its count; sent from a phone, the task changes hands.
@@ -315,6 +316,32 @@ test('2 — a bare @ lists the people at once: a task comment on a PC and a phon
     'a colleague who cannot see the note is not listed',
   ).toHaveCount(0);
   await note.context.close();
+});
+
+test('2b — a name picked in the middle of a comment, on a slow screen: what is typed next follows the name', async ({
+  browser,
+}) => {
+  const word = tag();
+  const owner = await renamed(await staffAs('member'), `Qz${word} Owner`);
+  const mate = await teammate(owner, `Qz${word} Mate`);
+  const number = await seedTask(owner, `Made-up ${word} caret`, { offset: 2 });
+  const { context, page } = await openAs(browser, owner, 'pc', `/tasks/${number}?tab=discussion`);
+  const box = page.locator('[data-comments] textarea[name="comment"]');
+  await box.click();
+  await box.pressSequentially('Made-up look  today');
+  for (let i = 0; i < ' today'.length; i++) await page.keyboard.press('ArrowLeft');
+  await box.pressSequentially(`@Qz${word} M`);
+  await expect(page.locator('[data-suggest-item="person"]', { hasText: mate.name })).toBeVisible();
+  // a busy computer draws its next frame late: each one is held back 400 ms, far longer than the keys below take
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => frame(() => setTimeout(() => f(performance.now()), 400));
+  });
+  await page.keyboard.press('Enter');
+  await expect(box, 'the pick is written where the @ was').toHaveValue(`Made-up look @${mate.name}  today`);
+  await page.keyboard.type('please', { delay: 100 });
+  await expect(box, 'the words typed at once follow the name').toHaveValue(`Made-up look @${mate.name} please today`);
+  await context.close();
 });
 
 test('3 — hand over, as the task’s Responsible: the dialog opens from both doors, on a PC and on a phone', async ({

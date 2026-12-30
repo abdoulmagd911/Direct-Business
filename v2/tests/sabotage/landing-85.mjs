@@ -24,7 +24,13 @@ export const sabotages = [
   {
     name: 'l85-cards-are-not-open-work-on-the-screen',
     breaks: [UNIT],
-    expect: 'counts recurring templates and Pipeline cards with the rest',
+    expect: 'counts recurring templates, Pipeline cards and draft reports with the rest',
     edits: [{ file: 'src/modules/org/open-work.ts', find: ' + (w.cards ?? 0)', replace: '' }],
+  },
+  {
+    name: 'l86-draft-reports-are-not-open-work-on-the-screen',
+    breaks: [UNIT],
+    expect: 'counts recurring templates, Pipeline cards and draft reports with the rest',
+    edits: [{ file: 'src/modules/org/open-work.ts', find: ' + (w.reports ?? 0)', replace: '' }],
   },
 ];

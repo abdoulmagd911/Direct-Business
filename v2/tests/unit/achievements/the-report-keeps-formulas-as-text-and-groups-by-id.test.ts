@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, groupBy } from '../../../src/modules/perf/screens/ReportSummary';
+import { csvCell } from '../../../src/core/export/sheet';
+import { groupBy } from '../../../src/modules/perf/screens/ReportSummary';
 import type { AchievementRow } from '../../../src/modules/perf/types';
 
 // Reports: the downloaded spreadsheet keeps a title that looks like a formula as text, and the summary counts two

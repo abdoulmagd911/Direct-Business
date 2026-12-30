@@ -141,7 +141,7 @@ export function deck(o: Outline): { name: string; text: string }[] {
     bar(2, rtl) +
       textBox(3, 'Kind', box(170, 26), paragraph(o.title, rtl, { size: 18, tone: colour('muted') })) +
       textBox(4, 'Title', box(200, 64), paragraph(o.period, rtl, { size: 44, bold: true, tone: colour('strong') })) +
-      textBox(5, 'Facts', box(280, 70), o.facts.map(([k, v]) => paragraph(`${k}: ${v}`, rtl, { size: 14 })).join('')),
+      textBox(5, 'Facts', box(280, 200), o.facts.map(([k, v]) => paragraph(`${k}: ${v}`, rtl, { size: 14 })).join('')),
   );
   const slides = [cover, ...o.parts.flatMap((p, i) => slidesOf(p, i + 1, foot, rtl))];
   const type = 'application/vnd.openxmlformats-officedocument.presentationml';

@@ -88,7 +88,7 @@ for (const width of [375, 320]) {
 
     // two tabs and the one More
     const tabs = await tabsAndMore(page);
-    expect(tabs.shown, 'a member sees My work and Owned').toEqual(['My work', 'Owned']);
+    expect(tabs.shown, 'a member sees My work and Responsible').toEqual(['My work', 'Responsible']);
     expect(tabs.under, 'Helping, Team and Past work sit under More').toEqual(['Helping', 'Team', 'Past work']);
     const row = await page.locator('[data-tabs]').boundingBox();
     expect(row!.width, 'the tab row fits the screen').toBeLessThanOrEqual(width);
@@ -131,7 +131,7 @@ for (const width of [375, 320]) {
   });
 }
 
-test('phone 375: someone who gives work sees My work and Team, with Owned, Helping and Past work under More (V630)', async ({
+test('phone 375: someone who gives work sees My work and Team, with Responsible, Helping and Past work under More (V630)', async ({
   page,
 }) => {
   const admin = await makePerson({ admin: true }); // tasks.assign
@@ -140,7 +140,11 @@ test('phone 375: someone who gives work sees My work and Team, with Owned, Helpi
   await hydrated(page);
   const tabs = await tabsAndMore(page);
   expect(tabs.shown, 'a manager sees My work and Team').toEqual(['My work', 'Team']);
-  expect(tabs.under, 'Owned, Helping and Past work sit under More').toEqual(['Owned', 'Helping', 'Past work']);
+  expect(tabs.under, 'Responsible, Helping and Past work sit under More').toEqual([
+    'Responsible',
+    'Helping',
+    'Past work',
+  ]);
 });
 
 test('desk 1440: Tasks keeps every control in its row — Add task, five tabs, the search and chips, worded layouts (V630)', async ({
@@ -162,7 +166,7 @@ test('desk 1440: Tasks keeps every control in its row — Add task, five tabs, t
         })(),
       ),
   );
-  expect(shown, 'all five tabs show').toEqual(['My work', 'Owned', 'Helping', 'Team', 'Past work']);
+  expect(shown, 'all five tabs show').toEqual(['My work', 'Responsible', 'Helping', 'Team', 'Past work']);
   expect(await box(page, '[data-tabs-more]'), 'no More on a wide screen').toBeNull();
   expect(await box(page, '[data-filter-toggle]'), 'no Filter button on a wide screen').toBeNull();
   expect(await box(page, 'input[type="search"]'), 'the search is in the row').not.toBeNull();

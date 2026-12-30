@@ -22,7 +22,8 @@ select test.eq((select string_agg(x ->> 'key', ',' order by (x ->> 'sort')::int)
 select test.raises($$select api.list_save('commission_kind', null, '{"key": "x", "name_en": "x", "name_ar": "x"}')$$, '42501',
   'only an admin keeps the list');
 select test.as_person(current_setting('t.admin')::uuid);
-select api.list_save('commission_kind', null, '{"key": "made_up_kind", "name_en": "Made up kind", "name_ar": "نوع متخيل", "sort": 60}');
+select set_config('t.added', api.list_save('commission_kind', null, '{"key": "made_up_kind", "name_en": "Made up kind", "name_ar": "نوع متخيل", "sort": 60}')
+  ->> 'request_id', true);
 select test.as_person(current_setting('t.head')::uuid);
 select set_config('t.a', pg_temp.invoice('KIND-A'), true);
 select set_config('t.b', pg_temp.invoice('KIND-B'), true);
@@ -34,6 +35,7 @@ select set_config('t.k', pg_temp.kind('made_up_kind') ->> 'id', true);
 select test.eq((api.list_usage('commission_kind', current_setting('t.k')::uuid) ->> 'total')::int, 1, 'its use is counted');
 select test.raises(format('select api.list_remove(%L, %L)', 'commission_kind', current_setting('t.k')), 'P0001',
   'a kind in use is never removed', 'list.in_use');
+select test.raises(format('select api.undo(%L)', current_setting('t.added')), 'P0001', 'not by the Undo of its adding either', 'list.in_use');
 select test.eq((api.list_retire('commission_kind', current_setting('t.k')::uuid, (pg_temp.kind('other') ->> 'id')::uuid, 'made up')
   - 'request_id'), '{"moved": 0, "moved_removed": 0, "kept_in_history": 1, "kept_in_lists": 0}'::jsonb, 'hidden, it moves no invoice');
 select test.as_person(current_setting('t.head')::uuid);

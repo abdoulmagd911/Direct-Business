@@ -36,6 +36,11 @@ export const sabotages = [
         replace: '',
       },
       { file: LANDING_35, find: 'alter function finance.codes_detail(uuid) set jit = off;', replace: '' },
+      {
+        file: 'supabase/migrations/20261225193000_partner_one_code_per_service.sql',
+        find: 'alter function finance.codes_detail(uuid) set jit = off;',
+        replace: '',
+      },
     ],
   },
   {

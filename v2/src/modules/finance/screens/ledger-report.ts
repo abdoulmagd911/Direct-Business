@@ -8,7 +8,8 @@ const list = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : []);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 /** What a code text matched, as the database names it; anything else is no state. */
-const codeState = (v: unknown): CodeState => (v === 'found' || v === 'not_found' || v === 'ambiguous' ? v : null);
+const codeState = (v: unknown): CodeState =>
+  v === 'found' || v === 'not_found' || v === 'ambiguous' || v === 'overlap' ? v : null;
 /** The first of two names that is present: the database's own name, else the report's. */
 const either = (r: Raw, db: string, screen: string): unknown => (r[db] !== undefined ? r[db] : r[screen]);
 

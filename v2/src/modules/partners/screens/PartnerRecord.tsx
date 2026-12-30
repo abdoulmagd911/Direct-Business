@@ -36,6 +36,7 @@ import type { ReadFailure } from '../read-failure';
 import { sideFieldRows } from '../side-fields';
 import { removesPrimary } from '../primary-contact';
 import { FilesSection } from './record/CompanyTabs';
+import { CreditLimitField } from './record/CreditLimitField';
 import { SummaryTabs } from './record/SummaryTabs';
 import { PartnerAchievements } from './record/PartnerAchievements';
 import { EditPartnerDialog } from './record/EditPartnerDialog';
@@ -218,6 +219,9 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
   const mayStatus = (k: Side) => mayWriteSide(k) && (isOwner(sideOf(k)) || canAssign(k));
   /** A side's owner: someone who assigns on that side, on a side they may write (partner.side_owner_set). */
   const mayOwner = (k: Side) => mayWriteSide(k) && canAssign(k);
+  /** The client's own credit limit (V589; api.credit_limit_set asks for both): the side is theirs to write, and they
+   *  hold credit control. */
+  const maySetCredit = mayWriteSide('client') && me.capabilities.includes('finance.credit_control');
   /** Anything behind the ⋯ menu (F110). A reader with none of these gets no More button at all — the menu would be
       empty, a blank white box. */
   const hasMoreActions = full || mayWrite || mayLog || SIDES.some((k) => maySide(k) || mayStatus(k) || mayOwner(k));
@@ -491,6 +495,9 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
                 </RailField>
               ),
             )}
+            {k === 'client' ? (
+              <CreditLimitField card={card} org={org} mayChange={maySetCredit} onDone={refresh} />
+            ) : null}
           </RailSection>
         );
       })}
@@ -1210,6 +1217,7 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
         onOpenChange={setAddingId}
         partnerId={card.id}
         clientOn={!!sideOf('client')}
+        org={org}
         onDone={refresh}
       />
       <ReasonDialog

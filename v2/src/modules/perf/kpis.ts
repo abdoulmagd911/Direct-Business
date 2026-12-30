@@ -4,9 +4,51 @@
  * place a target is kept, so a quarter and the year are sums of months.
  */
 
+import type { TypedUnit } from './pace';
+
 export type KpiMonth = { id: string; month: number; count: number; value: number | null; version: number };
 
-export type PlanKpi = {
+/** How a KPI is measured (Landing 62f, V570): counted from achievements, or typed once a month in a unit. */
+export type How = {
+  source: 'counted' | 'typed';
+  unit: TypedUnit;
+  direction: 'higher' | 'lower';
+  /** How a typed KPI's months make a quarter: added up, the latest, or the average. */
+  combine: 'sum' | 'latest' | 'average';
+};
+
+export const COUNTED: How = { source: 'counted', unit: 'number', direction: 'higher', combine: 'sum' };
+
+export const howOf = (k: PlanKpi | null): How =>
+  k ? { source: k.source, unit: k.unit, direction: k.direction, combine: k.combine } : { ...COUNTED };
+
+/** The ways a unit's months may combine: percentages are never added up. */
+export const combinesOf = (unit: TypedUnit): How['combine'][] =>
+  unit === 'percent' ? ['average', 'latest'] : ['sum', 'average', 'latest'];
+
+/** The choice with one part changed, kept to what may stand together. */
+export function changeHow(how: How, part: Partial<How>): How {
+  const next = { ...how, ...part };
+  return combinesOf(next.unit).includes(next.combine) ? next : { ...next, combine: 'average' };
+}
+
+/** The KPI as it will stand once the choice is saved: between counted and typed, its targets start again (V570). */
+export const measuredAs = (k: PlanKpi, how: How): PlanKpi => ({
+  ...k,
+  ...how,
+  months: k.source === how.source ? k.months : [],
+});
+
+/** What is sent when the choice differs from what the KPI holds, or null. */
+export function howWrite(k: PlanKpi, how: How): Partial<How> | null {
+  if (how.source === 'counted') return k.source === 'counted' ? null : { source: 'counted' };
+  const now = howOf(k);
+  return (Object.keys(how) as (keyof How)[]).every((p) => how[p] === now[p]) ? null : how;
+}
+
+export type PlanKpi = How & {
+  /** Why it can no longer change between counted and typed: something sits under it, or the app logs under it. */
+  source_fixed: 'achievements' | 'results' | 'app' | null;
   category_id: string;
   code: string;
   name_en: string;
@@ -46,7 +88,19 @@ const add = (a: Sum, m: KpiMonth): Sum => ({
   value: m.value === null ? a.value : Math.round(((a.value ?? 0) + m.value) * 100) / 100,
 });
 
-/** A KPI's target for each quarter and for the year: the sum of its months. A value is null where no month has one. */
+/** A typed KPI's target over some months, as the database reads it (perf.typed_figure). */
+function typedTarget(months: KpiMonth[], combine: How['combine']): number | null {
+  const held = months.filter((m) => m.value !== null).sort((a, b) => a.month - b.month);
+  if (held.length === 0) return null;
+  if (combine === 'latest') return held[held.length - 1]!.value;
+  const total = held.reduce((sum, m) => sum + Math.round(m.value! * 100), 0);
+  return combine === 'sum' ? total / 100 : Math.round(total / held.length) / 100;
+}
+
+/**
+ * A KPI's target for each quarter and for the year: the sum of its months, or for a typed KPI as its months combine. A
+ * value is null where no month has one.
+ */
 export function sumsOf(kpi: PlanKpi): Record<Period, Sum> {
   const out: Record<Period, Sum> = {
     q1: { count: 0, value: null },
@@ -55,6 +109,15 @@ export function sumsOf(kpi: PlanKpi): Record<Period, Sum> {
     q4: { count: 0, value: null },
     year: { count: 0, value: null },
   };
+  if (kpi.source === 'typed') {
+    for (const q of PERIODS)
+      out[q].value = typedTarget(
+        kpi.months.filter((m) => quarterOf(m.month) === q),
+        kpi.combine,
+      );
+    out.year.value = typedTarget(kpi.months, kpi.combine);
+    return out;
+  }
   for (const m of kpi.months) {
     const q = quarterOf(m.month);
     out[q] = add(out[q], m);
@@ -115,9 +178,15 @@ export type FormProblem = { period: Period; field: 'count' | 'value'; problem: '
  * The boxes that cannot be sent. A count is a whole number (an empty box in a quarter is 0; the year needs one); a
  * deal value, where the category carries one, is a number with at most two decimals, or empty for none.
  */
-export function formProblems(f: TargetForm, dealValue: boolean): FormProblem[] {
+export function formProblems(f: TargetForm, dealValue: boolean, typed = false): FormProblem[] {
   const bad: FormProblem[] = [];
   for (const p of periodsOf(f)) {
+    if (typed) {
+      const v = f.value[p].trim();
+      if (v === '' && p === 'year') bad.push({ period: p, field: 'value', problem: 'need' });
+      else if (v !== '' && !isValue(v)) bad.push({ period: p, field: 'value', problem: 'number' });
+      continue;
+    }
     const c = f.count[p].trim();
     if (c === '' && p === 'year') bad.push({ period: p, field: 'count', problem: 'need' });
     else if (c !== '' && !isCount(c)) bad.push({ period: p, field: 'count', problem: 'number' });
@@ -131,16 +200,17 @@ export type PeriodWrite = { period: Period; values: { count?: number; value?: nu
 
 /**
  * What the form sends: one write per period whose figures differ from what the KPI holds. A deal value is sent only
- * for a category that carries one; an emptied one is sent as null (no value target).
+ * for a category that carries one; an emptied one is sent as null (no value target). A typed KPI has only its value.
  */
 export function writesOf(f: TargetForm, kpi: PlanKpi | null, dealValue: boolean): PeriodWrite[] {
   const now = kpi ? sumsOf(kpi) : null;
   const out: PeriodWrite[] = [];
   for (const p of periodsOf(f)) {
     const values: PeriodWrite['values'] = {};
+    const typed = kpi?.source === 'typed';
     const count = f.count[p].trim() === '' ? 0 : Number(f.count[p]);
-    if (!now || now[p].count !== count) values.count = count;
-    if (dealValue) {
+    if (!typed && (!now || now[p].count !== count)) values.count = count;
+    if (dealValue || typed) {
       const value = f.value[p].trim() === '' ? null : Number(f.value[p]);
       if (!now ? value !== null : now[p].value !== value) values.value = value;
     }
@@ -169,6 +239,11 @@ export function planKpisOf(raw: unknown): PlanKpis | null {
     held: Array.isArray(r.held) ? r.held : [],
     kpis: (Array.isArray(r.kpis) ? r.kpis : []).map((k) => ({
       ...k,
+      source: k.source ?? 'counted',
+      unit: k.unit ?? 'number',
+      direction: k.direction ?? 'higher',
+      combine: k.combine ?? 'sum',
+      source_fixed: k.source_fixed ?? null,
       months: (k.months ?? []).map((m) => ({
         ...m,
         count: Number(m.count),

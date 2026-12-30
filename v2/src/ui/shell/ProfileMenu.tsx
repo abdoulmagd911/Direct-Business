@@ -1,7 +1,7 @@
 'use client';
 import { LogOut, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMe } from '@/core/auth/me-context';
 import { type Theme } from '@/core/prefs';
 import { useLanguageChoice } from '@/core/prefs/use-language-choice';
@@ -35,7 +35,8 @@ export const signOut = () => (document.getElementById(SIGN_OUT_FORM) as HTMLForm
 export function ProfileMenu() {
   const t = useTranslations();
   const me = useMe();
-  const person = personOf(me);
+  const locale = useLocale() as 'en' | 'ar';
+  const person = personOf(me, locale);
   const { theme, choose } = useThemeChoice();
   // the modes the admin offers; none to pick when the look is the same for everyone (Settings → Look, Landing 80)
   const look = useLook();

@@ -18,20 +18,28 @@ import { Input } from '@/ui/Input';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { Select } from '@/ui/Select';
 import {
+  COUNTED,
   PERIODS,
+  changeHow,
+  combinesOf,
   formOf,
   formProblems,
   heldOf,
+  howOf,
+  howWrite,
+  measuredAs,
   periodsOf,
   splitKpis,
   sumsOf,
   writesOf,
+  type How,
   type Period,
   type PlanKpi,
   type PlanKpis as Read,
   type Sum,
   type TargetForm,
 } from '../kpis';
+import { kpiFigure, type TypedUnit } from '../pace';
 
 const PERIOD_KEYS: Period[] = [...PERIODS, 'year'];
 
@@ -52,6 +60,7 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
   const [editing, setEditing] = useState<PlanKpi | 'new' | null>(null);
   const [category, setCategory] = useState('');
   const [form, setForm] = useState<TargetForm>(formOf(null));
+  const [how, setHow] = useState<How>(COUNTED);
   const [tried, setTried] = useState(false);
   const [removing, setRemoving] = useState<PlanKpi | null>(null);
 
@@ -61,13 +70,17 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
     const p = id ? people.find((x) => x.id === id) : null;
     return p ? nameOf(p, locale) : null;
   };
-  const figure = (s: Sum, dealValue: boolean) =>
-    s.count === 0 && s.value === null ? (
+  const figure = (s: Sum, k: PlanKpi) =>
+    k.source === 'typed' ? (
+      <span className="font-data [overflow-wrap:anywhere]">
+        {kpiFigure(s.value, { measure: 'typed', unit: k.unit }, locale)}
+      </span>
+    ) : s.count === 0 && s.value === null ? (
       <span className="text-muted">—</span>
     ) : (
       <span className="flex min-w-0 flex-col">
         <span className="font-data">{formatNumber(s.count, locale)}</span>
-        {dealValue && s.value !== null ? (
+        {k.has_deal_value && s.value !== null ? (
           <span className="font-data text-xs text-muted [overflow-wrap:anywhere]">
             {t('sar', { amount: formatMoney(s.value, locale) })}
           </span>
@@ -95,23 +108,31 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
 
   const open = (k: PlanKpi | 'new') => {
     setEditing(k);
-    setCategory(k === 'new' ? (free[0]?.category_id ?? '') : k.category_id);
+    const first = k === 'new' ? (free[0] ?? null) : k;
+    setCategory(first?.category_id ?? '');
+    setHow(howOf(first));
     setForm(formOf(k === 'new' ? null : k));
     setTried(false);
   };
   const target = editing === 'new' ? (read.kpis.find((k) => k.category_id === category) ?? null) : editing;
-  const dealValue = target?.has_deal_value ?? false;
-  const problems = editing ? formProblems(form, dealValue) : [];
+  const typed = how.source === 'typed';
+  const dealValue = !typed && (target?.has_deal_value ?? false);
+  const problems = editing ? formProblems(form, dealValue, typed) : [];
   const problemOf = (period: Period, field: 'count' | 'value') => {
     const p = tried ? problems.find((x) => x.period === period && x.field === field) : undefined;
     return p ? t(`problem.${p.problem}`) : undefined;
   };
-  const writes = target ? writesOf(form, editing === 'new' ? null : target, dealValue) : [];
-  const nothing = editing === 'new' && writes.every((w) => (w.values.count ?? 0) === 0 && !w.values.value);
+  const measure = target ? howWrite(target, how) : null;
+  const writes = target ? writesOf(form, measuredAs(target, how), dealValue) : [];
+  // a KPI is a category with a target: a typed one's may be 0 (no complaint at all), a counted one's may not
+  const nothing =
+    periodsOf(form).every((p) => form.value[p].trim() === '' || (!typed && Number(form.value[p]) === 0)) &&
+    (typed || periodsOf(form).every((p) => Number(form.count[p]) === 0)) &&
+    (editing === 'new' || measure?.source !== undefined);
   const save = async () => {
     setTried(true);
     if (!target || problems.length > 0 || nothing) return;
-    if (writes.length === 0) {
+    if (writes.length === 0 && !measure) {
       setEditing(null);
       return;
     }
@@ -119,6 +140,12 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
       t('done.targets', { name: name(target) }),
       async () => {
         let last: unknown = null;
+        if (measure)
+          last = await rpc('kpi_measure_set', {
+            p_plan: read.plan_id,
+            p_category: target.category_id,
+            p_values: measure as never,
+          });
         for (const w of writes)
           last = await rpc('target_period_set', {
             p_plan: read.plan_id,
@@ -127,7 +154,7 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
             p_values: w.values as never,
           });
         // one Undo cannot take back several writes, so none is offered: the figures are simply set again
-        return writes.length > 1 ? null : last;
+        return writes.length + (measure ? 1 : 0) > 1 ? null : last;
       },
       () => setEditing(null),
     );
@@ -189,6 +216,14 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
                       </span>
                     ) : null}
                     {!k.active ? <StatusChip tone="neutral">{t('retired')}</StatusChip> : null}
+                    {k.source === 'typed' ? (
+                      <span data-kpi-how>
+                        {[t('how.source.typed'), t(`how.direction.${k.direction}`), t(`how.combine.${k.combine}`)].join(
+                          ' · ',
+                        )}
+                        {k.unit === 'sar' ? ` · ${t('how.unit.sar')}` : ''}
+                      </span>
+                    ) : null}
                     <span data-kpi-responsible>
                       {who && held
                         ? t('responsible', { name: who, held: held.held, max: held.max })
@@ -210,7 +245,7 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
                     >
                       <dt className="text-xs font-normal text-muted">{t(`period.${p}`)}</dt>
                       <dd data-kpi-count={s[p].count} data-kpi-value={s[p].value ?? undefined}>
-                        {figure(s[p], k.has_deal_value)}
+                        {figure(s[p], k)}
                       </dd>
                     </div>
                   ))}
@@ -273,11 +308,70 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
                 <Select
                   {...p}
                   value={category}
-                  onValueChange={setCategory}
+                  onValueChange={(v) => {
+                    setCategory(v);
+                    setHow(howOf(read.kpis.find((k) => k.category_id === v) ?? null));
+                  }}
                   options={free.map((k) => ({ value: k.category_id, label: name(k) }))}
                 />
               )}
             </Field>
+          ) : null}
+          <Field label={t('how.label')}>
+            {(p) => (
+              <Select
+                {...p}
+                value={how.source}
+                disabled={!!target?.source_fixed}
+                onValueChange={(v) => {
+                  setHow(changeHow(how, { source: v as How['source'] }));
+                  setForm({ ...formOf(null), per: form.per });
+                }}
+                options={(['counted', 'typed'] as const).map((s) => ({ value: s, label: t(`how.source.${s}`) }))}
+              />
+            )}
+          </Field>
+          {target?.source_fixed ? (
+            <p className="text-sm text-muted" data-kpi-how-fixed={target.source_fixed}>
+              {t(`how.fixed.${target.source_fixed}`)}
+            </p>
+          ) : null}
+          {typed ? (
+            <div className="grid gap-3 sm:grid-cols-3" data-kpi-how-form>
+              <Field label={t('how.unitLabel')}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={how.unit}
+                    onValueChange={(v) => setHow(changeHow(how, { unit: v as TypedUnit }))}
+                    options={(['number', 'sar', 'percent'] as const).map((u) => ({
+                      value: u,
+                      label: t(`how.unit.${u}`),
+                    }))}
+                  />
+                )}
+              </Field>
+              <Field label={t('how.directionLabel')}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={how.direction}
+                    onValueChange={(v) => setHow(changeHow(how, { direction: v as How['direction'] }))}
+                    options={(['higher', 'lower'] as const).map((d) => ({ value: d, label: t(`how.direction.${d}`) }))}
+                  />
+                )}
+              </Field>
+              <Field label={t('how.combineLabel')}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={how.combine}
+                    onValueChange={(v) => setHow(changeHow(how, { combine: v as How['combine'] }))}
+                    options={combinesOf(how.unit).map((c) => ({ value: c, label: t(`how.combine.${c}`) }))}
+                  />
+                )}
+              </Field>
+            </div>
           ) : null}
           <Field label={t('per')}>
             {(p) => (
@@ -293,28 +387,36 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
             )}
           </Field>
           <p className="text-sm text-muted" data-kpi-per-says={form.per}>
-            {t(form.per === 'year' ? 'perYearSays' : 'perQuarterSays')}
+            {typed && how.combine !== 'sum'
+              ? t(form.per === 'year' ? 'perYearSame' : 'perQuarterSame')
+              : t(form.per === 'year' ? 'perYearSays' : 'perQuarterSays')}
           </p>
           <div className={`grid gap-3 ${form.per === 'year' ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-4'}`}>
             {periodsOf(form).map((period) => (
               <div key={period} className="flex flex-col gap-3" data-kpi-period-form={period}>
-                <Field
-                  label={t('countOf', { period: t(`period.${period}`) })}
-                  error={problemOf(period, 'count')}
-                  required={period === 'year' ? tc('required') : undefined}
-                >
-                  {(p) => (
-                    <Input
-                      {...p}
-                      inputMode="numeric"
-                      className="font-data"
-                      value={form.count[period]}
-                      onChange={(e) => set('count', period, e.target.value)}
-                    />
-                  )}
-                </Field>
-                {dealValue ? (
-                  <Field label={t('valueOf', { period: t(`period.${period}`) })} error={problemOf(period, 'value')}>
+                {!typed ? (
+                  <Field
+                    label={t('countOf', { period: t(`period.${period}`) })}
+                    error={problemOf(period, 'count')}
+                    required={period === 'year' ? tc('required') : undefined}
+                  >
+                    {(p) => (
+                      <Input
+                        {...p}
+                        inputMode="numeric"
+                        className="font-data"
+                        value={form.count[period]}
+                        onChange={(e) => set('count', period, e.target.value)}
+                      />
+                    )}
+                  </Field>
+                ) : null}
+                {dealValue || typed ? (
+                  <Field
+                    label={t(typed ? 'typedOf' : 'valueOf', { period: t(`period.${period}`) })}
+                    error={problemOf(period, 'value')}
+                    required={typed && period === 'year' ? tc('required') : undefined}
+                  >
                     {(p) => (
                       <Input
                         {...p}
@@ -343,7 +445,7 @@ export function PlanKpis({ read, people }: { read: Read; people: OrgPerson[] }) 
           if (!o) setRemoving(null);
         }}
         title={removing ? t('removeTitle', { name: name(removing) }) : ''}
-        body={t('removeBody')}
+        body={t(removing?.source === 'typed' ? 'removeBodyTyped' : 'removeBody')}
         destructive
         words={{
           reason: tc('reason'),

@@ -1,6 +1,6 @@
 // What the numbered reports read (Landing 79) and the plain rules of their periods. Every figure is the database's.
 import { appraisalLabel, type FunnelAnswer } from '@/modules/overview/types';
-import type { PaceStatus } from '@/modules/perf/pace';
+import type { Measure, PaceStatus, TypedUnit } from '@/modules/perf/pace';
 
 type Named = { name_en: string | null; name_ar: string | null };
 
@@ -36,6 +36,10 @@ export type ReportRow = {
   issued_on: string | null;
   person_id: string;
   sections: number;
+  /** 1 as first issued, 2 its first correction (V770). */
+  edition: number;
+  /** A later version was issued in its place. */
+  replaced: boolean;
 };
 
 export type ReportsAnswer = {
@@ -63,10 +67,16 @@ export type Money = {
 };
 export type KpiRow = Named & {
   code: string;
-  measure: 'count' | 'value';
+  measure: Measure;
+  /** A typed KPI's unit (Landing 62f); a report issued before it has none. */
+  unit?: TypedUnit | null;
+  /** For a typed KPI: how many of the period's months have a result, and whether any of them may still change. */
+  measured?: number | null;
+  months?: number | null;
+  provisional?: boolean | null;
   person_id: string | null;
   target: number;
-  actual: number;
+  actual: number | null;
   pace: number | null;
   status: PaceStatus;
 };
@@ -75,6 +85,11 @@ export type IndicatorRow = Named & {
   id: string;
   source: IndicatorSource;
   percent: boolean;
+  /** As a KPI's row, when it reads a typed KPI; `provisional` also on Finance's money while a cost is not known. */
+  unit?: TypedUnit | null;
+  measured?: number | null;
+  months?: number | null;
+  provisional?: boolean | null;
   finance: boolean;
   /** Its figures come from a page closed to this reader. */
   hidden: boolean;
@@ -90,11 +105,14 @@ export type AchievementsData = {
   rows: { id: string; number: string; on: string; en: string; ar: string | null }[];
 };
 
+/** `as_of`: on a correction, the day of the report whose pipeline it keeps (V777). */
+export type PipelineData = { boards: FunnelAnswer[]; as_of?: string };
+
 type Of<T extends string, D> = { type: T; data: D | null };
 export type SectionData =
   | Of<'results', { now: Money; before: Money }>
   | Of<'kpi_pace', { rows: KpiRow[] }>
-  | Of<'pipeline', { boards: FunnelAnswer[] }>
+  | Of<'pipeline', PipelineData>
   | Of<'achievements', AchievementsData>
   | Of<'challenges' | 'next_targets' | 'notes', { lines: Line[] }>
   | Of<'plan_indicators', { rows: IndicatorRow[] }>
@@ -102,6 +120,34 @@ export type SectionData =
 export type SectionType = SectionData['type'];
 /** `closed`: this reader may not open the page the section's figures come from. */
 export type Section = Named & { id: string; page: string | null; closed: boolean } & SectionData;
+
+type Measured = { target: number | null; actual: number | null };
+type LineSays = Omit<Line, 'id' | 'body'>;
+type AchievementSays = { en: string; ar: string | null; on: string };
+/** `before` and `after` are null where the thing itself was not there: `how` says which. */
+type Moved<K extends string, I, V> = { kind: K; item: I; before: V | null; after: V | null };
+/** One thing a later reading of a report says differently from an earlier one (V773). */
+export type Change = Named & { type: SectionType; section: string; how: 'changed' | 'added' | 'removed' } & (
+    | Moved<'section', object, true>
+    | Moved<
+        'figure',
+        { figure: 'revenue' | 'cost' | 'profit' | 'units'; at?: 'now' | 'before'; month?: string },
+        number
+      >
+    | Moved<
+        'measure',
+        Named & {
+          source: IndicatorSource | null;
+          measure: Measure | null;
+          unit: TypedUnit | null;
+          percent: boolean | null;
+        },
+        Measured
+      >
+    | Moved<'total', object, number>
+    | Moved<'achievement', object, AchievementSays>
+    | Moved<'line', { body: string }, LineSays>
+  );
 
 export type Report = {
   id: string;
@@ -122,6 +168,19 @@ export type Report = {
   ended: boolean;
   next_number: string | null;
   sections: Section[];
+  /** Which version it is: 1 as first issued, 2 its first correction (V770). */
+  edition: number;
+  /** Why it corrects the version before. */
+  reason: string | null;
+  /** The version it corrects, and what this one says differently. */
+  corrects: { id: string; number: string; changes: Change[] } | null;
+  /** The version issued in its place. */
+  replaced_by: { id: string; number: string; issued_on: string } | null;
+  /** The draft that corrects it, for those who write reports. */
+  correction: string | null;
+  can_correct: boolean;
+  /** What the same pages say today, on an issued report that still stands. */
+  since: Change[] | null;
 };
 
 export type SetUpSection = Named & { id: string | null; type: SectionType; shown: boolean };
@@ -166,6 +225,18 @@ export function addMonths(day: string, by: number): string {
   return `${Math.floor(at / 12)}-${two((at % 12) + 1)}-01`;
 }
 
+/** The day a year starts: in January, or when the database answers for the appraisal's (April until told). */
+function yearStart(kind: Pick<Kind, 'follows'>, year: number, starts: Record<string, string>): string {
+  const own = kind.follows === 'appraisal';
+  return (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
+}
+
+/** The day the year after starts. */
+export function nextYearStart(kind: Pick<Kind, 'follows'>, year: number, starts: Record<string, string> = {}): string {
+  const own = kind.follows === 'appraisal';
+  return (own && starts[year + 1]) || addMonths(yearStart(kind, year, starts), 12);
+}
+
 /**
  * The first day of each period a kind has in a year: the year starts in January, or on the day the database answers for
  * the appraisal's (`starts` of `api.reports`, V743) and runs to the day the next one starts.
@@ -175,11 +246,9 @@ export function periodsOf(
   year: number,
   starts: Record<string, string> = {},
 ): string[] {
-  const own = kind.follows === 'appraisal';
-  const first = (own && starts[year]) || `${year}-${own ? '04' : '01'}-01`;
-  const next = (own && starts[year + 1]) || addMonths(first, 12);
+  const next = nextYearStart(kind, year, starts);
   const out: string[] = [];
-  for (let day = first; day < next; day = addMonths(day, kind.months)) out.push(day);
+  for (let day = yearStart(kind, year, starts); day < next; day = addMonths(day, kind.months)) out.push(day);
   return out;
 }
 
@@ -200,9 +269,12 @@ export function placeOf(
   };
 }
 
-/** The period New report offers first: the last one that is over and has no report, else the first free one. */
-export function nextPeriod(free: string[], months: number, today: string): string | undefined {
-  return [...free].reverse().find((p) => addMonths(p, months) <= today) ?? free[0];
+/**
+ * The period New report offers first: the last one that is over and has no report, else the first free one. A period is
+ * over with its year at the latest (V596): `next` is the day the year after starts.
+ */
+export function nextPeriod(free: string[], months: number, today: string, next = '9999-01-01'): string | undefined {
+  return [...free].reverse().find((p) => next <= today || addMonths(p, months) <= today) ?? free[0];
 }
 
 /** Moves the item at `from` one step; at an end it stays. */
