@@ -17,7 +17,7 @@ data in the repository) and never duplicates Direct's own systems (V515).
 | 6 | Supplier payables and statements | What Direct owes each supplier, has paid and is owed back, reconciled — read-only, never paying | 7 | M–L |
 | 7 | Guarantees | Every guarantee received or given, with expiry reminders | 4 | S |
 | 8 | Referral terms | What a partner earns for the volume it brings, worked out from Finance | 6 | S |
-| 9 | Payments imports (P7) | Finance filled from Payments exports instead of typing — already planned as P7. **Part built:** the files are imported by hand in Finance › Import; one file for the whole company waits in pull request 445 (Landing 91). Nothing is fetched by itself | 1 | M |
+| 9 | Payments imports (P7) | Finance filled from Payments exports instead of typing — already planned as P7. **Part built:** the files are imported by hand in Finance › Import; one file for the whole company is read too (Landing 91). Nothing is fetched by itself | 1 | M |
 | 10 | **Vision board** (V526, V527, owner 1 Oct) | **A read-only view over what is already recorded**: the yearly objectives, the KPIs with their pace, the achievements and tasks behind them, each person's goals — nothing typed on it. **Built:** Landing 74, 23 Dec (V672). It shows the reader's own work and their department's; what it shows is a list in Settings | — | S–M |
 
 ## Later items inside the modules we have
