@@ -96,7 +96,7 @@ in `DECISIONS.md`._
 - **Ask in a record's Discussion** (V760 to V762, carrying out V624): a decision, feedback or help, with a day and an answer; a bulk
   assign says at the start which tasks keep their Responsible.
 - **Past achievements pasted on Achievements** (Landing 95, V780), **one live discount code per organisation per service**
-  (Landing 96, V781 to V784) and **views and a full export on every list** (Landing 97, V800 to V802).
+  (Landing 96, V781 and V782) and **views and a full export on every list** (Landing 97, V800 to V802).
 - **Activity opens fast on a long log** (V790), and a leaver's KPIs are handed over too (V595).
 
 ### In pull request 448
