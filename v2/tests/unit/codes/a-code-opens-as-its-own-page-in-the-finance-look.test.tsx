@@ -280,6 +280,7 @@ describe('a code as its own page in the Finance look', () => {
     expect(text).toContain(ar.common.sar);
     expect(text).not.toContain('SAR');
     expect(all('[data-code-use]')[0]!.textContent).toContain('محتسب');
+    expect(all('[data-code-use]')[0]!.textContent, 'counted, and not its opposite').not.toContain('غير محتسب');
     expect(all('[data-code-use]')[2]!.textContent).toContain('غير محتسب');
     expect((q('[data-crumbs] a') as HTMLAnchorElement).textContent).toBe('أكواد الخصم');
   });
