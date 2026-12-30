@@ -3,6 +3,19 @@
 // its reads fails. Each sabotage takes one of those back, and the test named must go red for it.
 const MIGRATION = 'supabase/migrations/20261115100000_codes_reads_no_jit.sql';
 const LANDING_35 = 'supabase/migrations/20261122090200_perf_finance_reads_one_pass.sql';
+// Landing 100 writes the three codes reads again, the setting among each one's own lines
+const LANDING_100 = 'supabase/migrations/20261225201000_finance_one_rule_for_a_codes_sales.sql';
+const headOf = (signature) =>
+  `CREATE OR REPLACE FUNCTION finance.${signature}
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''`;
+const jitOf = (signature) => ({
+  file: LANDING_100,
+  find: `${headOf(signature)}\n SET jit TO 'off'`,
+  replace: headOf(signature),
+});
 const ACTIVITY_PAGE = 'src/app/(app)/activity/page.tsx';
 const CODES_PAGE = 'src/app/(app)/codes/page.tsx';
 const SWITCHED = 'unit:tests/unit/pages/a-switched-session-is-not-offered-the-settings-log.test.tsx';
@@ -20,6 +33,7 @@ export const sabotages = [
     edits: [
       { file: MIGRATION, find: 'alter function finance.codes_list() set jit = off;', replace: '' },
       { file: LANDING_35, find: 'alter function finance.codes_list() set jit = off;', replace: '' },
+      jitOf('codes_list()'),
     ],
   },
   {
@@ -41,6 +55,7 @@ export const sabotages = [
         find: 'alter function finance.codes_detail(uuid) set jit = off;',
         replace: '',
       },
+      jitOf('codes_detail(p_code uuid)'),
     ],
   },
   {
@@ -50,6 +65,7 @@ export const sabotages = [
     edits: [
       { file: MIGRATION, find: 'alter function finance.codes_by_company() set jit = off;', replace: '' },
       { file: LANDING_35, find: 'alter function finance.codes_by_company() set jit = off;', replace: '' },
+      jitOf('codes_by_company()'),
     ],
   },
   // ---- the switched session and the settings log
