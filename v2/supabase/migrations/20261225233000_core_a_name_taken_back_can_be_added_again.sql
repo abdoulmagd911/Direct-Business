@@ -18,6 +18,7 @@ declare
   what text;
   bad text;
   again boolean;
+  taken boolean;
   n int := 1;
 begin
   select pg_catalog.array_agg(a.attname::text) into cols from pg_catalog.pg_attribute a
@@ -48,6 +49,21 @@ begin
       select coalesce(pg_catalog.bool_and(x.deleted_at is not null), false) from %s x
       where x.key = $1 and pg_catalog.to_jsonb(x) -> 'kind' is not distinct from $2 -> 'kind'$q$, t)
       into again using p_values ->> 'key', p_values;
+    -- that name may stand on the list already, under the next key: then it is in use, and refused. "Stage 2" has the key
+    -- stage_2 of its own and is another name, so the names are compared too, as the screen makes a key from them
+    if again then
+      execute pg_catalog.format($q$
+        select exists (select 1 from %s x
+                       where x.deleted_at is null and pg_catalog.starts_with(x.key, $1 || '_')
+                         and pg_catalog.substr(x.key, pg_catalog.length($1) + 2) ~ '^[0-9]+$'
+                         and pg_catalog.to_jsonb(x) -> 'kind' is not distinct from $2 -> 'kind'
+                         and pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.to_jsonb(x) ->> 'name_en'), '[^a-z0-9]+', '_', 'g')
+                           = pg_catalog.regexp_replace(pg_catalog.lower($2 ->> 'name_en'), '[^a-z0-9]+', '_', 'g'))$q$, t)
+        into taken using p_values ->> 'key', p_values;
+      if taken then
+        raise exception using errcode = '23505', message = 'list.key_taken', detail = p_values ->> 'key';
+      end if;
+    end if;
     while again loop
       n := n + 1;
       execute pg_catalog.format('select exists (select 1 from %s x where x.key = $1)', t)
