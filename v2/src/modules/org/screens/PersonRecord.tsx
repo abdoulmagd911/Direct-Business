@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import type { Me } from '@/core/auth/me';
 import { homeOf, pageOff } from '@/core/registry/switches';
 import { command, run, type ConflictField } from '@/core/commands/run';
+import { adminPost } from '@/core/commands/admin-post';
 import { rpc } from '@/core/db/rpc';
 import { DbError, type DbErrorKind } from '@/core/db/errors';
 import { deviceLabel } from '@/core/auth/device-label';
@@ -190,6 +191,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   };
   const [signingOut, setSigningOut] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [temporary, setTemporary] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [addingEmail, setAddingEmail] = useState(false);
@@ -433,21 +435,27 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     );
   };
   // Generate temporary password (V441): admins only, with a reason; random, shown once here with Copy, never typed,
-  // never mailed. The person chooses their own at their next sign-in.
-  const generatePassword = async (reason: string) => {
-    await run(words(t('settings.people.password.generated')), async () => {
-      const res = await fetch('/auth/admin/password', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ person_id: person.id, reason }),
+  // never mailed. The person chooses their own at their next sign-in. A person who already holds one is a Reset (V451,
+  // V877): the server refuses the generate, and a second box names the person and asks to confirm.
+  const makePassword = async (reason: string, reset: boolean) => {
+    let made: { temporary_password?: string };
+    try {
+      made = await adminPost(reset ? '/auth/admin/password/reset' : '/auth/admin/password', {
+        person_id: person.id,
+        reason,
+        ...(reset ? { confirm: true } : {}),
       });
-      const body = (await res.json()) as { ok: boolean; error?: { key: string }; temporary_password?: string };
-      if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
-      setGenerating(false);
-      setCopied(false);
-      if (body.temporary_password) setTemporary(body.temporary_password);
-      return null;
-    });
+    } catch (e) {
+      // the box says any other refusal, and stays open with its reason
+      if (reset || !(e instanceof DbError) || e.key !== 'person_password.has_one') throw e;
+      setResetting(true);
+      return;
+    }
+    await run(words(t(reset ? 'settings.people.password.resetDone' : 'settings.people.password.generated')), async () =>
+      Promise.resolve(null),
+    );
+    setCopied(false);
+    if (made.temporary_password) setTemporary(made.temporary_password);
   };
   const copyTemporary = async () => {
     if (!temporary) return;
@@ -458,13 +466,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     await run(
       words(t('settings.people.signedOutEverywhere', { name: shownName })),
       async () => {
-        const res = await fetch('/auth/admin/sign-out', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ person_id: person.id, reason }),
-        });
-        const body = (await res.json()) as { ok: boolean; error?: { key: string }; request_id?: string };
-        if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
+        await adminPost('/auth/admin/sign-out', { person_id: person.id, reason });
         return null;
       },
       () => {
@@ -478,17 +480,11 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     await run(
       words(t('settings.people.emailAdded', { email: email.trim() })),
       async () => {
-        const res = await fetch('/auth/admin/emails', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            person_id: person.id,
-            email: email.trim().toLowerCase(),
-            primary: !(row?.emails.length ?? 0),
-          }),
+        await adminPost('/auth/admin/emails', {
+          person_id: person.id,
+          email: email.trim().toLowerCase(),
+          primary: !(row?.emails.length ?? 0),
         });
-        const body = (await res.json()) as { ok: boolean; error?: { key: string } };
-        if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
         return null;
       },
       () => {
@@ -973,7 +969,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
               <MenuSeparator />
             </div>
             <MenuItem onSelect={() => setGenerating(true)} data-password-generate>
-              {t('settings.people.password.generate')}
+              {t('settings.people.password.menu')}
             </MenuItem>
             <MenuItem onSelect={() => setSigningOut(true)}>{t('settings.people.signOutEverywhere')}</MenuItem>
             {row && !hasLeft ? (
@@ -1427,10 +1423,24 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         onOpenChange={setGenerating}
         title={`${t('settings.people.password.generate')} · ${shownName}`}
         body={t('settings.people.password.body')}
-        onSave={generatePassword}
+        onSave={(reason) => makePassword(reason, false)}
         words={{
           reason: t('common.reason'),
           save: t('settings.people.password.generate'),
+          cancel: t('common.cancel'),
+          reasonRequired: t('settings.form.reasonRequired'),
+        }}
+      />
+      <ReasonDialog
+        open={resetting}
+        onOpenChange={setResetting}
+        title={`${t('settings.people.password.reset')} · ${shownName}`}
+        body={t('settings.people.password.resetBody', { name: shownName })}
+        onSave={(reason) => makePassword(reason, true)}
+        destructive
+        words={{
+          reason: t('common.reason'),
+          save: t('settings.people.password.reset'),
           cancel: t('common.cancel'),
           reasonRequired: t('settings.form.reasonRequired'),
         }}

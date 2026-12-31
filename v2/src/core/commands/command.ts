@@ -113,7 +113,7 @@ async function undoRequest(requestId: string, direct = false): Promise<void> {
   await rpc('undo', { p_request: requestId });
 }
 
-async function refusalOf(r: Response): Promise<DbError> {
+export async function refusalOf(r: Response): Promise<DbError> {
   // the admin routes answer `{ ok: false, error: { kind, key, detail } }` (adminRoute)
   const body = (await r.json().catch(() => null)) as {
     error?: { kind?: DbError['kind']; key?: string; detail?: string };

@@ -484,7 +484,10 @@ begin
       if rule.kind = 'client_id' and client_key is null then
         extra := finance.ledger_calc(mrows, p_from, p_to, null, rule.value_raw, p_kind, p_code, p_project);
       elsif rule.kind = 'discount_code' and not code_view then
-        extra := finance.ledger_calc(mrows, p_from, p_to, null, null, p_kind, rule.value_raw, p_project);
+        -- only the invoices that carry the code: a use of it recorded by hand on another one's invoice merges nothing (V857)
+        extra := finance.ledger_calc(array(select m from pg_catalog.unnest(mrows) m join finance.invoice i on i.id = m.invoice_id
+                                           where i.code_key = norm.code_key(rule.value_raw)),
+                                     p_from, p_to, null, null, p_kind, rule.value_raw, p_project);
       else
         continue;
       end if;
@@ -824,6 +827,17 @@ begin
                      or exists (select 1 from partner.identifier c where c.deleted_at is null
                                 and c.kind = 'payments_client_id' and c.value_key = client_key
                                 and c.partner_id = m.partner_id)))), 0)
+        -- a use recorded on an invoice typed here whose imported copy counts: what it gives beyond the copy's own discount
+        + coalesce((
+          select pg_catalog.sum(x.discount_sar - case when r.source_promo = p_code or norm.code_key(r.source_promo) = wanted_code
+                                                      then coalesce(r.promo_discount_sar, 0) else 0 end)
+          from finance.code_sale x join finance.import_unit r on r.id = x.id
+          where x.source = 'import' and x.use_id is not null and x.discount_sar is not null and x.code_key = wanted_code
+            and r.fully_paid and r.excluded_by is null
+            and r.record_date between p_from and p_to
+            and (p_partner is null or r.eff_partner_id = p_partner)
+            and (client_key is null or exists (select 1 from partner.identifier d where d.deleted_at is null
+                 and d.kind = 'payments_client_id' and d.value_key = client_key and d.partner_id = r.partner_id))), 0)
         + coalesce((
           select pg_catalog.sum(x.discount_sar) from (
             select distinct on (r.partner_id, r.invoice_ref) r.invoice_ref, r.promo_discount_sar as discount_sar
