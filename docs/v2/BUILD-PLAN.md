@@ -457,7 +457,7 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 - V122: approve Arabic on the sign-in page (still off).
 - V526: whose Vision board it is.
 - V506: enter 2025's past work.
-- Q49 and Q51. (Q53 is built, V595; Q55 is answered, V636; Q54 and Q56 are taken on recommendation, 31 Dec 2026.)
+- Q49 and Q51. (Q53 is built but for one line on Today, V595; Q55 is answered, V636; Q54 and Q56 are taken on recommendation, 31 Dec 2026.)
 - From 14 Oct: the default theme (light or dark) and what the profile colour does.
 
 ### Walk items of 14 Oct
@@ -625,8 +625,8 @@ no resume date 6 · after go-live 6 · lost 0.
   oversight; once agreed they are recorded as a V-number here.
 - **Two have no build step:** note 30 (leads), now Q57, and note 32 (from the calls), Q56. Both are taken on
   recommendation since 31 Dec 2026, and the owner can change them.
-- **Note 14, the theme:** no person can switch theme today. Only an admin default exists (Settings), and the Direct
-  theme has a dark sidebar and header. The light theme exists but is hidden (Q55, now reopened).
+- **Note 14, the theme:** answered and built since. Each person chooses their own in My profile (V636, answering Q55; V674,
+  Landing 80).
 - **Dates tied to day one** (Stage L, P5-11) stay proposals until the owner sets day one (V609).
 
 | # | Owner note | Status | Stage / step and target date | Evidence (V-number, step, PR or file) | What to do |
@@ -664,4 +664,4 @@ no resume date 6 · after go-live 6 · lost 0.
 | 31 | His login: the admin account vs the business test account | LIVE | Done | V444 (owner's separate admin account, `core.person.kind admin_account`); V445 (one test account, removed before go-live); V179 | Owner: remove the test account at go-live (V445). |
 | 32 | From calls: credit limit per client, bookings outside the system, group deals, Q4 target of 40 corporate clients (Q56) | AFTER GO-LIVE | Open question Q56, after go-live. Recommended order: (d) the 40-client target first, then (a) credit limit, (c) group deals, (b) bookings, after Reports and Pipeline. No build step, no date. The credit-limit data and door already exist (V70, `credit_limit_set`). | Q56, V617, V70, Q51; `partners/types.ts` (credit_limits) | Q56 is taken on recommendation (31 Dec 2026; the owner can change it). Architect: turn the answer into steps. |
 | 33 | Reminders at a time of day | LIVE | Live | V635 (1), V455 (fires within 5 minutes); #245 (alert with Done and Snooze), #242 (When chips) | none |
-| 34 | Handing over a leaver's work (Q53) | PARTLY LIVE | Live: switch off plus reassign in one request with Undo (V452, V463). Planned: Q53's extension (follow-ups, owned records, "Taken over from" on Today for 30 days) waits for the owner's answer, no date. | V452, `api.person_leave`; `PersonRecord.tsx` (left_on); Q53 | Owner: answer Q53. A + B: build the extension. Architect: date it. |
+| 34 | Handing over a leaver's work (Q53) | PARTLY LIVE | Live: switch off plus reassign in one request with Undo (V452, V463). Built as Q53 recommends: one receiver takes a leaver's open work (V595). Not built, after go-live: "Taken over from" on Today for 30 days. | V452, `api.person_leave`; `PersonRecord.tsx` (left_on); Q53 | B, after go-live: "Taken over from" on Today. |

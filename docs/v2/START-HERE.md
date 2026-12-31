@@ -120,8 +120,8 @@ What a signed-in walk through 448 on a copy found, fixed.
   header, the stand-in for a missing logo, and the days after which an invoice is due.
 - **The bell, Activity and History name their records in plain words** (V858, V871, V872).
 - **A leaver's work goes only to somebody who can open it** (V886), and a helper can open the task (V875).
-- **Smaller:** a KPI leads to its achievements and a refused Undo says why (V861, V862); a long title no longer stops a
-  whole paste (V866).
+- **Smaller:** a KPI leads to its achievements (V861), an invoice's number on an achievement opens it in the Ledger (V862),
+  a refused Undo says why, and a long title no longer stops a whole paste (V866).
 
 ### Not built, and the order from here
 
