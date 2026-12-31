@@ -76,7 +76,8 @@ export function lateCount(closed: ClosedMonth[] | null, from: string, to: string
 export function attention(health: HealthEntry[], late: number | null) {
   const n = (key: string) => health.find((h) => h.key === key)?.count ?? 0;
   return {
-    checks: n('checks_failed'),
+    // an invoice whose own lines disagree, and a number that counts more than once: Checks names both (V856)
+    checks: n('checks_failed') + n('counted_twice'),
     // every counted row with no partner: matched to none, an unknown client ID, or two partners at once (V721)
     noClient: n('no_organisation') + n('unknown_client_id') + n('match_conflict'),
     late,

@@ -5410,6 +5410,7 @@
       "dropped": "أُلغيت متأخرًا",
       "late_paid": "دُفعت متأخرًا",
       "moved": "تغيّر التاريخ",
+      "partner_changed": "نُقلت إلى شريك آخر",
       "revenue_changed": "تغيّر الإيراد"
     },
     "months": {
@@ -5503,6 +5504,8 @@
       "notYetCountedAmount": "لم يُحتسب بعد",
       "notYetCountedTotal": "إجمالي ما لم يُحتسب بعد",
       "notYetCountedPill": "لم تُحتسب بعد",
+      "notYetCountedLateNote": "لم تُدفع بالكامل بعد، أو دُفعت بعد إغلاق شهرها. تظهر هنا، ولا تدخل في أي رقم أعلاه.",
+      "paidAfterClose": "دُفعت بعد إغلاق شهرها",
       "status": "الحالة",
       "openInDirect": "فتح في دايركت",
       "noReason": "لم يُكتب سبب",

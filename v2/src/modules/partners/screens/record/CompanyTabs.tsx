@@ -706,6 +706,11 @@ function CompanyFinanceLedger({
                       {r.number ?? '—'}
                     </bdi>
                     {r.status ? <bdi className="text-muted">{r.status}</bdi> : null}
+                    {r.late_paid ? (
+                      <span className="text-muted" data-partner-finance-late-paid>
+                        {t('finance.ledger.paidAfterClose')}
+                      </span>
+                    ) : null}
                     <span className="whitespace-nowrap text-muted">{day(r.created_on)}</span>
                     <span className="ms-auto whitespace-nowrap" data-partner-finance-waiting-amount>
                       <span className="text-muted">{t('finance.ledger.notYetCountedAmount')} </span>

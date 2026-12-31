@@ -88,6 +88,7 @@ export function ledgerReportOf(answer: unknown): LedgerReport {
         received: num(n.received),
         remaining: num(n.remaining),
         status: text(n.status),
+        late_paid: n.late_paid === true,
         source: n.source === 'import' ? 'import' : 'manual',
         direct_url: link && /^https?:\/\//i.test(link) ? link : null,
         deal_type: dealTypeOf(n.deal_type),

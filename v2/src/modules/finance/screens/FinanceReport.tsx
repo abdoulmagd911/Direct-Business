@@ -543,7 +543,11 @@ export function FinanceReport({
           data-ledger-not-yet-counted
         >
           <p className="px-4 pb-3 text-sm text-muted sm:px-5">
-            {t('finance.ledger.notYetCountedNote')}{' '}
+            {t(
+              waitingRows.some((r) => r.late_paid)
+                ? 'finance.ledger.notYetCountedLateNote'
+                : 'finance.ledger.notYetCountedNote',
+            )}{' '}
             <span className="whitespace-nowrap" data-ledger-not-yet-counted-total>
               {t('finance.ledger.notYetCountedTotal')}:{' '}
               <bdi className="font-data text-text tabular">
@@ -592,7 +596,9 @@ export function FinanceReport({
                   <Pair label={t('finance.ledger.invoiceNumber')} value={r.invoice_number} block />
                 ) : null}
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5" data-ledger-counted="not-yet">
-                  <StatusChip tone="warning">{t('finance.ledger.notYetCountedPill')}</StatusChip>
+                  <StatusChip tone="warning">
+                    {t(r.late_paid ? 'finance.ledger.paidAfterClose' : 'finance.ledger.notYetCountedPill')}
+                  </StatusChip>
                   {r.source === 'import' ? (
                     <StatusChip tone="info">{t('finance.ledger.sourceImport')}</StatusChip>
                   ) : null}

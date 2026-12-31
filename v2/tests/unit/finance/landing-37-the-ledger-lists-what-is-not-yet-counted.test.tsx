@@ -96,6 +96,21 @@ describe('the Ledger lists what is not yet counted', () => {
     expect(rows[1]).not.toContain('href="/partners/');
   });
 
+  it('a sale paid after its month was closed says so, and the unpaid ones keep their words (V856)', () => {
+    const late = ledgerReportOf({
+      ...without,
+      not_yet_counted: [waiting(12), { ...waiting(15), status: 'Fully Paid', remaining: 0, late_paid: true }],
+    });
+    const out = html(late);
+    const [unpaid, paid] = rowsOf(out).slice(-2);
+    expect(paid).toContain('Paid after its month was closed');
+    expect(paid).not.toContain('Not counted yet');
+    expect(unpaid).toContain('Not counted yet');
+    expect(block(out)).toContain('or paid after its month was closed');
+    expect(block(html(withList))).not.toContain('after its month was closed');
+    expect(html(late, 'ar')).toContain('دُفعت بعد إغلاق شهرها');
+  });
+
   it('an imported row says where it came from and carries its Direct link', () => {
     const imported = rowsOf(html(withList))[2]!;
     expect(imported).toContain('data-ledger-not-yet-counted-row="import"');

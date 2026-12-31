@@ -5474,7 +5474,8 @@
       "dropped": "Cancelled late",
       "moved": "Date changed",
       "cost_changed": "Late cost",
-      "revenue_changed": "Revenue changed"
+      "revenue_changed": "Revenue changed",
+      "partner_changed": "Moved to another partner"
     },
     "close": {
       "title": "Close {month}?",
@@ -5600,6 +5601,8 @@
       "notYetCountedAmount": "Not yet counted",
       "notYetCountedTotal": "Total not yet counted",
       "notYetCountedPill": "Not counted yet",
+      "notYetCountedLateNote": "Not fully paid yet, or paid after its month was closed. Listed here, and in no figure above.",
+      "paidAfterClose": "Paid after its month was closed",
       "status": "Status",
       "openInDirect": "Open in Direct",
       "noReason": "No reason typed",
