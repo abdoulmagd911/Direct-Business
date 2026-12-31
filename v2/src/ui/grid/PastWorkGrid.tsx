@@ -18,6 +18,7 @@ import {
   organisationNames,
   personNames,
   readRows,
+  TITLE_MAX,
   toRequest,
   type BackfillRequest,
   type Choice,
@@ -77,7 +78,9 @@ export interface PastWorkLabels {
   /** A row ready to save that updates a saved row's deal value from a newer report (V502): "Updates a saved row". */
   updatesSaved: string;
   /** Why a row is refused, one sentence each. */
-  problems: Record<Problem, string>;
+  problems: Record<Exclude<Problem, 'title_too_long'>, string>;
+  /** A title over the limit: how many letters it has too many, and how many it may have (V866). */
+  titleTooLong: (over: number, max: number) => string;
   /**
    * Where the paste names people: the chip on a row saved with an Unknown owner (V491), and why — "Owner unknown: no
    * name", "… no one has this name", "… more than one person has this name".
@@ -498,7 +501,11 @@ export function PastWorkGrid(props: PastWorkGridProps) {
                       {r.problems.length ? (
                         <ul className="flex flex-col gap-0.5 text-danger" data-problems={r.problems.join(' ')}>
                           {r.problems.map((p) => (
-                            <li key={p}>{labels.problems[p]}</li>
+                            <li key={p}>
+                              {p === 'title_too_long'
+                                ? labels.titleTooLong(r.titleOver, TITLE_MAX)
+                                : labels.problems[p]}
+                            </li>
                           ))}
                         </ul>
                       ) : (

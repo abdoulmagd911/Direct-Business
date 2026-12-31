@@ -59,6 +59,7 @@ const labels: PastWorkLabels = {
     already_saved: 'Saved before',
     saved_checking: 'Checking whether it was saved before',
   },
+  titleTooLong: (over, max) => `Title too long by ${over} letters (${max} at most)`,
   summary: (r, x) => `${r} rows ready · ${x} refused`,
   save: (n) => `Save ${n} rows`,
   saved: (n) => `${n} rows saved as past work`,
