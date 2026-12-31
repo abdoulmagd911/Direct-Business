@@ -73,7 +73,6 @@ new-task-ignores-the-date-in-its-title
 new-task-keeps-the-form-address
 note-page-says-turned-into-before-anything
 notes-say-no-notes-beside-a-follow-up
-page-foot-has-no-room-for-the-plus
 palette-rows-are-40-on-a-phone
 panel-ignores-escape
 phone-plus-offers-a-shorter-menu
@@ -86,7 +85,6 @@ task-follow-up-not-on-the-header
 task-owner-change-has-no-undo
 task-owner-picker-is-offered-to-every-editor
 tasks-open-on-a-blank-page
-the-plus-covers-the-last-row
 the-who-picker-ignores-enter
 theme-own-cookie-beats-the-profile
 toast-sits-on-the-bottom-bar

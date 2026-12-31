@@ -852,6 +852,7 @@ function NewInvoiceForm({
         <div
           className="flex flex-wrap items-center justify-end gap-2 @min-[640px]:col-start-2 @min-[640px]:row-start-1 @max-[639px]:sticky @max-[639px]:bottom-[calc(0.75rem-var(--page-foot,0px))] @max-[639px]:z-20 @max-[639px]:rounded-xl @max-[639px]:border @max-[639px]:border-border @max-[639px]:bg-raised @max-[639px]:p-3 @max-[639px]:shadow-2"
           data-new-invoice-actions
+          data-foot-bar
         >
           <Button
             variant="ghost"

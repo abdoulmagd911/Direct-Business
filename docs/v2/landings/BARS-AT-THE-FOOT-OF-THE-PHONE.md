@@ -14,5 +14,6 @@ Menus: none added. Buttons: none added, moved or renamed. No other form uses suc
 
 - `--page-foot` in `AppShell.tsx` is the empty room a page keeps at its foot, the same sizes as before. A new bar that sticks
   to the foot takes it off its own `bottom`; outside a page it is 0.
+- On a phone a refusal comes from the top of the screen while such a bar is there (`data-foot-bar`), so it never lies on Save.
 - Three older deliberate breaks change the page's foot; they now name it by `--page-foot`.
 - No table, function or setting changes.
