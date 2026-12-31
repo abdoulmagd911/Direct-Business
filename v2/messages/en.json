@@ -1545,6 +1545,7 @@
       "sectionDepartment": "Department work",
       "sectionOf": "Section {code}",
       "empty": "No achievements are dated in this cycle",
+      "noneHere": "No appraisal here that you can open",
       "kpisTitle": "Department KPIs in this cycle",
       "kpisEmpty": "No department KPI is in force for this cycle",
       "kpi": "KPI",
