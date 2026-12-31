@@ -131,13 +131,17 @@ export function NotificationsPanel({
     return t.has(key) ? t(key, { actor, what, record, count }) : t('notifications.kinds.other', { actor, record });
   };
   // Where an item opens: its record's page, else — for the Thursday weekly item, which names no record — the weekly
-  // review, where those done tasks are logged (N7).
+  // review, where those done tasks are logged (N7). A row with no page of its own opens the record it lives on (V858).
   const hrefOf = (n: Notification) =>
-    entityRoute(n.entity, n.entity_id) ?? (n.kind === 'alert_weekly_unlogged' ? '/my-day/week' : null);
+    entityRoute(n.home?.entity ?? n.entity, n.home?.id ?? n.entity_id) ??
+    (n.kind === 'alert_weekly_unlogged' ? '/my-day/week' : null);
   const detailOf = (n: Notification) =>
     n.label_key && t.has(`activity.labels.${n.label_key}`)
       ? t(`activity.labels.${n.label_key}`, (n.label_args ?? {}) as Record<string, string | number>)
-      : null;
+      : // V858: what was added to the record the line names ("Task added", "Note added")
+        n.change?.action === 'insert' && t.has(`entity.${n.change.entity}`)
+        ? t('activity.actions.insert', { what: t(`entity.${n.change.entity}`) })
+        : null;
   // Landing 34 (item 10): the record's page is asked for FIRST and the shell told (the top bar's Loading shows at
   // once); marking the item read is a write of its own and goes beside it — waiting for that write held the move back
   // by a whole trip to the database, so a tap on a notice opened nothing for seconds.
