@@ -14,7 +14,7 @@ import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 import { blankOf, boxesOf } from '../../../src/modules/settings/screens/SchemaEditor';
 import { valueText, type Say } from '../../../src/modules/settings/words';
-import { columnLink, type VisionBoard as Board } from '../../../src/modules/vision/types';
+import { columnLink, type VisionAppraisal, type VisionBoard as Board } from '../../../src/modules/vision/types';
 import { inWords, parts } from '../finance/landing-32-fixtures';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
@@ -94,6 +94,15 @@ describe('the Vision board', () => {
     const arabic = draw(board(), 'ar');
     expect(arabic).toContain('أدلة تجريبية');
     expect(arabic).not.toContain('Made-up evidence');
+  });
+
+  it('says the step of the appraisal by the name its cycle gave it', () => {
+    const step_name = { title_en: 'Made-up talk', title_ar: 'حديث تجريبي' };
+    const own = board().appraisal as VisionAppraisal;
+    expect(draw(board()), 'as it starts').toContain('>Self<');
+    const renamed = board({ appraisal: { ...own, step_name } });
+    expect(draw(renamed), 'renamed').toContain('Made-up talk');
+    expect(draw(renamed, 'ar')).toContain('حديث تجريبي');
   });
 
   it('cuts a list at its row’s number of lines, and a figure not entered reads as a dash', () => {

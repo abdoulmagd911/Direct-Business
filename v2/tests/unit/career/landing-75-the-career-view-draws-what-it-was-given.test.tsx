@@ -107,6 +107,11 @@ describe('the Career view', () => {
     expect(open).toContain(en.pages.career.noResult);
     expect(open).toContain(en.pages.appraisal.step.manager_review);
     expect(open).not.toContain('data-career-pct');
+    // V891: where the cycle renamed its step, by that name
+    const step_name = { title_en: 'Made-up talk', title_ar: 'حديث تجريبي' };
+    const renamed = view({ cycles: [cycle('2026-27', { step: 'manager_review', result: null, step_name })] });
+    expect(draw(renamed), 'the step by the name its cycle gave it').toContain('Made-up talk');
+    expect(draw(renamed, 'ar')).toContain('حديث تجريبي');
     expect(locked).toContain('82%');
     expect(locked).toContain('href="/appraisal?cycle=2025-04-01&amp;person=p1"');
   });

@@ -1609,6 +1609,19 @@
       "owners_need_page": false
     },
     {
+      "key": "appraisal_cycle_step",
+      "table": "appraisal.cycle_step",
+      "page": "appraisal",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false,
+      "owners_need_page": false
+    },
+    {
       "key": "appraisal_grade_band",
       "table": "appraisal.grade_band",
       "page": "appraisal",

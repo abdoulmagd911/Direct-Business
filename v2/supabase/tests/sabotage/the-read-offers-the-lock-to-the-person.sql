@@ -6,5 +6,6 @@ do $$
 declare
   d text := pg_catalog.pg_get_functiondef('appraisal.get(uuid)'::regprocedure);
 begin
-  execute pg_catalog.replace(d, '''lock'', leads and a.step = ''acknowledged''', '''lock'', true');
+  if position('''lock'', leads and (a.step' in d) = 0 then raise exception 'the line to break is gone'; end if;
+  execute pg_catalog.replace(d, '''lock'', leads and (a.step = ''acknowledged''', '''lock'', (true');
 end $$;

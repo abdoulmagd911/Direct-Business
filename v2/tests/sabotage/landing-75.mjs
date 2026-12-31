@@ -8,7 +8,7 @@ export const sabotages = [
     name: 'l75-a-cycle-with-no-result-hides-its-step',
     breaks: [UNIT],
     expect: '> a cycle with a result shows it; one without says so and names its step',
-    edits: [{ file: SCREEN, find: '{tc(`pages.appraisal.step.${c.step}`)}', replace: '' }],
+    edits: [{ file: SCREEN, find: '{stepName(c)}', replace: '' }],
   },
   {
     name: 'l75-the-company-kpis-open-on-the-oldest-cycle',

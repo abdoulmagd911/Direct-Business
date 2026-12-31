@@ -142,7 +142,12 @@ function Column({
   let chip: ReactNode = null;
   if (column.type === 'column_appraisal' && appraisal?.allowed) {
     sub = t('appraisalOf', { cycle: appraisal.cycle });
-    if (appraisal.step) chip = <StatusChip tone="neutral">{tc(`pages.appraisal.step.${appraisal.step}`)}</StatusChip>;
+    if (appraisal.step)
+      chip = (
+        <StatusChip tone="neutral">
+          {appraisal.step_name ? name(appraisal.step_name) : tc(`pages.appraisal.step.${appraisal.step}`)}
+        </StatusChip>
+      );
   } else if (column.type === 'column_department' && plan?.allowed) {
     sub = plan.status ? t('planOf', { year: String(plan.year) }) : t('noPlan', { year: String(plan.year) });
     if (plan.status)

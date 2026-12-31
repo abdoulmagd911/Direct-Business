@@ -173,6 +173,7 @@
       "appraisal.corporate_actual",
       "appraisal.cycle",
       "appraisal.cycle_node",
+      "appraisal.cycle_step",
       "appraisal.item_param",
       "appraisal.score"
     ],

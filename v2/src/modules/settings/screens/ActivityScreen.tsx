@@ -236,7 +236,7 @@ export function ActivityScreen({
       person: (id) => people[id]?.displayName,
       entity: (key) => names.get(key) ?? plainWords(key),
       value: (r, field, v) => {
-        const named = typeof v === 'string' ? r.names?.[v] : undefined;
+        const named = typeof v === 'string' ? (r.names?.[v] ?? r.names?.[`${field}:${v}`]) : undefined;
         if (named?.en) return sheetWords.pick(named.en, named.ar);
         // the marks that keep a figure's order on an Arabic screen are no part of a cell
         return valueWords(field, v).replace(/[\u2066-\u2069]/g, '');

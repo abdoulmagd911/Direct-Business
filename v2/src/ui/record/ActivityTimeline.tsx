@@ -89,6 +89,12 @@ export function ActivityTimeline({
     return (locale === 'ar' ? (word.ar ?? word.en) : (word.en ?? word.ar)) ?? null;
   };
   const valueWords = makeValueWords({ t, locale, describe: describeAll, people });
+  // V891: a step of an appraisal by the name its own cycle gave it. The key is the same in every cycle, so the name is
+  // read from its own row, never from another's.
+  const valueIn = (r: HistoryRow, f: string, v: unknown) => {
+    const word = f === 'step' && typeof v === 'string' ? r.names?.[`step:${v}`] : undefined;
+    return (word && (locale === 'ar' ? word.ar : word.en)) || valueWords(f, v);
+  };
   const record = (v: unknown): Record<string, unknown> | null =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
   /** What an added record is, in words: its name, then who and where ("Kareem Medhat · Sales · reports to Othman"). */
@@ -238,7 +244,7 @@ export function ActivityTimeline({
                 const before = record(c.before)?.[f];
                 const after = record(c.after)?.[f];
                 const shown = before !== undefined || after !== undefined;
-                const said = shown ? `${valueWords(f, before)} → ${valueWords(f, after)}` : '';
+                const said = shown ? `${valueIn(r, f, before)} → ${valueIn(r, f, after)}` : '';
                 const seen = byField.get(f) ?? [];
                 if (!seen.includes(said)) seen.push(said);
                 byField.set(f, seen);

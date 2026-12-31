@@ -15,6 +15,7 @@ import { Input } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import { useChanged } from '@/ui/use-changed';
 import { isNumber, type Setup, type SetupCycle, type SetupNode } from '../../setup';
+import { SetupSteps } from './SetupSteps';
 import { NodeDialog, SetupTree, useAct, type NodeAsk } from './SetupTree';
 
 const day = (d: string, locale: 'en' | 'ar') =>
@@ -37,6 +38,7 @@ type CycleForm = {
  * 1 April to 31 March of the first year not yet covered and can be changed — and edits its name, dates, pass mark and
  * whether it still takes new appraisals. While nobody is started a cycle can take its template again or be removed;
  * after that an item's words, weight, target and cap can still be corrected until an appraisal of it is locked. The
+ * steps of a cycle are renamed, dated and hidden here too (V891). The
  * corporate figures are entered here, once for everyone.
  */
 export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
@@ -49,6 +51,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
   const changed = useChanged(form === null ? null : 'open', form);
   const [tried, setTried] = useState(false);
   const [openTree, setOpenTree] = useState<string | null>(null);
+  const [openSteps, setOpenSteps] = useState<string | null>(null);
   const [ask, setAsk] = useState<{ what: 'refresh' | 'remove'; cycle: SetupCycle } | null>(null);
   const [nodeAsk, setNodeAsk] = useState<{ cycle: SetupCycle; ask: NodeAsk } | null>(null);
   const [corp, setCorp] = useState<{ node: SetupNode; value: string } | null>(null);
@@ -155,6 +158,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
         <ul className="flex flex-col gap-3">
           {setup.cycles.map((c) => {
             const shown = openTree === c.id;
+            const stepsShown = openSteps === c.id;
             const free = c.appraisals === 0;
             return (
               <li
@@ -211,11 +215,29 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
                         {tc('remove')}
                       </Button>
                     ) : null}
+                    {c.steps ? (
+                      <Button
+                        size="sm"
+                        className="max-sm:h-11"
+                        aria-expanded={stepsShown}
+                        onClick={() => {
+                          setOpenTree(null);
+                          setOpenSteps(stepsShown ? null : c.id);
+                        }}
+                        data-setup-act="steps"
+                      >
+                        {stepsShown ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+                        {ts('steps')}
+                      </Button>
+                    ) : null}
                     <Button
                       size="sm"
                       className="max-sm:h-11"
                       aria-expanded={shown}
-                      onClick={() => setOpenTree(shown ? null : c.id)}
+                      onClick={() => {
+                        setOpenSteps(null);
+                        setOpenTree(shown ? null : c.id);
+                      }}
                       data-setup-act="items"
                     >
                       {shown ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
@@ -223,6 +245,7 @@ export function SetupCycles({ setup, today }: { setup: Setup; today: string }) {
                     </Button>
                   </div>
                 </div>
+                {stepsShown && c.steps ? <SetupSteps cycle={c} steps={c.steps} /> : null}
                 {shown ? (
                   <div className="border-t border-border">
                     {c.locked > 0 ? (

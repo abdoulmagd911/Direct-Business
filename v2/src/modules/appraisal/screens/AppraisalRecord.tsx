@@ -17,7 +17,11 @@ import { Field } from '@/ui/Field';
 import { Input, Textarea } from '@/ui/Input';
 import { Select } from '@/ui/Select';
 import {
+  shownSteps,
   STEPS,
+  startSteps,
+  stepTitle,
+  type Step,
   pointsOf,
   sharesOf,
   treeOf,
@@ -182,6 +186,20 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
   const missing =
     a.can.next === 'manager_review' ? a.self.missing : a.can.next === 'calibration' ? (a.manager?.missing ?? 0) : 0;
   const role = a.mine ? 'person' : 'lead';
+  // the cycle's own steps, by the names an admin gave them; a hidden one is not drawn (V891)
+  const every = a.steps ?? startSteps((s) => t(`step.${s}`));
+  const steps = shownSteps(every, [a.step]);
+  const here = steps.find((s) => s.step === a.step);
+  const stepName = (s: Step) => stepTitle(every, s, locale);
+  const said = {
+    person,
+    evaluator,
+    self: stepName('self'),
+    manager_review: stepName('manager_review'),
+    calibration: stepName('calibration'),
+  };
+  // no step to acknowledge at: the evaluator locks from calibration
+  const straight = a.step === 'calibration' && every.some((s) => s.step === 'acknowledged' && s.hidden);
 
   const valueControl = (n: ScoredNode, m: ItemMeta, key: 'self_value' | 'manager_value', label: string) => {
     const value = shown(n, key);
@@ -327,10 +345,15 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
       </AppraisalBanner>
 
       <StepTrack
+        steps={steps}
         step={a.step}
         label={t('stepWord')}
-        word={(s) => t(`step.${s}`)}
-        now={t('stepOf', { n: num(STEPS.indexOf(a.step) + 1), total: num(STEPS.length), name: t(`step.${a.step}`) })}
+        word={stepName}
+        due={(s) => (s.due_on ? t('stepDue', { day: day(s.due_on, locale) }) : null)}
+        now={[
+          t('stepOf', { n: num(steps.indexOf(here!) + 1), total: num(steps.length), name: stepName(a.step) }),
+          ...(here?.due_on ? [t('stepDue', { day: day(here.due_on, locale) })] : []),
+        ].join(' · ')}
       />
 
       {a.step === 'locked' && a.locked_at ? (
@@ -344,7 +367,7 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
         </p>
       ) : (
         <p className="text-base" data-appraisal-now>
-          {t(`now.${a.step}.${role}`, { person, evaluator })}
+          {t(`now.${straight ? 'calibration_last' : a.step}.${role}`, said)}
         </p>
       )}
 
@@ -722,7 +745,7 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
                 data-appraisal-next={a.can.next}
               >
                 <Send aria-hidden="true" />
-                {t(`next.${a.can.next}`, { person, evaluator })}
+                {t(`next.${a.can.next}`, said)}
               </Button>
             ) : null}
             {a.can.acknowledge ? (
@@ -754,30 +777,30 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
       <Confirm
         open={ask === 'next' && a.can.next !== null}
         onOpenChange={(o) => !o && setAsk(null)}
-        title={a.can.next ? t(`ask.${a.can.next}`, { person, evaluator }) : ''}
+        title={a.can.next ? t(`ask.${a.can.next}`, said) : ''}
         body={
           missing > 0 ? (
             <span data-appraisal-missing>{t('missing', { count: missing })}</span>
           ) : a.can.next ? (
-            t(`askBody.${a.can.next}`, { person, evaluator })
+            t(`askBody.${a.can.next}`, said)
           ) : undefined
         }
         cancelLabel={tc('common.cancel')}
-        confirmLabel={a.can.next ? t(`next.${a.can.next}`, { person, evaluator }) : ''}
+        confirmLabel={a.can.next ? t(`next.${a.can.next}`, said) : ''}
         focus="confirm"
         busy={busy}
-        onConfirm={() => (a.can.next ? move(a.can.next, t(`done.${a.can.next}`)) : undefined)}
+        onConfirm={() => (a.can.next ? move(a.can.next, t(`done.${a.can.next}`, said)) : undefined)}
       />
       <Confirm
         open={ask === 'send_back'}
         onOpenChange={(o) => !o && setAsk(null)}
-        title={t('ask.send_back', { person })}
-        body={t('askBody.send_back', { person })}
+        title={t('ask.send_back', said)}
+        body={t('askBody.send_back', said)}
         cancelLabel={tc('common.cancel')}
         confirmLabel={t('sendBack')}
         focus="confirm"
         busy={busy}
-        onConfirm={() => move('manager_review', t('done.send_back'))}
+        onConfirm={() => move('manager_review', t('done.send_back', said))}
       />
       <Dialog
         open={ask === 'acknowledge' || ask === 'lock'}

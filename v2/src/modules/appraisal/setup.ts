@@ -4,6 +4,8 @@
  * together, the dates a new cycle starts from. Every rule that decides anything is the database's (APR-04); this file
  * only orders and checks what a person typed before it is sent.
  */
+import type { CycleStep, Step } from './scoring';
+
 export type Kind = 'section' | 'group' | 'item';
 export type Scoring = 'ratio' | 'points' | 'rating' | 'pass_fail';
 
@@ -57,6 +59,8 @@ export type SetupCycle = {
   template_name: string | null;
   appraisals: number;
   locked: number;
+  /** The cycle's six steps, hidden ones marked (V891). */
+  steps?: CycleStep[];
   nodes: SetupNode[];
 };
 /** An achievement category an item may be tied to: one for each code, whatever the year's plan (V751). */
@@ -79,6 +83,18 @@ export type Setup = {
   /** The dates a new cycle starts from: the first appraisal year no cycle covers (V743). Boxes the person may change. */
   next_cycle: { name: string; starts_on: string; ends_on: string } | null;
 };
+
+/** The steps an admin may hide. The scores are typed and read in the others, and the database refuses to hide them. */
+export const HIDEABLE: readonly Step[] = ['draft', 'acknowledged'];
+/** The boxes of a step's form that cannot be sent: both names, of 40 characters at most, and a day that is one. */
+export function stepProblems(f: { en: string; ar: string; due: string | undefined }): ('en' | 'ar' | 'due')[] {
+  const name = (s: string) => s.trim() !== '' && s.trim().length <= 40;
+  return [
+    ...(name(f.en) ? [] : (['en'] as const)),
+    ...(name(f.ar) ? [] : (['ar'] as const)),
+    ...(f.due === undefined || /^\d{4}-\d{2}-\d{2}$/.test(f.due) ? [] : (['due'] as const)),
+  ];
+}
 
 export const SETUP_TABS = ['cycles', 'templates', 'bands', 'points', 'starting'] as const;
 export type SetupTab = (typeof SETUP_TABS)[number];
