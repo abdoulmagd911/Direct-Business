@@ -2086,6 +2086,8 @@
       "editSection": "Edit {name}",
       "line": "Line {n}",
       "addLine": "Add line",
+      "lineNeedsWords": "Write the line, or remove it",
+      "notADay": "Write a day like 24 Dec 2026, or leave it empty",
       "solvedLine": "Line {n} is solved",
       "upLine": "Move line {n} up",
       "downLine": "Move line {n} down",

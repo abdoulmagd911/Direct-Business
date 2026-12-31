@@ -147,6 +147,6 @@ describe('the Career view', () => {
     const theirs = draw(view({ person: other, people: [person, other], can_edit: true }));
     expect(theirs).toContain(en.pages.career.readersOther);
     expect(theirs).toContain('data-career-people');
-    expect(theirs).toContain('href="/settings/performance"');
+    expect(theirs).toContain('href="/settings/performance#setting-career.view"');
   });
 });
