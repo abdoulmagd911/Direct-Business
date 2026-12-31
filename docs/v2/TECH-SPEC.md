@@ -504,8 +504,8 @@ credit an invoice is — V27) · `finance.revenue_definition` (§3.6) · `financ
 transaction with no billing invoice after that is flagged) · `finance.cost_estimate` on (D23) · `perf.pace_bands`
 {on_track 0.90, at_risk 0.70} (a plan setting — V401, V449) · `report.due_day` 5 · `app.arabic_enabled` false ·
 `app.default_theme` direct (Q32) · `app.default_density` comfortable · `auth.device_idle_days` 30 ·
-`auth.code_door_enabled` false · `auth.password_min_length` 10 (V431) · `auth.view_as_enabled` on, off at go-live
-(V442) · `partner.open_client_ids` {prepaid 1, postpaid 1, tender unlimited} · `finance.not_invoiced_line` on (V434) ·
+`auth.code_door_enabled` false (V431; the password's 10 characters are fixed in the code, not a setting) ·
+`partner.open_client_ids` {prepaid 1, postpaid 1, tender unlimited} · `finance.not_invoiced_line` on (V434) ·
 `core.doc_link` (the SOP/SLA links — V435) · `work.reminder_days_before_due` 1 · `notify.kinds_enabled` (every kind
 on) · `app.export_formats` [csv, xlsx] · `files.max_mb` 20 · `partner.one_code_per_service` ✓ (V471) ·
 `report.cases_per_quarter` 1 · `appraisal.cycle_label` "2026-27" (the default from the cycle's years) ·
@@ -1967,7 +1967,7 @@ generates a temporary password** for them (V441: random, 14 characters or more, 
 can generate a new one at any time; there are no emails and no "forgot password" link — the sign-in page says **"Forgot
 your password? Ask your admin."**. The person **must change the password at first sign-in** and can change it any time
 in
-**My profile → Change password**; **minimum 10 characters** (`auth.password_min_length`); sign-ups stay off; only
+**My profile → Change password**; **minimum 10 characters** (fixed in the code); sign-ups stay off; only
 allow-listed, switched-on people sign in. **A device stays signed in until the person signs out; a device unused for 30
 days asks for the password again** (owner, 29 Sep — V74), and "sign out everywhere" stays. The **emailed 6-digit code**
 (V59) stays in the code as a second door, **switched off by `auth.code_door_enabled`** (false), to turn on if a company
@@ -2010,7 +2010,8 @@ core.device_session  id; person_id; auth_session_id uuid unique (the Supabase se
 **No mail is sent** (V431). The mail sender (V24) is needed only if the code door is ever switched on; until then
 nothing in the app sends email, and staging needs no sender at all.
 
-**View as** (V442 — the oversight's proposal, recorded; the owner may veto). An admin can preview the app **as any
+**View as** (V442 — the oversight's proposal, recorded; the owner may veto; **not built** as of 31 Dec 2026, neither the
+routes nor the setting: a later wish). An admin can preview the app **as any
 person, read-only**: a server route (`/auth/view-as/start`, admins only, while `auth.view_as_enabled` is on) mints a
 short-lived **signed claim** — `view_as` = the person, `view_as_by` = the admin — that the proxy carries and
 `authz.me()` honours: reads are evaluated **as that person** (page levels, per-record visibility, appraisal privacy —
