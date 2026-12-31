@@ -250,7 +250,7 @@ begin
             where not exists (select 1 from finance.import_exclusion e where e.record_id = b.id)) o
       where o.paid and o.day between p_from and p_to and o.amount - o.listed >= 1
       -- the same for a monthly invoice recorded here: the part of its cancelled sales is in no figure (V896). What it adds to
-      -- all its sales counts as its fee; a sale a closed month has kept still counts there
+      -- all its sales counts as its fee; a sale a closed month has kept, or whose imported copy counts, is in a figure
       union all
       select 'billing_over', 'manual', b.ref, 'billing', k.partner_id, b.created_on, least(k.gone, b.total_sar - k.stays), false
       from finance.invoice b
@@ -263,7 +263,9 @@ begin
         join finance.invoice i on i.id = l.transaction_invoice_id and i.deleted_at is null
         left join mr m on m.invoice_id = i.id
         cross join lateral (select not coalesce(m.counted, false) and m.excluded_by is null
-          and (coalesce(m.pay_state, '') in ('cancelled', 'void') or coalesce(norm.fold(i.status_raw), '') in ('cancelled', 'canceled', 'void', 'voided')) as gone) g
+          and (coalesce(m.pay_state, '') in ('cancelled', 'void') or coalesce(norm.fold(i.status_raw), '') in ('cancelled', 'canceled', 'void', 'voided'))
+          -- its imported copy counts in its place (V811): then its part is in the figures
+          and not exists (select 1 from sold c where c.own = pg_catalog.upper(i.ref)) as gone) g
         where l.billing_invoice_id = b.id and l.deleted_at is null) k on true
       where b.deleted_at is null and b.created_on between p_from and p_to
         and least(k.gone, b.total_sar - k.stays) >= 1

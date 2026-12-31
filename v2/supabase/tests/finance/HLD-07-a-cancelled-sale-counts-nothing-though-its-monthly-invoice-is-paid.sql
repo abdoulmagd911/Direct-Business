@@ -1,9 +1,10 @@
 -- HLD-07 — a sale recorded here that is cancelled or void counts nothing, though the monthly invoice that bills it is paid
 -- (V896, V543, V549); what that invoice then adds to its sales that are left is listed in Checks; a month closed before the
 -- cancellation keeps the sale and says it as a late change; and one cancelled before it is never "paid late". Every value is
--- made up.
+-- made up. When the cancelled sale was also imported and is paid there, that one counts, and Checks says it once (V811).
 -- Sabotages: supabase/tests/sabotage/a-cancelled-sale-counts-by-its-monthly-invoice.sql,
--- the-part-of-a-cancelled-sale-is-not-said.sql, a-sale-a-closed-month-kept-is-listed-as-lost.sql.
+-- the-part-of-a-cancelled-sale-is-not-said.sql, a-sale-a-closed-month-kept-is-listed-as-lost.sql,
+-- a-cancelled-sale-whose-imported-copy-counts-is-said-twice.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.file(h int, m text, rows jsonb) returns void language sql as $$
   select api.finance_import('invoices', (select jsonb_agg(jsonb_build_object('ref', r ->> 0, 'total_sar', (r ->> 1)::int, 'status', r ->> 2,
@@ -38,6 +39,12 @@ select test.eq(pg_temp.sees('2026-07'), '2 150 billing_over manual BB 80', 'its 
 rollback to one;
 select pg_temp.file(9, '2026-07', '[["BB", 200, "Published", null], ["S1", 120, "Published", "BB"], ["S2", 80, "Cancelled", "BB"]]');
 select test.eq(pg_temp.sees('2026-07'), '0 0', 'not paid yet: nothing counts and nothing is said');
+rollback to one;
+
+select pg_temp.file(9, '2026-07', '[["9900000009", 200, "Fully Paid", null], ["9900000001", 120, "Published", "9900000009"], ["9900000002", 80, "Cancelled", "9900000009"]]');
+select api.import_apply((api.import_batch_start(current_setting('t.p')::uuid, 'invoice_export', 'made-up.csv') ->> 'id')::uuid,
+  '[{"row_no": 2, "kind": "invoice", "invoice_ref": "9900000002", "record_date": "2026-07-05", "amount": 80, "wallet_topup": 0, "status_text": "Fully Paid", "fully_paid": true}]');
+select test.eq(pg_temp.sees('2026-07'), '2 200 cancelled_here import 9900000002 80', 'its imported copy is paid and counts, and is said once');
 rollback to one;
 
 -- closed while both counted, then one is cancelled

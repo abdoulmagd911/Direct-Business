@@ -16,6 +16,6 @@ Menus: none added. Buttons: none added. No screen changed.
 ## Good to know
 
 - Only sales recorded here change. Imported sales and closed months read as before.
-- When the cancelled sale was also imported and is paid in the file, the imported one counts and Checks lists it, as V811 says.
+- When the cancelled sale was also imported and is paid in the file, the imported one counts and Checks lists it once, as V811 says.
 - One view (`finance.money_row_live`, one condition more) and one function (`finance.held_rows`, which now works out the
   money rows once instead of three times). No table, right or setting changes.
