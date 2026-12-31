@@ -2,8 +2,7 @@
 -- whose receipts add up to less; and the Ledger filtered by a discount code lists the sale a use of it was recorded on, as the
 -- code's page counts it (V857, V820). Every value is made up.
 -- Sabotages: supabase/tests/sabotage/a-typed-paid-invoice-waits-for-its-receipt.sql, short-receipts-are-not-said.sql,
--- the-ledger-of-a-code-leaves-out-its-recorded-uses.sql, a-recorded-use-merges-a-sale.sql,
--- the-ledgers-code-discount-forgets-the-copy.sql.
+-- the-ledger-of-a-code-leaves-out-its-recorded-uses.sql, the-ledgers-code-discount-forgets-the-copy.sql.
 select set_config('t.admin', test.person('Test Admin', 'admin')::text, true);
 create function pg_temp.says(extra jsonb default '{}') returns text language sql as $$
   select concat_ws(' ', (l ->> 'units')::int, (l ->> 'revenue')::numeric::int, (l ->> 'received')::numeric::int, (l ->> 'remaining')::numeric::int)

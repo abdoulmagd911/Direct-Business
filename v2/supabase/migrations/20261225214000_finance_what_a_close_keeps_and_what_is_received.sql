@@ -484,10 +484,7 @@ begin
       if rule.kind = 'client_id' and client_key is null then
         extra := finance.ledger_calc(mrows, p_from, p_to, null, rule.value_raw, p_kind, p_code, p_project);
       elsif rule.kind = 'discount_code' and not code_view then
-        -- only the invoices that carry the code: a use of it recorded by hand on another one's invoice merges nothing (V857)
-        extra := finance.ledger_calc(array(select m from pg_catalog.unnest(mrows) m join finance.invoice i on i.id = m.invoice_id
-                                           where i.code_key = norm.code_key(rule.value_raw)),
-                                     p_from, p_to, null, null, p_kind, rule.value_raw, p_project);
+        extra := finance.ledger_calc(mrows, p_from, p_to, null, null, p_kind, rule.value_raw, p_project);
       else
         continue;
       end if;

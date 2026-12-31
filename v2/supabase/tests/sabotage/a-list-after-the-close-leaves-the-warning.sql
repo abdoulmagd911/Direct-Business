@@ -6,7 +6,8 @@ do $sabotage$
 declare
   src text;
   cut text := $r$COALESCE(t.missing_transaction, false) AS$r$;
-  repl text := $r$COALESCE(t.missing_transaction, r.transaction_ref IS NULL AND NOT (EXISTS ( SELECT 1 FROM work.import_record y WHERE y.kind = 'expense'::text AND y.transaction_ref = r.invoice_ref))) AS$r$;
+  repl text := $r$(COALESCE(t.missing_transaction, false) OR r.missing_transaction AND NOT (EXISTS ( SELECT 1
+     FROM work.import_record y WHERE y.kind = 'expense'::text AND y.transaction_ref = r.invoice_ref))) AS$r$;
 begin
   select pg_catalog.pg_get_viewdef('finance.import_unit'::regclass, true) into src;
   if pg_catalog.strpos(src, cut) = 0 then
