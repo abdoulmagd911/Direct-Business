@@ -291,6 +291,13 @@ function causeNow(): 'write' | 'back' {
   return cause;
 }
 
+// A write clears what was kept also when no Finance block is on the screen (V898): an invoice's own page has none, so
+// the Ledger it leads back to drew the figures from before the save, for as long as the person stayed on Finance.
+// Registered before any block, so every block of the same refetch asks for fresh figures.
+onRefetch(() => {
+  if (causeNow() === 'write') forgetFinanceReads();
+});
+
 if (typeof window !== 'undefined') {
   // the same two signals the shell listens to, and only a window that is shown
   const back = () => {
@@ -362,13 +369,13 @@ export function useFinanceRead<T, F extends ApiFunction>(
     );
     return () => controller.abort();
   }, [fn, argsKey, key, turn, enabled]);
-  // a write anywhere clears what was kept and every block asks again; a window that only came back does not (above)
+  // a write anywhere clears what was kept (V898, above) and every block asks again; a window that only
+  // came back does not
   useEffect(
     () =>
       onRefetch(() => {
         const cause = causeNow();
         if (refetchPlan(cause, held.current, Date.now()) === 'leave') return;
-        if (cause === 'write') forgetFinanceReads();
         held.current = { status: 'loading', answeredAt: 0 };
         setTurn((n) => n + 1);
       }),

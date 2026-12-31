@@ -1,7 +1,7 @@
 import { rpc } from '@/core/db/rpc';
 import { sheetOf, type Column, type Sheet } from '@/core/export/sheet';
 import type { SheetWords } from '@/core/export/use-sheet-words';
-import { fieldLabel, listSeparator } from '@/ui/record/diff-words';
+import { fieldLabel, listSeparator, shownFields } from '@/ui/record/diff-words';
 import { loggedRows, type HistoryRow } from '@/ui/record/history';
 
 /** What the log is asked: its filters, as the page's own read sends them. */
@@ -41,7 +41,7 @@ export function activitySheet(
   type Change = HistoryRow['changes'][number];
   type Row = { r: HistoryRow; c: Change };
   // a record's own id is no field anyone changed
-  const fieldsOf = (c: Change) => c.fields.filter((f) => f !== 'id');
+  const fieldsOf = (c: Change) => shownFields(c.fields).filter((f) => f !== 'id');
   const values = (row: Row, side: 'before' | 'after') => {
     const held = row.c[side];
     if (!held || typeof held !== 'object') return '';

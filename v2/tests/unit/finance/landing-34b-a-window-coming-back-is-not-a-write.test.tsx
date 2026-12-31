@@ -156,6 +156,36 @@ describe('a window that comes back is not a write', () => {
   });
 });
 
+describe('a write made where no Finance block is on the screen', () => {
+  it('clears what was kept: the Ledger an invoice’s page leads back to reads afresh (V898)', async () => {
+    answer = async () => ({ data: [{ revenue: 1000 }], error: null });
+    mount('made_up_ledger');
+    await flush();
+    expect(asked('made_up_ledger')).toBe(1);
+    // the person opens the invoice: the Finance page and its blocks are gone; three seconds later they save
+    act(() => root!.unmount());
+    root = null;
+    await wait(3_000);
+    financeWrote();
+    act(() => refetchAll());
+    mount('made_up_ledger');
+    await flush();
+    expect(asked('made_up_ledger'), 'the figures from before the save were drawn').toBe(2);
+  });
+
+  it('and with no write in between, going back within 20 seconds still costs nothing', async () => {
+    answer = async () => ({ data: [], error: null });
+    mount('made_up_ledger_untouched');
+    await flush();
+    act(() => root!.unmount());
+    root = null;
+    await wait(3_000);
+    mount('made_up_ledger_untouched');
+    await flush();
+    expect(asked('made_up_ledger_untouched')).toBe(1);
+  });
+});
+
 describe('a block knows a refusal from a failure', () => {
   it('the database’s refusal (42501) settles the block at once as refused — never Loading, never asked twice', async () => {
     answer = async () => ({ data: null, error: { code: '42501', message: 'access.needs_level' } });
