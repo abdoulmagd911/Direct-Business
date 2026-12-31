@@ -176,7 +176,9 @@ const CYCLE_GRID = 'md:grid-cols-[1fr_1.5fr_0.8fr_1.2fr]';
 function Cycles({ title, cycles, person }: { title: string; cycles: CareerCycle[]; person: string }) {
   const t = useTranslations('pages.career');
   const tc = useTranslations();
-  const { n } = useFigures();
+  const { locale, n } = useFigures();
+  const stepName = ({ step, step_name: own }: CareerCycle) =>
+    own ? (locale === 'ar' ? own.title_ar : own.title_en) : tc(`pages.appraisal.step.${step}`);
   return (
     <Card block="cycles" title={title}>
       {cycles.length === 0 ? (
@@ -217,7 +219,7 @@ function Cycles({ title, cycles, person }: { title: string; cycles: CareerCycle[
                       </StatusChip>
                     ) : null
                   ) : (
-                    <StatusChip tone="neutral">{tc(`pages.appraisal.step.${c.step}`)}</StatusChip>
+                    <StatusChip tone="neutral">{stepName(c)}</StatusChip>
                   )}
                 </span>
                 {c.counted !== null ? (

@@ -29,6 +29,8 @@ export type CareerCycle = {
   starts_on: string;
   ends_on: string;
   step: Step;
+  /** The name its cycle gave the step (V891); absent while the database is older than the site. */
+  step_name?: { title_en: string; title_ar: string } | null;
   /** Null until there is a whole result this reader may see. */
   result: { pct: number; grade: string | null; passed: boolean } | null;
   counted: number | null;

@@ -53,6 +53,7 @@ function api.appraisal_cycle_open(p_template uuid, p_name text, p_starts date, p
 function api.appraisal_cycle_refresh(p_id uuid) execute authenticated
 function api.appraisal_cycle_remove(p_id uuid) execute authenticated
 function api.appraisal_cycle_save(p_id uuid, p_values jsonb) execute authenticated
+function api.appraisal_cycle_step_save(p_cycle uuid, p_step text, p_values jsonb) execute authenticated
 function api.appraisal_evidence(p_person uuid, p_cycle date) execute authenticated
 function api.appraisal_get(p_id uuid) execute authenticated
 function api.appraisal_grade_bands_save(p_bands jsonb) execute authenticated
@@ -424,6 +425,7 @@ function appraisal.cycle_open(p_template uuid, p_name text, p_starts date, p_end
 function appraisal.cycle_refresh(p_id uuid) execute authenticated
 function appraisal.cycle_remove(p_id uuid) execute authenticated
 function appraisal.cycle_save(p_id uuid, p_values jsonb) execute authenticated
+function appraisal.cycle_step_save(p_cycle uuid, p_step text, p_values jsonb) execute authenticated
 function appraisal.get(p_id uuid) execute authenticated
 function appraisal.grade_bands_save(p_bands jsonb) execute authenticated
 function appraisal.home() execute authenticated

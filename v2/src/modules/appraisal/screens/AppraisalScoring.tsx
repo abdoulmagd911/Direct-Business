@@ -15,7 +15,9 @@ import { DataState } from '@/ui/DataState';
 import { Avatar } from '@/ui/Avatar';
 import { Confirm } from '@/ui/Confirm';
 import {
-  STEPS,
+  shownSteps,
+  startSteps,
+  stepTitle,
   gapOf,
   gradeCounts,
   hrCsv,
@@ -72,6 +74,7 @@ export function AppraisalScoring({
   const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
   const pct = (n: number | null) => (n === null ? '—' : `${num(n)}%`);
   const here = home.cycles.find((c) => c.id === cycle) ?? null;
+  const steps = here?.steps ?? startSteps((s) => t(`step.${s}`));
   const rows = home.appraisals.filter((a) => a.cycle_id === cycle);
   const mine = rows.find((a) => a.mine) ?? null;
   const led = rows.filter((a) => !a.mine);
@@ -139,7 +142,7 @@ export function AppraisalScoring({
 
   const stepChip = (r: ListRow) => (
     <StatusChip tone={STEP_TONE[r.step]}>
-      <span data-appraisal-step-chip={r.step}>{t(`step.${r.step}`)}</span>
+      <span data-appraisal-step-chip={r.step}>{stepTitle(steps, r.step, locale)}</span>
     </StatusChip>
   );
   const open = (r: ListRow, label: string) => (
@@ -310,7 +313,15 @@ export function AppraisalScoring({
                   aria-label={t('filterStep')}
                   data-appraisal-filter
                 >
-                  {(['all', ...STEPS] as const).map((s) => {
+                  {(
+                    [
+                      'all',
+                      ...shownSteps(
+                        steps,
+                        led.map((r) => r.step),
+                      ).map((s) => s.step),
+                    ] as const
+                  ).map((s) => {
                     const on = only === s;
                     return (
                       <button
@@ -324,7 +335,7 @@ export function AppraisalScoring({
                         )}
                         data-appraisal-only={s}
                       >
-                        {s === 'all' ? t('all') : t(`step.${s}`)}
+                        {s === 'all' ? t('all') : stepTitle(steps, s, locale)}
                         <span className="font-data">{num(s === 'all' ? led.length : counts[s])}</span>
                       </button>
                     );
