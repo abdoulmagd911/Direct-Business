@@ -1,6 +1,6 @@
 -- Sabotage: a-unit-given-another-date-counts-twice
 -- Breaks: sql:FCL-07
--- Expect: the closed month did not move
+-- Expect: nothing counts twice over the two months
 -- A unit kept by a closed month counts again in the month its new date falls in (V540).
 do $sabotage$
 declare
