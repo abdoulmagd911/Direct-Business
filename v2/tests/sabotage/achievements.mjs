@@ -225,8 +225,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/perf/screens/AchievementList.tsx',
-        find: 'onChange={(v) => go({ ...filter, month: v })}',
-        replace: 'onChange={(v) => go({})}',
+        find: 'go({ ...filter, month: v, plan: v?.slice(0, 4) === filter.month?.slice(0, 4) ? filter.plan : undefined })',
+        replace: 'go({})',
       },
     ],
   },

@@ -79,6 +79,7 @@ export function AchievementList({
     filter.month
       ? formatDate(`${filter.month}-01T12:00:00+03:00`, locale, { day: undefined, month: 'long', year: 'numeric' })
       : null,
+    filter.plan ? t('filters.inKpis') : null,
     filter.backfilled ? t('filters.backfilled') : null,
     filter.past ? t('filters.past') : null,
     filter.needsOwner ? t('filters.needsOwner') : null,
@@ -213,7 +214,10 @@ export function AchievementList({
           <MonthPicker
             id="month-filter"
             value={filter.month}
-            onChange={(v) => go({ ...filter, month: v })}
+            // a plan is one year's: another year lets go of it, or the list would be empty (V861)
+            onChange={(v) =>
+              go({ ...filter, month: v, plan: v?.slice(0, 4) === filter.month?.slice(0, 4) ? filter.plan : undefined })
+            }
             emptyLabel={t('filters.anyMonth')}
             className="w-64"
           />

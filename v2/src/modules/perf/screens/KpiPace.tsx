@@ -26,6 +26,7 @@ import {
   type PaceStatus,
 } from '../pace';
 import { linkedOf, type LinkedRevenue } from '../invoices';
+import { hrefOf as achievementsHref } from '../types';
 import { TypeResult } from './TypeResult';
 
 const COUNTED: PaceStatus[] = ['on_track', 'at_risk', 'behind'];
@@ -232,7 +233,19 @@ export function KpiPace({
                       <div className="flex min-w-0 flex-col max-sm:flex-row max-sm:justify-between max-sm:gap-3">
                         <dt className="text-muted">{t('actualToDate')}</dt>
                         <dd className="font-data font-medium tabular" data-pace-actual>
-                          {figure(r, r.actual)}
+                          {/* V861: what is counted leads to the achievements it counts; a typed result has none */}
+                          {r.measure !== 'typed' && Number(r.actual) > 0 ? (
+                            <Link
+                              href={achievementsHref({ category: r.code, month, plan: r.plan_id })}
+                              aria-label={t('achievementsBehind', { figure: figure(r, r.actual), name })}
+                              className="inline-flex min-h-6 items-center text-link underline underline-offset-[3px] max-sm:min-h-11"
+                              data-pace-achievements
+                            >
+                              {figure(r, r.actual)}
+                            </Link>
+                          ) : (
+                            figure(r, r.actual)
+                          )}
                         </dd>
                       </div>
                     </dl>
