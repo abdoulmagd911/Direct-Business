@@ -1,8 +1,8 @@
 # One Arabic word for each term
 
 24 Dec 2026 · branch `v2/c-arabic-words`, from `v2/c-next-joined-after-445` (700a63cd) · tracker row 105 · no pull request
-of its own. Decision V826, which holds the table of the 26 words. **They are recommendations; the owner has not confirmed
-them word by word.**
+of its own. Decision V826, which holds the table of the 26 words. **Taken on recommendation; the owner
+can change any of them.**
 
 ## What changed
 
@@ -11,12 +11,17 @@ them word by word.**
   name somebody changed in Settings since is left as they wrote it.
 - The words V490 already decided, Admin and Department, and the one spelling of tanween (ًا).
 
+- Second reading, 31 Dec 2026, every English text of the 26 terms beside its Arabic: 14 labels that still said another
+  word now say the word of the table (Pipeline, Checklist, Actual, Pass or fail, Evidence, Cost pending). The pass mark
+  has one name, «درجة النجاح».
+
 ## Words kept on purpose
 
 - «السجل المالي» is Finance's ledger and «سجل التعديلات» a record's history; «السجل الموحّد» stays the unified ledger.
 - «الجهة» stays where it is not a partner: a government entity, an internal party, the two sides of a comparison,
   a contact («جهة اتصال»).
-- «الربح الفعلي» stays beside the expected profit. «مؤقت» stays for the temporary password.
+- «الربح الفعلي» stays beside the expected profit: «الربح المحقق» can read as realised profit, an accounting term.
+  «مؤقت» stays for the temporary password.
 - «قسم» stays for a section of a page, a report or an appraisal; «الإدارة» is the department.
 - «معلقة» stays for a Finance row whose status is Pending.
 - The tab «مساحة العمل» on My day was not the app's name. It now reads «الجميع».
