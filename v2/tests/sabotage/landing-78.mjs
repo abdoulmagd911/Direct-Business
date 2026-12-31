@@ -29,8 +29,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/shell/nav.ts',
-        find: 'const first = [...menu.filter((e) => !e.barSkip), ...menu.filter((e) => e.barSkip)].slice(0, 4);',
-        replace: 'const first = menu.slice(0, 4);',
+        find: 'const first = [...start.filter((e) => !e.barSkip), ...start.filter((e) => e.barSkip)].slice(0, 4);',
+        replace: 'const first = start.slice(0, 4);',
       },
     ],
   },

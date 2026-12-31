@@ -138,9 +138,29 @@ export function inMenu(me: Me, e: NavEntry): boolean {
   return canSee(me, e.page) && !(e.tabOf && canSee(me, e.tabOf));
 }
 
-/** The menu: the drawer's main list, the phone bar's first four and More's rest (V217). */
+/**
+ * The main entries in the order an admin chose (`app.menu_order`, V894); with none chosen, as they are declared. A page
+ * that is under another one follows it, and one the order does not name (built later) follows the page declared before
+ * it: nothing is lost and nothing is shown twice, whatever the order says. It decides places only, never who sees what.
+ */
+export function inChosenOrder(order: readonly string[] | undefined): readonly NavEntry[] {
+  if (!order?.length) return NAV_ENTRIES;
+  const place = new Map<string, number>();
+  let before = -1;
+  for (const e of NAV_ENTRIES.filter((x) => !x.tabOf)) {
+    const at = order.indexOf(e.page);
+    // half a step after the one before it: behind that page, in front of the next one chosen
+    before = at >= 0 ? at : Math.floor(before) + 0.5;
+    place.set(e.page, before);
+  }
+  const under = (e: NavEntry) => (e.tabOf ? 0.25 : 0);
+  const of = (e: NavEntry) => (place.get(e.tabOf ?? e.page) ?? order.length) + under(e);
+  return [...NAV_ENTRIES].sort((a, b) => of(a) - of(b));
+}
+
+/** The menu: the drawer's main list and More's rest, in the order an admin chose (V217, V894). */
 export function navFor(me: Me): NavEntry[] {
-  return NAV_ENTRIES.filter((e) => inMenu(me, e));
+  return inChosenOrder(me.menu_order).filter((e) => inMenu(me, e));
 }
 
 /** The menu with Settings at its foot for admins — what the phone bar and More divide between them. */
@@ -151,19 +171,21 @@ export function menuFor(me: Me): NavEntry[] {
 /**
  * The phone bar (V217): the menu's first four — a page that keeps out of the bar (`barSkip`: the Overview, Pipeline and Projects; V705, V709, V710) only
  * when there is room — then More — which holds the rest, My profile and Sign out. A Viewer
- * whose four fill the bar with nothing left has no More; the profile is on the avatar (brief B).
+ * whose four fill the bar with nothing left has no More; the profile is on the avatar (brief B). The bar keeps the starting
+ * order whatever an admin chooses (V705, V894): the thumb finds the same four; More follows the chosen order.
  */
 export function barFor(me: Me): { bar: NavEntry[]; rest: NavEntry[]; more: boolean } {
   const menu = menuFor(me);
-  const first = [...menu.filter((e) => !e.barSkip), ...menu.filter((e) => e.barSkip)].slice(0, 4);
-  const bar = menu.filter((e) => first.includes(e));
+  const start = menuFor({ ...me, menu_order: [] });
+  const first = [...start.filter((e) => !e.barSkip), ...start.filter((e) => e.barSkip)].slice(0, 4);
+  const bar = start.filter((e) => first.includes(e));
   const rest = menu.filter((e) => !bar.includes(e));
   return { bar, rest, more: rest.length > 0 || me.person.role?.key !== 'viewer' };
 }
 
 /** The main pages open to this person, those under another page included: also what they may start on (F207, V803). */
 export function openTo(me: Me): NavEntry[] {
-  return NAV_ENTRIES.filter((e) => canSee(me, e.page));
+  return inChosenOrder(me.menu_order).filter((e) => canSee(me, e.page));
 }
 
 /**

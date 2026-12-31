@@ -358,6 +358,19 @@
       "effective_dated": false
     },
     {
+      "key": "app.menu_order",
+      "group": "settings.modules",
+      "label": "setting.app.menu_order",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 40,
+        "type": "array",
+        "items": { "type": "string", "pattern": "^[a-z][a-z_]*$" }
+      },
+      "default": [],
+      "effective_dated": false
+    },
+    {
       "key": "appraisal.grade_bands_start",
       "group": "settings.performance",
       "label": "setting.appraisal.grade_bands_start",
