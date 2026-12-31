@@ -521,7 +521,10 @@ begin
              or exists (select 1 from partner.identifier d where d.deleted_at is null
                         and d.kind = 'payments_client_id' and d.value_key = client_key
                         and d.partner_id = r.partner_id))
-        and (wanted_code is null or i.code_key = wanted_code)
+        and (wanted_code is null or i.code_key = wanted_code
+             -- or a use of the code was recorded on it by hand (V820, V857)
+             or exists (select 1 from finance.code_use x join partner.identifier d on d.id = x.code_id and d.deleted_at is null
+                        where x.invoice_id = i.id and x.deleted_at is null and d.kind = 'discount_code' and d.value_key = wanted_code))
         and (p_kind is null
              or (p_kind = 'transaction' and r.unit_kind = 'transaction')
              or (p_kind = 'standalone' and r.unit_kind = 'standalone')
@@ -594,7 +597,9 @@ begin
       select * from import_base where not code_view and not promo_pool
       union all
       select * from import_base
-      where code_view and (source_promo = p_code or norm.code_key(source_promo) = wanted_code)
+      where code_view and (source_promo = p_code or norm.code_key(source_promo) = wanted_code
+                           -- the imported copy of an invoice typed here takes its code and its uses (V820)
+                           or id in (select x.id from finance.code_sale x where x.source = 'import' and x.code_key = wanted_code))
     ),
     combined_rows as (
       select invoice_id, unit_kind, transaction_number, invoice_number, source_partner_id, partner_id, merged_by,
@@ -721,7 +726,10 @@ begin
              or exists (select 1 from partner.identifier d where d.deleted_at is null
                         and d.kind = 'payments_client_id' and d.value_key = client_key
                         and d.partner_id = r.partner_id))
-        and (wanted_code is null or i.code_key = wanted_code)
+        and (wanted_code is null or i.code_key = wanted_code
+             -- or a use of the code was recorded on it by hand (V820, V857)
+             or exists (select 1 from finance.code_use x join partner.identifier d on d.id = x.code_id and d.deleted_at is null
+                        where x.invoice_id = i.id and x.deleted_at is null and d.kind = 'discount_code' and d.value_key = wanted_code))
         and (p_kind is null
              or (p_kind = 'transaction' and r.unit_kind = 'transaction')
              or (p_kind = 'standalone' and r.unit_kind = 'standalone')

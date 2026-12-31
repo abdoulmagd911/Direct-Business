@@ -14,6 +14,7 @@ import {
   ageingOf,
   heldOf,
   reconciliationOf,
+  toLookAt,
   type Ageing,
   type Gap,
   type Held,
@@ -115,7 +116,9 @@ export function FinanceReconciliationView({
   const gapsLine =
     data.failing === 0 && data.gaps.some((g) => g.kind === 'maybe_twice')
       ? t('finance.reconcile.lookLine')
-      : t('finance.reconcile.gapsLine', { failing: data.failing });
+      : data.failing === 0 && data.gaps.some((g) => g.kind === 'receipts_short')
+        ? t('finance.reconcile.receiptsLine')
+        : t('finance.reconcile.gapsLine', { failing: data.failing });
   return card(
     <div className="flex flex-col gap-3 pb-4">
       <p
@@ -176,11 +179,11 @@ export function FinanceReconciliationView({
                 <span className="text-muted">{t('finance.reconcile.difference')} </span>
                 <bdi className="font-data tabular">{fig(g.difference, g.figure === 'units')}</bdi>
               </span>
-              <StatusChip tone={g.failing ? 'danger' : g.kind === 'maybe_twice' ? 'warning' : 'neutral'}>
+              <StatusChip tone={g.failing ? 'danger' : toLookAt(g.kind) ? 'warning' : 'neutral'}>
                 {t(
                   g.failing
                     ? 'finance.reconcile.failing'
-                    : g.kind === 'maybe_twice'
+                    : toLookAt(g.kind)
                       ? 'finance.reconcile.look'
                       : 'finance.reconcile.small',
                 )}

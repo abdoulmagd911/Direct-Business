@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
-import { heldOf, reconciliationOf } from '../../../src/modules/finance/checks';
+import { heldOf, reconciliationOf, toLookAt } from '../../../src/modules/finance/checks';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
@@ -163,6 +163,14 @@ describe('Checks', () => {
     };
     const read = reconciliationOf({ overview: side, ledger: side, gaps: [gap] });
     expect(read).toMatchObject({ agrees: false, failing: 0 });
+  });
+
+  it('receipts that add up to less are something to look at, never a small difference (V857)', () => {
+    const gap = { kind: 'receipts_short', number: '9900000012', left: 500, right: 420, difference: 80, failing: false };
+    const read = reconciliationOf({ overview: side, ledger: side, gaps: [gap] });
+    expect(read).toMatchObject({ agrees: false, failing: 0, gaps: [{ kind: 'receipts_short', difference: 80 }] });
+    expect(toLookAt('receipts_short')).toBe(true);
+    expect(toLookAt('row_profit')).toBe(false);
   });
 
   it('lists the expenses and billing invoices left out, with why', () => {

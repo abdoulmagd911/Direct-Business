@@ -1,7 +1,7 @@
 # What the Finance walk of 31 Dec found
 
-31 Dec 2026 · branch `v2/c-round-after-448`, from 2e32bfbd (pull request 448) · decisions V854 to V856 · one database file,
-`20261225214000`. A person signed in and walked every Finance page on made-up data. Revenue, cost and profit were right on
+31 Dec 2026 · branch `v2/c-round-after-448`, from 2e32bfbd (pull request 448) · decisions V854 to V857 · two database
+files, `20261225214000` and `20261225214100`. A person signed in and walked every Finance page on made-up data. Revenue, cost and profit were right on
 every page; these six were not, and none of them moves a figure of revenue, cost or profit.
 
 | What was wrong                                                                             | Now                                                      |
@@ -16,7 +16,10 @@ every page; these six were not, and none of them moves a figure of revenue, cost
 ## Good to know
 
 - A month closed before this change has no kept services: its Income by service goes on being read as it is.
-- Not changed: an invoice typed here as Fully Paid with no receipt still shows its amount under Remaining, since Received reads
-  the receipts typed here. Owed says nothing is outstanding.
+- Added after the walk (V857): an invoice typed here as Fully Paid is received whole, also with no typed receipt, so Remaining
+  agrees with Owed. Receipts that add up to less are named in Checks.
+- "View in Finance" on a discount code opened an empty Ledger when the sale counted only through a recorded use. It lists it now.
+- Known, not changed: the discount shown in the Ledger of a code leaves out a use recorded on an invoice typed here whose imported
+  copy is the one that counts. The code's own page has it.
 
-Tests: LED-02, FCL-11 and two unit tests, with eleven deliberate breaks.
+Tests: LED-02, LED-03, FCL-11 and three unit tests, with fifteen deliberate breaks.

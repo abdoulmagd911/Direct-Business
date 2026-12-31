@@ -5663,7 +5663,7 @@
       "kind": "Kind",
       "saveNew": "Save + new",
       "saved": "{ref} saved",
-      "customer": "Customer",
+      "customer": "Partner details",
       "partner": "Partner",
       "clientId": "Client ID",
       "clientIdNone": "No Client ID",
@@ -5777,13 +5777,15 @@
         "row_profit": "{number}: profit is not revenue less cost",
         "counted_twice": "{number}: counts more than once",
         "cost_lines": "{number}: cost is not the sum of its expense lines",
-        "maybe_twice": "{number}: this sale and another invoice may be the same money"
+        "maybe_twice": "{number}: this sale and another invoice may be the same money",
+        "receipts_short": "{number}: marked fully paid, and its receipts add up to less"
       },
       "difference": "Difference",
       "failing": "1 SAR or more",
       "small": "Under 1 SAR",
       "truncated": "The ledger's row list is cut: the row checks covered the listed rows only.",
       "look": "To check",
+      "receiptsLine": "An invoice typed here is marked fully paid, and the receipts typed for it add up to less.",
       "lookLine": "A sale and its billing invoice may both be counted. Import the transaction list to settle it."
     },
     "ageing": {
