@@ -139,6 +139,7 @@ export type Database = {
       appraisal_cycle_refresh: { Args: { p_id: string }; Returns: Json };
       appraisal_cycle_remove: { Args: { p_id: string }; Returns: Json };
       appraisal_cycle_save: { Args: { p_id: string; p_values: Json }; Returns: Json };
+      appraisal_cycle_step_save: { Args: { p_cycle: string; p_step: string; p_values: Json }; Returns: Json };
       appraisal_evidence: { Args: { p_cycle?: string; p_person?: string }; Returns: Json };
       appraisal_get: { Args: { p_id: string }; Returns: Json };
       appraisal_grade_bands_save: { Args: { p_bands: Json }; Returns: Json };

@@ -192,6 +192,15 @@ export default defineModule({
       default: 'light',
     },
     {
+      // The menu's order for everyone, as page keys (V894); empty is the order the pages are declared in. It decides
+      // places only: who sees a page stays with access and the module switches.
+      key: 'app.menu_order',
+      group: 'settings.modules',
+      label: 'setting.app.menu_order',
+      schema: z.array(z.string().regex(/^[a-z][a-z_]*$/)).max(40),
+      default: [],
+    },
+    {
       // The look as one value, so one Save and one Undo: core.look_check refuses an accent nobody could read.
       key: 'app.look',
       group: 'settings.look',

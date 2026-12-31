@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/ui/cn';
-import { STEPS, type Step } from '../scoring';
+import type { CycleStep, Step } from '../scoring';
 
 /**
  * The appraisal's banner (the Session 2 boards 11 to 18; V21's one gradient, `banner-fill`): a small line saying where
@@ -53,31 +53,36 @@ export function AppraisalBanner({
 }
 
 /**
- * The six steps as one track (board 11): the steps behind are ticked, the current one is filled, the ones ahead are
+ * The cycle's steps as one track (board 11; V891: by the names and days an admin gave them, a hidden one left out): the steps behind are ticked, the current one is filled, the ones ahead are
  * outlined. On a phone the track keeps its numbers and the current step is named in one line under it.
  */
 export function StepTrack({
+  steps,
   step,
   label,
   word,
+  due,
   now,
 }: {
+  steps: readonly CycleStep[];
   step: Step;
   label: string;
   word: (s: Step) => string;
+  /** The day a step is due, in words; it is shown and stops nothing. */
+  due: (s: CycleStep) => string | null;
   /** The current step in words for a narrow screen: "Step 2 of 6 · Self". */
   now: string;
 }) {
-  const at = STEPS.indexOf(step);
+  const at = steps.findIndex((s) => s.step === step);
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-raised px-3 py-4 shadow-1 sm:px-6">
       <ol className="flex items-start" aria-label={label} data-appraisal-steps>
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <li
-            key={s}
+            key={s.step}
             className="relative flex min-w-0 flex-1 flex-col items-center gap-2"
-            aria-current={s === step ? 'step' : undefined}
-            data-appraisal-step={s}
+            aria-current={s.step === step ? 'step' : undefined}
+            data-appraisal-step={s.step}
           >
             {i > 0 ? (
               <span
@@ -105,7 +110,12 @@ export function StepTrack({
                 i === at ? 'font-semibold text-strong' : 'text-muted',
               )}
             >
-              {word(s)}
+              {word(s.step)}
+              {due(s) ? (
+                <span className="block text-sm font-normal text-muted" data-appraisal-step-due={s.due_on}>
+                  {due(s)}
+                </span>
+              ) : null}
             </span>
           </li>
         ))}

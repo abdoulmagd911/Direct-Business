@@ -38,10 +38,18 @@ export const marksAsLeft = (r: HistoryRow): boolean =>
 export const leadChange = (r: HistoryRow): HistoryRow['changes'][number] | undefined =>
   marksAsLeft(r) ? r.changes.find((c) => c.entity === 'person') : r.changes[0];
 
+/**
+ * What a lock keeps whole: a copy of every score and count, for the machine. The line already says the final result and
+ * the grade, so these say nothing more to a reader and read as inner names (V900).
+ */
+const KEPT_COPIES = new Set(['result_locked', 'evidence_locked']);
+const forReading = (fields: string[] | null | undefined): string[] => (fields ?? []).filter((f) => !KEPT_COPIES.has(f));
+
 /** The log says who undid a request; the screens ask whether it was undone (never Undo on a request already undone). */
 export const loggedRows = (raw: unknown): HistoryRow[] =>
   ((raw ?? []) as (HistoryRow & { undone_by?: string | null })[]).map(({ undone_by, ...r }) => ({
     ...r,
+    changes: (r.changes ?? []).map((c) => ({ ...c, fields: forReading(c.fields) })),
     undone: r.undone ?? undone_by != null,
   }));
 
@@ -103,7 +111,7 @@ export function historyRows(
       entity: c.entity ?? entity,
       id: c.id ?? id,
       action: c.action,
-      fields: c.fields ?? [],
+      fields: forReading(c.fields),
       before: c.before,
       after: c.after,
     });

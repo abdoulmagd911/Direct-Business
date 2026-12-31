@@ -28,6 +28,8 @@ export type VisionAppraisal = {
   allowed: true;
   id: string | null;
   step: Step | null;
+  /** The name its cycle gave the step (V891); absent while the database is older than the site. */
+  step_name?: { title_en: string; title_ar: string } | null;
   cycle: string;
   counted: number;
   not_counted: number;

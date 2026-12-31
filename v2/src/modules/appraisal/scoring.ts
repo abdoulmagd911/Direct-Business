@@ -7,6 +7,8 @@ import { riyadhDay } from '@/core/notify/shown';
 
 export const STEPS = ['draft', 'self', 'manager_review', 'calibration', 'acknowledged', 'locked'] as const;
 export type Step = (typeof STEPS)[number];
+/** One step of a cycle as it stands: an admin may rename it, date it, and hide Draft or Acknowledged (V891). */
+export type CycleStep = { step: Step; title_en: string; title_ar: string; due_on: string | null; hidden: boolean };
 export type Reader = 'admin' | 'evaluator' | 'person';
 
 export type Cycle = {
@@ -16,6 +18,8 @@ export type Cycle = {
   ends_on: string;
   status: 'open' | 'locked';
   pass_mark: number;
+  /** Absent until the database that serves them is up to date: the steps then read as they start (`startSteps`). */
+  steps?: CycleStep[];
   /** The cycle's top sections with their weights, in order. */
   sections: { code: string; title_en: string; title_ar: string; weight: number }[];
 };
@@ -107,6 +111,8 @@ export type Appraisal = {
   mine: boolean;
   version: number;
   cycle: { name: string; starts_on: string; ends_on: string; pass_mark: number };
+  /** Absent until the database that serves them is up to date: the steps then read as they start (`startSteps`). */
+  steps?: CycleStep[];
   person: {
     full_name_en: string;
     full_name_ar: string | null;
@@ -129,6 +135,20 @@ export type Appraisal = {
   evidence?: Record<string, { code: string; name_en: string; name_ar: string; count: number }>;
   bands: Band[];
   can: Can;
+};
+
+/** The six steps as they start, in the reader's own words: what a screen draws when the answer names none. */
+export const startSteps = (word: (s: Step) => string): CycleStep[] =>
+  STEPS.map((step) => ({ step, title_en: word(step), title_ar: word(step), due_on: null, hidden: false }));
+
+/** The steps a track or a filter draws: every one that is not hidden, and any an appraisal stands on. */
+export const shownSteps = (steps: readonly CycleStep[], at: readonly Step[]): CycleStep[] =>
+  steps.filter((s) => !s.hidden || at.includes(s.step));
+
+/** A step's name in the reader's language. */
+export const stepTitle = (steps: readonly CycleStep[], step: Step, locale: 'en' | 'ar'): string => {
+  const s = steps.find((x) => x.step === step);
+  return s ? (locale === 'ar' ? s.title_ar : s.title_en) : step;
 };
 
 export type TreeRow = { node: ScoredNode; depth: number };
@@ -326,3 +346,16 @@ export function hrCsv(
 }
 
 export const APPRAISAL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One line of api.appraisal_list: an appraisal the reader may open. The days and the step's name came with V900. */
+export type AppraisalListed = {
+  id: string;
+  person_id: string;
+  cycle: string;
+  starts_on?: string;
+  ends_on?: string;
+  step: Step;
+  step_name?: { title_en: string; title_ar: string } | null;
+  final_pct_locked: number | null;
+  grade_locked: string | null;
+};

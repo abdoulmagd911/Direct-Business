@@ -118,6 +118,9 @@ describe('a setting value in words', () => {
     expect(settingValueWords(t, 'app.default_start_page', 'my_day', words)).toBe('My day');
     expect(settingValueWords(t, 'app.arabic_enabled', false, words)).toBe('No');
     expect(settingValueWords(t, 'files.max_mb', 30, words)).toBe('30');
+    // the menu's order (V894): its pages by name
+    expect(settingValueWords(t, 'app.menu_order', ['reports', 'my_day'], words)).toBe('Reports, My day');
+    expect(settingValueWords(t, 'app.menu_order', [], words)).toBe('The starting order');
   });
   it('a setting label is its wording, else nothing', () => {
     expect(settingLabel(t, 'notify.kinds_enabled')).toBe('Notifications sent');

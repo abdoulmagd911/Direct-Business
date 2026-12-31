@@ -48,6 +48,8 @@ export interface Me {
   capabilities: string[];
   /** V847: the modules switched off in Settings; their pages answer `none` for everyone. Absent: none is off. */
   modules_off?: string[];
+  /** V894: the menu's order an admin chose, as page keys; the app's layout adds it from the settings. Absent or empty: the starting order. */
+  menu_order?: readonly string[];
   departments: string[];
   profile: MeProfile | null;
 }

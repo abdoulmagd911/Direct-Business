@@ -44,6 +44,42 @@ export function fieldLabel(t: WordT, field: string): string {
   return plainWords(field);
 }
 
+/** What the app keeps for itself on an invoice's rows: where a field came from, the match keys, the file it was read from. */
+const OWN_KEEPING = new Set([
+  'src',
+  'norm_version',
+  'name_key',
+  'name2_key',
+  'email_key',
+  'phone_key',
+  'client_id_key',
+  'tax_key',
+  'code_key',
+  'line_key',
+  'receipt_key',
+  'first_batch_id',
+  'last_batch_id',
+  'created_at_src',
+  'month_on',
+]);
+
+/**
+ * The fields of a change that say something to a person (V899). What the app keeps for itself is left out, and a
+ * field kept twice, as a choice and as it was written ("status_id" and "status_raw"), is said once.
+ */
+export function shownFields(fields: readonly string[]): string[] {
+  return fields.filter(
+    (f) => !OWN_KEEPING.has(f) && !(f.endsWith('_raw') && saidAlready(fields, f.replace(/_raw$/, ''))),
+  );
+}
+
+const saidAlready = (fields: readonly string[], f: string) => fields.includes(f) || fields.includes(`${f}_id`);
+
+/** A change's fields in words, for its line; "some details" when nothing it changed says anything to a person. */
+export function fieldList(t: WordT, fields: readonly string[], word: (field: string) => string, separator: string) {
+  return shownFields(fields).map(word).join(separator) || t('notifications.someDetails');
+}
+
 /**
  * A bare key in words: a setting's name ("app.arabic_enabled" → "Arabic"), a capability's ("tasks.assign_own" →
  * "Assign a task I own or created"), a start page's ("my_day" → "My day"). Null when no wording knows the key.
@@ -171,6 +207,11 @@ export function settingValueWords(
     const kinds = value.map((k) => (typeof k === 'string' ? wordAt(t, `profile.notify.${k}`) : null) ?? String(k));
     return kinds.join(', ');
   }
+  // the menu's order (V894): its pages by name, or that it is the starting one
+  if (key === 'app.menu_order' && Array.isArray(value))
+    return value.length
+      ? value.map((k) => wordAt(t, `nav.${String(k)}`) ?? String(k)).join(', ')
+      : (wordAt(t, 'settings.menuOrder.starting') ?? '—');
   // the look (Landing 80): the modes by their words, then the accents that show, by name
   if (key === 'app.look' && value && typeof value === 'object') {
     const v = value as { modes?: string[]; accents?: { name_en: string; shown: boolean }[] };

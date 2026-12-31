@@ -178,7 +178,9 @@ export function SettingCard({
 
   return (
     <section
-      className="flex flex-col gap-4 rounded-lg border border-border bg-raised p-5 shadow-1"
+      // a link from the page a setting shapes opens Settings at its card (V895)
+      id={`setting-${def.key}`}
+      className="flex scroll-mt-20 flex-col gap-4 rounded-lg border border-border bg-raised p-5 shadow-1"
       data-setting={def.key}
     >
       <div className="flex items-start justify-between gap-3">
@@ -197,7 +199,7 @@ export function SettingCard({
           </p>
         </div>
         {canEdit ? (
-          <Button size="sm" onClick={openDialog} data-setting-change>
+          <Button size="sm" className="shrink-0" onClick={openDialog} data-setting-change>
             {t('settings.setting.change')}
           </Button>
         ) : null}

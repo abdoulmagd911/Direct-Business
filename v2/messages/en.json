@@ -1545,6 +1545,7 @@
       "sectionDepartment": "Department work",
       "sectionOf": "Section {code}",
       "empty": "No achievements are dated in this cycle",
+      "noneHere": "No appraisal here that you can open",
       "kpisTitle": "Department KPIs in this cycle",
       "kpisEmpty": "No department KPI is in force for this cycle",
       "kpi": "KPI",
@@ -1615,19 +1616,23 @@
       "now": {
         "draft": {
           "person": "Your appraisal has been started. {evaluator} opens it for your own scores next.",
-          "lead": "Check the targets for {person}, then open the self step so they can enter their own scores."
+          "lead": "Check the targets for {person}, then open the {self} step so they can enter their own scores."
         },
         "self": {
           "person": "Enter your own score for each item, save, then send it to {evaluator}.",
           "lead": "{person} is entering their own scores. You score once they send them."
         },
         "manager_review": {
-          "person": "{evaluator} is reviewing your scores. You will see their scores at calibration.",
-          "lead": "Enter your score for each item, save, then move it to calibration."
+          "person": "{evaluator} is reviewing your scores. You will see their scores at the {calibration} step.",
+          "lead": "Enter your score for each item, save, then move it to {calibration}."
         },
         "calibration": {
           "person": "Read the scores and comments from {evaluator}, then acknowledge.",
           "lead": "Scores can still be adjusted. {person} acknowledges next, or send it back to keep reviewing."
+        },
+        "calibration_last": {
+          "person": "Read the scores and comments from {evaluator}. They lock the appraisal next.",
+          "lead": "Scores can still be adjusted. Lock it to fix the final score and grade, or send it back to keep reviewing."
         },
         "acknowledged": {
           "person": "You acknowledged this appraisal. {evaluator} locks it next.",
@@ -1639,15 +1644,15 @@
         }
       },
       "next": {
-        "self": "Open the self step",
+        "self": "Open the {self} step",
         "manager_review": "Send to {evaluator}",
-        "calibration": "Move to calibration"
+        "calibration": "Move to {calibration}"
       },
       "ask": {
-        "self": "Open the self step for {person}?",
+        "self": "Open the {self} step for {person}?",
         "manager_review": "Send these scores to {evaluator}?",
-        "calibration": "Move the appraisal of {person} to calibration?",
-        "send_back": "Send the appraisal of {person} back to manager review?",
+        "calibration": "Move the appraisal of {person} to {calibration}?",
+        "send_back": "Send the appraisal of {person} back to {manager_review}?",
         "acknowledge": "Acknowledge this appraisal",
         "lock": "Lock the appraisal of {person}"
       },
@@ -1655,16 +1660,16 @@
         "self": "{person} will be able to enter their own scores.",
         "manager_review": "The self scores cannot be changed after this.",
         "calibration": "{person} will see the manager scores and comments.",
-        "send_back": "{person} will not see the manager scores until it returns to calibration.",
+        "send_back": "{person} will not see the manager scores until it returns to {calibration}.",
         "acknowledge": "You confirm you have read the scores from {evaluator}. You can add a comment.",
         "lock": "The final score and grade are fixed. Nothing can change after this.",
-        "start": "Their direct manager is the evaluator. They enter their own scores once the self step is opened."
+        "start": "Their direct manager is the evaluator. They enter their own scores once their step is opened."
       },
       "done": {
-        "self": "Self step opened",
+        "self": "{self} step opened",
         "manager_review": "Sent",
-        "calibration": "Moved to calibration",
-        "send_back": "Sent back to manager review",
+        "calibration": "Moved to {calibration}",
+        "send_back": "Sent back to {manager_review}",
         "acknowledged": "Acknowledged",
         "locked": "Locked"
       },
@@ -1711,6 +1716,7 @@
       "startOne": "Start",
       "startAsk": "Start the appraisal of {person} for {cycle}?",
       "filterStep": "Filter by step",
+      "stepDue": "Due {day}",
       "stepOf": "Step {n} of {total} · {name}",
       "setup": {
         "title": "Set-up",
@@ -1789,6 +1795,15 @@
         "startedLocked": "{started} started · {locked} locked",
         "refresh": "Take the template again",
         "items": "{count, plural, one {# item} other {# items}}",
+        "steps": "Steps",
+        "stepsOf": "Steps of {name}",
+        "stepDay": "Due on",
+        "stepDayBad": "Choose a real date",
+        "stepNoDay": "No due date",
+        "stepNeeded": "Always shown",
+        "stepNameBad": "A name of 40 characters at most",
+        "stepsStarted": "People have been started in this cycle, so only the due dates change.",
+        "stepsLocked": "An appraisal of this cycle is locked, so its steps no longer change.",
         "cycleFrozen": "An appraisal of this cycle is locked, so its items no longer change.",
         "bandsStarting": "These are the starting bands. Saving makes them the bands in force.",
         "band": "Band",
@@ -1892,6 +1907,7 @@
       "nameAr": "Name in Arabic",
       "rows": "Rows",
       "rowsRange": "A whole number from 1 to {max}",
+      "period": "Period",
       "leaveTitle": "Leave without saving?",
       "leave": "Leave",
       "stay": "Stay",
@@ -2086,6 +2102,8 @@
       "editSection": "Edit {name}",
       "line": "Line {n}",
       "addLine": "Add line",
+      "lineNeedsWords": "Write the line, or remove it",
+      "notADay": "Write a day like 24 Dec 2026, or leave it empty",
       "solvedLine": "Line {n} is solved",
       "upLine": "Move line {n} up",
       "downLine": "Move line {n} down",
@@ -2627,6 +2645,7 @@
     "appraisal": "Appraisal",
     "appraisal_corporate_actual": "Corporate figure",
     "appraisal_cycle": "Appraisal cycle",
+    "appraisal_cycle_step": "Step of an appraisal cycle",
     "appraisal_cycle_node": "Item of an appraisal cycle",
     "appraisal_grade_band": "Grade band",
     "appraisal_item_param": "Item of a person's appraisal",
@@ -2754,6 +2773,7 @@
       "default_density": "Default density",
       "default_start_page": "Default start page",
       "go_live_on": "The day the app went live",
+      "menu_order": "Menu order",
       "look": "Modes and accents"
     },
     "audit": {
@@ -3452,6 +3472,7 @@
       "view": "View",
       "width": "Width",
       "rows": "Rows",
+      "period": "Period",
       "official_name_en": "Official name",
       "official_name_ar": "Official name (Arabic)",
       "website": "Website",
@@ -3528,7 +3549,48 @@
       "checklist": "Checklist",
       "rule": "Repeats",
       "attach_previous": "Attach the previous one",
-      "offered_on": "Offered when"
+      "offered_on": "Offered when",
+      "expense_type": "Expense type",
+      "status_raw": "Status",
+      "expense_status": "Expense status",
+      "expense_status_raw": "Expense status",
+      "consolidation_status_raw": "Consolidation status",
+      "amount_sar": "Amount (SAR)",
+      "merchant": "Merchant",
+      "id_reference": "Reference",
+      "ref": "Number",
+      "customer_name": "Name",
+      "customer_name2": "Second name",
+      "customer_email": "Email",
+      "customer_phone": "Phone",
+      "client_id_raw": "Client ID",
+      "tax_no_raw": "Tax number",
+      "discount_code_raw": "Discount code",
+      "created_on": "Created",
+      "paid_on": "Paid",
+      "generated_on": "Issued",
+      "total_sar": "Total (SAR)",
+      "discount_sar": "Discount (SAR)",
+      "product_id": "Product",
+      "product_raw": "Product",
+      "branch": "Branch",
+      "channel_id": "Channel",
+      "deal_type": "Deal type",
+      "commission_type": "Which commission",
+      "commission_proof": "Proof",
+      "qty": "Qty",
+      "unit_price": "Price",
+      "salesman_raw": "Salesman",
+      "method": "Method",
+      "paid_by": "Paid by",
+      "ref_at_method": "Payment reference",
+      "submitter": "Submitted by",
+      "approver": "Approved by",
+      "submitted_at": "Submitted",
+      "taxable": "Taxable",
+      "line_no": "Line",
+      "payments_as_of": "Payments as of",
+      "status_at": "Status since"
     },
     "moreFields": "+{count} more",
     "fieldsCount": "{count, plural, one {# field} other {# fields}}",
@@ -3563,7 +3625,33 @@
         "open": "Open",
         "locked": "Locked",
         "retired": "Archived",
+        "issued": "Issued",
+        "approved": "Approved",
+        "pending": "Pending",
+        "under_review": "Under review",
+        "cancelled": "Cancelled",
+        "rejected": "Rejected"
+      },
+      "expense_status": {
+        "approved": "Approved",
+        "pending": "Pending",
+        "under_review": "Under review",
+        "cancelled": "Cancelled",
+        "rejected": "Rejected",
         "issued": "Issued"
+      },
+      "commission_type": {
+        "airlines": "Airlines",
+        "provider": "Provider",
+        "cashback": "Cashback",
+        "study_abroad": "Study abroad",
+        "other": "Other"
+      },
+      "deal_type": {
+        "prepaid": "Prepaid",
+        "postpaid": "Postpaid",
+        "tender": "Tender",
+        "promo": "Promo code"
       },
       "kind": {
         "section": "Section",
@@ -3613,6 +3701,11 @@
       "view": {
         "team": "Team",
         "me": "Me"
+      },
+      "period": {
+        "mtd": "Month to date",
+        "qtd": "Quarter to date",
+        "ytd": "Year to date"
       },
       "width": {
         "half": "Half",
@@ -4444,6 +4537,17 @@
         "too_dark": "Too dark: words in this colour are hard to read in Dark. Pick a lighter one."
       }
     },
+    "menuOrder": {
+      "title": "Menu order",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "phone": "On the phone bar",
+      "last": "Always last",
+      "reset": "Starting order",
+      "saved": "Menu order saved",
+      "reason": "Menu order changed",
+      "starting": "The starting order"
+    },
     "modules": {
       "lead": "A module that is off disappears for everyone, admins too. Its records stay as they are and come back when you switch it on. Partners, People & access, Settings and Activity are always on.",
       "on": "On",
@@ -4888,6 +4992,10 @@
       "in_use": "An item is scored by this table, so it cannot be removed",
       "cycle_started": "People have been started in this cycle, so this is no longer possible",
       "cycle_has_locked": "An appraisal of this cycle is locked, so its items, dates and pass mark no longer change",
+      "steps_started": "People have been started in this cycle, so its steps keep their names and none is hidden or shown",
+      "steps_locked": "An appraisal of this cycle is locked, so its steps no longer change",
+      "step_needed": "The scores depend on this step, so it cannot be hidden",
+      "step_row_invalid": "A step needs both names, of 40 characters at most, and a real date",
       "points_table_locked": "A locked appraisal was scored with this table, so it no longer changes. Add a new table for later cycles",
       "category_unknown": "No plan has this category any more. Choose another",
       "not_corporate": "This item does not take a corporate figure"

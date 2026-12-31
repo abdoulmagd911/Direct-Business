@@ -13,7 +13,7 @@ import { StatusChip } from '../Chip';
 import { PersonChip } from '../PersonChip';
 import type { AvatarPerson } from '../Avatar';
 import { ShowAll } from './ShowAll';
-import { fieldLabel, keyWord, kindWord, listSeparator, makeValueWords } from './diff-words';
+import { fieldLabel, fieldList, keyWord, kindWord, listSeparator, makeValueWords, shownFields } from './diff-words';
 
 import { groupPreferenceRuns, leadChange, marksAsLeft, type HistoryRow } from './history';
 export type { HistoryRow, RecordChange } from './history';
@@ -89,6 +89,12 @@ export function ActivityTimeline({
     return (locale === 'ar' ? (word.ar ?? word.en) : (word.en ?? word.ar)) ?? null;
   };
   const valueWords = makeValueWords({ t, locale, describe: describeAll, people });
+  // V891: a step of an appraisal by the name its own cycle gave it. The key is the same in every cycle, so the name is
+  // read from its own row, never from another's.
+  const valueIn = (r: HistoryRow, f: string, v: unknown) => {
+    const word = f === 'step' && typeof v === 'string' ? r.names?.[`step:${v}`] : undefined;
+    return (word && (locale === 'ar' ? word.ar : word.en)) || valueWords(f, v);
+  };
   const record = (v: unknown): Record<string, unknown> | null =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
   /** What an added record is, in words: its name, then who and where ("Kareem Medhat · Sales · reports to Othman"). */
@@ -132,7 +138,10 @@ export function ActivityTimeline({
     if (!c) return t('activity.actions.request');
     const what = c.entity ? words[c.entity] || kindWord(t, c.entity) : '';
     if (!t.has(`activity.actions.${c.action}`)) return t('activity.actions.request');
-    return t(`activity.actions.${c.action}`, { what, fields: c.fields.map(fieldLabelOf).join(listSeparator(locale)) });
+    return t(`activity.actions.${c.action}`, {
+      what,
+      fields: fieldList(t, c.fields, fieldLabelOf, listSeparator(locale)),
+    });
   };
 
   const undo = (r: HistoryRow) => {
@@ -221,7 +230,7 @@ export function ActivityTimeline({
             // An added record is said by its summary, never by every column; a change lists each field with its
             // before and after; a system request with many fields collapses to their count (W6, W7).
             const changed = r.changes.filter((c) => c.action !== 'insert' && c.fields?.length);
-            const total = changed.reduce((n, c) => n + c.fields.length, 0);
+            const total = changed.reduce((n, c) => n + shownFields(c.fields).length, 0);
             if (!total) return null;
             const machine = r.kind !== 'ui' && r.kind !== 'undo';
             if (machine && total > MAX_CHIPS)
@@ -234,11 +243,11 @@ export function ActivityTimeline({
             // the field once, with each distinct before → after (QA-190)
             const byField = new Map<string, string[]>();
             for (const c of changed)
-              for (const f of c.fields) {
+              for (const f of shownFields(c.fields)) {
                 const before = record(c.before)?.[f];
                 const after = record(c.after)?.[f];
                 const shown = before !== undefined || after !== undefined;
-                const said = shown ? `${valueWords(f, before)} → ${valueWords(f, after)}` : '';
+                const said = shown ? `${valueIn(r, f, before)} → ${valueIn(r, f, after)}` : '';
                 const seen = byField.get(f) ?? [];
                 if (!seen.includes(said)) seen.push(said);
                 byField.set(f, seen);

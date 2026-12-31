@@ -14,7 +14,7 @@ import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 import { blankOf, boxesOf } from '../../../src/modules/settings/screens/SchemaEditor';
 import { valueText, type Say } from '../../../src/modules/settings/words';
-import { columnLink, type VisionBoard as Board } from '../../../src/modules/vision/types';
+import { columnLink, type VisionAppraisal, type VisionBoard as Board } from '../../../src/modules/vision/types';
 import { inWords, parts } from '../finance/landing-32-fixtures';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
@@ -96,6 +96,15 @@ describe('the Vision board', () => {
     expect(arabic).not.toContain('Made-up evidence');
   });
 
+  it('says the step of the appraisal by the name its cycle gave it', () => {
+    const step_name = { title_en: 'Made-up talk', title_ar: 'حديث تجريبي' };
+    const own = board().appraisal as VisionAppraisal;
+    expect(draw(board()), 'as it starts').toContain('>Self<');
+    const renamed = board({ appraisal: { ...own, step_name } });
+    expect(draw(renamed), 'renamed').toContain('Made-up talk');
+    expect(draw(renamed, 'ar')).toContain('حديث تجريبي');
+  });
+
   it('cuts a list at its row’s number of lines, and a figure not entered reads as a dash', () => {
     const html = draw(board());
     expect(parts(html, 'data-vision-kpi')).toHaveLength(2);
@@ -120,7 +129,7 @@ describe('the Vision board', () => {
 
   it('gives the way to change it only to a person who may', () => {
     expect(draw(board())).not.toContain('data-vision-edit');
-    expect(draw(board({ can_edit: true }))).toContain('href="/settings/performance"');
+    expect(draw(board({ can_edit: true }))).toContain('href="/settings/performance#setting-vision.board"');
   });
 
   it('says so when nothing is shown', () => {

@@ -64,10 +64,11 @@ export function BulkBar({
       role="region"
       aria-label={t('table.selected', { count: ids.length })}
       className={cn(
-        'sticky bottom-4 z-30 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-lg border border-border bg-raised px-3 py-2 shadow-2',
+        'sticky bottom-[calc(1rem-var(--page-foot,0px))] z-30 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-lg border border-border bg-raised px-3 py-2 shadow-2',
         className,
       )}
       data-bulk-bar
+      data-foot-bar
     >
       <span className="font-data text-sm" data-bulk-count>
         {t('table.selected', { count: ids.length })}

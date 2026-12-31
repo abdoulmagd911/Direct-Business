@@ -113,7 +113,7 @@ test('one appraisal runs its six steps on the screens, each side in its place', 
     'the manager is not offered the self column',
   ).toHaveCount(0);
   await bp.locator('[data-appraisal-next="self"]').click();
-  await bp.getByRole('alertdialog').getByRole('button', { name: 'Open the self step' }).click();
+  await bp.getByRole('alertdialog').getByRole('button', { name: 'Open the Self step' }).click();
   await expect(bp.locator('[data-appraisal-step][aria-current="step"]')).toHaveAttribute('data-appraisal-step', 'self');
 
   // ------------------------------------------------------------------ the person scores themselves, saves and sends
@@ -180,7 +180,7 @@ test('one appraisal runs its six steps on the screens, each side in its place', 
   await bp.locator('[data-appraisal-save]').click();
   await expect(bp.locator('[data-total="manager"]'), 'the manager score has its own roll-up').toContainText('60%');
   await bp.locator('[data-appraisal-next="calibration"]').click();
-  await bp.getByRole('alertdialog').getByRole('button', { name: 'Move to calibration' }).click();
+  await bp.getByRole('alertdialog').getByRole('button', { name: 'Move to Calibration' }).click();
   await expect(bp.locator('[data-appraisal-step][aria-current="step"]')).toHaveAttribute(
     'data-appraisal-step',
     'calibration',

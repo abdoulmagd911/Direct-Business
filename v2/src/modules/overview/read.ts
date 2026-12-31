@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Json } from '@/core/db/database.types';
 import { serverRpc } from '@/core/db/server-rpc';
+import { periodAsk } from '@/modules/finance/period';
 import { boardOf } from './types';
 import type { Asked, Block, BlockData, Layout, Scope, View } from './types';
 
@@ -36,10 +37,13 @@ function askFor(b: Block, a: Asked, today: string): Promise<Json> | null {
         p_filter: { draft: false, ...(a.view === 'me' ? { scope: 'mine' } : {}) },
         p_limit: b.rows,
       });
-    case 'finance':
-      return serverRpc('finance_period', { p_from: `${today.slice(0, 7)}-01`, p_to: today });
+    // each block's own period (V890); without one, the period it always showed
+    case 'finance': {
+      const { from, to } = periodAsk({ period: b.period ?? 'mtd' }, today);
+      return serverRpc('finance_period', { p_from: from, p_to: to });
+    }
     case 'figures':
-      return serverRpc('overview', { p_period: 'ytd' });
+      return serverRpc('overview', { p_period: b.period ?? 'ytd' });
     case 'reports':
       return serverRpc('overview_reports', { p_rows: b.rows });
     default:

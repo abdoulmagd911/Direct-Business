@@ -29,6 +29,7 @@ export default defineModule({
     },
     { key: 'appraisal_cycle', table: 'appraisal.cycle', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_cycle_node', table: 'appraisal.cycle_node', page: 'appraisal', label: 'nav.appraisal' },
+    { key: 'appraisal_cycle_step', table: 'appraisal.cycle_step', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_template', table: 'appraisal.template', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_template_node', table: 'appraisal.template_node', page: 'appraisal', label: 'nav.appraisal' },
     { key: 'appraisal_grade_band', table: 'appraisal.grade_band', page: 'appraisal', label: 'nav.appraisal' },

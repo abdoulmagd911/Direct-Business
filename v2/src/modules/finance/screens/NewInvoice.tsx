@@ -422,6 +422,8 @@ function NewInvoiceForm({
         <div
           className={cn(
             'grid min-w-0 gap-6 @min-[640px]:col-span-2',
+            // a field reached with the keyboard stops above the bar, not under it
+            '@max-[639px]:[&_:is(input,button,a,textarea)]:scroll-mb-40',
             saved && '@min-[1000px]:grid-cols-[minmax(0,1fr)_320px]',
           )}
         >
@@ -848,8 +850,9 @@ function NewInvoiceForm({
         {/* the three actions, once: beside the title where there is room; where the page is narrow (a phone) a bar
           that stays at the foot of the screen while the form scrolls, so Save is always in reach */}
         <div
-          className="flex flex-wrap items-center justify-end gap-2 @min-[640px]:col-start-2 @min-[640px]:row-start-1 @max-[639px]:sticky @max-[639px]:bottom-3 @max-[639px]:z-20 @max-[639px]:rounded-xl @max-[639px]:border @max-[639px]:border-border @max-[639px]:bg-raised @max-[639px]:p-3 @max-[639px]:shadow-2"
+          className="flex flex-wrap items-center justify-end gap-2 @min-[640px]:col-start-2 @min-[640px]:row-start-1 @max-[639px]:sticky @max-[639px]:bottom-[calc(0.75rem-var(--page-foot,0px))] @max-[639px]:z-20 @max-[639px]:rounded-xl @max-[639px]:border @max-[639px]:border-border @max-[639px]:bg-raised @max-[639px]:p-3 @max-[639px]:shadow-2"
           data-new-invoice-actions
+          data-foot-bar
         >
           <Button
             variant="ghost"

@@ -358,6 +358,19 @@
       "effective_dated": false
     },
     {
+      "key": "app.menu_order",
+      "group": "settings.modules",
+      "label": "setting.app.menu_order",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "maxItems": 40,
+        "type": "array",
+        "items": { "type": "string", "pattern": "^[a-z][a-z_]*$" }
+      },
+      "default": [],
+      "effective_dated": false
+    },
+    {
       "key": "appraisal.grade_bands_start",
       "group": "settings.performance",
       "label": "setting.appraisal.grade_bands_start",
@@ -1585,6 +1598,19 @@
     {
       "key": "appraisal_cycle_node",
       "table": "appraisal.cycle_node",
+      "page": "appraisal",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false,
+      "owners_need_page": false
+    },
+    {
+      "key": "appraisal_cycle_step",
+      "table": "appraisal.cycle_step",
       "page": "appraisal",
       "owners": null,
       "list": false,
