@@ -6,6 +6,9 @@ import type { Measure, PaceStatus, TypedUnit } from '@/modules/perf/pace';
 export type View = 'team' | 'me';
 export type Width = 'half' | 'full';
 export type Scope = 'person' | 'role' | 'everyone';
+/** The period a block of figures shows, up to today: this month, this quarter or this year (V890). */
+export const PERIODS = ['mtd', 'qtd', 'ytd'] as const;
+export type BlockPeriod = (typeof PERIODS)[number];
 
 export type Block = {
   /** The block's key (overview.start_blocks): `today`, `waits` … A key this build does not know is left out. */
@@ -19,6 +22,8 @@ export type Block = {
   width: Width;
   rows: number;
   shown: boolean;
+  /** Finance and the department figures each have a period of their own; the other blocks have none. */
+  period?: BlockPeriod | null;
   /** The saved row's version, or null while this scope has none. */
   version: number | null;
 };

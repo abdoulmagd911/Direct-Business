@@ -18,7 +18,18 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { resetLayout, saveLayout } from '../save';
-import { changeBlock, dropBlock, hasRows, inOrder, MAX_ROWS, moveBlock, type Block, type Layout } from '../types';
+import {
+  changeBlock,
+  dropBlock,
+  hasRows,
+  inOrder,
+  MAX_ROWS,
+  moveBlock,
+  PERIODS,
+  type Block,
+  type BlockPeriod,
+  type Layout,
+} from '../types';
 import { pick, useBlockName } from './words';
 
 const addressOf = (view: string, applies: string) => {
@@ -283,7 +294,7 @@ export function Arrange({ layout }: { layout: Layout }) {
   );
 }
 
-/** A block's own name, in both languages, and how many rows it lists. An empty name is the block's own word again. */
+/** A block's own name, in both languages, how many rows it lists or which period it shows. An empty name is the block's own word again. */
 function EditBlock({
   block,
   word,
@@ -297,9 +308,11 @@ function EditBlock({
 }) {
   const t = useTranslations('pages.overview');
   const tc = useTranslations('common');
+  const tp = useTranslations('finance.period.total');
   const [en, setEn] = useState(block.name_en ?? '');
   const [ar, setAr] = useState(block.name_ar ?? '');
   const [rows, setRows] = useState(String(block.rows));
+  const [period, setPeriod] = useState(block.period ?? null);
   const n = Number(rows);
   const rowsOk = Number.isInteger(n) && n >= 1 && n <= MAX_ROWS;
   return (
@@ -314,7 +327,7 @@ function EditBlock({
           <Button
             variant="primary"
             disabled={!rowsOk}
-            onClick={() => onSave({ name_en: en.trim() || null, name_ar: ar.trim() || null, rows: n })}
+            onClick={() => onSave({ name_en: en.trim() || null, name_ar: ar.trim() || null, rows: n, period })}
           >
             {tc('apply')}
           </Button>
@@ -331,6 +344,18 @@ function EditBlock({
         {hasRows(block.kind) ? (
           <Field label={t('rows')} error={rowsOk ? undefined : t('rowsRange', { max: MAX_ROWS })}>
             {(p) => <Input {...p} inputMode="numeric" value={rows} onChange={(e) => setRows(e.target.value)} />}
+          </Field>
+        ) : null}
+        {period ? (
+          <Field label={t('period')}>
+            {(p) => (
+              <Select
+                {...p}
+                value={period}
+                options={PERIODS.map((k) => ({ value: k, label: tp(k) }))}
+                onValueChange={(v) => setPeriod(v as BlockPeriod)}
+              />
+            )}
           </Field>
         ) : null}
       </div>
