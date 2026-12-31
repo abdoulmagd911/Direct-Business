@@ -13,7 +13,7 @@ export const sabotages = [
     name: 'activity-says-an-invoice-status-twice',
     breaks: [TEST],
     expect: 'a cancelled invoice says its status once',
-    edits: [{ file: WORDS, find: "f.endsWith('status_raw') && saidAlready", replace: 'false && saidAlready' }],
+    edits: [{ file: WORDS, find: "f.endsWith('_raw') && saidAlready", replace: 'false && saidAlready' }],
   },
   {
     name: 'activity-export-keeps-the-fields-the-app-keeps-for-itself',
@@ -25,6 +25,14 @@ export const sabotages = [
         find: "shownFields(c.fields).filter((f) => f !== 'id')",
         replace: "c.fields.filter((f) => f !== 'id')",
       },
+    ],
+  },
+  {
+    name: 'activity-says-a-changed-product-twice',
+    breaks: [TEST],
+    expect: 'a changed product is said once',
+    edits: [
+      { file: WORDS, find: "f.endsWith('_raw') && saidAlready", replace: "f.endsWith('status_raw') && saidAlready" },
     ],
   },
 ];

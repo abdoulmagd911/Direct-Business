@@ -65,11 +65,11 @@ const OWN_KEEPING = new Set([
 
 /**
  * The fields of a change that say something to a person (V899). What the app keeps for itself is left out, and a
- * status kept twice, as a choice and as it was written ("status_id" and "status_raw"), is said once.
+ * field kept twice, as a choice and as it was written ("status_id" and "status_raw"), is said once.
  */
 export function shownFields(fields: readonly string[]): string[] {
   return fields.filter(
-    (f) => !OWN_KEEPING.has(f) && !(f.endsWith('status_raw') && saidAlready(fields, f.replace(/_raw$/, ''))),
+    (f) => !OWN_KEEPING.has(f) && !(f.endsWith('_raw') && saidAlready(fields, f.replace(/_raw$/, ''))),
   );
 }
 

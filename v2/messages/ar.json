@@ -3253,7 +3253,7 @@
       "paid_by": "دفعها",
       "ref_at_method": "مرجع الدفع",
       "submitter": "مقدّم الطلب",
-      "approver": "اعتمدها",
+      "approver": "المعتمِد",
       "submitted_at": "تاريخ التقديم",
       "taxable": "خاضع للضريبة",
       "line_no": "السطر",
@@ -3470,7 +3470,33 @@
         "open": "مفتوح",
         "locked": "مقفل",
         "retired": "مؤرشف",
+        "issued": "مصدر",
+        "approved": "معتمد",
+        "pending": "معلق",
+        "under_review": "قيد المراجعة",
+        "cancelled": "ملغى",
+        "rejected": "مرفوض"
+      },
+      "expense_status": {
+        "approved": "معتمد",
+        "pending": "معلق",
+        "under_review": "قيد المراجعة",
+        "cancelled": "ملغى",
+        "rejected": "مرفوض",
         "issued": "مصدر"
+      },
+      "commission_type": {
+        "airlines": "شركات الطيران",
+        "provider": "مزوّد الخدمة",
+        "cashback": "استرداد نقدي",
+        "study_abroad": "الدراسة في الخارج",
+        "other": "أخرى"
+      },
+      "deal_type": {
+        "prepaid": "دفع مسبق",
+        "postpaid": "دفع آجل",
+        "tender": "منافسة",
+        "promo": "كود خصم"
       },
       "kind": {
         "section": "قسم",

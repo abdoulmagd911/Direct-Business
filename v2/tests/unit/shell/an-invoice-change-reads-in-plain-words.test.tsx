@@ -74,6 +74,32 @@ describe('an invoice’s change reads in plain words', () => {
     expect(said).not.toMatch(/src|status|raw/i);
   });
 
+  it('a changed product is said once, on the invoice and on its line', async () => {
+    const said = await read(
+      change(
+        { product_id: 'Insurance', product_raw: 'Direct Insurance' },
+        { product_id: 'Packages', product_raw: 'Direct Packages' },
+      ),
+    );
+    expect(said).toContain('Invoice changed: Product');
+    expect(said).toContain('Product: Insurance → Packages');
+    expect(said).not.toMatch(/Product, Product|Direct/);
+    expect(shownFields(['product_id', 'service_id', 'product_raw'])).toEqual(['product_id', 'service_id']);
+    expect(shownFields(['product_raw', 'client_id_raw'])).toEqual(['product_raw', 'client_id_raw']);
+  });
+
+  it('an expense’s status, a commission and a deal type read in words, in both languages', () => {
+    const codes = {
+      status: ['approved', 'pending', 'under_review', 'cancelled', 'rejected', 'issued'],
+      expense_status: ['approved', 'pending', 'under_review', 'cancelled', 'rejected', 'issued'],
+      commission_type: ['airlines', 'provider', 'cashback', 'study_abroad', 'other'],
+      deal_type: ['prepaid', 'postpaid', 'tender', 'promo'],
+    };
+    for (const words of [en, ar])
+      for (const [field, keys] of Object.entries(codes))
+        expect(Object.keys(words.activity.values[field as keyof typeof codes])).toEqual(expect.arrayContaining(keys));
+  });
+
   it('a status changed only as it was written still shows', () => {
     expect(shownFields(['src', 'status_raw'])).toEqual(['status_raw']);
     expect(shownFields(['status_id', 'status_raw', 'expense_status_raw'])).toEqual(['status_id', 'expense_status_raw']);

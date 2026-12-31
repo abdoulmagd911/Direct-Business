@@ -3609,7 +3609,33 @@
         "open": "Open",
         "locked": "Locked",
         "retired": "Archived",
+        "issued": "Issued",
+        "approved": "Approved",
+        "pending": "Pending",
+        "under_review": "Under review",
+        "cancelled": "Cancelled",
+        "rejected": "Rejected"
+      },
+      "expense_status": {
+        "approved": "Approved",
+        "pending": "Pending",
+        "under_review": "Under review",
+        "cancelled": "Cancelled",
+        "rejected": "Rejected",
         "issued": "Issued"
+      },
+      "commission_type": {
+        "airlines": "Airlines",
+        "provider": "Provider",
+        "cashback": "Cashback",
+        "study_abroad": "Study abroad",
+        "other": "Other"
+      },
+      "deal_type": {
+        "prepaid": "Prepaid",
+        "postpaid": "Postpaid",
+        "tender": "Tender",
+        "promo": "Promo code"
       },
       "kind": {
         "section": "Section",
