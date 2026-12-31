@@ -26,10 +26,10 @@ in `DECISIONS.md`._
 
 - **Production** is `v2/main` on https://www.directksab2b.com (also https://direct-commercial.vercel.app), with the
   database of project `kimadjvaxgiqzjaukuqg`. Pull request 446 (with 444 and 445 inside it) was merged on 30 Dec and is
-  live with its database since 31 Dec, 01:24.
-- **After it:** pull request 448, the round below. This page reaches `v2/main` with it, so where this page is on
-  `v2/main`, 448 is merged.
-- **Merged is not the same as checked.** The landings merged since 23 Dec (62c to 97) still need a signed-in check on the
+  live with its database since 31 Dec, 01:24; pull request 448 since 31 Dec, 13:03. Pull request 449 was merged on
+  31 Dec, 16:32.
+- **After it:** the change after 449. This page reaches `v2/main` with it, and doesn't list what it brings.
+- **Merged is not the same as checked.** The landings merged since 23 Dec (62c to 100) and what 449 fixed still need a signed-in check on the
   live site; the evidence so far is the automatic checks and local rounds.
 
 ### On production
@@ -99,7 +99,7 @@ in `DECISIONS.md`._
   (Landing 96, V781 and V782) and **views and a full export on every list** (Landing 97, V800 to V802).
 - **Activity opens fast on a long log** (V790), and a leaver's KPIs are handed over too (V595).
 
-### In pull request 448
+### Live since 31 Dec (pull request 448)
 
 - **The menu holds nine entries at most** (Landing 98, V803) and **an on/off switch for every module** (Landing 99, V847).
 - **One rule for a discount code's sales, and a typed total must match its lines** (Landing 100, V820 and V821).
@@ -108,6 +108,20 @@ in `DECISIONS.md`._
 - **A figure is read by who may open its page** (V843 to V845); see `landings/FIGURES-FOLLOW-THEIR-PAGE.md`.
 - **Smaller:** a removed note reads as not there (V825), one Arabic word for each term (V826), one action on a phone on
   four more pages (V816), example data for three pages (V815).
+
+### In pull request 449 (merged on 31 Dec)
+
+What a signed-in walk through 448 on a copy found, fixed.
+
+- **Finance says one number for one sale:** a hand-typed Fully Paid invoice counts as received (V857), a closed month keeps
+  its services and adds no warning (V855), and a change after the close is said where people look (V856).
+- **An admin resets a forgotten password** on the person's page (V877).
+- **Four settings that changed nothing are off the pages** (V876): the export formats, the figures in an organisation's
+  header, the stand-in for a missing logo, and the days after which an invoice is due.
+- **The bell, Activity and History name their records in plain words** (V858, V871, V872).
+- **A leaver's work goes only to somebody who can open it** (V886), and a helper can open the task (V875).
+- **Smaller:** a KPI leads to its achievements and a refused Undo says why (V861, V862); a long title no longer stops a
+  whole paste (V866).
 
 ### Not built, and the order from here
 

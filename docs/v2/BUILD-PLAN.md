@@ -457,7 +457,7 @@ These wait on Reports, KPIs and Appraisal, which V632 paused: V31, V34, V35, V38
 - V122: approve Arabic on the sign-in page (still off).
 - V526: whose Vision board it is.
 - V506: enter 2025's past work.
-- Q49, Q51, Q53–Q56.
+- Q49 and Q51. (Q53 is built, V595; Q55 is answered, V636; Q54 and Q56 are taken on recommendation, 31 Dec 2026.)
 - From 14 Oct: the default theme (light or dark) and what the profile colour does.
 
 ### Walk items of 14 Oct
@@ -623,7 +623,8 @@ no resume date 6 · after go-live 6 · lost 0.
 - **Nothing is lost, but six are stranded:** notes 12, 16, 17, 19, 26 and 27 were paused by V632 "until Stage 1
   ships". Stage 1 has shipped, and no date to resume them is written yet. The architect proposes the dates to the
   oversight; once agreed they are recorded as a V-number here.
-- **Two have no build step:** note 30 (leads), now Q57, and note 32 (from the calls), Q56. Both wait on the owner.
+- **Two have no build step:** note 30 (leads), now Q57, and note 32 (from the calls), Q56. Both are taken on
+  recommendation since 31 Dec 2026, and the owner can change them.
 - **Note 14, the theme:** no person can switch theme today. Only an admin default exists (Settings), and the Direct
   theme has a dark sidebar and header. The light theme exists but is hidden (Q55, now reopened).
 - **Dates tied to day one** (Stage L, P5-11) stay proposals until the owner sets day one (V609).
@@ -661,6 +662,6 @@ no resume date 6 · after go-live 6 · lost 0.
 | 29 | Future modules: report generator, tender generator, guarantees, events, supplier payables, supplier evaluation, airline analytics | AFTER GO-LIVE | Not dated; none is built or planned into a step until the owner decides and gives it a V-number, a brief and a step. Guarantees and supplier payables are "out of v1" (V70). | FUTURE-MODULES #1–#8 | Architect: write the brief and V-number when the owner picks one. |
 | 30 | How to handle leads (open question) | AFTER GO-LIVE | The owner decides after go-live whether a Leads inbox is needed. Stopgap in v1: a daily "New lead tickets" task, ticket number and company size on the card, bulk assign. No Q-number, no step. | V99 ("no Leads module in v1"), V472, V479; seeded template in `20261007085600_work_templates.sql`; TECH-SPEC §3.7a | Architect: open a Q-number so the question is not buried in V472. B: card fields and bulk assign come with Pipeline (paused). |
 | 31 | His login: the admin account vs the business test account | LIVE | Done | V444 (owner's separate admin account, `core.person.kind admin_account`); V445 (one test account, removed before go-live); V179 | Owner: remove the test account at go-live (V445). |
-| 32 | From calls: credit limit per client, bookings outside the system, group deals, Q4 target of 40 corporate clients (Q56) | AFTER GO-LIVE | Open question Q56, after go-live. Recommended order: (d) the 40-client target first, then (a) credit limit, (c) group deals, (b) bookings, after Reports and Pipeline. No build step, no date. The credit-limit data and door already exist (V70, `credit_limit_set`). | Q56, V617, V70, Q51; `partners/types.ts` (credit_limits) | Owner: answer Q56. Architect: turn the answer into steps. |
+| 32 | From calls: credit limit per client, bookings outside the system, group deals, Q4 target of 40 corporate clients (Q56) | AFTER GO-LIVE | Open question Q56, after go-live. Recommended order: (d) the 40-client target first, then (a) credit limit, (c) group deals, (b) bookings, after Reports and Pipeline. No build step, no date. The credit-limit data and door already exist (V70, `credit_limit_set`). | Q56, V617, V70, Q51; `partners/types.ts` (credit_limits) | Q56 is taken on recommendation (31 Dec 2026; the owner can change it). Architect: turn the answer into steps. |
 | 33 | Reminders at a time of day | LIVE | Live | V635 (1), V455 (fires within 5 minutes); #245 (alert with Done and Snooze), #242 (When chips) | none |
 | 34 | Handing over a leaver's work (Q53) | PARTLY LIVE | Live: switch off plus reassign in one request with Undo (V452, V463). Planned: Q53's extension (follow-ups, owned records, "Taken over from" on Today for 30 days) waits for the owner's answer, no date. | V452, `api.person_leave`; `PersonRecord.tsx` (left_on); Q53 | Owner: answer Q53. A + B: build the extension. Architect: date it. |
