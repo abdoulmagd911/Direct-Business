@@ -22,7 +22,7 @@ import { IconButton } from '../IconButton';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../Menu';
 import { askWords, dueState, groupOf, recordName, riyadhDay } from './bell-words';
 import { navStartedTo } from './nav-pending';
-import { fieldLabel, listSeparator } from '../record/diff-words';
+import { fieldLabel, listSeparator, shownFields } from '../record/diff-words';
 import { Tabs } from '../Tabs';
 import { toast } from '../Toast';
 
@@ -97,8 +97,9 @@ export function NotificationsPanel({
     const record = recordName(n, locale, kindWord);
     // The template already says "on" ("{actor} changed {what} on {record}"), so a field word ending in "on"
     // ("Done on", "Left on") drops it here — the diff lines keep it (F069).
-    const what = n.fields?.length
-      ? n.fields
+    const shown = shownFields(n.fields ?? []);
+    const what = shown.length
+      ? shown
           .map(fieldWord)
           .map((w) => w.replace(/ on$/i, ''))
           .join(listSeparator(locale))

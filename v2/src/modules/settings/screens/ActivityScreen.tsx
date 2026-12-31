@@ -23,7 +23,14 @@ import { Input } from '@/ui/Input';
 import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { ActivityTimeline } from '@/ui/record/ActivityTimeline';
-import { fieldLabel, makeValueWords, plainWords, settingLabel, settingValueWords } from '@/ui/record/diff-words';
+import {
+  fieldLabel,
+  fieldList,
+  makeValueWords,
+  plainWords,
+  settingLabel,
+  settingValueWords,
+} from '@/ui/record/diff-words';
 import { leadChange, loggedRows, marksAsLeft, type HistoryRow } from '@/ui/record/history';
 import { Select } from '@/ui/Select';
 import { PageFrame } from '@/ui/shell/AppShell';
@@ -327,7 +334,7 @@ export function ActivityScreen({
     const c = r.changes[0];
     if (!c || !t.has(`activity.actions.${c.action}`)) return t('activity.actions.request');
     const what = entityLabels[c.entity ?? ''] ?? plainWords(c.entity ?? '');
-    return t(`activity.actions.${c.action}`, { what, fields: c.fields.map((f) => fieldLabel(t, f)).join(', ') });
+    return t(`activity.actions.${c.action}`, { what, fields: fieldList(t, c.fields, (f) => fieldLabel(t, f), ', ') });
   };
   // The Settings log is every request that touched a Settings page (api.settings_log — V210): a person, a team, a list
   // entry, access — not only a setting's value. Only those survived here, so the log said "No changes yet" over a

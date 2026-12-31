@@ -62,6 +62,12 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'a-write-off-the-finance-page-keeps-the-old-figures',
+    breaks: [BACK],
+    expect: 'clears what was kept',
+    edits: [{ file: READS, find: "  if (causeNow() === 'write') forgetFinanceReads();\n", replace: '' }],
+  },
   // ---- a refusal is an answer, not a failure
   {
     name: 'a-refusal-reads-as-a-failure',

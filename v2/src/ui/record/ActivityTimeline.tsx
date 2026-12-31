@@ -13,7 +13,7 @@ import { StatusChip } from '../Chip';
 import { PersonChip } from '../PersonChip';
 import type { AvatarPerson } from '../Avatar';
 import { ShowAll } from './ShowAll';
-import { fieldLabel, keyWord, kindWord, listSeparator, makeValueWords } from './diff-words';
+import { fieldLabel, fieldList, keyWord, kindWord, listSeparator, makeValueWords, shownFields } from './diff-words';
 
 import { groupPreferenceRuns, leadChange, marksAsLeft, type HistoryRow } from './history';
 export type { HistoryRow, RecordChange } from './history';
@@ -132,7 +132,10 @@ export function ActivityTimeline({
     if (!c) return t('activity.actions.request');
     const what = c.entity ? words[c.entity] || kindWord(t, c.entity) : '';
     if (!t.has(`activity.actions.${c.action}`)) return t('activity.actions.request');
-    return t(`activity.actions.${c.action}`, { what, fields: c.fields.map(fieldLabelOf).join(listSeparator(locale)) });
+    return t(`activity.actions.${c.action}`, {
+      what,
+      fields: fieldList(t, c.fields, fieldLabelOf, listSeparator(locale)),
+    });
   };
 
   const undo = (r: HistoryRow) => {
@@ -221,7 +224,7 @@ export function ActivityTimeline({
             // An added record is said by its summary, never by every column; a change lists each field with its
             // before and after; a system request with many fields collapses to their count (W6, W7).
             const changed = r.changes.filter((c) => c.action !== 'insert' && c.fields?.length);
-            const total = changed.reduce((n, c) => n + c.fields.length, 0);
+            const total = changed.reduce((n, c) => n + shownFields(c.fields).length, 0);
             if (!total) return null;
             const machine = r.kind !== 'ui' && r.kind !== 'undo';
             if (machine && total > MAX_CHIPS)
@@ -234,7 +237,7 @@ export function ActivityTimeline({
             // the field once, with each distinct before → after (QA-190)
             const byField = new Map<string, string[]>();
             for (const c of changed)
-              for (const f of c.fields) {
+              for (const f of shownFields(c.fields)) {
                 const before = record(c.before)?.[f];
                 const after = record(c.after)?.[f];
                 const shown = before !== undefined || after !== undefined;
