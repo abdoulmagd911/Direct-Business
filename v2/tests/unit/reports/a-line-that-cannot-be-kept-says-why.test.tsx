@@ -14,7 +14,9 @@ import en from '../../../messages/en.json';
 import { LinesDialog } from '../../../src/modules/reports/screens/LinesDialog';
 import type { Line } from '../../../src/modules/reports/types';
 
-const saved = vi.hoisted(() => vi.fn((..._: unknown[]) => Promise.resolve({ id: 'r1' })));
+const saved = vi.hoisted(() =>
+  vi.fn<(...sent: unknown[]) => Promise<{ id: string }>>(() => Promise.resolve({ id: 'r1' })),
+);
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: () => {}, push: () => {} }),
   usePathname: () => '/',
