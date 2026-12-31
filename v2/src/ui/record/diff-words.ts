@@ -57,6 +57,14 @@ export function settingLabel(t: WordT, key: string): string | null {
   return wordAt(t, `setting.${key}`);
 }
 
+/**
+ * What a kind of record is called in a line ("KPI plan"). A dotted kind ("task.removed") reads by its first part, and one
+ * with no word yet in plain words, never by the name the code calls it (V871).
+ */
+export function kindWord(t: WordT, kind: string): string {
+  return wordAt(t, `entity.${kind}`) ?? wordAt(t, `entity.${kind.split('.')[0]}`) ?? plainWords(kind);
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
 /** A stored value with no Arabic letter in it keeps its own order inside an Arabic line: "B+", never "+B" (V40). */
@@ -104,6 +112,9 @@ export function makeValueWords({ t, locale, describe, people = {} }: ValueWordsD
                   : null;
       const word = vocabulary ? wordAt(t, `${vocabulary}.${v}`) : null;
       if (word) return word;
+      // a choice kept as a code word: a step, a plan's status, how an item is scored (V871)
+      const choice = /^[a-z_]+$/.test(v) ? wordAt(t, `activity.values.${field}.${v}`) : null;
+      if (choice) return choice;
       // A stored day or moment is written the one way the app writes a date, then a person's id by name.
       const when = formatStoredDate(v, locale);
       if (when) return when;

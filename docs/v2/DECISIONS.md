@@ -2001,6 +2001,16 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 
 **V842 — A number in a file is read as the spreadsheet shows it, or its row is a problem.** ACTIVE · 2026-12-24. Excel stores 0.07 as `7.0000000000000007E-2`, and the import read 7. A spreadsheet's number is now written out to the 15 digits Excel shows, never with an exponent; a long whole reference keeps every digit. An amount in text is read with either decimal mark where one reading fits ("1250,50", "1.250,50", "1.250.000"), and an export's single point is always the decimal mark. The word for riyals is taken off the two ends only. What is not one amount in riyals ("5 of 7", "12SAR50", "12-5", "10%", "USD 500") is unreadable instead of being glued into a number: a transaction, an expense or a promo row is held with its reason, and an invoice by V837. A quantity, unit price or discount of an invoice line that cannot be read is left empty; no figure is counted from them.
 
+**V871 — Activity and History name every kind of record, field and choice in plain words (`landings/ACTIVITY-IN-PLAIN-WORDS.md`; carries out D36(a)).** ACTIVE · 2026-12-31. Each kind a module registers has its own word in English and Arabic; a unit test fails when one is missing. A kind with no word is written in plain words, never by the name the code calls it.
+
+**V872 — A line about somebody who left says so and opens the person.** ACTIVE · 2026-12-31. Marking somebody as left hands their open work over in the same step, so its first change can be a task. The line and its Undo are about the person. Where the person is not among the changes (the own History of a task, partner, card or achievement that was handed over, or a reader who may not see the person), the line says what changed there, as before: "Task changed: Responsible".
+
+**V873 — Mark as left stays open when it is refused.** ACTIVE · 2026-12-31. The day, the person chosen and the reason are kept, so only what was refused is changed.
+
+**V874 — The weekly review says that everything is logged only when it is.** ACTIVE · 2026-12-31. With a done task that has no achievement (a routine one, one put off, or one marked as no achievement) it says "Nothing left to log this week." and offers the routine tasks. What the number beside the title counts is unchanged.
+
+**V875 — A helper is somebody who can open the task (as Hand over, Ask and a mention ask already).** ACTIVE · 2026-12-31. Somebody with no access to Tasks, or of another department who could not open it, is refused in words and told nothing. Helpers already on a task stay.
+
 **V826 — One Arabic word for each term (tracker row 105; refines V490 and V576; `landings/ONE-ARABIC-WORD-FOR-EACH-TERM.md`).** ACTIVE · 2026-12-24. **These 26 words are recommendations: the owner has not confirmed them word by word, and any of them can be changed back.** Row 105 stays open until they have seen them. The English and the keys do not change. The words V490 decided (Admin «مسؤول النظام», Department «الإدارة») and its spelling (ًا) are now the same everywhere. A check refuses the replaced words in `messages/ar.json`.
 
 | #   | English                                           | Arabic now               | Before                  |

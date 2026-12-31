@@ -27,7 +27,8 @@ export function ReasonDialog({
   title: ReactNode;
   body?: ReactNode;
   children?: ReactNode;
-  onSave: (reason: string) => Promise<void>;
+  /** Answers false when the save was refused and said so elsewhere: the dialog stays, with all that was typed (V873). */
+  onSave: (reason: string) => Promise<void | boolean>;
   words: { reason: string; save: string; cancel: string; reasonRequired: string };
   saveDisabled?: boolean;
   destructive?: boolean;
@@ -65,7 +66,7 @@ export function ReasonDialog({
               setBusy(true);
               setError(null);
               try {
-                await onSave(reason.trim());
+                if ((await onSave(reason.trim())) === false) return;
                 setReason('');
                 setTouched(false);
                 onOpenChange(false);

@@ -120,7 +120,7 @@ export const sabotages = [
     edits: [
       {
         file: TIMELINE,
-        find: "                (typeof owner === 'string' && owner ? `/partners/${owner}` : null) ??\n                entityRoute(r.home?.entity, r.home?.id);",
+        find: "                (typeof owner === 'string' && owner ? `/partners/${owner}` : null) ??\n                (marksAsLeft(r) ? null : entityRoute(r.home?.entity, r.home?.id));",
         replace: "                (typeof owner === 'string' && owner ? `/partners/${owner}` : null);",
       },
     ],
