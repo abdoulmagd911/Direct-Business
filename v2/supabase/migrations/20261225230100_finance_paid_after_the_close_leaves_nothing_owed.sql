@@ -288,12 +288,17 @@ begin
              r.partner_id as source_partner_id, coalesce(g.merged_partner_id, r.partner_id) as partner_id,
              r.created_on, r.revenue as amount, rc.received,
              case when i.total_sar is null then null else i.total_sar - rc.received end as remaining,
-             i.status_raw as status, 'manual'::text as source, null::text as direct_url, r.paid as late_paid
+             i.status_raw as status, 'manual'::text as source, null::text as direct_url, pd.paid as late_paid
       from pg_catalog.unnest(mrows) r
       join finance.invoice i on i.id = r.invoice_id
       left join manual_merge g on g.invoice_id = r.invoice_id
       -- fully paid is received, whatever receipts are typed, also when it was paid after its month was closed (V857, V888)
-      left join lateral (select case when r.paid then greatest(i.total_sar, k.typed) else k.typed end as received
+      -- a sale billed on a monthly invoice is paid with it, as Owed and the closed months' late changes read it
+      cross join lateral (select r.paid or exists (select 1 from finance.billing_link l
+                            join finance.invoice b on b.id = l.billing_invoice_id and b.deleted_at is null
+                            join finance.status_map s on s.id = b.status_id and s.maps_to = 'paid'
+                            where l.transaction_invoice_id = r.invoice_id and l.deleted_at is null) as paid) pd
+      left join lateral (select case when pd.paid then greatest(i.total_sar, k.typed) else k.typed end as received
                          from (select coalesce(pg_catalog.sum(x.amount_sar), 0) as typed from finance.receipt x
                                where x.invoice_id = r.invoice_id and x.deleted_at is null) k) rc on true
       where not r.counted and r.excluded_by is null and r.revenue is not null

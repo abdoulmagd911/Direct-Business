@@ -5,7 +5,7 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$case when r.paid then greatest(i.total_sar, k.typed) else k.typed end$r$;
+  cut text := $r$case when pd.paid then greatest(i.total_sar, k.typed) else k.typed end$r$;
   repl text := $r$k.typed$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.unified_ledger_core(date,date,uuid,text,text,text,text)'::regprocedure) into src;
