@@ -45,7 +45,7 @@ import {
 } from '../types';
 import type { Device } from './MyProfile';
 import { isAccount } from './OrgAccess';
-import { openWorkCount, type OpenWork } from '../open-work';
+import { handoverPeople, openWorkCount, type OpenWork } from '../open-work';
 import { describeWith, summarizeWith } from '../types';
 import { EXTRA_CHOICES, EXTRA_ROWS, extraChoiceOf, type ExtraChoice, type ExtraRow } from '../extra-access';
 import { assignablePeople } from '../pickers';
@@ -383,7 +383,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   };
   const doSwitch = async (reason: string) => {
     const on = !(row?.can_sign_in ?? true);
-    await run(
+    const saved = await run(
       words(t(on ? 'settings.people.switchedOn' : 'settings.people.switchedOff', { name: shownName })),
       async () => {
         const r = (await rpc('person_switch', {
@@ -392,7 +392,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           p_reason: reason,
           // Switching on takes no handover (the server refuses one); switching off hands the open work to the
           // person named in the dialog, or to nobody when there is none.
-          p_reassign_to: on ? null : handover || null,
+          p_reassign_to: on ? null : taker || null,
         } as never)) as {
           request_id?: string | null;
         } | null;
@@ -407,6 +407,8 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         refresh();
       },
     );
+    // refused: the window stays, as Mark as left does (V873)
+    return saved !== undefined;
   };
   /**
    * Mark as left (V452, V463): api.person_leave records the leaving day, switches the person off, ends their devices and
@@ -421,7 +423,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           p_id: person.id,
           p_reason: reason,
           p_left_on: leftOn || undefined,
-          p_reassign_to: handover || undefined,
+          p_reassign_to: taker || undefined,
         })) as { request_id?: string | null } | null;
         await syncSignIn();
         return r;
@@ -878,10 +880,16 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   // The hand-over (D39, V463), for Switch off and Mark as left alike: what the person holds, and who takes it — only
   // team members who can take work (never someone switched off or gone, whom the database refuses).
   const heads = openWork?.heads ?? [];
-  const handoverBlocked = openWork !== null && ((openCount > 0 && !handover) || heads.length > 0);
   const leaveDayOk =
     /^\d{4}-\d{2}-\d{2}$/.test(leftOn) && leftOn <= today && (!row?.joined_on || leftOn >= row.joined_on);
   const unavailable = new Set(data.unavailable ?? []);
+  const receivers = handoverPeople(
+    assignablePeople(org.people.filter((x) => x.id !== person.id && !unavailable.has(x.id))),
+    openWork,
+  );
+  // somebody chosen before the count had loaded is asked again when they can't open all of it (V886)
+  const taker = receivers.some((x) => x.id === handover) ? handover : '';
+  const handoverBlocked = openWork !== null && ((openCount > 0 && !taker) || heads.length > 0);
   const handoverFields = (
     <>
       {openWork !== null && heads.length > 0 ? (
@@ -899,16 +907,17 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           <p className="text-sm text-muted">{t('settings.people.openWorkNone')}</p>
         )
       ) : null}
+      {openCount > 0 && receivers.length === 0 ? (
+        <p className="text-sm text-muted">{t('settings.people.openWorkNobody')}</p>
+      ) : null}
       <Field label={t('settings.people.handover')}>
         {(p) => (
           <Select
             {...p}
-            value={handover}
+            value={taker}
             onValueChange={setHandover}
             placeholder={t('settings.people.handoverPlaceholder')}
-            options={assignablePeople(org.people.filter((x) => x.id !== person.id && !unavailable.has(x.id))).map(
-              (x) => ({ value: x.id, label: nameOf(x, locale) }),
-            )}
+            options={receivers.map((x) => ({ value: x.id, label: nameOf(x, locale) }))}
           />
         )}
       </Field>

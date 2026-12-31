@@ -41,7 +41,7 @@ select set_config('t.prj', api.project_save(null, jsonb_build_object('name', 'Ma
 
 -- holding work, nobody leaves without naming who takes it
 select test.as_person(current_setting('t.admin')::uuid);
-select test.eq(api.person_open_work(current_setting('t.am1')::uuid) - 'heads',
+select test.eq(api.person_open_work(current_setting('t.am1')::uuid) - 'heads' - 'receivers',
   '{"tasks": 1, "projects": 1, "action_items": 1, "sides": 2, "templates": 0, "cards": 0, "reports": 0, "kpis": 0}'::jsonb, 'the dialog reads what they hold');
 select test.raises(format('select api.person_leave(%L, %L)', current_setting('t.am1'), 'made up: left'),
   'P0001', 'leaving with open work and nobody named is refused', 'person.open_work');

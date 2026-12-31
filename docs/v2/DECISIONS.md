@@ -2011,6 +2011,8 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 
 **V875 — A helper is somebody who can open the task (as Hand over, Ask and a mention ask already).** ACTIVE · 2026-12-31. Somebody with no access to Tasks, or of another department who could not open it, is refused in words and told nothing. Helpers already on a task stay.
 
+**V886 — A leaver's work goes only to somebody who can open it (`landings/A-LEAVERS-WORK-GOES-TO-WHO-CAN-OPEN-IT.md`; extends V366 to every kind, refines V463).** ACTIVE · 2026-12-31. Mark as left and Switch off refuse a person who could not open the tasks, action items, templates, projects, partners, Pipeline cards, draft reports or KPIs they would take: with no access to that page, or, where the record has a department, of another one. The refusal names the kind and nothing moves. The window offers only people who can take all of it, and says so when there is nobody. The rule is the one the page itself uses; "Own" is enough for what becomes theirs. A module that is switched off asks nothing, or whoever holds some of it could never be marked as left.
+
 **V826 — One Arabic word for each term (tracker row 105; refines V490 and V576; `landings/ONE-ARABIC-WORD-FOR-EACH-TERM.md`).** ACTIVE · 2026-12-24. **These 26 words are recommendations: the owner has not confirmed them word by word, and any of them can be changed back.** Row 105 stays open until they have seen them. The English and the keys do not change. The words V490 decided (Admin «مسؤول النظام», Department «الإدارة») and its spelling (ًا) are now the same everywhere. A check refuses the replaced words in `messages/ar.json`.
 
 | #   | English                                           | Arabic now               | Before                  |

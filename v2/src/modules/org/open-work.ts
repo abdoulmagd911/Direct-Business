@@ -12,6 +12,14 @@ export type OpenWork = {
   /** The KPIs they are Responsible for (V595); absent as above. */
   kpis?: number;
   heads: { id: string; name_en: string; name_ar: string | null }[];
+  /** The people who can open all of it (V886); absent as above, and then the database alone refuses. */
+  receivers?: string[];
+};
+
+/** The people the hand-over offers: with something to hand over, only those who can open all of it (V886). */
+export const handoverPeople = <T extends { id: string }>(people: T[], w: OpenWork | null): T[] => {
+  const can = w?.receivers;
+  return can && openWorkCount(w) > 0 ? people.filter((x) => can.includes(x.id)) : people;
 };
 
 /** Every kind the database counts, so no dialog says "nothing to hand over" of what is then refused (V463, V363). */
