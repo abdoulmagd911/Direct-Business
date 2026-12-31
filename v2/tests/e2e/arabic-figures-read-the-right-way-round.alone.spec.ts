@@ -11,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readsArabic, withArabicOn } from './support/arabic';
 import { drawn, offScreen } from './support/drawn';
 import { hydrated, personAs, signedInAdmin, signedInAs, tag } from './support/landing-32';
-import { PHONE, sideways } from './support/landing-34';
+import { cutOff, PHONE, sideways } from './support/landing-34';
 import { seedCareer } from './support/landing-75';
 import { seedTeam, shot } from './support/landing-78';
 import { boardFor, cardsOn, partner } from './support/pipeline';
@@ -97,6 +97,17 @@ test('Arabic on a phone: grades, percentages and years are drawn as they are wri
         await expect(card).toBeVisible();
         expect(await drawn(card, 'C+')).toBe('C+');
         await fits(page, 'ar-scores-375');
+
+        // the result of that appraisal: every column stands on the screen
+        const [locked] = await sql<{ id: string }>(
+          `select id from appraisal.appraisal where cycle_id = $1 and person_id = $2`,
+          [cycle!.id, seed.member.id],
+        );
+        await page.goto(`/appraisal/${locked!.id}`);
+        await hydrated(page);
+        await expect(page.locator('[data-appraisal-sections]')).toBeVisible();
+        expect(await cutOff(page.locator('[data-appraisal-sections]')), 'no column of the result is cut off').toBe(0);
+        await fits(page, 'ar-appraisal-375');
         await page.goto('/activity');
         await hydrated(page);
         const line = page.locator('main').getByText('C+').first();
