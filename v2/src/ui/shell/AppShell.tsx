@@ -97,6 +97,8 @@ export function AppShell({ children }: { children: ReactNode }) {
  * on the same two edges as the top bar's row; sections are 24 px apart. On a phone the page's foot keeps 10 rem of room
  * above the bottom bar, whose last slot is Create since option C (V383): the room was sized for the floating + it once
  * cleared, sweep-12-oct asserts it ("page-ends-under-the-plus"), and trimming it is its own call.
+ * That room is `--page-foot`: a bar that sticks to the foot takes it off its own `bottom`, because a browser measures a
+ * sticky bar from inside the padding and the bar would float that much above the foot, over the form.
  * Screens use `Page` (shell/Page.tsx), which draws this only after the gate has answered.
  */
 export function PageFrame({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -104,7 +106,7 @@ export function PageFrame({ children, className = '' }: { children: ReactNode; c
   // otherwise be squeezed to nothing on a long page — the Activity tabs vanished and swallowed the first click (W11).
   return (
     <div
-      className={`flex min-w-0 flex-1 flex-col gap-[var(--section-gap)] overflow-y-auto px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pb-16 sm:pt-7 xl:px-10 xl:pb-[72px] xl:pt-8 max-sm:pt-4 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[var(--page-max)] [&>*]:shrink-0 ${className}`}
+      className={`flex min-w-0 flex-1 flex-col gap-[var(--section-gap)] overflow-y-auto px-4 pb-[var(--page-foot)] pt-6 sm:px-6 sm:pt-7 xl:px-10 xl:pt-8 max-sm:pt-4 [--page-foot:calc(10rem+env(safe-area-inset-bottom))] sm:[--page-foot:4rem] xl:[--page-foot:4.5rem] [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[var(--page-max)] [&>*]:shrink-0 ${className}`}
       data-page
     >
       {children}

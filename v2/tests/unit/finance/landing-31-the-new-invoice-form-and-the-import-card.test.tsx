@@ -49,7 +49,7 @@ describe('New invoice', () => {
   it('keeps the actions in reach on a narrow screen: the bar sticks to the foot', () => {
     const bar = /<div class="([^"]*)" data-new-invoice-actions/.exec(out)?.[1] ?? '';
     expect(bar, 'sticks where the page is narrow').toContain('@max-[639px]:sticky');
-    expect(bar).toContain('@max-[639px]:bottom-3');
+    expect(bar).toContain('@max-[639px]:bottom-[calc(0.75rem-var(--page-foot,0px))]');
     expect(bar, 'beside the title where there is room').toContain('@min-[640px]:row-start-1');
   });
 

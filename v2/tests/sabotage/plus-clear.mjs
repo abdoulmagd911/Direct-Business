@@ -15,7 +15,7 @@ export const sabotages = [
       { file: 'src/ui/shell/CreateMenu.tsx', find: BAR_SLOT, replace: FLOATING },
       {
         file: 'src/ui/shell/AppShell.tsx',
-        find: 'px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-6 sm:px-6',
+        find: 'px-4 pb-[var(--page-foot)] pt-6 sm:px-6',
         replace: 'px-4 pb-0 pt-6 sm:px-6',
       },
     ],
