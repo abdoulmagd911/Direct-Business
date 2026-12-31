@@ -59,7 +59,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/shell/AppShell.tsx',
-        find: 'px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-6',
+        find: 'px-4 pb-[var(--page-foot)] pt-6',
         replace: 'px-4 pb-24 pt-6',
       },
     ],

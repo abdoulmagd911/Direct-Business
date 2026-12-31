@@ -76,7 +76,7 @@ export const sabotages = [
     edits: [
       {
         file: 'src/ui/shell/AppShell.tsx',
-        find: 'overflow-y-auto px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-6',
+        find: 'overflow-y-auto px-4 pb-[var(--page-foot)] pt-6',
         replace: 'overflow-y-auto px-4 pb-16 pt-6',
       },
       // Create is the bar's last slot (option C, 15 Oct): it is floated again, as the + was, so the short foot shows

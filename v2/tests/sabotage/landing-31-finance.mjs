@@ -222,8 +222,8 @@ export const sabotages = [
     edits: [
       {
         file: NEW_SCREEN,
-        find: '@max-[639px]:sticky @max-[639px]:bottom-3',
-        replace: '@max-[639px]:bottom-3',
+        find: '@max-[639px]:sticky @max-[639px]:bottom-[calc(0.75rem-var(--page-foot,0px))]',
+        replace: '@max-[639px]:bottom-[calc(0.75rem-var(--page-foot,0px))]',
       },
     ],
   },
