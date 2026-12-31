@@ -23,22 +23,31 @@ begin
 end
 $$;
 
+-- each kept unit as it stands today: its own row, or the ones that have come in its place since (V540). No close, no work.
+-- A function, not a part of the view: every Finance read plans the view several times over, and this would double it.
+create or replace function finance.kept_today()
+returns table (id uuid, missing_transaction boolean, missing_invoice boolean, provisional boolean)
+language plpgsql stable set search_path = '' set jit = 'off'
+as $$
+begin
+  if not exists (select 1 from finance.month_close c where c.deleted_at is null and c.import_snapshot is not null) then
+    return;
+  end if;
+  return query
+  select x.id, pg_catalog.bool_or(x.missing_transaction), pg_catalog.bool_or(x.missing_invoice), pg_catalog.bool_or(x.provisional)
+  from (select coalesce(g.kept_id, l.id) as id, l.missing_transaction, l.missing_invoice, l.provisional
+        from finance.import_unit_live l
+        left join finance.import_again g on g.id = l.id and g.same_partner) x
+  group by x.id;
+end
+$$;
+
 create or replace view finance.import_unit with (security_invoker = true) as
 with kept as (
   select * from finance.import_kept
 ),
 closed as (
   select c.month from finance.month_close c where c.deleted_at is null and c.import_snapshot is not null
-),
--- each kept unit as it stands today: its own row, or the ones that have come in its place since (V540). No close, no work.
-today as (
-  select x.id, pg_catalog.bool_or(x.missing_transaction) as missing_transaction, pg_catalog.bool_or(x.missing_invoice) as missing_invoice,
-         pg_catalog.bool_or(x.provisional) as provisional
-  from (select coalesce(g.kept_id, l.id) as id, l.missing_transaction, l.missing_invoice, l.provisional
-        from finance.import_unit_live l
-        left join finance.import_again g on g.id = l.id and g.same_partner
-        where exists (select 1 from closed)) x
-  group by x.id
 )
 select r.id, r.partner_id, r.batch_id, r.kind, r.transaction_ref, r.invoice_ref, r.tax_no, r.record_date, r.amount_sar,
        r.revenue_sar, r.cost_sar, r.profit_sar, r.promo_discount_sar, r.source_promo, r.attribution_promo,
@@ -63,7 +72,7 @@ select k.id, k.partner_id, r.batch_id, k.kind, k.transaction_ref, k.invoice_ref,
        true, false
 from kept k
 join work.import_record r on r.id = k.id
-left join today t on t.id = k.id;
+left join finance.kept_today() t on t.id = k.id;
 
 
 create or replace view finance.money_service_row with (security_invoker = true) as
