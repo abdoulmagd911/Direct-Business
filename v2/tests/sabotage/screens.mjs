@@ -2000,6 +2000,30 @@ export const sabotages = [
     edits: [{ file: 'src/ui/shell/bell-words.ts', find: 'return named ?? kindWord;', replace: 'return kindWord;' }],
   },
   {
+    name: 'bell-says-an-undos-code',
+    breaks: ['unit:tests/unit/shell/the-bell-says-names-and-dates.test.tsx'],
+    expect: 'never says the code an Undo carries',
+    edits: [
+      {
+        file: 'src/ui/shell/bell-words.ts',
+        find: 'text(a.name) ?? text(a.record);',
+        replace: 'text(a.name) ?? text(a.record) ?? text(a.label);',
+      },
+    ],
+  },
+  {
+    name: 'bell-opens-nothing-for-a-note',
+    breaks: ['unit:tests/unit/shell/the-bell-says-names-and-dates.test.tsx'],
+    expect: 'names and opens the record it lives on, and says what was added',
+    edits: [
+      {
+        file: 'src/ui/shell/NotificationsPanel.tsx',
+        find: 'entityRoute(n.home?.entity ?? n.entity, n.home?.id ?? n.entity_id) ??',
+        replace: 'entityRoute(n.entity, n.entity_id) ??',
+      },
+    ],
+  },
+  {
     name: 'bell-says-coming-due-when-late',
     breaks: ['unit:tests/unit/shell/the-bell-says-names-and-dates.test.tsx'],
     expect: 'puts a due-date notice at overdue',

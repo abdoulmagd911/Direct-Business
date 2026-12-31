@@ -28,6 +28,10 @@ export type Notification = {
   title_ar?: string | null;
   /** What a change notice's request changed on the record: field names only; empty for any other notice. */
   fields?: string[];
+  /** The record this row lives on, when it has no name of its own (a note, a person on a project): named and opened (V858). */
+  home?: { entity: string; id: string } | null;
+  /** What the request did to the row the line is about: "Task added". */
+  change?: { entity: string; action: string } | null;
 };
 
 /** Which kinds each tab shows (api.notifications' own rule, notify.list): All is every kind, so it is the badge. */

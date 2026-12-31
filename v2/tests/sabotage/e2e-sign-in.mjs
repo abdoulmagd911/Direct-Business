@@ -75,6 +75,18 @@ export const sabotages = [
     ],
   },
   {
+    name: 'a-forgotten-password-cannot-be-reset',
+    breaks: [e2e('password')],
+    expect: 'a password they hold is replaced only after a second question',
+    edits: [
+      {
+        file: 'src/modules/org/screens/PersonRecord.tsx',
+        find: "e.key !== 'person_password.has_one') throw e;",
+        replace: "e.key !== 'person_password.none') throw e;",
+      },
+    ],
+  },
+  {
     name: 'must-change-not-enforced',
     breaks: [e2e('password')],
     expect: 'set-password',

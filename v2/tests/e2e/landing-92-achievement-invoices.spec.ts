@@ -102,6 +102,19 @@ for (const phone of [false, true])
       await card.scrollIntoViewIfNeeded();
       await shot(page, `pace-${phone ? 'phone' : 'pc'}`);
     }
+    // the KPI's actual opens the achievements it counts, and the invoice's number opens the invoice (V861, V862)
+    await card.locator('[data-pace-achievements]').click();
+    await page.waitForURL(/\/kpis\/achievements\?/);
+    await hydrated(page);
+    await expect(page.locator('[data-achievements-active-filters]')).toContainText('Counted in the KPIs');
+    await expect(page.locator('[data-achievement-row]')).toHaveCount(1);
+    await page.locator(`[data-achievement-row="${a.id}"] a`).first().click();
+    await page.waitForURL(new RegExp(`/kpis/achievements/${a.id}`));
+    await page.goto(`/kpis/achievements/${a.id}?tab=evidence`);
+    await hydrated(page);
+    await page.locator(`[data-achievement-invoice="${ref}"] [data-achievement-invoice-open]`).click();
+    await page.waitForURL(/\/finance\?/);
+    await expect(page.locator('main').getByText(ref).filter({ visible: true }).first()).toBeVisible();
     await page.goto(`/finance/invoice/${invoice.id}`);
     await expect(page.locator('[data-invoice-achievements]')).toContainText('Made-up fix for a client');
     await shot(page, `invoice-${phone ? 'phone' : 'pc'}`);

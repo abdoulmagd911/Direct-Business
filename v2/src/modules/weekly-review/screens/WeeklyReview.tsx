@@ -211,6 +211,22 @@ function DoneSection({
   // which the unlogged total already includes). When the unlogged read failed, the nudge actions are gone and
   // the actionable count is unknowable, so the total falls back to the done rows shown.
   const total = unlogged === null ? list.total : unlogged.total;
+  const notLogged = list.rows.some((r) => r.kind === 'task' && !r.logged);
+  const routineToggle = (
+    <>
+      <span className="text-muted">{t('pages.weeklyReview.nudge.routineHidden')}</span>
+      <button
+        type="button"
+        onClick={onToggleRoutine}
+        disabled={toggling}
+        aria-busy={toggling || undefined}
+        className="font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+        data-nudge-toggle-routine
+      >
+        {showRoutine ? t('pages.weeklyReview.nudge.hideRoutine') : t('pages.weeklyReview.nudge.showRoutine')}
+      </button>
+    </>
+  );
   const shownActionable = [...rows, ...earlier].filter((r) => r.nudge !== null).length;
   return (
     <SectionFrame name="done" title={t('pages.weeklyReview.done.title')} total={total}>
@@ -218,17 +234,14 @@ function DoneSection({
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-sm" data-nudge-note>
           <span className="font-medium">{t('pages.weeklyReview.nudge.title')}</span>
           <span className="text-muted">{t('pages.weeklyReview.nudge.count', { count: unlogged?.total ?? 0 })}</span>
-          <span className="text-muted">{t('pages.weeklyReview.nudge.routineHidden')}</span>
-          <button
-            type="button"
-            onClick={onToggleRoutine}
-            disabled={toggling}
-            aria-busy={toggling || undefined}
-            className="font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
-            data-nudge-toggle-routine
-          >
-            {showRoutine ? t('pages.weeklyReview.nudge.hideRoutine') : t('pages.weeklyReview.nudge.showRoutine')}
-          </button>
+          {routineToggle}
+        </div>
+      ) : unlogged !== null && list.total > 0 && notLogged ? (
+        // V874: a task done this week stands below without an achievement (a routine one, or one put off), so the line
+        // never says that everything is logged, and it offers the routine ones
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-sm text-muted" data-nudge-empty>
+          <span>{t('pages.weeklyReview.nudge.nothingToLog')}</span>
+          {routineToggle}
         </div>
       ) : unlogged !== null && list.total > 0 ? (
         <p className="py-2 text-sm text-muted" data-nudge-empty>

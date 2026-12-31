@@ -244,13 +244,6 @@ export default defineModule({
       default: 'my_day',
     },
     {
-      key: 'app.export_formats',
-      group: 'settings.app',
-      label: 'setting.app.export_formats',
-      schema: z.array(z.enum(['csv', 'xlsx'])).min(1),
-      default: ['csv', 'xlsx'],
-    },
-    {
       key: 'audit.recently_deleted_days',
       group: 'settings.app',
       label: 'setting.audit.recently_deleted_days',

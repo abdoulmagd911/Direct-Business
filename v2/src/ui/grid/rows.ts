@@ -52,6 +52,8 @@ export type OwnerUnknown = 'missing' | 'none' | 'many';
 
 export type Problem =
   | 'title_missing'
+  /** The title is longer than the database keeps (V866); `titleOver` says by how many letters. */
+  | 'title_too_long'
   | 'date_missing'
   | 'date_unreadable'
   | 'date_ambiguous'
@@ -75,6 +77,8 @@ export interface PastRow {
   /** The row's line in the paste (the header is line 1 when there is one), to find it in the sheet. */
   line: number;
   title: string;
+  /** How many letters the title is over `TITLE_MAX` (V866); 0 when it fits. */
+  titleOver: number;
   happenedOn: string | null;
   /** The row had no date, so it took the report's last day (V504) — shown as the report's, never as the sheet's. */
   dateFromReport: boolean;
@@ -205,6 +209,39 @@ const HEADERS: Record<Field, string[]> = {
   ],
 };
 
+/** The longest title a task or an achievement keeps, in letters (the database's own limit). */
+export const TITLE_MAX = 300;
+/** The longest key the database keeps. */
+const KEY_MAX = 300;
+
+/** Letters as the database counts them: a character outside the basic plane is one, not two. */
+const lettersOf = (s: string) => [...s].length;
+
+/** A short fingerprint of a text, the same on every computer (cyrb53: 53 bits, always 11 signs in base 36). */
+function fingerprint(s: string, seed: number): string {
+  let a = 0xdeadbeef ^ seed;
+  let b = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0');
+}
+
+/**
+ * A row's key as the database can keep it (V866). It holds the whole title, so a long one made it longer than the
+ * column and the database refused the whole paste. A key that fits stays as it always was, so a row saved before is
+ * still known; a longer one keeps its beginning and ends in two fingerprints of the whole.
+ */
+export function keyToKeep(key: string): string {
+  if (lettersOf(key) <= KEY_MAX) return key;
+  const end = `#${fingerprint(key, 0)}.${fingerprint(key, 1)}`;
+  return [...key].slice(0, KEY_MAX - end.length).join('') + end;
+}
+
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /**
@@ -257,7 +294,9 @@ export function readRows(table: readonly string[][], o: ReadOptions): PastRow[] 
   return table.slice(start).map((row, i) => {
     const problems: Problem[] = [];
     const title = at(row, 'title');
+    const titleOver = Math.max(0, lettersOf(title) - TITLE_MAX);
     if (!title) problems.push('title_missing');
+    else if (titleOver) problems.push('title_too_long');
 
     // An undated row takes the report's last day (V504); a date in the sheet is always read as the sheet has it.
     const dateCell = at(row, 'happened_on');
@@ -318,7 +357,7 @@ export function readRows(table: readonly string[][], o: ReadOptions): PastRow[] 
 
     // The same row twice (OLD-PRF-045): whose, title, day, status or category and organisation — the matched person and
     // organisation once the database has answered, so two spellings of one organisation are one row.
-    const key = JSON.stringify([
+    const whole = JSON.stringify([
       o.mode,
       person?.id ?? norm(person?.name ?? ''),
       norm(title),
@@ -326,6 +365,7 @@ export function readRows(table: readonly string[][], o: ReadOptions): PastRow[] 
       kind,
       organisation?.id ?? norm(orgName),
     ]);
+    const key = keyToKeep(whole);
     if (title && happenedOn && seen.has(key)) problems.push('repeated');
     seen.add(key);
     // Held already: left out as saved before — unless it brings a deal value from a newer report (V502), which the
@@ -341,6 +381,7 @@ export function readRows(table: readonly string[][], o: ReadOptions): PastRow[] 
     return {
       line: start + i + 1,
       title,
+      titleOver,
       happenedOn,
       dateFromReport: reportDay !== null,
       kind,

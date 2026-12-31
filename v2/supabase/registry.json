@@ -296,19 +296,6 @@
       "effective_dated": false
     },
     {
-      "key": "app.export_formats",
-      "group": "settings.app",
-      "label": "setting.app.export_formats",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "minItems": 1,
-        "type": "array",
-        "items": { "type": "string", "enum": ["csv", "xlsx"] }
-      },
-      "default": ["csv", "xlsx"],
-      "effective_dated": false
-    },
-    {
       "key": "app.go_live_on",
       "group": "settings.app",
       "label": "setting.app.go_live_on",
@@ -649,19 +636,6 @@
       "effective_dated": true
     },
     {
-      "key": "finance.collection_due_days",
-      "group": "settings.finance",
-      "label": "setting.finance.collection_due_days",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 365
-      },
-      "default": 30,
-      "effective_dated": true
-    },
-    {
       "key": "finance.cost_estimate",
       "group": "settings.finance",
       "label": "setting.finance.cost_estimate",
@@ -968,18 +942,6 @@
       "effective_dated": false
     },
     {
-      "key": "partner.logo_fallback",
-      "group": "settings.partners",
-      "label": "setting.partner.logo_fallback",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "string",
-        "enum": ["monogram", "blank"]
-      },
-      "default": "monogram",
-      "effective_dated": false
-    },
-    {
       "key": "partner.name_stop_words",
       "group": "settings.partners",
       "label": "setting.partner.name_stop_words",
@@ -1153,22 +1115,6 @@
         "enum": ["own", "department"]
       },
       "default": "own",
-      "effective_dated": false
-    },
-    {
-      "key": "record.header_figures.partner",
-      "group": "settings.partners",
-      "label": "setting.record.header_figures.partner",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "maxItems": 5,
-        "type": "array",
-        "items": {
-          "type": "string",
-          "enum": ["last_activity", "next_step", "contracts", "contacts", "files", "notes", "client_since"]
-        }
-      },
-      "default": ["last_activity", "next_step", "contracts", "contacts", "files"],
       "effective_dated": false
     },
     {

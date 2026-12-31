@@ -4,7 +4,7 @@
  * in"; the deep link is kept. An admin generates a temporary password for a person with a reason (V441: shown once,
  * with Copy, never typed); that person's next sign-in asks them to choose their own (at least ten characters) before
  * anything else; My profile changes the password. Sabotages: e2e-codes-for-anyone, password-too-short-accepted,
- * must-change-not-enforced, sign-in-grows-a-google-door.
+ * must-change-not-enforced, sign-in-grows-a-google-door, a-forgotten-password-cannot-be-reset.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -51,6 +51,38 @@ test('email and password sign in on the deep link; an unlisted email and a wrong
   await tryPassword(page, person.email, TEST_PASSWORD);
   await expect(page).toHaveURL(/\/tasks$/, { timeout: 15_000 });
   expect((await logOf(person.email)).at(-1)).toBe('ok');
+});
+
+test('an admin resets the password of someone who forgot theirs, after a box that names them', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const admin = await makePerson({ admin: true });
+  const person = await makePerson();
+  await signIn(page, admin.email, `/people/${person.id}`);
+  await hydrated(page);
+  await page.locator('[data-person-more]').click();
+  await page.locator('[data-password-generate]').click();
+  await page.getByRole('dialog').getByLabel('Reason').fill('Made-up reason: forgot it');
+  await page.getByRole('dialog').locator('[data-reason-save]').click();
+  const box = page.getByRole('dialog', { name: /^Reset password/ });
+  await expect(box, 'a password they hold is replaced only after a second question').toBeVisible();
+  await expect(box).toContainText('already has a password');
+  await expect(page.locator('[data-temporary-password]')).toHaveCount(0);
+  await box.getByLabel('Reason').fill('Made-up reason: forgot it');
+  await box.locator('[data-reason-save]').click();
+  await expect(toast(page, 'Password reset')).toBeVisible();
+  const temporary = (await page.locator('[data-temporary-password]').textContent())?.trim() ?? '';
+
+  const ctx = await browser.newContext();
+  const their = await ctx.newPage();
+  await their.goto('/sign-in?next=%2Fmy-day');
+  await tryPassword(their, person.email, TEST_PASSWORD);
+  await expect(refusal(their), 'the old password is dead').toBeVisible();
+  await tryPassword(their, person.email, temporary);
+  await expect(their, 'and the new one must be changed').toHaveURL(/\/set-password/, { timeout: 15_000 });
+  await ctx.close();
 });
 
 test('an admin generates a temporary password with a reason; the person signs in with it and must choose their own', async ({

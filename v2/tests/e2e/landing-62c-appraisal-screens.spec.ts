@@ -10,7 +10,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { PHONE, sideways } from './support/landing-34';
+import { cutOff, PHONE, sideways } from './support/landing-34';
 import { callAs, makePerson, signIn, sql } from './support/stack';
 
 const hydrated = (page: Page) => page.waitForFunction(() => !!document.querySelector('[data-hydrated]'));
@@ -219,6 +219,9 @@ test('one appraisal runs its six steps on the screens, each side in its place', 
   await page.reload();
   await hydrated(page);
   expect(await sideways(page), 'one appraisal does not scroll sideways at 375 px').toBeLessThanOrEqual(0);
+  const sections = page.locator('[data-appraisal-sections]');
+  await expect(sections.getByRole('columnheader', { name: 'Manager' })).toBeVisible();
+  expect(await cutOff(sections), 'the Manager column of the result is read without pushing the table').toBe(0);
   await page.goto(`/appraisal/scoring?cycle=${cycle}`);
   await hydrated(page);
   expect(await sideways(page), 'nor does the Scoring tab').toBeLessThanOrEqual(0);

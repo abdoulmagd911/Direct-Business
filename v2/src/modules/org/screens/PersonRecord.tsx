@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import type { Me } from '@/core/auth/me';
 import { homeOf, pageOff } from '@/core/registry/switches';
 import { command, run, type ConflictField } from '@/core/commands/run';
+import { adminPost } from '@/core/commands/admin-post';
 import { rpc } from '@/core/db/rpc';
 import { DbError, type DbErrorKind } from '@/core/db/errors';
 import { deviceLabel } from '@/core/auth/device-label';
@@ -44,7 +45,7 @@ import {
 } from '../types';
 import type { Device } from './MyProfile';
 import { isAccount } from './OrgAccess';
-import { openWorkCount, type OpenWork } from '../open-work';
+import { handoverPeople, openWorkCount, type OpenWork } from '../open-work';
 import { describeWith, summarizeWith } from '../types';
 import { EXTRA_CHOICES, EXTRA_ROWS, extraChoiceOf, type ExtraChoice, type ExtraRow } from '../extra-access';
 import { assignablePeople } from '../pickers';
@@ -190,6 +191,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   };
   const [signingOut, setSigningOut] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [temporary, setTemporary] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [addingEmail, setAddingEmail] = useState(false);
@@ -381,7 +383,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   };
   const doSwitch = async (reason: string) => {
     const on = !(row?.can_sign_in ?? true);
-    await run(
+    const saved = await run(
       words(t(on ? 'settings.people.switchedOn' : 'settings.people.switchedOff', { name: shownName })),
       async () => {
         const r = (await rpc('person_switch', {
@@ -390,7 +392,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           p_reason: reason,
           // Switching on takes no handover (the server refuses one); switching off hands the open work to the
           // person named in the dialog, or to nobody when there is none.
-          p_reassign_to: on ? null : handover || null,
+          p_reassign_to: on ? null : taker || null,
         } as never)) as {
           request_id?: string | null;
         } | null;
@@ -405,6 +407,8 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         refresh();
       },
     );
+    // refused: the window stays, as Mark as left does (V873)
+    return saved !== undefined;
   };
   /**
    * Mark as left (V452, V463): api.person_leave records the leaving day, switches the person off, ends their devices and
@@ -412,14 +416,14 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
    * Edit did none of that: the work stayed with someone who could no longer sign in, and the devices stayed live.)
    */
   const doLeave = async (reason: string) => {
-    await run(
+    const saved = await run(
       words(t('settings.people.markedLeft', { name: shownName })),
       async () => {
         const r = (await rpc('person_leave', {
           p_id: person.id,
           p_reason: reason,
           p_left_on: leftOn || undefined,
-          p_reassign_to: handover || undefined,
+          p_reassign_to: taker || undefined,
         })) as { request_id?: string | null } | null;
         await syncSignIn();
         return r;
@@ -431,23 +435,31 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         refresh();
       },
     );
+    // refused: the window stays, with the day, the person and the reason that were typed (V873)
+    return saved !== undefined;
   };
   // Generate temporary password (V441): admins only, with a reason; random, shown once here with Copy, never typed,
-  // never mailed. The person chooses their own at their next sign-in.
-  const generatePassword = async (reason: string) => {
-    await run(words(t('settings.people.password.generated')), async () => {
-      const res = await fetch('/auth/admin/password', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ person_id: person.id, reason }),
+  // never mailed. The person chooses their own at their next sign-in. A person who already holds one is a Reset (V451,
+  // V877): the server refuses the generate, and a second box names the person and asks to confirm.
+  const makePassword = async (reason: string, reset: boolean) => {
+    let made: { temporary_password?: string };
+    try {
+      made = await adminPost(reset ? '/auth/admin/password/reset' : '/auth/admin/password', {
+        person_id: person.id,
+        reason,
+        ...(reset ? { confirm: true } : {}),
       });
-      const body = (await res.json()) as { ok: boolean; error?: { key: string }; temporary_password?: string };
-      if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
-      setGenerating(false);
-      setCopied(false);
-      if (body.temporary_password) setTemporary(body.temporary_password);
-      return null;
-    });
+    } catch (e) {
+      // the box says any other refusal, and stays open with its reason
+      if (reset || !(e instanceof DbError) || e.key !== 'person_password.has_one') throw e;
+      setResetting(true);
+      return;
+    }
+    await run(words(t(reset ? 'settings.people.password.resetDone' : 'settings.people.password.generated')), async () =>
+      Promise.resolve(null),
+    );
+    setCopied(false);
+    if (made.temporary_password) setTemporary(made.temporary_password);
   };
   const copyTemporary = async () => {
     if (!temporary) return;
@@ -458,13 +470,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     await run(
       words(t('settings.people.signedOutEverywhere', { name: shownName })),
       async () => {
-        const res = await fetch('/auth/admin/sign-out', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ person_id: person.id, reason }),
-        });
-        const body = (await res.json()) as { ok: boolean; error?: { key: string }; request_id?: string };
-        if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
+        await adminPost('/auth/admin/sign-out', { person_id: person.id, reason });
         return null;
       },
       () => {
@@ -478,17 +484,11 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
     await run(
       words(t('settings.people.emailAdded', { email: email.trim() })),
       async () => {
-        const res = await fetch('/auth/admin/emails', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            person_id: person.id,
-            email: email.trim().toLowerCase(),
-            primary: !(row?.emails.length ?? 0),
-          }),
+        await adminPost('/auth/admin/emails', {
+          person_id: person.id,
+          email: email.trim().toLowerCase(),
+          primary: !(row?.emails.length ?? 0),
         });
-        const body = (await res.json()) as { ok: boolean; error?: { key: string } };
-        if (!body.ok) throw new Error(body.error?.key ?? 'common.unavailable');
         return null;
       },
       () => {
@@ -880,10 +880,16 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
   // The hand-over (D39, V463), for Switch off and Mark as left alike: what the person holds, and who takes it — only
   // team members who can take work (never someone switched off or gone, whom the database refuses).
   const heads = openWork?.heads ?? [];
-  const handoverBlocked = openWork !== null && ((openCount > 0 && !handover) || heads.length > 0);
   const leaveDayOk =
     /^\d{4}-\d{2}-\d{2}$/.test(leftOn) && leftOn <= today && (!row?.joined_on || leftOn >= row.joined_on);
   const unavailable = new Set(data.unavailable ?? []);
+  const receivers = handoverPeople(
+    assignablePeople(org.people.filter((x) => x.id !== person.id && !unavailable.has(x.id))),
+    openWork,
+  );
+  // somebody chosen before the count had loaded is asked again when they can't open all of it (V886)
+  const taker = receivers.some((x) => x.id === handover) ? handover : '';
+  const handoverBlocked = openWork !== null && ((openCount > 0 && !taker) || heads.length > 0);
   const handoverFields = (
     <>
       {openWork !== null && heads.length > 0 ? (
@@ -901,16 +907,17 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
           <p className="text-sm text-muted">{t('settings.people.openWorkNone')}</p>
         )
       ) : null}
+      {openCount > 0 && receivers.length === 0 ? (
+        <p className="text-sm text-muted">{t('settings.people.openWorkNobody')}</p>
+      ) : null}
       <Field label={t('settings.people.handover')}>
         {(p) => (
           <Select
             {...p}
-            value={handover}
+            value={taker}
             onValueChange={setHandover}
             placeholder={t('settings.people.handoverPlaceholder')}
-            options={assignablePeople(org.people.filter((x) => x.id !== person.id && !unavailable.has(x.id))).map(
-              (x) => ({ value: x.id, label: nameOf(x, locale) }),
-            )}
+            options={receivers.map((x) => ({ value: x.id, label: nameOf(x, locale) }))}
           />
         )}
       </Field>
@@ -973,7 +980,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
               <MenuSeparator />
             </div>
             <MenuItem onSelect={() => setGenerating(true)} data-password-generate>
-              {t('settings.people.password.generate')}
+              {t('settings.people.password.menu')}
             </MenuItem>
             <MenuItem onSelect={() => setSigningOut(true)}>{t('settings.people.signOutEverywhere')}</MenuItem>
             {row && !hasLeft ? (
@@ -1427,10 +1434,24 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         onOpenChange={setGenerating}
         title={`${t('settings.people.password.generate')} · ${shownName}`}
         body={t('settings.people.password.body')}
-        onSave={generatePassword}
+        onSave={(reason) => makePassword(reason, false)}
         words={{
           reason: t('common.reason'),
           save: t('settings.people.password.generate'),
+          cancel: t('common.cancel'),
+          reasonRequired: t('settings.form.reasonRequired'),
+        }}
+      />
+      <ReasonDialog
+        open={resetting}
+        onOpenChange={setResetting}
+        title={`${t('settings.people.password.reset')} · ${shownName}`}
+        body={t('settings.people.password.resetBody', { name: shownName })}
+        onSave={(reason) => makePassword(reason, true)}
+        destructive
+        words={{
+          reason: t('common.reason'),
+          save: t('settings.people.password.reset'),
           cancel: t('common.cancel'),
           reasonRequired: t('settings.form.reasonRequired'),
         }}

@@ -32,7 +32,7 @@ export type LateChange = {
   invoice_id: string;
   ref: string;
   unit_kind: string;
-  change: 'late_paid' | 'dropped' | 'moved' | 'revenue_changed' | 'cost_changed';
+  change: 'late_paid' | 'dropped' | 'moved' | 'revenue_changed' | 'cost_changed' | 'partner_changed';
   revenue_change: number | null;
   cost_change: number | null;
   changed_on: string | null;
@@ -205,6 +205,8 @@ export type NotYetCountedRow = {
   remaining: number | null;
   /** The status word as it was recorded (Pending, Draft …). */
   status: string | null;
+  /** Fully paid, but after its month was closed: the closed month never takes it in (V856). An older read leaves it out. */
+  late_paid?: boolean;
   source: 'manual' | 'import';
   /** The record's own page in Direct, when it carries one. */
   direct_url: string | null;

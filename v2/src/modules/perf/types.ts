@@ -194,6 +194,8 @@ export type ListFilter = {
   category?: string;
   mine?: boolean;
   month?: string;
+  /** V861: a plan's id: only what that plan's KPIs count, as a KPI's actual on KPI pace leads here. */
+  plan?: string;
   backfilled?: boolean;
   past?: boolean;
   needsOwner?: boolean;
@@ -240,15 +242,18 @@ export function sortAchievements(
 }
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function filterOf(q: Record<string, string | string[] | undefined>): ListFilter {
   const one = (k: string) => (typeof q[k] === 'string' ? (q[k] as string) : undefined);
   const month = one('month');
+  const plan = one('plan');
   const sort = one('sort');
   return {
     category: one('category')?.toUpperCase() || undefined,
     mine: one('mine') === '1' || undefined,
     month: month && MONTH.test(month) ? month : undefined,
+    plan: plan && UUID.test(plan) ? plan : undefined,
     backfilled: one('backfilled') === '1' || undefined,
     past: one('past') === '1' || undefined,
     needsOwner: one('owner') === 'none' || undefined,
@@ -263,6 +268,7 @@ export function apiFilter(f: ListFilter): Record<string, unknown> {
     ...(f.category ? { category: f.category } : {}),
     ...(f.mine ? { scope: 'mine' } : {}),
     ...(f.month ? { month: f.month } : {}),
+    ...(f.plan ? { kpi_plan: f.plan } : {}),
     ...(f.backfilled ? { backfilled: true } : {}),
     ...(f.past ? { past_work: true } : {}),
     ...(f.needsOwner ? { needs_owner: true } : {}),
@@ -275,6 +281,7 @@ export function hrefOf(f: ListFilter): string {
   if (f.category) q.set('category', f.category);
   if (f.mine) q.set('mine', '1');
   if (f.month) q.set('month', f.month);
+  if (f.plan) q.set('plan', f.plan);
   if (f.backfilled) q.set('backfilled', '1');
   if (f.past) q.set('past', '1');
   if (f.needsOwner) q.set('owner', 'none');

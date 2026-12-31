@@ -18,6 +18,29 @@ describe('the registry agrees with its snapshot and its wording', () => {
     expect(JSON.parse(JSON.stringify(snapshotOf(modules)))).toEqual(synced);
   });
 
+  // V876: a setting nobody reads can be changed and saved while nothing happens. Read means: its key stands in the app
+  // or in a database file, outside the modules that declare it and the files the sync writes.
+  it('every setting on the Settings pages is read by the app', () => {
+    const files = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const at = path.join(dir, e.name);
+        if (e.isDirectory()) return files(at);
+        return /\.(ts|tsx|sql)$/.test(e.name) && e.name !== 'module.ts' && !e.name.includes('registry_sync')
+          ? [at]
+          : [];
+      });
+    const text = [path.join(V2, 'src'), path.join(V2, 'supabase', 'migrations')]
+      .flatMap(files)
+      .map((f) => fs.readFileSync(f, 'utf8'))
+      .join('\n');
+    const unread = modules
+      .flatMap((m) => m.settings ?? [])
+      .map((s) => s.key)
+      // the appraisal's starting values are read together, under the last part of their names
+      .filter((key) => !text.includes(key) && !(key.startsWith('appraisal.') && text.includes(key.split('.')[1]!)));
+    expect(unread).toEqual([]);
+  });
+
   it('gives every page, capability, setting and entity its wording in both catalogs', () => {
     const labels = modules.flatMap((m) => [
       ...(m.pages ?? []).map((p) => p.label),

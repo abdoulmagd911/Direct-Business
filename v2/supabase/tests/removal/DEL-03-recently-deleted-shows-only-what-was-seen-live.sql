@@ -44,7 +44,11 @@ values (current_setting('t.cut')::uuid, 'tasks', 'none', 'made up: no tasks');
 -- a task with two helpers who may not open it
 select test.as_person(current_setting('t.own')::uuid);
 select set_config('t.task', api.task_create(jsonb_build_object('title', 'Made-up hidden task')) ->> 'id', true);
-select api.task_helpers_set(current_setting('t.task')::uuid, array[current_setting('t.far')::uuid, current_setting('t.cut')::uuid]);
+-- they helped before V875, which no longer lets anybody add a helper who cannot open the task
+select test.as_owner();
+insert into work.task_helper (task_id, person_id)
+values (current_setting('t.task')::uuid, current_setting('t.far')::uuid),
+       (current_setting('t.task')::uuid, current_setting('t.cut')::uuid);
 select test.as_person(current_setting('t.far')::uuid);
 select test.raises(format('select api.task(%L)', current_setting('t.task')), 'P0002',
   'the helper from another department cannot open the live task', 'common.not_found');

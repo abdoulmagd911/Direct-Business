@@ -3,7 +3,7 @@
  * The bell (26 Oct): a line says the record's NAME, not its type; a due-date notice past its day says overdue, on its
  * day due today, never "coming due"; Today is a group; the unread count sits on the group header, not between rows.
  * Every name is made up. Sabotages: tests/sabotage/screens.mjs "bell-says-the-type-not-the-name",
- * "bell-says-coming-due-when-late", "bell-today-is-not-a-group", "bell-group-header-has-no-unread".
+ * "bell-opens-nothing-for-a-note", "bell-says-an-undos-code", "bell-says-coming-due-when-late", "bell-today-is-not-a-group", "bell-group-header-has-no-unread".
  */
 import { NextIntlClientProvider } from 'next-intl';
 import { act } from 'react';
@@ -47,6 +47,14 @@ describe('record names and due words', () => {
     expect(recordName(row('a', { title: 'TEST Task A' }), 'en', 'Task')).toBe('TEST Task A');
     expect(recordName(row('b', { label_args: { title: 'TEST Late task' } }), 'en', 'Task')).toBe('TEST Late task');
     expect(recordName(row('c'), 'en', 'Task')).toBe('Task');
+  });
+
+  it('never says the code an Undo carries (V858)', () => {
+    const undo = { label_key: 'undo.done', label_args: { request: 'r', label: 'achievement.assigned' } };
+    expect(recordName(row('u', undo), 'en', 'Achievement')).toBe('Achievement');
+    expect(recordName(row('v', { ...undo, title: 'ACH-1 · TEST Saving' }), 'en', 'Achievement')).toBe(
+      'ACH-1 · TEST Saving',
+    );
   });
 
   it('puts a due-date notice at overdue, due today or coming, by its day against the server clock', () => {
@@ -127,6 +135,37 @@ describe('the panel', () => {
     expect(today!.querySelector('h3')!.textContent).toContain('Today');
     expect(today!.querySelector('[data-notifications-group-unread]')!.textContent).toBe('2 unread');
     expect(document.querySelectorAll('li .sr-only').length, 'no loose unread label between rows').toBe(0);
+  });
+});
+
+describe('a row that lives on another record (V858)', () => {
+  it('names and opens the record it lives on, and says what was added', () => {
+    draw([
+      row('n1', {
+        kind: 'changed_by_other',
+        entity: 'note',
+        entity_id: 'note-1',
+        label_key: 'task.created',
+        title: 'TSK-2026-0001 · TEST Visa list',
+        home: { entity: 'task', id: 'task-1' },
+        change: { entity: 'task', action: 'insert' },
+      }),
+      row('n2', {
+        kind: 'changed_by_other',
+        entity: 'note',
+        entity_id: 'note-2',
+        title: 'TSK-2026-0001 · TEST Visa list',
+        fields: ['status_id'],
+        home: { entity: 'task', id: 'task-1' },
+        change: { entity: 'task', action: 'update' },
+      }),
+    ]);
+    const [added, done] = ['n1', 'n2'].map((id) => document.querySelector(`[data-notification="${id}"]`)!);
+    expect(added!.querySelector('a')?.getAttribute('href')).toBe('/tasks/task-1');
+    expect(added!.textContent).toContain('on TSK-2026-0001 · TEST Visa list');
+    expect(added!.textContent).toContain('Task added');
+    expect(done!.querySelector('a')?.textContent).toBe('TEST Person changed Status on TSK-2026-0001 · TEST Visa list');
+    expect(done!.textContent).not.toContain('added');
   });
 });
 

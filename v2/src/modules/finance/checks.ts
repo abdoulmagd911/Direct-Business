@@ -12,7 +12,8 @@ const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ?
 
 // ------------------------------------------------------------------ A10 — Finance agrees with itself
 export type Side = { units: number | null; revenue: number | null; cost: number | null; profit: number | null };
-export type GapKind = 'sides' | 'row_profit' | 'cost_lines' | 'organisations' | 'counted_twice' | 'maybe_twice';
+export type GapKind =
+  'sides' | 'row_profit' | 'cost_lines' | 'organisations' | 'counted_twice' | 'maybe_twice' | 'receipts_short';
 export type Gap = {
   kind: GapKind;
   /** The figure the two sides part on (sides, organisations). */
@@ -47,7 +48,10 @@ const KINDS: readonly GapKind[] = [
   'organisations',
   'counted_twice',
   'maybe_twice',
+  'receipts_short',
 ];
+/** What a person looks at: nothing is wrong by itself, and no size makes it small. */
+export const toLookAt = (kind: GapKind) => kind === 'maybe_twice' || kind === 'receipts_short';
 const FIGURES = ['units', 'revenue', 'cost', 'profit'] as const;
 
 /** api.finance_reconciliation as the card draws it. "Agrees" is said only when the answer has no gap at all. */

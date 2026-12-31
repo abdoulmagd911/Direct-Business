@@ -9,7 +9,7 @@ const sizes = {
 };
 
 /**
- * An organisation's logo, or a monogram of its initials when it has none (§3.4: `partner.logo_fallback`). The logo
+ * An organisation's logo, or a monogram of its initials when it has none (§3.4). The logo
  * file arrives with P3-9b's upload; until then every organisation shows its monogram on the peach tile (12 px
  * corners, 16 px on the largest), in the peach ink — the vivid accent itself never carries text (V7).
  */

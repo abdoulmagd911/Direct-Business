@@ -1,5 +1,6 @@
 'use client';
 import { X } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { StatusChip } from '@/ui/Chip';
 import { Field } from '@/ui/Field';
 import { IconButton } from '@/ui/IconButton';
 import { Input } from '@/ui/Input';
+import { invoiceHitRoute } from '@/ui/shell/invoice-hit';
 import { invoiceHitsOf, type AchievementInvoice, type InvoiceHit } from '../invoices';
 import { useCommandWords } from './words';
 
@@ -82,7 +84,14 @@ export function AchievementInvoices({
               className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2"
               data-achievement-invoice={i.ref}
             >
-              <bdi className="font-data">{i.ref}</bdi>
+              {/* opens where the top search opens an invoice: the Ledger on its day, for typed and imported alike (V862) */}
+              <Link
+                href={invoiceHitRoute(i)}
+                className="inline-flex min-h-6 items-center font-data text-link underline underline-offset-[3px] max-sm:min-h-11"
+                data-achievement-invoice-open
+              >
+                <bdi>{i.ref}</bdi>
+              </Link>
               {i.created_on ? <span className="text-sm text-muted">{day(i.created_on)}</span> : null}
               {i.counted ? (
                 <span className="text-sm" data-invoice-revenue>

@@ -9,6 +9,7 @@ const GRID = unit('the-grid-previews-every-row-and-saves-the-ready-ones-as-one-r
 const OLD = unit('a-pasted-name-is-matched-by-the-database-and-a-row-pasted-twice-is-added-once.test.tsx');
 const VALUE_TEST = unit('a-newer-reports-deal-value-updates-a-saved-row-and-an-older-one-never-does.test.tsx');
 const SOURCE_TEST = unit('every-paste-names-its-source-report-and-an-undated-row-takes-its-last-day.test.tsx');
+const LONG = unit('a-long-title-is-saved-and-one-too-long-says-by-how-much.test.tsx');
 const NUMBERS = 'src/core/numbers/read.ts';
 const ROWS = 'src/ui/grid/rows.ts';
 const DATES = 'src/ui/grid/dates.ts';
@@ -18,6 +19,24 @@ const SOURCE = 'src/ui/grid/source.ts';
 
 /** @type {{ name: string, breaks: string[], expect: string, edits: { file: string, find: string, replace: string }[] }[]} */
 export const sabotages = [
+  {
+    name: 'grid-a-long-title-makes-a-key-the-database-refuses',
+    breaks: [LONG],
+    expect: 'a key the database can keep',
+    edits: [{ file: ROWS, find: 'const key = keyToKeep(whole);', replace: 'const key = whole;' }],
+  },
+  {
+    name: 'grid-two-long-titles-that-end-differently-are-one-row',
+    breaks: [LONG],
+    expect: 'two long titles that differ only at the end stay two rows',
+    edits: [{ file: ROWS, find: "join('') + end;", replace: "join('');" }],
+  },
+  {
+    name: 'grid-a-title-over-the-limit-is-called-ready',
+    breaks: [LONG],
+    expect: 'says by how many letters a title is too long',
+    edits: [{ file: ROWS, find: "else if (titleOver) problems.push('title_too_long');", replace: '' }],
+  },
   {
     name: 'grid-forgets-the-origin',
     breaks: [BLOCK],
@@ -318,8 +337,8 @@ export const sabotages = [
     edits: [
       {
         file: ROWS,
-        find: 'const key = JSON.stringify([\n      o.mode,',
-        replace: 'const key = JSON.stringify([\n      o.mode,\n      o.source?.period,',
+        find: 'const whole = JSON.stringify([\n      o.mode,',
+        replace: 'const whole = JSON.stringify([\n      o.mode,\n      o.source?.period,',
       },
     ],
   },

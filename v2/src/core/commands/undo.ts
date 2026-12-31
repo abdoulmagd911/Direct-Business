@@ -14,9 +14,10 @@ async function viaRoute<T>(route: string, body: Record<string, unknown>): Promis
     body: JSON.stringify(body),
   });
   const json = (await res.json().catch(() => null)) as
-    ({ ok: true } & T) | { ok: false; error: { kind: DbErrorKind; key: string } } | null;
+    ({ ok: true } & T) | { ok: false; error: { kind: DbErrorKind; key: string; detail?: string } } | null;
   if (!json) throw new DbError('Unavailable', 'common.unavailable', String(res.status));
-  if (!json.ok) throw new DbError(json.error.kind, json.error.key);
+  // the detail goes along: a sentence that names it ("still in use: 1") can't be written without it
+  if (!json.ok) throw new DbError(json.error.kind, json.error.key, json.error.detail);
   return json;
 }
 

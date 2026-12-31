@@ -326,6 +326,7 @@
         "month": "الشهر",
         "backfilled": "أُضيف لاحقًا",
         "past": "العمل السابق",
+        "inKpis": "المحتسبة في مؤشرات الأداء",
         "needsOwner": "بلا مسؤول",
         "clear": "مسح عوامل التصفية",
         "allCategories": "كل الفئات",
@@ -1165,6 +1166,7 @@
           "status_before_raised": "هذا اليوم قبل إنشاء المهمة",
           "status_unchanged": "المهمة في هذه الحالة بالفعل",
           "created_closed": "لا يمكن أن تبدأ مهمة جديدة وهي مغلقة",
+          "helper_cannot_see": "لا يستطيع هذا الشخص فتح هذه المهمة، فلا يمكن إضافته مساعدًا",
           "delegate_cannot_see": "هذا الشخص لا يمكنه رؤية هذه المهمة",
           "delegate_to_yourself": "اختر شخصًا غير نفسك",
           "client_work_needs_partner": "عمل الشريك يحتاج إلى شريك أو مشروع",
@@ -1266,6 +1268,7 @@
           "saved_checking": "جارٍ التحقق مما إذا كان محفوظًا من قبل",
           "owner_needed": "اختر المسؤول"
         },
+        "titleTooLong": "العنوان أطول من الحد {over, plural, one {بحرف واحد} two {بحرفين} few {بـ # أحرف} many {بـ # حرفًا} other {بـ # حرف}} (الحد الأقصى {max})",
         "ownerUnknown": {
           "missing": "المسؤول غير معروف: لا اسم",
           "none": "المسؤول غير معروف: لا أحد بهذا الاسم",
@@ -1446,7 +1449,8 @@
         "empty": "كل شيء هذا الأسبوع مسجَّل.",
         "moreDetails": "تفاصيل أكثر",
         "result": "النتيجة",
-        "number": "العدد"
+        "number": "العدد",
+        "nothingToLog": "لا شيء متبقيًا للتسجيل هذا الأسبوع."
       }
     },
     "kpiPace": {
@@ -1463,6 +1467,7 @@
       "responsible": "المسؤول",
       "noResponsible": "غير محدد",
       "monthlyTarget": "الهدف الشهري",
+      "achievementsBehind": "{figure}، عرض الإنجازات المحتسبة في {name}",
       "actualToDate": "المحقق حتى الآن",
       "pace": "الوتيرة",
       "target": "الهدف",
@@ -2616,7 +2621,31 @@
     "achievement_invoice": "فاتورة إنجاز",
     "impact_level": "مستوى الأثر",
     "ask_kind": "ما يمكن طلبه",
-    "module_switch": "تشغيل وحدة"
+    "module_switch": "تشغيل وحدة",
+    "achievement_category": "فئة الإنجاز",
+    "achievement_participant": "مشارك في إنجاز",
+    "appraisal": "تقييم الأداء",
+    "appraisal_corporate_actual": "رقم مؤسسي",
+    "appraisal_cycle": "دورة التقييم",
+    "appraisal_cycle_node": "بند في دورة التقييم",
+    "appraisal_grade_band": "نطاق التقدير",
+    "appraisal_item_param": "بند في تقييم شخص",
+    "appraisal_points_band": "شريحة نقاط",
+    "appraisal_points_table": "جدول النقاط",
+    "appraisal_score": "درجة التقييم",
+    "appraisal_template": "قالب التقييم",
+    "appraisal_template_node": "بند في قالب التقييم",
+    "kpi_reading": "نتيجة مؤشر الأداء",
+    "kpi_responsible": "المسؤول عن مؤشر الأداء",
+    "overview_block": "قسم في النظرة العامة",
+    "plan": "خطة مؤشرات الأداء",
+    "report_figure": "رقم في التقرير",
+    "report_indicator": "مؤشر في التقرير",
+    "report_kind": "نوع التقرير",
+    "report_line": "سطر في التقرير",
+    "report_numbering": "ترقيم التقارير",
+    "report_section": "قسم في التقرير",
+    "target": "هدف مؤشر الأداء"
   },
   "status": {
     "done": "منجزة",
@@ -2706,7 +2735,6 @@
     "finance": {
       "cost_estimate": "إظهار بنود التمرير كتقدير للتكلفة حتى اعتماد المصروف",
       "entry_negative_amounts": "السماح بمبلغ أقل من الصفر في فاتورة أو بند أو مصروف يُدخل يدويًا",
-      "collection_due_days": "أيام الاستحقاق بعد الإصدار للفاتورة التي ليس لها تاريخ استحقاق",
       "quiet_client_days": "أيام بلا فاتورة مدفوعة بالكامل قبل أن يُعدّ الشريك بلا مشتريات",
       "revenue_definition": "ما يحتسبه الإيراد التجاري: الأساس والخدمات وأنواع الشركاء واحتساب العمولات",
       "unpaid_alert_days": "أيام بعد الإصدار تبقى فيها الفاتورة غير مدفوعة قبل إبلاغ مدير الحساب",
@@ -2725,7 +2753,6 @@
       "default_theme": "المظهر الافتراضي",
       "default_density": "الكثافة الافتراضية",
       "default_start_page": "صفحة البداية الافتراضية",
-      "export_formats": "صيغ التصدير",
       "go_live_on": "يوم تشغيل التطبيق",
       "look": "الأوضاع والألوان"
     },
@@ -2753,18 +2780,12 @@
       "contract_expiring_from_days": "يظهر العقد «ينتهي خلال» قبل هذا العدد من الأيام",
       "contract_notify": "من يُبلَّغ بقرب انتهاء العقد",
       "contract_renewal_task": "إنشاء مهمة التجديد عند أول تذكير بالعقد",
-      "logo_fallback": "ما يظهر للشريك الذي ليس له شعار",
       "stale_after_days": "أيام بلا نشاط قبل أن يُعدّ الشريك راكدًا",
       "active_client_days": "أيام يبقى فيها الشريك نشطًا بعد فاتورة محتسبة"
     },
     "core": {
       "file_download_display_name": "التنزيل باسم العرض للملف",
       "file_keep_original_name": "إظهار الاسم الأصلي للملف في تفاصيله"
-    },
-    "record": {
-      "header_figures": {
-        "partner": "الأرقام المعروضة في ترويسة سجل الشريك"
-      }
     },
     "appraisal": {
       "pass_mark": "التقييم: درجة النجاح للدورة الجديدة، %",
@@ -2998,7 +3019,200 @@
       "answered_with": "طريقة الإجابة",
       "asked_again_at": "سُئل من جديد",
       "named_only": "المعنيون فقط",
-      "seen_by": "من يراه"
+      "seen_by": "من يراه",
+      "repeat_of": "تكرار لـ",
+      "mou_side": "جانب الاتفاقية",
+      "mou_status_id": "حالة الاتفاقية",
+      "plan_id": "الخطة",
+      "source_task_id": "من المهمة",
+      "service_id": "الخدمة",
+      "before_value": "قبل",
+      "after_value": "بعد",
+      "value_report_kind": "تقرير القيمة",
+      "value_report_period": "فترة القيمة",
+      "origin_report_id": "من التقرير",
+      "source_kind": "نوع المصدر",
+      "source_period": "فترة المصدر",
+      "date_from_report": "التاريخ من التقرير",
+      "import_key": "مفتاح الاستيراد",
+      "tender_id": "المنافسة",
+      "parent_id": "جزء من",
+      "is_money_link": "مرتبط بالمال",
+      "has_deal_value": "له قيمة صفقة",
+      "sets_prospect": "يضيف عميلًا محتملًا",
+      "required_ref_system_id": "يحتاج مرجعًا من",
+      "line_template_en": "جملة التقرير",
+      "line_template_ar": "جملة التقرير (بالعربية)",
+      "scope": "لمن",
+      "appraisal_section_code": "قسم التقييم",
+      "kpi_hidden": "المؤشر مخفي",
+      "kpi_source": "طريقة قياس المؤشر",
+      "kpi_unit": "وحدة المؤشر",
+      "kpi_direction": "الأفضل أن يكون",
+      "kpi_combine": "طريقة حساب الربع",
+      "achievement_id": "الإنجاز",
+      "person_id": "الشخص",
+      "role": "الدور",
+      "task_id": "المهمة",
+      "source_note_id": "من الملاحظة",
+      "action_item_id": "بند العمل",
+      "cycle_id": "الدورة",
+      "evaluator_id": "المقيّم",
+      "step": "المرحلة",
+      "self_closing_note": "ملاحظة الموظف الختامية",
+      "lead_closing_note": "ملاحظة المدير الختامية",
+      "employee_signed_at": "وقت الإقرار",
+      "evaluator_signed_at": "وقت توقيع المقيّم",
+      "locked_at": "وقت الإقفال",
+      "final_pct_locked": "النتيجة النهائية عند الإقفال",
+      "grade_locked": "التقدير عند الإقفال",
+      "cycle_node_id": "البند",
+      "actual": "الفعلي",
+      "name": "الاسم",
+      "starts_on": "يبدأ في",
+      "ends_on": "ينتهي في",
+      "template_id": "القالب",
+      "pass_mark": "درجة النجاح",
+      "source_node_id": "بند القالب",
+      "title_en": "العنوان",
+      "title_ar": "العنوان (بالعربية)",
+      "weight": "الوزن",
+      "definition": "التعريف",
+      "unit": "الوحدة",
+      "target": "الهدف",
+      "direction": "الأفضل أن يكون",
+      "source": "المصدر",
+      "scoring": "طريقة التقييم",
+      "points_table_id": "جدول النقاط",
+      "rating_max": "أعلى تقييم",
+      "cap_pct": "أعلى نسبة",
+      "from_pct": "من ٪",
+      "to_pct": "إلى ٪",
+      "label": "الاسم",
+      "appraisal_id": "تقييم الأداء",
+      "table_id": "جدول النقاط",
+      "points": "النقاط",
+      "full_marks": "الدرجة الكاملة",
+      "self_value": "الدرجة الذاتية",
+      "self_comment": "تعليق الموظف",
+      "manager_value": "درجة المدير",
+      "lead_comment": "تعليق المدير",
+      "hidden": "مخفي",
+      "entity_table": "نوع السجل",
+      "entity_id": "السجل",
+      "seq": "الرقم",
+      "asked_to": "سُئل",
+      "answered_at": "وقت الإجابة",
+      "answered_by": "أجاب",
+      "is_decision": "قرار",
+      "decided_by": "قرّر",
+      "decided_at": "وقت القرار",
+      "link_kinds": "أنواع السجلات المرتبطة",
+      "link_ids": "السجلات المرتبطة",
+      "mentions": "الإشارات",
+      "job_title": "المسمى الوظيفي",
+      "phone": "الهاتف",
+      "sides": "الجوانب",
+      "reminder_days": "أيام قبل التذكير",
+      "renewal_task_id": "مهمة التجديد",
+      "renewal_end_on": "تجديد النهاية في",
+      "board_id": "اللوحة",
+      "bucket": "مكان الحفظ",
+      "path": "محفوظ باسم",
+      "original_name": "اسم الملف",
+      "kind_id": "النوع",
+      "mime": "صيغة الملف",
+      "size_bytes": "الحجم",
+      "review_on": "تاريخ المراجعة",
+      "month": "الشهر",
+      "as_of": "حتى تاريخ",
+      "figure_state": "حالة الرقم",
+      "note": "ملاحظة",
+      "outcome_id": "النتيجة",
+      "next_step_task_id": "مهمة الخطوة التالية",
+      "event_type": "ما حدث",
+      "event_task_id": "المهمة",
+      "internal_counterpart_id": "النظير الداخلي",
+      "view": "العرض",
+      "width": "العرض على الصفحة",
+      "rows": "الصفوف",
+      "official_name_en": "الاسم الرسمي",
+      "official_name_ar": "الاسم الرسمي (بالعربية)",
+      "website": "الموقع الإلكتروني",
+      "country": "الدولة",
+      "address": "العنوان",
+      "merged_into_id": "دُمج في",
+      "logo_file_id": "الشعار",
+      "client_since": "شريك منذ",
+      "is_test": "مستخدم تجريبي",
+      "auth_user_id": "تسجيل الدخول",
+      "linked_at": "وقت الربط",
+      "must_change_password": "يجب تغيير كلمة المرور",
+      "password_set_at": "وقت تعيين كلمة المرور",
+      "password_set_by": "عيّن كلمة المرور",
+      "base": "اللوحة لـ",
+      "funnel_count": "العدد في الملخص",
+      "funnel_value": "القيمة في الملخص",
+      "funnel_conversion": "التحويل في الملخص",
+      "value_field": "حقل القيمة",
+      "won_stage_id": "مرحلة الفوز",
+      "built_in": "أساسي في النظام",
+      "options": "الخيارات",
+      "year": "السنة",
+      "copied_from_plan_id": "منسوخة من الخطة",
+      "activated_at": "وقت التفعيل",
+      "avatar_file_id": "الصورة",
+      "seen": "الإرشادات المعروضة سابقًا",
+      "accent": "لون التمييز",
+      "description": "الوصف",
+      "segment_id": "الشريحة",
+      "card_table": "نوع البطاقة",
+      "card_id": "البطاقة",
+      "column_values": "قيم الأعمدة",
+      "section_texts": "نصوص الأقسام",
+      "health": "صحة المشروع",
+      "line": "التحديث",
+      "period_start": "الفترة من",
+      "period_end": "الفترة إلى",
+      "revision": "النسخة",
+      "issued_at": "وقت الإصدار",
+      "issued_by": "أصدره",
+      "snapshot": "النسخة المصدرة",
+      "edition": "رقم التصحيح",
+      "corrects_id": "يصحح التقرير",
+      "report_id": "التقرير",
+      "indicator_id": "المؤشر",
+      "percent": "نسبة مئوية",
+      "months": "الأشهر",
+      "follows": "يُكتب عن",
+      "due_day": "يوم الاستحقاق",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "csv": "CSV",
+      "english": "الإنجليزية",
+      "arabic": "العربية",
+      "section_id": "القسم",
+      "on_day": "اليوم",
+      "open": "مفتوح",
+      "format": "الصيغة",
+      "digits": "عدد الخانات",
+      "restarts": "يبدأ الترقيم من جديد",
+      "next_number": "الرقم التالي",
+      "next_year": "سنة الرقم التالي",
+      "type": "النوع",
+      "query": "عوامل التصفية",
+      "shared": "مشترك",
+      "effective_to": "يسري حتى",
+      "effective_on": "يسري من",
+      "reason_id": "السبب",
+      "target_value": "الهدف",
+      "is_deputy": "نائب",
+      "for_each": "تُنشأ لكل",
+      "side_type_id": "نوع الجانب",
+      "checklist": "قائمة التحقق",
+      "rule": "التكرار",
+      "attach_previous": "إرفاق السابقة",
+      "offered_on": "تُقترح عند"
     },
     "moreFields": "{count, plural, one {+حقل واحد آخر} two {+حقلان آخران} few {+# حقول أخرى} many {+# حقلًا آخر} other {+# حقل آخر}}",
     "fieldsCount": "{count, plural, one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}",
@@ -3031,6 +3245,11 @@
       "undo": "تراجع"
     },
     "labels": {
+      "person_auth": {
+        "password_generated": "أُنشئت كلمة مرور مؤقتة",
+        "password_reset": "أُعيد تعيين كلمة المرور",
+        "password_changed": "تغيّرت كلمة المرور"
+      },
       "alert": {
         "weekly_unlogged": "{count, plural, one {مهمة واحدة منجزة لم تُسجَّل كإنجاز بعد} two {مهمتان منجزتان لم تُسجَّلا كإنجاز بعد} few {# مهام منجزة لم تُسجَّل كإنجازات بعد} many {# مهمة منجزة لم تُسجَّل كإنجاز بعد} other {# مهمة منجزة لم تُسجَّل كإنجاز بعد}}",
         "failed": "تعذّر تشغيل تنبيه: {alert} ({error})"
@@ -3059,7 +3278,8 @@
         "account_set": "تحدّد نوع الحساب",
         "created": "أُضيف شخص",
         "switched": "تبدّل تسجيل الدخول",
-        "updated": "تغيّرت بيانات شخص"
+        "updated": "تغيّرت بيانات شخص",
+        "left": "{known, select, yes {سُجّلت مغادرة {name}} other {سُجّلت مغادرة أحد الأشخاص}}"
       },
       "profile": {
         "updated": "تحدّث الملف"
@@ -3187,7 +3407,92 @@
       "email": "رسالة بريد إلكتروني إلى الشريك.",
       "ticket": "عمل على تذكرة دعم."
     },
-    "noMatch": "لا شيء في السجل يطابق"
+    "noMatch": "لا شيء في السجل يطابق",
+    "values": {
+      "step": {
+        "draft": "مسودة",
+        "self": "ذاتي",
+        "manager_review": "مراجعة المدير",
+        "calibration": "المعايرة",
+        "acknowledged": "تم الإقرار",
+        "locked": "مقفل"
+      },
+      "status": {
+        "draft": "مسودة",
+        "active": "نشط",
+        "closed": "مغلق",
+        "open": "مفتوح",
+        "locked": "مقفل",
+        "retired": "مؤرشف",
+        "issued": "مصدر"
+      },
+      "kind": {
+        "section": "قسم",
+        "group": "مجموعة",
+        "item": "بند"
+      },
+      "scoring": {
+        "ratio": "نسبة من الهدف",
+        "points": "شرائح النقاط",
+        "rating": "تقييم",
+        "pass_fail": "نجاح أو إخفاق"
+      },
+      "direction": {
+        "higher": "أعلى",
+        "lower": "أقل"
+      },
+      "source": {
+        "manual": "يُكتب",
+        "corporate": "رقم مؤسسي"
+      },
+      "scope": {
+        "department": "الإدارة",
+        "personal": "شخصي"
+      },
+      "kpi_source": {
+        "counted": "من عدد الإنجازات",
+        "typed": "يُدخل كل شهر"
+      },
+      "kpi_unit": {
+        "number": "عدد",
+        "sar": "ريال سعودي",
+        "percent": "نسبة مئوية"
+      },
+      "kpi_direction": {
+        "higher": "أعلى",
+        "lower": "أقل"
+      },
+      "kpi_combine": {
+        "sum": "مجموع الأشهر",
+        "latest": "أحدث شهر",
+        "average": "متوسط الأشهر"
+      },
+      "figure_state": {
+        "provisional": "مبدئي",
+        "final": "نهائي"
+      },
+      "view": {
+        "team": "الفريق",
+        "me": "أنا"
+      },
+      "width": {
+        "half": "نصف الصفحة",
+        "full": "الصفحة كاملة"
+      },
+      "follows": {
+        "department": "الإدارة",
+        "appraisal": "تقييم الأداء"
+      },
+      "restarts": {
+        "year": "كل سنة",
+        "never": "لا يبدأ"
+      },
+      "format": {
+        "prefix_year_number": "البادئة والسنة والرقم",
+        "year_number": "السنة والرقم",
+        "prefix_number": "البادئة والرقم"
+      }
+    }
   },
   "profile": {
     "title": "ملفي",
@@ -3470,7 +3775,11 @@
       "system": "حساب النظام",
       "reports": "من يتبعونه مباشرة",
       "password": {
+        "menu": "إنشاء كلمة مرور أو إعادة تعيينها",
         "generate": "إنشاء كلمة مرور مؤقتة",
+        "reset": "إعادة تعيين كلمة المرور",
+        "resetDone": "تمت إعادة تعيين كلمة المرور",
+        "resetBody": "لدى {name} كلمة مرور بالفعل. إعادة التعيين تستبدلها: تتوقف القديمة فورًا، وتظهر هنا كلمة مرور مؤقتة مرة واحدة مع زر النسخ.",
         "generated": "تم إنشاء كلمة المرور المؤقتة",
         "body": "تُنشأ كلمة مرور مؤقتة عشوائية وتظهر هنا مرة واحدة مع زر النسخ. يختار الشخص كلمة مرور خاصة به عند دخوله التالي.",
         "temporaryTitle": "كلمة مرور مؤقتة لـ {name}",
@@ -3484,6 +3793,7 @@
       "handoverPlaceholder": "اختر شخصًا",
       "openWorkMove": "{count, plural, one {سينتقل عنصر مفتوح واحد إلى الشخص المختار أدناه} two {سينتقل عنصران مفتوحان إلى الشخص المختار أدناه} few {ستنتقل # عناصر مفتوحة إلى الشخص المختار أدناه} many {سينتقل # عنصرًا مفتوحًا إلى الشخص المختار أدناه} other {سينتقل # عنصر مفتوح إلى الشخص المختار أدناه}}",
       "openWorkNone": "لا يوجد عمل مفتوح — لا شيء للتسليم",
+      "openWorkNobody": "لا أحد يستطيع فتح كل هذا العمل. سلّم جزءًا منه إلى شخص آخر أولًا، أو امنح أحدهم صلاحية الوصول",
       "headNeedsSuccessor": "{name} يرأس {department} — اختر رئيسًا جديدًا أولًا",
       "markLeft": "تسجيل المغادرة",
       "markLeftTitle": "تسجيل مغادرة {name}",
@@ -3497,12 +3807,6 @@
       "testUsers": "مستخدمون تجريبيون"
     },
     "values": {
-      "partner": {
-        "logo_fallback": {
-          "monogram": "الأحرف الأولى",
-          "blank": "فارغ"
-        }
-      },
       "work": {
         "week_starts_on": {
           "saturday": "السبت",
@@ -3529,10 +3833,6 @@
         }
       },
       "app": {
-        "export_formats": {
-          "csv": "CSV",
-          "xlsx": "Excel"
-        },
         "default_start_page": {
           "my_day": "يومي",
           "overview": "نظرة عامة",
@@ -4103,6 +4403,11 @@
       "reassign_needs_off": "يُسلَّم العمل فقط عند إيقاف الشخص",
       "hand_over_to_self": "اختر شخصًا آخر ليتسلّم العمل",
       "reports_need_a_writer": "من هذا العمل مسودات تقارير. اختر شخصًا يكتب التقارير، أو غيّر المسؤول عنها أولًا",
+      "cannot_take_tasks": "لا يستطيع هذا الشخص فتح كل المهام المفتوحة لدى المغادر. اختر شخصًا يستطيع فتحها، أو أسندها إلى غيره أولًا",
+      "cannot_take_projects": "لا يستطيع هذا الشخص فتح كل المشاريع المفتوحة لدى المغادر. اختر شخصًا يستطيع فتحها، أو أسندها إلى غيره أولًا",
+      "cannot_take_partners": "لا يستطيع هذا الشخص فتح كل الشركاء المسؤول عنهم المغادر أو المرتبطين بعمله. اختر شخصًا يستطيع فتحهم، أو أسندهم إلى غيره أولًا",
+      "cannot_take_cards": "لا يستطيع هذا الشخص فتح كل بطاقات مسار الفرص المفتوحة لدى المغادر. اختر شخصًا يستطيع فتحها، أو أسندها إلى غيره أولًا",
+      "cannot_take_kpis": "لا يستطيع هذا الشخص فتح كل مؤشرات الأداء المسؤول عنها المغادر. اختر شخصًا يستطيع فتحها، أو أسندها إلى غيره أولًا",
       "head_needs_successor": "هذا الشخص يرأس {detail} — اختر رئيسًا جديدًا أولًا",
       "open_work": "لا يزال لدى هذا الشخص عمل مفتوح — حدّد من يتسلّمه في الخطوة نفسها",
       "full_name_required": "الاسم الكامل مطلوب",
@@ -4367,6 +4672,7 @@
       "no_email": "ليس لهذا الشخص بريد مسموح بعد"
     },
     "person_password": {
+      "own": "تُغيَّر كلمة مرورك من ملفي الشخصي",
       "has_one": "لهذا الشخص كلمة مرور خاصة به — تبقى كما هي",
       "no_sign_in": "ليس لهذا الشخص بريد مسموح بعد",
       "confirm_required": "إعادة التعيين تستبدل كلمة المرور الحالية — أكّدها أولًا"
@@ -5410,6 +5716,7 @@
       "dropped": "أُلغيت متأخرًا",
       "late_paid": "دُفعت متأخرًا",
       "moved": "تغيّر التاريخ",
+      "partner_changed": "نُقلت إلى شريك آخر",
       "revenue_changed": "تغيّر الإيراد"
     },
     "months": {
@@ -5503,6 +5810,8 @@
       "notYetCountedAmount": "لم يُحتسب بعد",
       "notYetCountedTotal": "إجمالي ما لم يُحتسب بعد",
       "notYetCountedPill": "لم تُحتسب بعد",
+      "notYetCountedLateNote": "لم تُدفع بالكامل بعد، أو دُفعت بعد إغلاق شهرها. تظهر هنا، ولا تدخل في أي رقم أعلاه.",
+      "paidAfterClose": "دُفعت بعد إغلاق شهرها",
       "status": "الحالة",
       "openInDirect": "فتح في دايركت",
       "noReason": "لم يُكتب سبب",
@@ -5564,7 +5873,7 @@
       "amount": "المبلغ",
       "clientId": "رقم العميل",
       "clientIdNone": "بدون معرّف عميل",
-      "customer": "العميل",
+      "customer": "بيانات الشريك",
       "partner": "الشريك",
       "email": "البريد الإلكتروني",
       "expenses": "المصروفات",
@@ -5707,7 +6016,7 @@
       "counted": "محتسب",
       "notCounted": "غير محتسب",
       "excluded": "مستبعد",
-      "notPaid": "غير مدفوع بالكامل أو ملغى",
+      "notPaid": "غير مدفوع بالكامل، أو دُفع بعد إغلاق شهره، أو ملغى",
       "promoPool": "مجموعة الأكواد الترويجية",
       "units": "الصفوف",
       "revenue": "الإيراد",
@@ -5739,13 +6048,15 @@
         "row_profit": "{number}: الربح لا يساوي الإيراد ناقص التكلفة",
         "counted_twice": "{number}: محتسب أكثر من مرة",
         "cost_lines": "{number}: التكلفة لا تساوي مجموع بنود مصروفاتها",
-        "maybe_twice": "{number}: قد تكون هذه العملية وفاتورة أخرى المبلغ نفسه"
+        "maybe_twice": "{number}: قد تكون هذه العملية وفاتورة أخرى المبلغ نفسه",
+        "receipts_short": "{number}: مسجّلة مدفوعة بالكامل، ومجموع إيصالاتها أقل"
       },
       "difference": "الفرق",
       "failing": "1 ريال أو أكثر",
       "small": "أقل من 1 ريال",
       "truncated": "قائمة صفوف السجل المالي مقتطعة: فحص الصفوف شمل المعروض منها فقط.",
       "look": "للمراجعة",
+      "receiptsLine": "فاتورة أُدخلت هنا مسجّلة مدفوعة بالكامل، ومجموع الإيصالات المدخلة لها أقل.",
       "lookLine": "قد تكون عملية وفاتورتها محتسبتين معًا. استورد قائمة المعاملات لحسم ذلك."
     },
     "ageing": {

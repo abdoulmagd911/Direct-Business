@@ -13,9 +13,9 @@ import { StatusChip } from '../Chip';
 import { PersonChip } from '../PersonChip';
 import type { AvatarPerson } from '../Avatar';
 import { ShowAll } from './ShowAll';
-import { fieldLabel, keyWord, listSeparator, makeValueWords } from './diff-words';
+import { fieldLabel, keyWord, kindWord, listSeparator, makeValueWords } from './diff-words';
 
-import { groupPreferenceRuns, type HistoryRow } from './history';
+import { groupPreferenceRuns, leadChange, marksAsLeft, type HistoryRow } from './history';
 export type { HistoryRow, RecordChange } from './history';
 export { historyRows } from './history';
 
@@ -121,18 +121,16 @@ export function ActivityTimeline({
   const MAX_CHIPS = 8;
 
   const label = (r: HistoryRow) => {
-    if (r.label_key && t.has(`activity.labels.${r.label_key}`))
+    if (marksAsLeft(r)) {
+      const name = people[leadChange(r)?.id ?? '']?.displayName;
+      return t('activity.labels.person.left', { known: name ? 'yes' : 'no', name: name ?? '' });
+    }
+    // said of a person only: a handed-over record's own History keeps the ordinary line, "Task changed: Responsible"
+    if (r.label_key && r.label_key !== 'person.left' && t.has(`activity.labels.${r.label_key}`))
       return t(`activity.labels.${r.label_key}`, (r.label_args ?? {}) as Record<string, string | number>);
     const c = r.changes?.[0];
     if (!c) return t('activity.actions.request');
-    const what =
-      (c.entity && words[c.entity]) ||
-      // A dotted kind ("task.removed", "achievement_ref" has its own word) reads by its first part, never raw.
-      (c.entity && t.has(`entity.${c.entity}`)
-        ? t(`entity.${c.entity}`)
-        : c.entity && t.has(`entity.${c.entity.split('.')[0]}`)
-          ? t(`entity.${c.entity.split('.')[0]}`)
-          : (c.entity ?? ''));
+    const what = c.entity ? words[c.entity] || kindWord(t, c.entity) : '';
     if (!t.has(`activity.actions.${c.action}`)) return t('activity.actions.request');
     return t(`activity.actions.${c.action}`, { what, fields: c.fields.map(fieldLabelOf).join(listSeparator(locale)) });
   };
@@ -177,7 +175,7 @@ export function ActivityTimeline({
               // on a delete; an update carries only its changed fields, so it stays plain text unless the
               // owner itself changed. An invoice has no page yet (D-2, finance finalisation) and stays
               // plain text — never a link to nowhere, never /finance.
-              const c = r.changes[0];
+              const c = leadChange(r);
               const owner =
                 c?.entity === 'contract' ? (record(c.after)?.partner_id ?? record(c.before)?.partner_id) : null;
               // Landing 69 (F-21): a contact, a side, a note, a comment or a file has no page of its own either: its
@@ -185,7 +183,7 @@ export function ActivityTimeline({
               const href =
                 entityRoute(c?.entity, c?.id) ??
                 (typeof owner === 'string' && owner ? `/partners/${owner}` : null) ??
-                entityRoute(r.home?.entity, r.home?.id);
+                (marksAsLeft(r) ? null : entityRoute(r.home?.entity, r.home?.id));
               return href ? (
                 <Link href={href} className="font-medium text-link hover:underline">
                   {label(r)}
