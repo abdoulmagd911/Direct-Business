@@ -5,7 +5,7 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$having bool_or(t.day between d0 and d1)$r$;
+  cut text := $r$having pg_catalog.bool_or(w.here)$r$;
   repl text := $r$having false$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.health(date, date)'::regprocedure) into src;

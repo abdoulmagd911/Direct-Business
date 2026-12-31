@@ -5745,7 +5745,7 @@
       "counted": "Counted",
       "notCounted": "Not counted",
       "excluded": "Excluded",
-      "notPaid": "Not fully paid, or cancelled",
+      "notPaid": "Not fully paid, paid after a close, or cancelled",
       "promoPool": "Promo pool",
       "units": "Rows",
       "revenue": "Revenue",

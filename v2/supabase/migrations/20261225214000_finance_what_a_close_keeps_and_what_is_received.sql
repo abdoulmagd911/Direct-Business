@@ -29,6 +29,16 @@ with kept as (
 ),
 closed as (
   select c.month from finance.month_close c where c.deleted_at is null and c.import_snapshot is not null
+),
+-- each kept unit as it stands today: its own row, or the ones that have come in its place since (V540). No close, no work.
+today as (
+  select x.id, pg_catalog.bool_or(x.missing_transaction) as missing_transaction, pg_catalog.bool_or(x.missing_invoice) as missing_invoice,
+         pg_catalog.bool_or(x.provisional) as provisional
+  from (select coalesce(g.kept_id, l.id) as id, l.missing_transaction, l.missing_invoice, l.provisional
+        from finance.import_unit_live l
+        left join finance.import_again g on g.id = l.id and g.same_partner
+        where exists (select 1 from closed)) x
+  group by x.id
 )
 select r.id, r.partner_id, r.batch_id, r.kind, r.transaction_ref, r.invoice_ref, r.tax_no, r.record_date, r.amount_sar,
        r.revenue_sar, r.cost_sar, r.profit_sar, r.promo_discount_sar, r.source_promo, r.attribution_promo,
@@ -46,13 +56,14 @@ union all
 select k.id, k.partner_id, r.batch_id, k.kind, k.transaction_ref, k.invoice_ref, k.tax_no, k.record_date, k.amount_sar,
        k.revenue_sar, k.cost_sar, k.profit_sar, k.promo_discount_sar, k.source_promo, false,
        -- what is still missing beside the unit is read as it stands today: closing a month adds no warning (V855)
-       r.missing_transaction, r.missing_invoice, k.cost_sar is null, r.provisional,
+       coalesce(t.missing_transaction, false), coalesce(t.missing_invoice, false), k.cost_sar is null, coalesce(t.provisional, false),
        true,
        r.status_text, r.direct_url, k.mapped_kind, k.number, null::uuid, null::text, null::text, null::text,
        false, k.eff_partner_id, k.merged_by, false,
        true, false
 from kept k
-join work.import_record r on r.id = k.id;
+join work.import_record r on r.id = k.id
+left join today t on t.id = k.id;
 
 
 create or replace view finance.money_service_row with (security_invoker = true) as
@@ -402,9 +413,14 @@ begin
       union all
       -- a number that counts more than once: the list Checks shows, one line a number (V856)
       select 'counted_twice', pg_catalog.count(*)::int, sum(d.extra)
-      from (select sum(t.revenue) - (pg_catalog.array_agg(t.revenue order by t.day, t.id))[1] as extra
-            from (select distinct x.number, x.source, x.id, x.day, x.revenue from finance.counts_twice x) t
-            group by t.number having bool_or(t.day between d0 and d1)) d
+      from (select sum(w.revenue) - (pg_catalog.array_agg(w.revenue order by w.day, w.copy))[1] as extra
+            from (select t.number, t.copy, min(t.day) as day, sum(t.revenue) as revenue, pg_catalog.bool_or(t.day between d0 and d1) as here
+                  -- the sales one invoice bills are one copy of its number, as in Checks
+                  from (select distinct on (x.number, x.source, x.id) x.number, x.day, x.revenue, coalesce(x.copy, 'none') as copy
+                        from finance.counts_twice x
+                        order by x.number, x.source, x.id, x.other_source desc, x.other_id) t
+                  group by t.number, t.copy) w
+            group by w.number having pg_catalog.bool_or(w.here)) d
       union all
       select 'differences_open', pg_catalog.count(*)::int, null::numeric
       from finance.import_difference d where d.state = 'open' and d.deleted_at is null

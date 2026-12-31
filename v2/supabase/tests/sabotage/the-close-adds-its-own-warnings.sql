@@ -5,7 +5,7 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$r.provisional,
+  cut text := $r$COALESCE(t.provisional, false) AS provisional,
     true AS fully_paid$r$;
   repl text := $r$k.cost_sar IS NULL AS provisional,
     true AS fully_paid$r$;

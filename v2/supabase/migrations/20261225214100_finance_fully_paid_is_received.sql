@@ -182,13 +182,13 @@ begin
 end
 $$;
 
-create or replace function finance.reconciliation(p_from date, p_to date)
- returns jsonb
-language plpgsql
- stable security definer
- set search_path = ''
- set jit = off
-as $$
+CREATE OR REPLACE FUNCTION finance.reconciliation(p_from date, p_to date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+ SET jit TO 'off'
+AS $function$
 declare
   ov jsonb;
   ul jsonb;
@@ -253,34 +253,53 @@ begin
     select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('kind', 'counted_twice', 'number', d.number, 'source', d.source,
              'partner_id', d.partner_id, 'left', d.total, 'right', d.total - d.extra, 'difference', d.extra, 'failing', true)
            order by d.number)
-    from (select u.number, min(u.source) as source, (pg_catalog.array_agg(u.partner_id order by u.day, u.id))[1] as partner_id,
-                 sum(u.revenue) as total, sum(u.revenue) - (pg_catalog.array_agg(u.revenue order by u.day, u.id))[1] as extra
-          from (select distinct t.number, t.source, t.id, t.partner_id, t.day, t.revenue from finance.counts_twice t) u
-          group by u.number having bool_or(u.day between p_from and p_to)) d), '[]'::jsonb);
+    from (select w.number, (pg_catalog.array_agg(w.source order by w.source))[1] as source,
+                 (pg_catalog.array_agg(w.partner_id order by w.day, w.copy))[1] as partner_id,
+                 pg_catalog.sum(w.revenue) as total,
+                 pg_catalog.sum(w.revenue) - (pg_catalog.array_agg(w.revenue order by w.day, w.copy))[1] as extra
+          from (select u.number, u.copy, min(u.source) as source, (pg_catalog.array_agg(u.partner_id order by u.day, u.id))[1] as partner_id,
+                       min(u.day) as day, pg_catalog.sum(u.revenue) as revenue, pg_catalog.bool_or(u.day between p_from and p_to) as here
+                -- the sales one invoice bills are one copy of its number
+                from (select distinct on (t.number, t.source, t.id) t.number, t.source, t.id, t.partner_id, t.day, t.revenue,
+                             coalesce(t.copy, 'none') as copy
+                      from finance.counts_twice t
+                      order by t.number, t.source, t.id, t.other_source desc, t.other_id) u
+                group by u.number, u.copy) w
+          group by w.number having pg_catalog.bool_or(w.here)) d), '[]'::jsonb);
   -- 6. before the transaction list says which is which: an invoice that repeats, line by line, others of the organisation
   -- that add up to exactly its amount (or one of the same amount with no lines, when only one has its tax number) may be
   -- their billing invoice. It is said, for a person to look at, and nothing stops counting by it.
   gaps := gaps || coalesce((
-    with u as materialized (
+    with billed as materialized (
+      select m.bill, m.sale from finance.billing_sales() m
+    ), counted as materialized (
+      select c.source, c.id, pg_catalog.upper(c.number) as number, c.transaction_ref, c.partner_id, c.day, c.revenue, c.frozen
+      from finance.counted_unit c
+      -- read only when a number of a billing invoice can be a sale's too: recorded here, or kept by a closed month
+      where exists (select 1 from work.import_batch b where b.deleted_at is null and b.held_billing is not null)
+         or exists (select 1 from finance.month_close m where m.deleted_at is null and m.import_snapshot is not null)
+         or exists (select 1 from work.import_record r join finance.invoice i on pg_catalog.upper(i.ref) = pg_catalog.upper(r.invoice_ref)
+                    where r.deleted_at is null and r.billing and i.deleted_at is null)
+    ), u as materialized (
       select i.id, i.partner_id, i.invoice_ref as number, i.record_date as day, i.amount_sar as amount, i.revenue_sar as revenue,
-             nullif(pg_catalog.btrim(i.tax_no), '') is not null as taxed
+             nullif(pg_catalog.btrim(i.tax_no), '') is not null as taxed,
+             nullif(pg_catalog.btrim(r.branch), '') is not null as branched,
+             (select pg_catalog.array_agg(distinct coalesce(norm.fold(n.name), '') || '|' || n.amount_sar::text)
+              from work.import_line n where n.partner_id = i.partner_id and n.number = i.invoice_ref and n.kind = 'item' and n.deleted_at is null) as lines
       from finance.import_unit i
+      join work.import_record r on r.id = i.id
       where i.fully_paid and i.excluded_by is null and not i.promo_pool and i.transaction_ref is null and i.amount_sar > 0
         and i.record_date between p_from - 92 and p_to + 92
-    ), said as materialized (
-      select u.id, pg_catalog.array_agg(distinct coalesce(norm.fold(l.name), '') || '|' || l.amount_sar::text) as lines
-      from u join work.import_line l on l.partner_id = u.partner_id and l.number = u.number and l.kind = 'item' and l.deleted_at is null
-      group by u.id
     ), pair as (
       select b.id, b.number, b.partner_id, b.amount, b.revenue, s.amount as part, s.revenue as part_revenue,
              b.day between p_from and p_to or s.day between p_from and p_to as here
       from u b
       join u s on s.partner_id is not distinct from b.partner_id and s.id <> b.id and s.amount <= b.amount
         and s.day between b.day - 92 and b.day + 31
-      left join said bl on bl.id = b.id
-      left join said sl on sl.id = s.id
-      where case when bl.id is not null and sl.id is not null
-                 then sl.lines <@ bl.lines
+        -- a row with a sale branch is a sale, and a sale a marked billing invoice bills is billed already
+        and not b.branched and not exists (select 1 from billed where billed.sale = s.id)
+      where case when b.lines is not null and s.lines is not null
+                 then s.lines <@ b.lines
                       and (s.amount < b.amount or (not b.taxed, s.day, s.number) < (not s.taxed, b.day, b.number))
                  else s.amount = b.amount and b.taxed and not s.taxed end
     ), found as (
@@ -288,11 +307,35 @@ begin
              case when pg_catalog.sum(p.part) = min(p.amount) then pg_catalog.sum(p.part_revenue)
                   else pg_catalog.max(p.part_revenue) filter (where p.part = p.amount) end as extra
       from pair p group by p.id, p.number, p.partner_id
+      union all
+      -- a sale recorded here, or kept by a closed month, under the number of a billing invoice the file marks, whose sales
+      -- are found and count
+      select c.number, c.partner_id, pg_catalog.sum(o.revenue), pg_catalog.bool_or(o.day between p_from and p_to) or c.day between p_from and p_to, c.revenue
+      from counted c
+      join work.import_record r on r.deleted_at is null and r.billing and r.transaction_ref is null and pg_catalog.upper(r.invoice_ref) = c.number
+      join billed on billed.bill = r.id
+      join work.import_record i on i.id = billed.sale
+      join counted o on o.number = pg_catalog.upper(coalesce(i.transaction_ref, i.invoice_ref)) and (o.source <> c.source or o.id <> c.id)
+      where c.source = 'recorded' or (c.frozen and c.transaction_ref is null)
+      group by c.source, c.id, c.number, c.partner_id, c.day, c.revenue
+      union all
+      -- or under one the import held back, because its number was recorded here first: which sales it bills is not known
+      select c.number, c.partner_id, 0, true, c.revenue
+      from counted c
+      where c.source = 'recorded' and c.day between p_from and p_to
+        and exists (select 1 from work.import_batch b where b.deleted_at is null and b.status = 'confirmed' and c.number = any (b.held_billing))
+        and not exists (select 1 from work.import_record r where r.deleted_at is null and pg_catalog.upper(r.invoice_ref) = c.number)
     )
     select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('kind', 'maybe_twice', 'number', f.number, 'source', 'import',
              'partner_id', f.partner_id, 'left', f.revenue + f.extra, 'right', f.revenue, 'difference', f.extra, 'failing', false)
            order by f.number)
     from found f where f.here and f.extra is not null), '[]'::jsonb);
+  -- a number said to count twice is not said again as one that may
+  select coalesce(pg_catalog.jsonb_agg(g.e order by g.o), '[]'::jsonb) into gaps
+  from pg_catalog.jsonb_array_elements(gaps) with ordinality g(e, o)
+  where g.e ->> 'kind' <> 'maybe_twice'
+     or not exists (select 1 from pg_catalog.jsonb_array_elements(gaps) t
+                    where t ->> 'kind' = 'counted_twice' and pg_catalog.upper(t ->> 'number') = pg_catalog.upper(g.e ->> 'number'));
   -- 7. an invoice typed here as fully paid whose receipts, typed too, add up to less: it counts as received, and the
   -- difference is said for a person to look at (V857). One with no receipt typed has nothing to compare.
   gaps := gaps || coalesce((
@@ -316,4 +359,4 @@ begin
     'failing', (select pg_catalog.count(*)::int from pg_catalog.jsonb_array_elements(gaps) g where (g ->> 'failing')::boolean),
     'rows_truncated', coalesce((ul ->> 'truncated')::boolean, false));
 end
-$$;
+$function$;
