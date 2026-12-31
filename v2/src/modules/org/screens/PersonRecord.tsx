@@ -412,7 +412,7 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
    * Edit did none of that: the work stayed with someone who could no longer sign in, and the devices stayed live.)
    */
   const doLeave = async (reason: string) => {
-    await run(
+    const saved = await run(
       words(t('settings.people.markedLeft', { name: shownName })),
       async () => {
         const r = (await rpc('person_leave', {
@@ -431,6 +431,8 @@ export function PersonRecord({ data }: { data: PersonRecordData }) {
         refresh();
       },
     );
+    // refused: the window stays, with the day, the person and the reason that were typed (V873)
+    return saved !== undefined;
   };
   // Generate temporary password (V441): admins only, with a reason; random, shown once here with Copy, never typed,
   // never mailed. The person chooses their own at their next sign-in.
