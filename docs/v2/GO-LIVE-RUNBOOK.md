@@ -16,7 +16,7 @@ the day, set in Settings → People & access.
 | Check | Who | Where | Verified by | Rule |
 |---|---|---|---|---|
 | P6-5 Readiness is merged: full sabotage run, performance budget, advisors clean, grants snapshot, the restore drill | builder A | `v2/main` | the P6-5 PR's checks and its compare report | P6-5, V429 |
-| Pull requests 446 (live since 31 Dec) and 448 are merged and live: the backup, the reset, the load of organisations from a file and the Finance fixes. No real file is loaded before 448 | owner (the yes), a builder | GitHub, then the live site | the site serves the merged commit and the database job is green | V540, V560, V562, V580 |
+| Pull requests 446, 448 and 449 are merged and live: the backup, the reset, the load of organisations from a file and the Finance fixes. No real file is loaded before 449 | owner (the yes), a builder | GitHub, then the live site | the site serves the merged commit and the database job is green | V540, V560, V562, V580 |
 | Every page used once, signed in, on the live site as admin, manager, member and viewer, on PC and phone | a tester who did not build it | the live site | the findings, each with a fix or an owner | V509 |
 | One real month equals Direct Payments to the riyal on every Finance screen, from the real export files | a tester, on a copy | a copy of the app | the two totals side by side | V610, V622 |
 | The whole load of real data rehearsed once on a copy: organisations and contacts, then the Finance files | a builder | a copy of the app | counts and totals compared with the files | V562, V580 |
