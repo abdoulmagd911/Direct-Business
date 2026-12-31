@@ -1983,7 +1983,7 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 
 **V871 — Activity and History name every kind of record, field and choice in plain words (`landings/ACTIVITY-IN-PLAIN-WORDS.md`; carries out D36(a)).** ACTIVE · 2026-12-31. Each kind a module registers has its own word in English and Arabic; a unit test fails when one is missing. A kind with no word is written in plain words, never by the name the code calls it.
 
-**V872 — A line about somebody who left says so and opens the person.** ACTIVE · 2026-12-31. Marking somebody as left hands their open work over in the same step, so its first change can be a task. The line and its Undo are about the person. A reader who may not see the person reads "Somebody marked as left", with no link.
+**V872 — A line about somebody who left says so and opens the person.** ACTIVE · 2026-12-31. Marking somebody as left hands their open work over in the same step, so its first change can be a task. The line and its Undo are about the person. Where the person is not among the changes (the own History of a task, partner, card or achievement that was handed over, or a reader who may not see the person), the line says what changed there, as before: "Task changed: Responsible".
 
 **V873 — Mark as left stays open when it is refused.** ACTIVE · 2026-12-31. The day, the person chosen and the reason are kept, so only what was refused is changed.
 

@@ -5,6 +5,13 @@ const WORDS = 'src/ui/record/diff-words.ts';
 
 export const sabotages = [
   {
+    // a handed-over record's own History says "Somebody marked as left", with no name, in place of what changed on it
+    name: 'activity-a-records-own-history-says-somebody-left',
+    breaks: [T],
+    expect: 'Task changed',
+    edits: [{ file: HISTORY, find: "r.changes.some((c) => c.entity === 'person');", replace: 'r.changes.length > 0;' }],
+  },
+  {
     // a new kind of record is registered and nobody writes its word
     name: 'activity-a-kind-of-record-without-a-word',
     breaks: [T],

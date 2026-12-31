@@ -125,7 +125,8 @@ export function ActivityTimeline({
       const name = people[leadChange(r)?.id ?? '']?.displayName;
       return t('activity.labels.person.left', { known: name ? 'yes' : 'no', name: name ?? '' });
     }
-    if (r.label_key && t.has(`activity.labels.${r.label_key}`))
+    // said of a person only: a handed-over record's own History keeps the ordinary line, "Task changed: Responsible"
+    if (r.label_key && r.label_key !== 'person.left' && t.has(`activity.labels.${r.label_key}`))
       return t(`activity.labels.${r.label_key}`, (r.label_args ?? {}) as Record<string, string | number>);
     const c = r.changes?.[0];
     if (!c) return t('activity.actions.request');

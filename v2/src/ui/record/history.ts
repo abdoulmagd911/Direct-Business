@@ -28,11 +28,12 @@ export type HistoryRow = {
 
 /** Marking somebody as left, or the Undo of it: one request that also hands over their open work (V872). */
 export const marksAsLeft = (r: HistoryRow): boolean =>
-  r.label_key === 'person.left' || (r.kind === 'undo' && r.label_args?.label === 'person.left');
+  (r.label_key === 'person.left' || (r.kind === 'undo' && r.label_args?.label === 'person.left')) &&
+  r.changes.some((c) => c.entity === 'person');
 
 /**
  * The change a line is about: it names the line's record and opens it. The first one, except where a person was marked
- * as left: that line is about the person, not about the first task handed over. Undefined when the reader sees no person.
+ * as left: that line is about the person, not about the first task handed over.
  */
 export const leadChange = (r: HistoryRow): HistoryRow['changes'][number] | undefined =>
   marksAsLeft(r) ? r.changes.find((c) => c.entity === 'person') : r.changes[0];

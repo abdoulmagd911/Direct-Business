@@ -16,7 +16,7 @@ import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 import { modules } from '../../../src/core/registry/index';
 import type { WeeklyReviewAnswer } from '../../../src/modules/weekly-review/types';
-import type { HistoryRow } from '../../../src/ui/record/history';
+import { historyRows, type HistoryRow, type RecordChange } from '../../../src/ui/record/history';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const ADMIN = '11111111-1111-4111-8111-111111111111';
@@ -135,12 +135,41 @@ describe('Activity reads in plain words', () => {
     }
   });
 
-  it('on the handed-over task’s own History, says why its Responsible changed without naming the record', async () => {
-    const e = await mount(
-      <ActivityTimeline rows={[row({ label_key: 'person.left', changes: changes.slice(0, 1) })]} people={people} />,
-    );
-    expect(e.textContent).toContain('Somebody marked as left');
-    expect(e.querySelector('[data-history-row] a[href^="/tasks"]')).toBeNull();
+  it('on a handed-over record’s own History, says what changed on that record, for its Undo too', async () => {
+    // as api.record_history sends it: that record's own changes only, so nobody marked as left is among them
+    const flat = (more: Partial<RecordChange>): RecordChange => ({
+      change_id: 1,
+      request_id: 'r1',
+      at: '2026-12-30T09:00:00Z',
+      actor_id: null,
+      kind: 'ui',
+      label_key: 'person.left',
+      label_args: { count: 1 },
+      reason: null,
+      action: 'update',
+      fields: ['owner_id'],
+      before: null,
+      after: null,
+      undone: false,
+      undo_of: null,
+      ...more,
+    });
+    for (const [kind, says] of [
+      ['task', 'Task changed'],
+      ['deal', 'Deal changed'],
+      ['achievement', 'Achievement changed'],
+    ] as const) {
+      for (const c of [
+        flat({}),
+        flat({ kind: 'undo', label_key: 'undo.done', label_args: { label: 'person.left' } }),
+      ]) {
+        const e = await mount(<ActivityTimeline rows={historyRows([c], kind, TASK)} people={people} />);
+        expect(e.textContent).toContain(says);
+        expect(e.textContent).not.toMatch(/marked as left/);
+        act(() => root!.unmount());
+        root = null;
+      }
+    }
   });
 });
 
