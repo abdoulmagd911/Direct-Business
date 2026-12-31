@@ -1,4 +1,4 @@
--- TSK-10 — a helper is somebody who can open the task (V875). A person with no access to Tasks is refused in words, is
+-- TSK-10 — a helper is somebody who can open the task (V875). A person with no access to Tasks, or of another department, is refused in words, is
 -- told nothing, and the others asked for in the same save are not added either; a colleague is added as before, and one
 -- whose access was taken away later can still be removed. Every value is made up.
 -- Sabotage: supabase/tests/sabotage/a-helper-cannot-open-the-task.sql.
@@ -7,6 +7,7 @@ values (test.department('commercial'), 'test_desk', 'Test Desk', 'فريق ال�
 select set_config('t.own', test.person('Test Owner', 'member')::text, true);
 select set_config('t.mate', test.person('Test Mate', 'member')::text, true);
 select set_config('t.shut', test.person('Test No Tasks', 'member')::text, true);
+select set_config('t.far', test.person('Test Far Member', 'member', 'test_other_dept')::text, true);
 update core.person set team_id = (select id from core.team where code = 'test_desk')
 where id in (current_setting('t.own')::uuid, current_setting('t.mate')::uuid, current_setting('t.shut')::uuid);
 insert into core.person_page_level (person_id, page_key, level, reason)
@@ -17,6 +18,9 @@ select set_config('t.t', api.task_create(jsonb_build_object('title', 'Made-up pl
 select test.raises(format('select api.task_helpers_set(%L, array[%L, %L]::uuid[])', current_setting('t.t'),
   current_setting('t.mate'), current_setting('t.shut')), 'P0001',
   'someone who cannot open the task does not become its helper', 'task.helper_cannot_see');
+select test.raises(format('select api.task_helpers_set(%L, array[%L]::uuid[])', current_setting('t.t'),
+  current_setting('t.far')), 'P0001', 'nor does someone of another department, who could not open it either',
+  'task.helper_cannot_see');
 select test.as_owner();
 select test.eq((select count(*)::int from work.task_helper where task_id = current_setting('t.t')::uuid), 0,
   'and nothing of that save is kept');

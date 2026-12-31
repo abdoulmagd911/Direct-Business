@@ -1989,7 +1989,7 @@ Sabotages: `plant-banned-seed`, `blind-seed-words`, `words-lists-drift`, `seeds-
 
 **V874 — The weekly review says that everything is logged only when it is.** ACTIVE · 2026-12-31. With a done task that has no achievement (a routine one, one put off, or one marked as no achievement) it says "Nothing left to log this week." and offers the routine tasks. What the number beside the title counts is unchanged.
 
-**V875 — A helper needs access to Tasks (as Hand over, Ask and a mention do already).** ACTIVE · 2026-12-31. Somebody with no access to Tasks is refused in words and told nothing. Helpers already on a task stay.
+**V875 — A helper is somebody who can open the task (as Hand over, Ask and a mention ask already).** ACTIVE · 2026-12-31. Somebody with no access to Tasks, or of another department who could not open it, is refused in words and told nothing. Helpers already on a task stay.
 
 **V826 — One Arabic word for each term (tracker row 105; refines V490 and V576; `landings/ONE-ARABIC-WORD-FOR-EACH-TERM.md`).** ACTIVE · 2026-12-24. **These 26 words are recommendations: the owner has not confirmed them word by word, and any of them can be changed back.** Row 105 stays open until they have seen them. The English and the keys do not change. The words V490 decided (Admin «مسؤول النظام», Department «الإدارة») and its spelling (ًا) are now the same everywhere. A check refuses the replaced words in `messages/ar.json`.
 
