@@ -466,11 +466,18 @@ export const sabotages = [
     expect: 'finance.health runs with JIT off',
     edits: [
       {
-        // the newest definition: Landing 81 writes the function again with its setting inside
+        // Landing 81 writes the function again with its setting inside
         file: 'supabase/migrations/20261224080000_counts_match_what_is_listed.sql',
         find: "CREATE OR REPLACE FUNCTION finance.health(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\n SET jit TO 'off'\n",
         replace:
           "CREATE OR REPLACE FUNCTION finance.health(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\n",
+      },
+      // the Finance walk of 31 Dec (V856) writes it once more
+      {
+        file: 'supabase/migrations/20261225214000_finance_what_a_close_keeps_and_what_is_received.sql',
+        find: "create or replace function finance.health(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\n SET jit TO 'off'\n",
+        replace:
+          "create or replace function finance.health(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\n",
       },
     ],
   },
