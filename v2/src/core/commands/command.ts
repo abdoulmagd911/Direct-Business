@@ -114,8 +114,12 @@ async function undoRequest(requestId: string, direct = false): Promise<void> {
 }
 
 async function refusalOf(r: Response): Promise<DbError> {
-  const body = (await r.json().catch(() => null)) as { kind?: string; key?: string; detail?: string } | null;
-  return new DbError((body?.kind as DbError['kind']) ?? 'Unavailable', body?.key ?? 'common.unavailable', body?.detail);
+  // the admin routes answer `{ ok: false, error: { kind, key, detail } }` (adminRoute)
+  const body = (await r.json().catch(() => null)) as {
+    error?: { kind?: DbError['kind']; key?: string; detail?: string };
+  } | null;
+  const e = body?.error;
+  return new DbError(e?.kind ?? 'Unavailable', e?.key ?? 'common.unavailable', e?.detail);
 }
 
 /**

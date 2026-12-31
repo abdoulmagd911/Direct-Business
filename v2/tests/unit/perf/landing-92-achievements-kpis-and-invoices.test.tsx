@@ -87,7 +87,7 @@ describe('an achievement and the KPIs', () => {
     const html = draw(<KpiPace answer={pace(rows)} month="2026-11" linked={linked} />);
     expect(html.match(/data-pace-linked/g)).toHaveLength(1);
     expect(words(html)).toContain('Revenue of 3 linked invoices (SAR) 1,500 Provisional');
-    expect(html).toMatch(/data-pace-actual="true">1</);
+    expect(html).toMatch(/data-pace-actual="true"><a [^>]*>1</);
   });
 
   it('no linked invoice, or no Finance, says nothing about money', () => {
