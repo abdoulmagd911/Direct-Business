@@ -12,7 +12,7 @@ import { cn } from '../cn';
 import { IconButton } from '../IconButton';
 import { ThemeRows } from '../ThemePicker';
 import { CreateMenu } from './CreateMenu';
-import { barFor, isActiveEntry, type NavEntry } from './nav';
+import { barFor, currentOf, type NavEntry } from './nav';
 import { NavPending } from './NavPending';
 import { signOut } from './ProfileMenu';
 
@@ -41,7 +41,8 @@ export function BottomBar() {
   const look = useLook();
   // The More button is the sheet's Radix trigger, so Escape returns focus to it (M93).
   const { bar: primary, rest, more: withMore } = barFor(me);
-  const isActive = (p: NavEntry) => isActiveEntry(p, pathname, view);
+  const current = (p: NavEntry) => currentOf(p, pathname, view);
+  const isActive = (p: NavEntry) => current(p) !== undefined;
   const restActive = rest.some(isActive);
   // the open tab's mark: a short bar in the action colour at the top of its slot
   const markClass =
@@ -61,7 +62,7 @@ export function BottomBar() {
             <Link
               key={p.key}
               href={p.route}
-              aria-current={active ? 'page' : undefined}
+              aria-current={current(p)}
               className={cn(
                 'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] font-medium leading-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                 active ? cn('text-accent-text', markClass) : 'text-muted',
@@ -135,7 +136,7 @@ export function BottomBar() {
                   <Link
                     key={p.key}
                     href={p.route}
-                    aria-current={active ? 'page' : undefined}
+                    aria-current={current(p)}
                     onClick={() => setMore(false)}
                     className={cn(
                       'relative flex min-h-14 items-center gap-3 border-t border-border px-4 text-base font-medium text-strong first:border-t-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&_svg]:text-muted',

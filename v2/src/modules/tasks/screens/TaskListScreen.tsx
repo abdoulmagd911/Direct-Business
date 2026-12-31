@@ -17,6 +17,7 @@ import { ExportButton } from '@/ui/ExportButton';
 import { Input } from '@/ui/Input';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageDoors } from '@/ui/shell/PageGroup';
 import { PhoneFilter } from '@/ui/PhoneFilter';
 import { Select } from '@/ui/Select';
 import { Tabs } from '@/ui/Tabs';
@@ -261,17 +262,20 @@ export function TaskListScreen({ data }: { data: TaskListData }) {
       <PageHeader
         title={t('nav.tasks')}
         actions={
-          atLeastOwn(me.levels.tasks) ? (
-            <Button
-              variant="primary"
-              icon={<Plus />}
-              onClick={() => setAdding(true)}
-              data-add-task
-              className="max-sm:hidden"
-            >
-              {t('pages.tasks.add.open')}
-            </Button>
-          ) : null
+          <>
+            <PageDoors of="tasks" />
+            {atLeastOwn(me.levels.tasks) ? (
+              <Button
+                variant="primary"
+                icon={<Plus />}
+                onClick={() => setAdding(true)}
+                data-add-task
+                className="max-sm:hidden"
+              >
+                {t('pages.tasks.add.open')}
+              </Button>
+            ) : null}
+          </>
         }
       />
       <Tabs

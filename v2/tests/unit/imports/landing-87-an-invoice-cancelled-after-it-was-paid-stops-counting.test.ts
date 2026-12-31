@@ -9,12 +9,12 @@ import {
   buildPreview,
   existingFromImportLedger,
   mergedRecord,
-  normaliseFile,
   parseStamp,
   statusOlder,
   toApplyPayload,
   type ExistingRecord,
 } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const HEADER = [
   'Type',
@@ -38,7 +38,7 @@ const row = (ref: string, status: string, at: string, total = '1000') => [
   at,
   total,
 ];
-const read = (...rows: string[][]) => normaliseFile('invoice_export', HEADER, rows);
+const read = (...rows: string[][]) => wholeFile('invoice_export', HEADER, rows);
 const stored = (...rows: string[][]): ExistingRecord[] => read(...rows).records.map((r) => mergedRecord(null, r));
 const paid = row('9900000001', 'Fully Paid', '2026-10-06 10:00');
 
@@ -182,7 +182,7 @@ describe('an older file never overwrites a newer one', () => {
 
 describe('a file with no "Last Status At"', () => {
   const plain = (...rows: string[][]) =>
-    normaliseFile(
+    wholeFile(
       'invoice_export',
       HEADER.filter((h) => h !== 'Last Status At'),
       rows.map((r) => r.filter((_, i) => i !== 7)),

@@ -16,6 +16,7 @@ import { PageHeader } from '@/ui/PageHeader';
 import { Select } from '@/ui/Select';
 import { Dialog } from '@/ui/Dialog';
 import { formatDate } from '@/core/i18n/format';
+import { readNumber } from '@/core/numbers/read';
 import { PartnerPicker } from '@/modules/my-day/screens/PartnerPicker';
 import { PeoplePicker } from '@/modules/my-day/screens/PeoplePicker';
 import type { PartnerRef } from '@/modules/my-day/types';
@@ -23,18 +24,12 @@ import type { Category, RepeatMatch } from '../types';
 import { useCommandWords } from './words';
 
 /**
- * The deal value as typed: digits, one decimal point and commas, nothing else (the Architect's ruling of 16 Oct).
- * Arabic-Indic digits and their separators read as the digits they are. Returns the number, or null when the text is
- * not one — the form then says "Enter a number" and does not save.
+ * The deal value as typed, or null when it is not surely one number of zero or more (V841): the form then says
+ * "Enter a number" and does not save.
  */
 export function readDealValue(text: string): number | null {
-  const plain = text
-    .trim()
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/\u066b/g, '.')
-    .replace(/\u066c/g, ',');
-  if (!/^[\d,]*\.?\d*$/.test(plain) || !/\d/.test(plain)) return null;
-  return Number(plain.replace(/,/g, ''));
+  const n = readNumber(text);
+  return n === null || n.startsWith('-') ? null : Number(n);
 }
 
 /** Today in Riyadh as `YYYY-MM-DD` (D20): the date an achievement takes unless its evidence says another. */

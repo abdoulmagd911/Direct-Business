@@ -352,8 +352,8 @@ describe('Landing 83 · 5. a locked e-mail is told the minutes that were set', (
     for (const [locale, minutes, said] of [
       ['en', 40, EN],
       ['en', undefined, 'Too many attempts. Try again in 15 minutes or ask your admin.'],
-      ['ar', 40, 'محاولات كثيرة. حاول مجددًا بعد 40 دقيقة أو اطلب المساعدة من أحد المسؤولين.'],
-      ['ar', 10, 'محاولات كثيرة. حاول مجددًا بعد 10 دقائق أو اطلب المساعدة من أحد المسؤولين.'],
+      ['ar', 40, 'محاولات كثيرة. حاول مجددًا بعد 40 دقيقة أو اطلب المساعدة من مسؤول النظام.'],
+      ['ar', 10, 'محاولات كثيرة. حاول مجددًا بعد 10 دقائق أو اطلب المساعدة من مسؤول النظام.'],
     ] as const) {
       await draw(<PasswordDoor next={null} refusal={null} />, { minutes, locale });
       const [mail, password] = [...document.querySelectorAll('input')];
@@ -417,11 +417,13 @@ describe('Landing 83 · 6. changing them', () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(reason, 'made up');
       reason.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const tries = dialog.querySelector('input[type="number"]')!;
+    const tries = dialog.querySelector('input[inputmode="decimal"]')!;
     for (const [value, off] of [
       ['4', false],
       ['2', true],
       ['11', true],
+      ['4,5', true], // the browser's number box made it 45
+      ['٤', false],
       ['', true],
     ] as const) {
       type(tries, value);

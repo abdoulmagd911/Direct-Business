@@ -169,11 +169,22 @@ function runs(xml: string): string {
   return unescapeXml(out);
 }
 
-/** A number as a person reads it: 300000000000003, never 3.00000000000003E+14. */
+/**
+ * A number as the spreadsheet shows it, to its 15 digits and never with an exponent: 300000000000003, not
+ * 3.00000000000003E+14, and 0.07, not 7.0000000000000007E-2, which was read as 7 (V842).
+ */
 export function plainNumber(raw: string): string {
   const n = Number(raw);
   if (raw.trim() === '' || !Number.isFinite(n)) return raw;
-  return Number.isSafeInteger(n) ? n.toFixed(0) : String(raw);
+  if (Number.isSafeInteger(n)) return n.toFixed(0);
+  if (/^-?\d+$/.test(raw.trim())) return raw.trim(); // a long reference keeps every digit it was written with
+  const [digits, power] = String(Number(n.toPrecision(15))).split('e');
+  if (power === undefined) return digits!;
+  const [, minus, whole, part = ''] = /^(-?)(\d)(?:\.(\d+))?$/.exec(digits!)!;
+  const places = Number(power);
+  return places < 0
+    ? `${minus}0.${'0'.repeat(-places - 1)}${whole}${part}`
+    : `${minus}${(whole + part).padEnd(places + 1, '0')}`;
 }
 
 function columnOf(ref: string): number {

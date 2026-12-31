@@ -57,6 +57,7 @@ const SIDE = new Set(['partner', 'people', 'files']);
 export function ProjectScreen({ data, today }: { data: ProjectData; today: string }) {
   const t = useTranslations('pages.projects');
   const tn = useTranslations('nav');
+  const tc = useTranslations('common');
   const locale = useLocale() as 'en' | 'ar';
   const router = useRouter();
   const me = useMe();
@@ -144,7 +145,7 @@ export function ProjectScreen({ data, today }: { data: ProjectData; today: strin
         <div className="flex flex-wrap gap-2">
           {p.can.edit_layout ? (
             <Button
-              className="max-sm:h-11"
+              className={p.may_edit ? 'max-sm:hidden' : 'max-sm:h-11'}
               icon={<SlidersHorizontal aria-hidden="true" />}
               onClick={() => setSheet('arrange')}
               data-arrange
@@ -161,6 +162,25 @@ export function ProjectScreen({ data, today }: { data: ProjectData; today: strin
             >
               {t('edit.open')}
             </Button>
+          ) : null}
+          {/* V816: on a phone Edit is the one action; Arrange stands behind the ⋯ */}
+          {p.can.edit_layout && p.may_edit ? (
+            <Menu>
+              <MenuTrigger asChild>
+                <Button aria-label={tc('more')} className="max-sm:h-11 sm:hidden" data-project-more>
+                  ⋯
+                </Button>
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem
+                  icon={<SlidersHorizontal aria-hidden="true" />}
+                  onSelect={() => setSheet('arrange')}
+                  data-menu-arrange
+                >
+                  {t('arrange')}
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           ) : null}
         </div>
       </PipelineBanner>

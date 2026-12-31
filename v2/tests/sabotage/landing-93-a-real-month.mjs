@@ -118,9 +118,9 @@ export const sabotages = [
     expect: 'is not guessed in a file without those columns',
     edits: [
       {
-        file: NORMALISE,
-        find: '? group.taxNo !== null && group.branch === null : null',
-        replace: '? group.taxNo !== null && group.branch === null : false',
+        file: 'src/modules/imports/signatures.ts',
+        find: "      ['Sale Branch'],\n",
+        replace: '',
       },
     ],
   },
@@ -158,6 +158,14 @@ export const sabotages = [
         find: "['owed', 'billing',",
         replace: "['billing',",
       },
+    ],
+  },
+  {
+    name: 'a-billing-invoice-the-page-held-sends-no-number',
+    breaks: ['unit:tests/unit/imports/landing-87-one-invoice-sits-under-one-organisation.test.ts'],
+    expect: 'sends the number of a billing invoice it held',
+    edits: [
+      { file: 'src/modules/imports/apply.ts', find: '...(billing_number ? { billing_number } : {}),', replace: '' },
     ],
   },
 ];

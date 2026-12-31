@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
+import { useMaybeMe } from '@/core/auth/me-context';
 import { formatDate, formatNumber } from '@/core/i18n/format';
 import { AppraisalBanner } from '@/modules/appraisal/screens/AppraisalBanner';
 import { buttonVariants } from '@/ui/Button';
@@ -334,6 +335,8 @@ function CompanyKpis({ title, block, cycles }: { title: string; block: CareerBlo
 function Strengths({ title, rows, of }: { title: string; rows: Strength[]; of: string | null }) {
   const t = useTranslations('pages.career');
   const { locale, n, withUnit } = useFigures();
+  // the records of Achievements open while the module is on (V848)
+  const opens = (useMaybeMe()?.levels.kpis ?? 'view') !== 'none';
   const line = (s: Strength) => {
     const cycle = of ?? '';
     if (s.scoring === 'pass_fail') return t('line.met', { cycle });
@@ -375,13 +378,17 @@ function Strengths({ title, rows, of }: { title: string; rows: Strength[]; of: s
                 <p className="flex items-start gap-2 text-sm">
                   <Link2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted max-md:mt-3.5" />
                   <span className="min-w-0 break-words">
-                    <Link
-                      href={`/kpis/achievements/${s.achievement.id}`}
-                      className={cn(LINK, 'font-medium max-md:inline-flex max-md:min-h-11 max-md:items-center')}
-                      data-career-proof={s.achievement.number}
-                    >
-                      {s.achievement.number}
-                    </Link>{' '}
+                    {opens ? (
+                      <Link
+                        href={`/kpis/achievements/${s.achievement.id}`}
+                        className={cn(LINK, 'font-medium max-md:inline-flex max-md:min-h-11 max-md:items-center')}
+                        data-career-proof={s.achievement.number}
+                      >
+                        {s.achievement.number}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{s.achievement.number}</span>
+                    )}{' '}
                     <bdi>{s.achievement.title}</bdi>{' '}
                     <span className="text-muted">
                       {formatDate(`${s.achievement.happened_on}T12:00:00+03:00`, locale)}

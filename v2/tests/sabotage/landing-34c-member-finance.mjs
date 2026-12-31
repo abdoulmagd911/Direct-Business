@@ -75,8 +75,8 @@ export const sabotages = [
     edits: [
       {
         file: OVERVIEW,
-        find: '          mayType ? (\n            <Link',
-        replace: '          mayType && !mayType ? (\n            <Link',
+        find: '            {mayType ? (\n              <Link',
+        replace: '            {mayType && !mayType ? (\n              <Link',
       },
     ],
   },

@@ -100,6 +100,6 @@ export const sabotages = [
     name: 'menu-loses-its-order-on-screen',
     breaks: ['e2e:tests/e2e/employee-view.spec.ts'],
     expect: '7 · an admin sees every page',
-    edits: [{ file: 'src/modules/pipeline/module.ts', find: 'order: 40,', replace: 'order: 65,' }],
+    edits: [{ file: 'src/modules/pipeline/module.ts', find: 'order: 40,', replace: 'order: 75,' }],
   },
 ];

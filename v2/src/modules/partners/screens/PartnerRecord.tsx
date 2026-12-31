@@ -1,5 +1,5 @@
 'use client';
-import { MoreHorizontal, Plus, X } from 'lucide-react';
+import { AlarmClockPlus, MoreHorizontal, Pencil, Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -9,12 +9,13 @@ import { command } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { formatDate } from '@/core/i18n/format';
 import { avatarOf, nameOf as personName, type OrgAnswer } from '@/modules/org/types';
+import { openQuickCapture } from '@/modules/my-day/quick-capture';
 import { FromNoteChip } from '@/modules/my-day/screens/NoteBits';
 import { Button } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { Confirm } from '@/ui/Confirm';
 import { DataState } from '@/ui/DataState';
-import { FollowButton } from '@/ui/FollowButton';
+import { useWatch, WatchButton, WatchMenuItem } from '@/ui/FollowButton';
 import { IconButton } from '@/ui/IconButton';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/ui/Menu';
 import { PageHeader } from '@/ui/PageHeader';
@@ -176,6 +177,7 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
   const [contract, setContract] = useState<Contract | null | 'new'>(null);
   const [removingContract, setRemovingContract] = useState<Contract | null>(null);
   const [removingPartner, setRemovingPartner] = useState(false);
+  const watch = useWatch('partner', card?.id ?? null);
 
   if (!card) {
     const title = side === 'client' ? t('nav.clients') : t('nav.suppliers_partners');
@@ -307,6 +309,9 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
     }
   });
 
+  // V816: on a phone the row holds one action and the ⋯ — Log activity, or Remind me for a reader who may not log —
+  // and the others stand behind the dots.
+  const about = { entity: 'partner' as const, id: card.id, label: tradeName(card, locale) };
   const actions = (
     <>
       {mayLog ? (
@@ -315,23 +320,48 @@ export function PartnerRecord({ data }: { data: PartnerRecordData }) {
         </Button>
       ) : null}
       {mayEdit ? (
-        <Button onClick={() => setEditing(true)} data-partner-edit>
+        <Button className="max-sm:hidden" onClick={() => setEditing(true)} data-partner-edit>
           {t('common.edit')}
         </Button>
       ) : null}
       {/* Follow up (V632 Stage 2, V282): a visible action, the one Capture sheet on this client, private to its author */}
-      <FollowUpButton about={{ entity: 'partner', id: card.id, label: tradeName(card, locale) }} />
-      {/* Watch and ⋯ stay together on one line when the actions wrap on a phone */}
+      <FollowUpButton about={about} className={mayLog ? 'max-sm:hidden' : undefined} />
+      {/* Watch and ⋯ stay together on one line when the actions wrap */}
       <span className="inline-flex shrink-0 items-center gap-2" data-partner-watch-more>
-        <FollowButton entity="partner" id={card.id} />
-        {hasMoreActions ? (
+        <WatchButton watch={watch} className="max-sm:hidden" />
+        {hasMoreActions || watch.on !== 'hidden' ? (
           <Menu>
             <MenuTrigger asChild>
-              <Button aria-label={t('common.more')} data-partner-more>
+              <Button
+                aria-label={t('common.more')}
+                className={hasMoreActions ? undefined : 'sm:hidden'}
+                data-partner-more
+              >
                 ⋯
               </Button>
             </MenuTrigger>
             <MenuContent>
+              {mayEdit ? (
+                <MenuItem icon={<Pencil />} className="sm:hidden" onSelect={() => setEditing(true)} data-menu-edit>
+                  {t('common.edit')}
+                </MenuItem>
+              ) : null}
+              {mayLog ? (
+                <MenuItem
+                  icon={<AlarmClockPlus />}
+                  className="sm:hidden"
+                  onSelect={() => openQuickCapture({ about })}
+                  data-menu-follow-up
+                >
+                  {t('record.followUp')}
+                </MenuItem>
+              ) : null}
+              <WatchMenuItem watch={watch} />
+              {hasMoreActions ? (
+                <div className="sm:hidden">
+                  <MenuSeparator />
+                </div>
+              ) : null}
               {SIDES.map((k) => {
                 const s = sideOf(k);
                 const label = t(`partners.side.${k}`);

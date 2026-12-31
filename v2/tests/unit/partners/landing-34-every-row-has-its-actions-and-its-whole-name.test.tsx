@@ -201,6 +201,6 @@ describe('a failed list says why', () => {
       failure: { kind: 'unavailable', ref: 'Unavailable' },
       locale: 'ar',
     });
-    expect(html).toContain('تعذّر تحميل الجهات. لم يستجب الخادم.');
+    expect(html).toContain('تعذّر تحميل الشركاء. لم يستجب الخادم.');
   });
 });

@@ -5,7 +5,8 @@
 // test-user switch list, and four TEST people (an admin, a head, a member and a viewer, marked TEST) with no sign-in of
 // their own, as in the live workspace (V656). It opens this year's achievement plan, then runs the enrichment as a
 // person would against the live workspace, signed in as the Admin account:
-//   plan → write → write again (must add nothing) → clean → a run that is refused part-way → plan
+//   plan → write → write again (must add nothing) → clean → a run that is refused part-way →
+//   the same round with --pages (Pipeline, Projects and Reports alone, V815) → plan
 // printing the Finance figures at each step. It fails unless they return exactly to where they started, unless every
 // run says it switched back, and unless no sign-in is left switched after any run — the refused one included.
 //
@@ -13,10 +14,12 @@
 //
 // It refuses any address that is not on this machine (scripts/fixtures/guard.mjs). Every value is made up (rule 7).
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
+import { fates } from '../ops/reset.mjs';
 import { FIXTURE_DOMAIN, notLocal } from './guard.mjs';
 
 const V2 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -180,13 +183,35 @@ const checked = async (/** @type {string[]} */ args, /** @type {RegExp | null} *
   return text;
 };
 const start = figuresIn(await checked([]));
+/** What stands on the three pages --pages fills, whose names are the script's own, read straight from the database. */
+const onPages = async () =>
+  (
+    await sql(
+      `select (select count(*)::int from pipeline.deal where title like 'TEST · %' and deleted_at is null) as deals,
+              (select count(*)::int from pipeline.tender where title like 'TEST · %' and deleted_at is null) as tenders,
+              (select count(*)::int from pipeline.opportunity where title like 'TEST · %' and deleted_at is null) as partnerships,
+              (select count(*)::int from work.project where name like 'TEST · %' and deleted_at is null) as projects,
+              (select count(*)::int from work.task where title like 'TEST · Project step · %' and deleted_at is null) as steps,
+              (select count(*)::int from report.report where status = 'draft' and deleted_at is null) as drafts,
+              (select count(*)::int from report.report where status <> 'draft') as issued`,
+    )
+  )[0];
+const FILLED = { deals: 6, tenders: 3, partnerships: 3, projects: 4, steps: 4, drafts: 2, issued: 0 };
+const EMPTY = { deals: 0, tenders: 0, partnerships: 0, projects: 0, steps: 0, drafts: 0, issued: 0 };
+const pagesAre = async (/** @type {typeof FILLED} */ wanted, /** @type {string} */ when) => {
+  const now = await onPages();
+  console.log(`enrich proof: Pipeline, Projects and Reports ${when}: ${JSON.stringify(now)}`);
+  if (JSON.stringify(now) !== JSON.stringify(wanted))
+    fail(`${when}, the three pages should hold ${JSON.stringify(wanted)}`);
+};
 if (!start.revenue) fail('the proof did not start from figures above zero');
 await checked(['--write']);
+await pagesAre(FILLED, 'after the write');
 // what the approved list promises, read straight from the database after the write
 const open = await sql(
   `select p.full_name_en as who, count(*)::int as n
    from work.task t join core.person p on p.id = t.owner_id join work.task_status s on s.id = t.status_id
-   where t.title like 'TEST · %' and t.deleted_at is null and s.meaning in ('not_started', 'in_progress')
+   where t.title like 'TEST · %' and t.title not like 'TEST · Project step · %' and t.deleted_at is null and s.meaning in ('not_started', 'in_progress')
    group by 1 order by 1`,
 );
 console.log(`\nenrich proof: open TEST tasks per person: ${open.map((r) => `${r.who} ${r.n}`).join(' · ')}`);
@@ -214,14 +239,30 @@ console.log(
   `enrich proof: log entries made while switched ${logged.n}, of them not as TEST Admin ${logged.other} (0 wanted)`,
 );
 if (!logged.n || logged.other) fail('the writes were not logged as TEST Admin with the Admin account named');
+// the go-live reset takes it all: every table a row was added to is one that scripts/ops/reset-scope.json wipes
+const fate = fates(JSON.parse(fs.readFileSync(path.join(V2, 'scripts/ops/reset-scope.json'), 'utf8')));
+const filled = (
+  await sql(
+    `select distinct c.table_name as t from audit.change c join audit.request r on r.id = c.request_id
+     where c.action = 'insert' and r.switched_by is not null order by 1`,
+  )
+).map((r) => String(r.t));
+const stays = filled.filter((t) => fate.get(t)?.fate !== 'wipe');
+console.log(
+  `enrich proof: tables given example data ${filled.length} · of them not wiped by the go-live reset ${stays.length} (0 wanted)`,
+);
+if (!filled.includes('report.report') || !filled.includes('pipeline.deal') || !filled.includes('work.project'))
+  fail(`the log does not name the tables that were filled: ${filled.join(', ')}`);
+if (stays.length) fail(`the go-live reset would leave example data in ${stays.join(', ')}`);
 const second = await checked(['--write']);
 if (
-  !/to add: 0 organisations \(of 6\), 0 tasks \(of 33\), 0 project, 0 achievements \(of 6\), 0 pipeline cards \(of 3\), 0 invoices \(of 6\)/.test(
+  !/to add: 0 organisations \(of 6\), 0 tasks \(of 33\), 0 projects \(of 4\) with 0 steps \(of 4\), 0 achievements \(of 6\), 0 pipeline cards \(of 12\), 0 reports \(of 2\), 0 invoices \(of 6\)/.test(
     second,
   )
 )
   fail('a second --write found something to add');
 await checked(['--clean']);
+await pagesAre(EMPTY, 'after the clean');
 // a run refused part-way, after the switch: one of the six test invoices on its own makes the plan stop — it must
 // still switch back
 const lone = createClient(env.NEXT_PUBLIC_SUPABASE_URL ?? '', env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '', {
@@ -239,6 +280,111 @@ if (one.error) fail(`the lone invoice was refused: ${one.error.message}`);
 await checked([], /some of the six test invoices are there and some are not/);
 const gone = await lone.rpc('finance_rows_remove', { p_table: 'invoice', p_ids: [one.data.id], p_reason: 'made up' });
 if (gone.error) fail(`the lone invoice could not be removed: ${gone.error.message}`);
+// --pages (V815): Pipeline, Projects and Reports alone, on a TEST client somebody else added. It is refused while there
+// is none; it adds no organisation, no other task and no money; a second write adds nothing; its clean takes its own
+// names away and leaves that client, and a card somebody else named TEST, where they are.
+await checked(['--pages', '--write'], /no TEST client was found/);
+await pagesAre(EMPTY, 'after a run with no client to hang them on');
+const theirs = await lone.rpc('partner_create', {
+  p_partner: {
+    trade_name_en: 'TEST · Somebody else added this',
+    trade_name_ar: 'تجربة · أضافها غيره',
+    sides: [{ side: 'client', type: 'corporate' }],
+  },
+  p_reason: 'made up: a TEST client from before',
+});
+if (theirs.error) fail(`the TEST client was refused: ${theirs.error.message}`);
+const [source] = await sql(`select key from pipeline.source where active and deleted_at is null order by sort limit 1`);
+const card = await lone.rpc('pipeline_card_save', {
+  p_board: 'corporate',
+  p_id: null,
+  p_values: { title: 'TEST · Somebody else’s card', partner_id: theirs.data.id, source: source.key },
+});
+if (card.error) fail(`the card from before was refused: ${card.error.message}`);
+await checked(['--pages']);
+await checked(['--pages', '--write']);
+await pagesAre({ ...FILLED, deals: FILLED.deals + 1 }, 'after --pages --write');
+const beside = async () =>
+  (
+    await sql(
+      `select (select count(*)::int from partner.partner where trade_name_en like 'TEST · %' and deleted_at is null) as organisations,
+              (select count(*)::int from work.task where title like 'TEST · %' and title not like 'TEST · Project step · %' and deleted_at is null) as tasks,
+              (select count(*)::int from finance.invoice where ref like 'TESTENR-%' and deleted_at is null) as invoices`,
+    )
+  )[0];
+if (JSON.stringify(await beside()) !== JSON.stringify({ organisations: 1, tasks: 0, invoices: 0 }))
+  fail(`--pages wrote beside its three pages: ${JSON.stringify(await beside())}`);
+if (
+  !/ 0 projects \(of 4\) with 0 steps \(of 4\), .* 0 pipeline cards \(of 12\), 0 reports \(of 2\)/.test(
+    await checked(['--pages', '--write']),
+  )
+)
+  fail('a second --pages --write found something to add');
+// what somebody else has begun since is theirs, and the clean leaves it and says so: the next month's report, which the
+// app starts with the open challenges of the one before; a target typed in the quarter's draft; a line typed in the
+// month's; and a task of their own in an example project
+const ask = async (/** @type {string} */ door, /** @type {Record<string, unknown>} */ args) => {
+  const r = await lone.rpc(door, args);
+  if (r.error) fail(`${door} refused: ${r.error.message} ${r.error.details ?? ''}`);
+  return /** @type {any} */ (r.data);
+};
+const drafts = async () =>
+  await sql(
+    `select r.id, k.months, k.id as kind, (r.period_end + 1)::text as next_from from report.report r join report.kind k on k.id = r.kind_id
+     where r.status = 'draft' and r.deleted_at is null order by r.created_at`,
+  );
+const month = (await drafts()).find((d) => d.months === 1);
+const quarter = (await drafts()).find((d) => d.months === 3);
+const next = await ask('report_add', { p_kind: month?.kind, p_start: month?.next_from });
+const carried = await sql(`select body from report.line where report_id = $1 and deleted_at is null`, [next.id]);
+if (carried.length) fail(`the next report took over example lines: ${carried.map((l) => l.body).join(', ')}`);
+// even one that holds the example challenges, as when somebody reopened them first, is not the script's
+const pageOf = async (/** @type {string} */ id, /** @type {string} */ type) => {
+  const whole = await ask('report', { p_id: id });
+  return { version: whole.version, section: whole.sections.find((/** @type {any} */ s) => s.type === type) };
+};
+const typeIn = async (/** @type {string} */ id, /** @type {string} */ type, /** @type {any[]} */ lines) => {
+  const p = await pageOf(id, type);
+  await ask('report_lines_save', { p_id: id, p_version: p.version, p_section: p.section.id, p_lines: lines });
+};
+await typeIn(next.id, 'challenges', [{ id: null, body: 'TEST · Two venues answered late', open: true }]);
+const plan = await pageOf(quarter?.id, 'plan_indicators');
+const target = async (/** @type {number | null} */ amount) =>
+  await ask('report_figures_save', {
+    p_id: quarter?.id,
+    p_version: (await pageOf(quarter?.id, 'plan_indicators')).version,
+    p_rows: [{ id: plan.section.data.rows[0].id, target: amount }],
+  });
+await target(12345);
+const before = (await pageOf(month?.id, 'next_targets')).section.data.lines;
+await typeIn(month?.id, 'next_targets', [...before, { id: null, body: 'A line of their own', open: true }]);
+const [season] = await sql(
+  `select id from work.project where name = 'TEST · Regional events season' and deleted_at is null`,
+);
+const own = await ask('task_create', { p_values: { title: 'A task of their own', project_id: season.id } });
+const careful = await checked(['--pages', '--clean']);
+if (!/somebody has typed in them since: 2 draft/.test(careful))
+  fail('the clean did not say that it left two drafts somebody had typed in');
+if (!/a task of their own in them: TEST · Regional events season$/m.test(careful))
+  fail('the clean did not say that it left the project with a task of somebody’s own');
+await pagesAre({ ...EMPTY, deals: 1, projects: 1, drafts: 3 }, 'after a --pages --clean among other people’s work');
+// their own things out of the way, the next clean takes the rest, and still not the next month's report
+await target(null);
+await typeIn(month?.id, 'next_targets', before);
+await ask('tasks_remove', { p_ids: [own.id], p_reason: 'made up' });
+await checked(['--pages', '--clean']);
+await pagesAre({ ...EMPTY, deals: 1, drafts: 1 }, 'after the clean that followed');
+if ((await drafts())[0]?.id !== next.id) fail('the clean took the report somebody else had started');
+await ask('report_remove', { p_id: next.id, p_version: (await pageOf(next.id, 'challenges')).version });
+await pagesAre({ ...EMPTY, deals: 1 }, 'after --pages --clean');
+if ((await beside()).organisations !== 1) fail('--pages --clean took away an organisation it did not add');
+for (const [door, args] of /** @type {[string, any][]} */ ([
+  ['pipeline_remove', { p_entity: 'deal', p_ids: [card.data.id], p_reason: 'made up' }],
+  ['partner_remove', { p_id: theirs.data.id, p_reason: 'made up' }],
+])) {
+  const r = await lone.rpc(door, args);
+  if (r.error) fail(`${door} refused: ${r.error.message}`);
+}
 await lone.auth.signOut({ scope: 'local' });
 // an admin who is not on the switch list is refused before anything is read or written as a TEST user
 const holderId = (await sql(`select id from core.person where full_name_en = 'Made-up Admin Account'`))[0].id;

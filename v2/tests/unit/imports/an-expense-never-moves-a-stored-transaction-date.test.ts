@@ -5,7 +5,8 @@
  * "Updated" every time and never "Unchanged". A new expense row, with no transaction yet, still keeps its own day.
  */
 import { describe, expect, it } from 'vitest';
-import { buildPreview, normaliseFile, type ExistingRecord } from '@/modules/imports';
+import { buildPreview, type ExistingRecord } from '@/modules/imports';
+import { wholeFile } from './whole-file';
 
 const EXPENSE_HEADER = ['Invoice#', 'Amount (SAR)', 'Expense Type', 'Status', 'Created At'];
 const stored = (patch: Partial<ExistingRecord>): ExistingRecord => ({
@@ -26,7 +27,7 @@ const stored = (patch: Partial<ExistingRecord>): ExistingRecord => ({
 });
 
 describe('an expense never moves a stored transaction date', () => {
-  const file = normaliseFile('transaction_expense_export', EXPENSE_HEADER, [
+  const file = wholeFile('transaction_expense_export', EXPENSE_HEADER, [
     ['TXN-7', '600.00', 'Flight cost', 'Approved', '2026-10-06'],
   ]);
 

@@ -29,7 +29,7 @@ test('a team member edits their profile and sees it at once; Settings refuses th
   await expect(page.locator('[data-topbar] [data-profile-chip]')).toContainText('Nick');
 
   // no colour to pick and no badge or drawer on the screen (V217, cut 6; V636: no profile colour). Start page (F207)
-  // IS here — the pages this person can see, plus Default — and it offers Finance to a member: a member starts at
+  // IS here — the pages this person can open, those under another page too (V803), plus Default — and it offers Finance to a member: a member starts at
   // Full on Finance (the owner, 21 Nov; this overrules Landing 34's none)
   // Projects is built (Landing 77) and a member holds Own on it. Pipeline is not here: a member starts at none on it, and
   // the teams that work on it get it by a team level (V507, V217; support/employee-view-access.ts)
@@ -44,10 +44,13 @@ test('a team member edits their profile and sees it at once; Settings refuses th
     'Overview',
     'Tasks',
     'Partners',
+    'Suppliers',
     'Projects',
     'Finance',
     'Achievements',
+    'Career view',
     'Reports',
+    'Vision board',
     'Discount codes',
     'Appraisal',
   ]);

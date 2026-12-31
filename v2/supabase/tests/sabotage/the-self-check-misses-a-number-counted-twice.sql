@@ -5,8 +5,10 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$from finance.counts_twice t) u$r$;
-  repl text := $r$from finance.counts_twice t where false) u$r$;
+  cut text := $r$from finance.counts_twice t
+$r$;
+  repl text := $r$from finance.counts_twice t where false
+$r$;
 begin
   select pg_catalog.pg_get_functiondef('finance.reconciliation(date, date)'::regprocedure) into src;
   if pg_catalog.strpos(src, cut) = 0 then

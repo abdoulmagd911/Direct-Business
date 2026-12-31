@@ -5,7 +5,7 @@
 do $sabotage$
 declare
   src text;
-  cut text := $r$a.partner_id IS DISTINCT FROM b.partner_id$r$;
+  cut text := $r$a_1.partner_id IS DISTINCT FROM b_1.partner_id$r$;
   repl text := $r$true$r$;
 begin
   select pg_catalog.pg_get_viewdef('finance.counts_twice'::regclass, true) into src;

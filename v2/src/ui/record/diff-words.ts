@@ -59,6 +59,10 @@ export function settingLabel(t: WordT, key: string): string | null {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
+/** A stored value with no Arabic letter in it keeps its own order inside an Arabic line: "B+", never "+B" (V40). */
+const inItsOwnRun = (v: string, locale: 'en' | 'ar') =>
+  locale === 'ar' && !/\p{Script=Arabic}/u.test(v) ? `\u2068${v}\u2069` : v;
+
 export type ValueWordsDeps = {
   t: WordT;
   locale: 'en' | 'ar';
@@ -104,7 +108,7 @@ export function makeValueWords({ t, locale, describe, people = {} }: ValueWordsD
       const when = formatStoredDate(v, locale);
       if (when) return when;
       if (UUID_RE.test(v)) return people[v]?.displayName ?? '—';
-      return v;
+      return inItsOwnRun(v, locale);
     }
     if (typeof v === 'number') {
       const when = formatStoredDate(v, locale);

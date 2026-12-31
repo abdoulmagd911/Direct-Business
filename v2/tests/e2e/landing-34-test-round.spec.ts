@@ -757,7 +757,7 @@ test('d · a member sees Finance — the menu, the bar, Ctrl K, by address, on a
     await hydrated(page);
     const menu = await drawerLabels(page);
     expect(menu, 'a manager has Finance in the menu').toContain('Finance');
-    expect(menu, 'a manager has Activity in the menu').toContain('Activity');
+    expect(menu, 'Activity is reached from the Overview (V803)').not.toContain('Activity');
     expect(menu, 'a manager has no Settings in the menu').not.toContain('Settings');
     await page.locator('[data-drawer] a[href="/finance"]').click();
     await expect(page, 'Finance opens for a manager').toHaveURL(/\/finance(\?|$)/, { timeout: 30_000 });

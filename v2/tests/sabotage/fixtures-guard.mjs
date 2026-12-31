@@ -3,6 +3,18 @@ const target = 'unit:tests/unit/fixtures/the-fixture-seed-runs-on-this-machine-o
 
 export const sabotages = [
   {
+    name: 'fixtures-example-data-outlives-the-reset',
+    breaks: ['unit:tests/unit/fixtures/example-data-goes-with-the-reset.test.ts'],
+    expect: '> takes the example data of Pipeline, Projects and Reports',
+    edits: [
+      {
+        file: 'scripts/ops/reset-scope.json',
+        find: '"report.line"',
+        replace: '"report.line_left_out"',
+      },
+    ],
+  },
+  {
     name: 'fixtures-seed-the-cloud',
     breaks: [target],
     expect: '> refuses a cloud project, whichever address points at it',

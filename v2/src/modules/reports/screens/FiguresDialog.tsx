@@ -2,6 +2,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { command } from '@/core/commands/command';
+import { readNumber } from '@/core/numbers/read';
 import { useCommandWords } from '@/modules/tasks/screens/words';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
@@ -15,9 +16,9 @@ import { useReportWords } from './words';
 
 /** What was typed, as a number: "1,200.5" is one, an empty box is none, anything else is refused (undefined). */
 export function numberIn(typed: string): number | null | undefined {
-  const s = typed.replaceAll(',', '').trim();
-  if (!s) return null;
-  return /^-?\d{1,14}(\.\d{1,2})?$/.test(s) ? Number(s) : undefined;
+  if (!typed.trim()) return null;
+  const s = readNumber(typed);
+  return s !== null && /^-?\d{1,14}(\.\d{1,2})?$/.test(s) ? Number(s) : undefined;
 }
 
 /** The figures of the plan indicators that a person types. A KPI's own are read from its plan, Finance's from its books. */

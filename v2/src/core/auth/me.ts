@@ -46,6 +46,8 @@ export interface Me {
   person: MePerson;
   levels: Record<string, Level>;
   capabilities: string[];
+  /** V847: the modules switched off in Settings; their pages answer `none` for everyone. Absent: none is off. */
+  modules_off?: string[];
   departments: string[];
   profile: MeProfile | null;
 }

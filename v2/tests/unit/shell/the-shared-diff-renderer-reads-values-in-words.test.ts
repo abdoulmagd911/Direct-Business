@@ -124,3 +124,11 @@ describe('a setting value in words', () => {
     expect(settingLabel(t, 'no_such_setting')).toBeNull();
   });
 });
+
+describe('a grade in the log (row 104, V817)', () => {
+  it('a grade in an Arabic line stands in its own run, so its sign stays after it', () => {
+    expect(wordsAr('grade', 'B+')).toBe('\u2068B+\u2069');
+    expect(wordsAr('title', 'عمل تجريبي'), 'Arabic words need no run of their own').toBe('عمل تجريبي');
+    expect(words('grade', 'B+'), 'nothing is added in English').toBe('B+');
+  });
+});

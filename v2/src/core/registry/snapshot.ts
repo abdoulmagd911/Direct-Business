@@ -36,6 +36,7 @@ export interface Snapshot {
     level: string | null;
     history: boolean;
     rule_only: boolean;
+    owners_need_page: boolean;
   }[];
   role_levels: { role: string; page: string; level: Level }[];
   role_capabilities: { role: string; capability: string; granted: boolean }[];
@@ -140,6 +141,8 @@ export function snapshotOf(modules: readonly ModuleDef[]): Snapshot {
         problems.push(`entity "${e.key}": level is a schema.function`);
       if (e.ruleOnly && e.visible === undefined)
         problems.push(`entity "${e.key}": a record type whose own rule alone decides names that rule (visible)`);
+      if (e.ownersNeedPage && (e.owners === undefined || e.page === null))
+        problems.push(`entity "${e.key}": a record type whose owners need its page names both (owners, page)`);
       entities.push({
         key: e.key,
         table: e.table,
@@ -151,6 +154,7 @@ export function snapshotOf(modules: readonly ModuleDef[]): Snapshot {
         level: e.level ?? null,
         history: e.history ?? false,
         rule_only: e.ruleOnly ?? false,
+        owners_need_page: e.ownersNeedPage ?? false,
       });
     }
 

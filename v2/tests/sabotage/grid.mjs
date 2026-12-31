@@ -9,6 +9,7 @@ const GRID = unit('the-grid-previews-every-row-and-saves-the-ready-ones-as-one-r
 const OLD = unit('a-pasted-name-is-matched-by-the-database-and-a-row-pasted-twice-is-added-once.test.tsx');
 const VALUE_TEST = unit('a-newer-reports-deal-value-updates-a-saved-row-and-an-older-one-never-does.test.tsx');
 const SOURCE_TEST = unit('every-paste-names-its-source-report-and-an-undated-row-takes-its-last-day.test.tsx');
+const NUMBERS = 'src/core/numbers/read.ts';
 const ROWS = 'src/ui/grid/rows.ts';
 const DATES = 'src/ui/grid/dates.ts';
 const READ = 'src/ui/grid/paste.ts';
@@ -414,7 +415,7 @@ export const sabotages = [
     name: 'grid-reads-an-arabic-amount-as-no-amount',
     breaks: [VALUE_TEST],
     expect: 'Arabic-Indic digits and thousands mark',
-    edits: [{ file: ROWS, find: '.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))', replace: '' }],
+    edits: [{ file: NUMBERS, find: '.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))', replace: '' }],
   },
   {
     name: 'grid-updates-a-saved-row-with-the-same-value',
@@ -475,9 +476,9 @@ export const sabotages = [
     expect: 'a decimal comma or a stray separator is refused',
     edits: [
       {
-        file: ROWS,
-        find: '(?:\\d+|\\d{1,3}(?:[\\s\\u00a0,٬]\\d{3})+)',
-        replace: '[\\d\\s\\u00a0,٬]+',
+        file: NUMBERS,
+        find: '(?:\\d+|[1-9]\\d{0,2}(?:([,٬ \\u00a0\\u202f])\\d{3})(?:\\1\\d{3})*)',
+        replace: '[\\d,٬ \\u00a0\\u202f]+',
       },
     ],
   },

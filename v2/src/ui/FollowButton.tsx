@@ -6,6 +6,8 @@ import { useMaybeMe } from '@/core/auth/me-context';
 import { rpc } from '@/core/db/rpc';
 import { errorKey } from '@/core/db/words';
 import { Button } from './Button';
+import { MenuItem, MenuLabel } from './Menu';
+import { cn } from './cn';
 import { toast } from './Toast';
 
 /**
@@ -21,6 +23,16 @@ import { toast } from './Toast';
  * button's tooltip, and as a line under it where there is no hover (touch).
  */
 export function FollowButton({ entity, id, size = 'md' }: { entity: string; id: string; size?: 'sm' | 'md' }) {
+  return <WatchButton watch={useWatch(entity, id)} size={size} />;
+}
+
+export type Watch = ReturnType<typeof useWatch>;
+
+/**
+ * One record's watch, read once and drawn where the screen needs it: as a button, and on a phone as an entry of the
+ * page's ⋯ menu (V816). Without an id (a person's own page) there is nothing to watch.
+ */
+export function useWatch(entity: string, id: string | null) {
   const t = useTranslations();
   const viewer = useMaybeMe()?.person.role?.key === 'viewer';
   // null: still reading; 'hidden': the record's own rule refuses this person (authz.can_see) or the record is gone,
@@ -28,10 +40,10 @@ export function FollowButton({ entity, id, size = 'md' }: { entity: string; id: 
   const [on, setOn] = useState<boolean | null | 'hidden' | 'failed'>(null);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const reasonId = useId();
   /** The person pressed before the read answered: their press decides, not the read that lands after it. */
   const pressed = useRef(false);
   useEffect(() => {
+    if (!id) return;
     let live = true;
     pressed.current = false;
     rpc('following', { p_entity: entity, p_id: id })
@@ -45,14 +57,8 @@ export function FollowButton({ entity, id, size = 'md' }: { entity: string; id: 
       live = false;
     };
   }, [entity, id, attempt]);
-  if (on === 'hidden') return null;
-  if (on === 'failed')
-    return (
-      <Button size={size} variant="ghost" onClick={() => setAttempt((a) => a + 1)} data-follow-failed>
-        {t('follow.failed')}
-      </Button>
-    );
   const flip = async () => {
+    if (!id) return;
     pressed.current = true;
     // `on` is still null while the read is out: the button says Watch then, so `!on` asks to watch
     setBusy(true);
@@ -66,9 +72,32 @@ export function FollowButton({ entity, id, size = 'md' }: { entity: string; id: 
     }
     setBusy(false);
   };
+  return { on: id ? on : ('hidden' as const), busy, viewer, flip, again: () => setAttempt((a) => a + 1) };
+}
+
+/** `className` hides it on a phone, where the same watch stands in the ⋯ menu. */
+export function WatchButton({
+  watch: { on, busy, viewer, flip, again },
+  size = 'md',
+  className,
+}: {
+  watch: Watch;
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
+  const t = useTranslations();
+  const reasonId = useId();
+  if (on === 'hidden') return null;
+  if (on === 'failed')
+    return (
+      <Button size={size} variant="ghost" className={className} onClick={again} data-follow-failed>
+        {t('follow.failed')}
+      </Button>
+    );
   const button = (
     <Button
       size={size}
+      className={viewer ? undefined : className}
       icon={on ? <EyeOff /> : <Eye />}
       onClick={() => void flip()}
       disabled={viewer}
@@ -84,12 +113,42 @@ export function FollowButton({ entity, id, size = 'md' }: { entity: string; id: 
   );
   if (!viewer) return button;
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className={cn('inline-flex flex-col items-start gap-1', className)}>
       {button}
       {/* why it is disabled, in words: read by a screen reader everywhere, and seen where there is no hover (touch) */}
       <span id={reasonId} className="text-xs text-muted [@media(hover:hover)]:sr-only" data-follow-reason>
         {t('errors.follow.not_allowed')}
       </span>
     </span>
+  );
+}
+
+/** The same watch as an entry of a page's ⋯ menu, on a phone only (V816). A Viewer's says why it is off, as the button does. */
+export function WatchMenuItem({ watch: { on, busy, viewer, flip, again } }: { watch: Watch }) {
+  const t = useTranslations();
+  if (on === 'hidden') return null;
+  if (on === 'failed')
+    return (
+      <MenuItem className="sm:hidden" onSelect={again} data-menu-follow-failed>
+        {t('follow.failed')}
+      </MenuItem>
+    );
+  return (
+    <>
+      <MenuItem
+        icon={on ? <EyeOff /> : <Eye />}
+        className="sm:hidden"
+        disabled={viewer || busy}
+        onSelect={() => void flip()}
+        data-menu-follow
+      >
+        {on ? t('follow.following') : t('follow.follow')}
+      </MenuItem>
+      {viewer ? (
+        <div className="sm:hidden">
+          <MenuLabel>{t('errors.follow.not_allowed')}</MenuLabel>
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -56,7 +56,14 @@ export function applyElsewhere(
       : organisation
         ? { code: 'stored_elsewhere', values: { organisation, organisation_ar: f.name_ar ?? organisation } }
         : { code: 'stored_no_organisation' };
-    outHeld.push({ row_no: rowNo, reason: whyText(why), why });
+    outHeld.push({
+      row_no: rowNo,
+      reason: whyText(why),
+      why,
+      ...(r.kind === 'invoice' && r.billing && r.invoice_ref && !f.newer_status
+        ? { billing_number: r.invoice_ref }
+        : {}),
+    });
     return false;
   });
   return { records: outRecords, held: outHeld };

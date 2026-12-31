@@ -546,6 +546,8 @@ export type Database = {
       };
       match_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       me: { Args: Record<PropertyKey, never>; Returns: Json };
+      module_set: { Args: { p_module: string; p_on: boolean; p_reason?: string }; Returns: Json };
+      modules: { Args: Record<PropertyKey, never>; Returns: Json };
       my_day: { Args: { p_limit?: number; p_offset?: number; p_scope?: string; p_since?: string }; Returns: Json };
       my_day_view_set: { Args: { p_view: string }; Returns: Json };
       my_devices: {

@@ -1,12 +1,13 @@
-# v2 — the Commercial app rebuild (docs/v2/). Runs only when v2 changes; the old app at the repository root has no CI
-# and is never touched from here (V12: v2 merges into v2/main, never into the default branch).
+# v2 — the Commercial app rebuild (docs/v2/). Runs on every pull request into a v2 branch, and on a push when v2
+# changes; the old app at the repository root has no CI and is never touched from here (V12: v2 merges into v2/main,
+# never into the default branch).
 name: v2
 
 on:
   pull_request:
     # v2/main, and a step's branch when the next step is stacked on it before it merges (BUILD-PLAN "Handing over").
+    # No path filter: a required check that never starts would hold the pull request for ever.
     branches: ['v2/**']
-    paths: ['v2/**', 'docs/v2/**', '.github/workflows/v2.yml']
   push:
     branches: [v2/main]
     paths: ['v2/**', 'docs/v2/**', '.github/workflows/v2.yml']

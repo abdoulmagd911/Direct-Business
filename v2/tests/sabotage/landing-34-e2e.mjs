@@ -18,7 +18,7 @@ export const sabotages = [
     edits: [
       {
         file: MY_DAY,
-        find: "{scope === 'me' ? <TodaysThree three={three} statuses={data.statuses} /> : null}",
+        find: "{scope === 'me' && tasksOn ? <TodaysThree three={three} statuses={data.statuses} /> : null}",
         replace: '{null}',
       },
     ],

@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { buttonVariants } from './Button';
+import { HomeLink } from './HomeLink';
 
 /** The body of a Not found page inside the shell: the address that has nothing, and the way back to My day. */
 export function NotFoundBody({ address }: { address: string }) {
@@ -18,9 +18,9 @@ export function NotFoundBody({ address }: { address: string }) {
         })}
       </p>
       <div>
-        <Link href="/my-day" className={buttonVariants({ variant: 'secondary', size: 'md' })} data-not-found-home>
+        <HomeLink className={buttonVariants({ variant: 'secondary', size: 'md' })} data-not-found-home>
           {t('errors.notFound.goMyDay')}
-        </Link>
+        </HomeLink>
       </div>
     </div>
   );

@@ -10,8 +10,9 @@ import { BrandLockup } from '../BrandLogo';
 import { cn } from '../cn';
 import { IconButton } from '../IconButton';
 import { Tooltip } from '../Tooltip';
+import { homeOf } from '@/core/registry/switches';
 import { useMediaQuery } from '../useMediaQuery';
-import { SETTINGS_ENTRY, isActiveEntry, isAdmin, navFor, type NavEntry } from './nav';
+import { SETTINGS_ENTRY, currentOf, isAdmin, navFor, type NavEntry } from './nav';
 import { NavPending } from './NavPending';
 
 /**
@@ -35,6 +36,8 @@ import { NavPending } from './NavPending';
 export function Drawer() {
   const t = useTranslations();
   const me = useMe();
+  // the logo leads to My day, or to the start page while My day is switched off (V847)
+  const home = homeOf(me);
   const { prefs, set } = usePrefs();
   const pathname = usePathname();
   const view = useSearchParams().get('view');
@@ -66,7 +69,8 @@ export function Drawer() {
   const foot = isAdmin(me) ? [SETTINGS_ENTRY] : [];
 
   const item = (p: NavEntry) => {
-    const active = isActiveEntry(p, pathname, view);
+    const current = currentOf(p, pathname, view);
+    const active = current !== undefined;
     const Icon = p.icon;
     // One element whether the drawer is open or not: the tooltip is switched off while the words show, never
     // unwrapped — unwrapping replaced the link under the pointer, and a tap that began on the old one was lost.
@@ -74,7 +78,7 @@ export function Drawer() {
       <Tooltip key={p.key} content={t(p.label)} side={tipSide} disabled={expanded}>
         <Link
           href={p.route}
-          aria-current={active ? 'page' : undefined}
+          aria-current={current}
           className={cn(
             'relative flex h-[42px] shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-2.5 text-base font-medium leading-5 text-nav-muted transition-colors duration-[var(--dur-fast)] ease-[var(--ease-standard)] hover:bg-nav-hover hover:text-nav-text focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2',
             active && 'bg-nav-active text-nav-active-text hover:bg-nav-active hover:text-nav-active-text',
@@ -126,8 +130,8 @@ export function Drawer() {
         data-drawer-head
       >
         <Link
-          href="/my-day"
-          aria-label={t('nav.my_day')}
+          href={home}
+          aria-label={t(home === '/' ? 'state.toStart' : 'nav.my_day')}
           className="rounded-sm focus-visible:outline-2 focus-visible:outline-focus"
         >
           {expanded ? (

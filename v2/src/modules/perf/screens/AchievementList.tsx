@@ -11,9 +11,11 @@ import { Button, buttonVariants } from '@/ui/Button';
 import { StatusChip } from '@/ui/Chip';
 import { DataState } from '@/ui/DataState';
 import { ExportButton } from '@/ui/ExportButton';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/Menu';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { MonthPicker } from '@/ui/MonthPicker';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageDoorItems, PageDoors } from '@/ui/shell/PageGroup';
 import { Select } from '@/ui/Select';
 import { Switch } from '@/ui/Switch';
 import { cn } from '@/ui/cn';
@@ -56,7 +58,6 @@ export function AchievementList({
 }) {
   const t = useTranslations('pages.achievements');
   const levels = useMaybeMe()?.levels;
-  const seesCareer = (levels?.career ?? 'none') !== 'none';
   const sheetWords = useSheetWords();
   const tc = useTranslations();
   const locale = useLocale() as 'en' | 'ar';
@@ -108,19 +109,11 @@ export function AchievementList({
         }
         actions={
           <>
-            {seesCareer ? (
-              <Link
-                href="/kpis/career"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
-                data-achievements-career
-              >
-                {tc('nav.career')}
-              </Link>
-            ) : null}
+            <PageDoors of="kpis" onPhone={!canLog} />
             {canLog ? (
               <Link
                 href="/kpis/achievements/past"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}
+                className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:hidden')}
                 data-achievements-past
               >
                 {t('past.title')}
@@ -135,6 +128,24 @@ export function AchievementList({
                 <Plus aria-hidden="true" />
                 {t('log')}
               </Link>
+            ) : null}
+            {/* V816: on a phone Log achievement is the one action; the others stand behind the ⋯ */}
+            {canLog ? (
+              <Menu>
+                <MenuTrigger asChild>
+                  <Button aria-label={tc('common.more')} className="sm:hidden" data-achievements-more>
+                    ⋯
+                  </Button>
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem asChild>
+                    <Link href="/kpis/achievements/past" data-menu-achievements-past>
+                      {t('past.title')}
+                    </Link>
+                  </MenuItem>
+                  <PageDoorItems of="kpis" />
+                </MenuContent>
+              </Menu>
             ) : null}
           </>
         }

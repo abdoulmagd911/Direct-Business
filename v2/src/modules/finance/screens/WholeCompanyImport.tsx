@@ -164,6 +164,10 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
         return;
       }
       const norm = normaliseFile(found.signature.key, all[0]!, all.slice(1));
+      if (norm.fileProblem) {
+        setProblem(word({ row_no: 1, reason: norm.fileProblem, ...(norm.fileWhy ? { why: norm.fileWhy } : {}) }));
+        return;
+      }
       const answer = await ask('import_route', { p_rows: routeRows(norm.records, norm.held, norm.emails) });
       await plan(found.signature, norm, answer, new Set(), mine);
     } catch {
@@ -243,6 +247,10 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
   /** The names that point to one organisation only: the ones "All of these" can answer. */
   const sole = read ? read.suggested.filter((s) => !s.choice) : [];
   const totals = read ? totalsOf(read.plans) : null;
+  /** The invoices whose day is not simply their creation date, with what is said of it (V851). */
+  const dated: HeldRow[] = (read?.norm.records ?? []).flatMap((r) =>
+    r.date_note ? [{ row_no: r.rowNos[0] ?? 2, reason: whyText(r.date_note), why: r.date_note }] : [],
+  );
   const money =
     read?.signature.key === 'invoice_export' ? 'revenue' : read?.signature.kind === 'expense' ? 'cost' : null;
 
@@ -288,6 +296,7 @@ export function WholeCompanyImport({ onStage }: { onStage: (stage: Stage) => voi
           </p>
           <ImportLeavingNote leaving={totals.leaving} />
           <ImportUndatedNote undated={totals.undated} />
+          {reasons(dated)}
           {read.plans.length === 0 ? (
             read.suggested.length > 0 ? null : (
               <p className="text-base">{t('import.whole.nobody')}</p>

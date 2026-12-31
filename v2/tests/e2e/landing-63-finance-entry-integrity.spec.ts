@@ -126,6 +126,12 @@ test('desk 1440: a negative price is refused, the expense shows as cost, the par
   ).toBeVisible();
   await expect(page.locator('[data-save-new]'), 'an edit has no Save + new').toHaveCount(0);
   await page.getByRole('textbox', { name: 'Total', exact: true }).fill('650');
+  // V821: the line still says 500, so a total of 650 is refused in its box until the line says so too
+  await page.locator('[data-save]').click();
+  await expect(page.getByText('Must equal the sum of the lines'), 'the total is not the lines: refused').toBeVisible();
+  expect(Number((await invoice(number))[0]?.total_sar), 'nothing was saved').toBe(500);
+  await page.locator('[data-line-row]').first().getByLabel('Price').fill('650');
+  await expect(page.getByText('Must equal the sum of the lines'), 'they agree again').toHaveCount(0);
   await page.locator('[data-save]').click();
   await page.waitForURL(/\/finance\?tab=ledger/);
   await expect

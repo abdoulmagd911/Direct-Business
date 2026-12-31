@@ -35,7 +35,7 @@ test('the Career view: the person, their manager, a colleague refused, and what 
     const mp = m.page;
     await mp.setViewportSize(DESKTOP);
     await hydrated(mp);
-    await mp.locator('[data-achievements-career]').click();
+    await mp.locator('[data-page-door="career"]').click();
     await expect(mp).toHaveURL(/\/kpis\/career$/);
     await hydrated(mp);
     const cycles = mp.locator('[data-career-cycle]');

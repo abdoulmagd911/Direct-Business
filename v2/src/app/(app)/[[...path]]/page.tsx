@@ -1,8 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import { accountOf } from '@/core/auth/account';
 import { requireMe } from '@/core/auth/require-me';
+import { moduleOn } from '@/core/registry/switches';
 import { getAppSettings } from '@/core/settings/app';
-import { navFor } from '@/ui/shell/nav';
+import { openTo } from '@/ui/shell/nav';
 
 /**
  * The root goes to the person's start page: their own choice, else the admin's default, else My day (ACC-091). The
@@ -11,11 +12,13 @@ import { navFor } from '@/ui/shell/nav';
 export async function startRoute(): Promise<string> {
   const [me, app] = await Promise.all([requireMe(), getAppSettings()]);
   if ((await accountOf(me.person.id)) === 'admin_account') return '/settings';
-  const entries = navFor(me);
+  const entries = openTo(me);
   for (const key of [me.profile?.start_page, app.default_start_page]) {
     const entry = key ? entries.find((e) => e.page === key) : undefined;
     if (entry) return entry.route;
   }
+  // My day itself may be switched off (V847): then the first page that opens
+  if (!moduleOn(me, 'my_day')) return entries[0]?.route ?? '/profile';
   return '/my-day';
 }
 

@@ -79,9 +79,12 @@ describe('a heading', () => {
     expect(readHeading(heading)?.target).toBe(target);
   });
 
-  it.each(['', 'ID Type', 'نوع الهوية', 'Credit limit (SAR)', 'Something else'])('says nothing: %s', (h) => {
-    expect(readHeading(h)).toBeNull();
-  });
+  it.each(['', 'ID Type', 'نوع الهوية', 'رقم المنافسة', 'قيمة المنافسة', 'Credit limit (SAR)', 'Something else'])(
+    'says nothing: %s',
+    (h) => {
+      expect(readHeading(h)).toBeNull();
+    },
+  );
 });
 
 describe('the match', () => {
@@ -124,4 +127,13 @@ describe('the match', () => {
       ]),
     ).toBe(0);
   });
+});
+
+describe('the kind of client', () => {
+  it.each(['منافسة', 'منافسات', 'مناقصة', 'مناقصات', 'Tender'])(
+    'a tender, in the word of today or the one before: %s',
+    (w) => {
+      expect(kindOf(w)).toBe('tender');
+    },
+  );
 });

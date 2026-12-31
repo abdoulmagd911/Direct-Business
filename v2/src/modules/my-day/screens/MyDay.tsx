@@ -30,6 +30,8 @@ import { SinceBlock } from './SinceBlock';
 import { TaskTitle, useTasksOpen } from './TaskTitle';
 import { TodayBlock } from './TodayBlock';
 import { TeamStreaks, TodaysThree } from './TodaysThree';
+import { useMe } from '@/core/auth/me-context';
+import { moduleOn } from '@/core/registry/switches';
 import type { TaskRow, TaskStatus } from '@/modules/tasks/types';
 import { AskMarks } from '@/ui/record/Comments';
 import { WrapUpDialog } from './WrapUpDialog';
@@ -75,6 +77,8 @@ export function MyDay({ data }: { data: MyDayData }) {
   const router = useRouter();
   const words = useWords();
   const tasksOpen = useTasksOpen();
+  // Tasks switched off in Settings (V847): its blocks leave the page; the notes and the reminders stay
+  const tasksOn = moduleOn(useMe(), 'tasks');
   const { scope, answer, all, kind } = data;
   const [wrapping, setWrapping] = useState(false);
   // "Shared with me": a client-side filter over the already-loaded team rows, not a fourth tab or a new read.
@@ -173,7 +177,7 @@ export function MyDay({ data }: { data: MyDayData }) {
         tabs={SCOPES.map((s) => ({ value: s, label: t(`pages.myDay.tabs.${s}`), href: tabHref(s) }))}
       />
       {/* Landing 34: the banner, then Today's three, then the rest — on Me, for everyone who has a My day, tasks or none */}
-      {scope === 'me' ? <TodaysThree three={three} statuses={data.statuses} /> : null}
+      {scope === 'me' && tasksOn ? <TodaysThree three={three} statuses={data.statuses} /> : null}
       {/* Landing 53 (the boards): the rest of today sits right under the three, grouped by kind; the four boxes are its other view */}
       {/* Landing 68 (B2): it opens the way this person chose — by kind or by priority (the four boxes) — else the
           way the workspace's setting says; the database answers which (`rest_view`) */}
@@ -191,7 +195,7 @@ export function MyDay({ data }: { data: MyDayData }) {
         />
       ) : null}
       {/* the manager's view of the team's streaks; nothing at all for someone who manages nobody */}
-      {scope === 'team' ? <TeamStreaks /> : null}
+      {scope === 'team' && tasksOn ? <TeamStreaks /> : null}
       {/* Phase 5, at the top of My day: what waits on me (tasks flagged as needing help, addressed to me, plus the
           open questions asked to me) and what waits on others (the questions I asked). Rows link to the record; the
           answer box lives on the record, in the Discussion tab — there is no inline answer box here. */}
@@ -388,7 +392,7 @@ export function MyDay({ data }: { data: MyDayData }) {
       ) : null}
       {scope === 'me' ? <WeekDoor day={answer.day} unloggedCount={data.unlogged} /> : null}
       {/* Phase 5: my starred tasks, from the Today list — the star already carries undated tasks there. */}
-      {scope === 'me' ? (
+      {scope === 'me' && tasksOn ? (
         <section className={cn(card, 'py-1')} data-starred>
           <CardHead icon={<Star />} title={t('pages.myDay.starred')} />
           {starred.length ? (

@@ -196,7 +196,7 @@ describe('the cards as drawn', () => {
     expect(card('active')).toMatch(/>5</);
     expect(card('prospects')).toContain('محتملون');
     expect(card('stale')).toContain('راكد');
-    expect(card('quiet')).toContain('هادئ');
+    expect(card('quiet')).toContain('بلا مشتريات');
   });
 });
 

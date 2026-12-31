@@ -13,8 +13,8 @@ export const sabotages = [
     edits: [
       {
         file: 'src/modules/perf/screens/LogAchievement.tsx',
-        find: 'if (!/^[\\d,]*\\.?\\d*$/.test(plain) || !/\\d/.test(plain)) return null;',
-        replace: 'if (!plain) return null;',
+        find: "return n === null || n.startsWith('-') ? null : Number(n);",
+        replace: 'return Number(n ?? 0);',
       },
     ],
   },

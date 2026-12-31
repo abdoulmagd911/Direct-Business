@@ -165,7 +165,7 @@ describe('The appraisal page', () => {
     expect(html).toContain('الإنجازات في هذه الدورة');
     expect(html).toContain('عمل الإدارة');
     expect(html).toContain('غير محتسب: بلا تاريخ');
-    expect(html).toContain('غير محتسب: بلا دليل');
+    expect(html).toContain('غير محتسب: بلا إثبات');
     expect(html).toContain('الدورة');
   });
 });

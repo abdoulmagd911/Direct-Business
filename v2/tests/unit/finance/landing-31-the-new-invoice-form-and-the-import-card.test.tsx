@@ -79,7 +79,7 @@ describe('the Import card', () => {
   it('offers a file of the whole company, off at first, in both languages (V548)', () => {
     const out = page(<FinanceImportSection />);
     expect(out).toMatch(/role="switch"[^>]*aria-checked="false"[^>]*aria-label="One file for every organisation"/);
-    expect(page(<FinanceImportSection />, 'ar')).toContain('ملف واحد لكل الجهات');
+    expect(page(<FinanceImportSection />, 'ar')).toContain('ملف واحد لكل الشركاء');
     const whole = page(<WholeCompanyImport onStage={() => {}} />);
     expect(whole).toContain('Each row goes to its organisation by its client number');
     expect(whole).toContain('data-import-whole-file');

@@ -1,6 +1,8 @@
 'use client';
 import { Bell, Search } from 'lucide-react';
 import Link from 'next/link';
+import { useMaybeMe } from '@/core/auth/me-context';
+import { homeOf } from '@/core/registry/switches';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { BrandLockup } from '../BrandLogo';
@@ -36,6 +38,8 @@ export function TopBar({
 }) {
   const t = useTranslations('top');
   const say = useTranslations();
+  const me = useMaybeMe();
+  const home = me ? homeOf(me) : '/my-day';
   const pathname = usePathname();
   return (
     <header className="relative z-10 h-[var(--topbar-h)] shrink-0 bg-top-bg text-top-text shadow-topbar" data-topbar>
@@ -44,8 +48,8 @@ export function TopBar({
             wordmark and "Corporate", as the drawer's head does — and it is the way to My day, as the drawer's logo
             is. It never shrinks; the search beside it takes what is left (100 px at 360). */}
         <Link
-          href="/my-day"
-          aria-label={say('nav.my_day')}
+          href={home}
+          aria-label={say(home === '/' ? 'state.toStart' : 'nav.my_day')}
           className="flex h-11 shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-focus sm:hidden"
           data-top-brand
         >

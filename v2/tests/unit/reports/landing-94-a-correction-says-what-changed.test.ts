@@ -122,7 +122,7 @@ describe('the list of what changed (V773)', () => {
 
   it('says it in Arabic, with Western digits', () => {
     const [results, , wins, lines] = changesOf(CHANGES, 1, 'ar', say('ar'), who);
-    expect(plain(results!.lines[0]!)).toBe('الإيرادات (ريال): من 400 إلى 450 (+50)');
+    expect(plain(results!.lines[0]!)).toBe('الإيراد (ريال): من 400 إلى 450 (+50)');
     expect(wins!.lines[0]).toContain('أُضيف: إنجاز مختلق');
     expect(lines!.lines[0]).toContain('محلول');
   });

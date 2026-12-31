@@ -46,7 +46,7 @@ describe('a row of My notes', () => {
     const words = {
       note: ['Note', 'ملاحظة'],
       idea: ['Idea', 'فكرة'],
-      checklist: ['Checklist', 'قائمة مهام'],
+      checklist: ['Checklist', 'قائمة مراجعة'],
       reminder: ['Reminder', 'تذكير'],
       meeting: ['Meeting', 'اجتماع'],
     } as const;

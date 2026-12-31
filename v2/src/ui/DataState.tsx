@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { buttonVariants } from './button-variants';
 import { cn } from './cn';
+import { HomeLink } from './HomeLink';
 
 export type DataStateKind = 'loading' | 'failed' | 'empty' | 'no-access' | 'not-measured';
 
@@ -93,7 +94,7 @@ export function DataState({
     );
   }
   if (kind === 'no-access') {
-    const way = back ?? (goHome ? { href: '/my-day', label: goHome } : null);
+    const way = back ?? (goHome ? { href: null, label: goHome } : null);
     return (
       <div
         role="status"
@@ -113,14 +114,19 @@ export function DataState({
         </span>
         <span className="min-w-0 flex-1 basis-40">{message ?? what}</span>
         {way ? (
-          <Link
-            href={way.href}
-            className={cn(buttonVariants({ size: 'sm' }), 'ms-auto max-sm:h-11')}
-            data-no-access-home={back ? undefined : ''}
-            data-no-access-back={back ? '' : undefined}
-          >
-            {way.label}
-          </Link>
+          way.href ? (
+            <Link
+              href={way.href}
+              className={cn(buttonVariants({ size: 'sm' }), 'ms-auto max-sm:h-11')}
+              data-no-access-back=""
+            >
+              {way.label}
+            </Link>
+          ) : (
+            <HomeLink className={cn(buttonVariants({ size: 'sm' }), 'ms-auto max-sm:h-11')} data-no-access-home="">
+              {way.label}
+            </HomeLink>
+          )
         ) : null}
       </div>
     );

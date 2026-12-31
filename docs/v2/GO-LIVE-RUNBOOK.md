@@ -16,7 +16,7 @@ the day, set in Settings → People & access.
 | Check | Who | Where | Verified by | Rule |
 |---|---|---|---|---|
 | P6-5 Readiness is merged: full sabotage run, performance budget, advisors clean, grants snapshot, the restore drill | builder A | `v2/main` | the P6-5 PR's checks and its compare report | P6-5, V429 |
-| Pull request 445 is merged and live: the backup, the reset, the load of organisations from a file and the Finance fixes. No month is closed in Finance before it | owner (the yes), a builder | GitHub, then the live site | the site serves the merged commit and the database job is green | V540, V560, V562, V580 |
+| Pull requests 446 (live since 31 Dec) and 448 are merged and live: the backup, the reset, the load of organisations from a file and the Finance fixes. No real file is loaded before 448 | owner (the yes), a builder | GitHub, then the live site | the site serves the merged commit and the database job is green | V540, V560, V562, V580 |
 | Every page used once, signed in, on the live site as admin, manager, member and viewer, on PC and phone | a tester who did not build it | the live site | the findings, each with a fix or an owner | V509 |
 | One real month equals Direct Payments to the riyal on every Finance screen, from the real export files | a tester, on a copy | a copy of the app | the two totals side by side | V610, V622 |
 | The whole load of real data rehearsed once on a copy: organisations and contacts, then the Finance files | a builder | a copy of the app | counts and totals compared with the files | V562, V580 |
@@ -47,6 +47,8 @@ the day, set in Settings → People & access.
 | The outsider check: with the publishable key and no sign-in, every table and bucket answers nothing | builder A, then the QA session | `v2/supabase/tests/qa/` | 0 rows readable, 0 writes possible | OA30, V427 |
 | Storage buckets `files` and `images` private; `pg_cron` on; the alerts job and the five-minute reminder job scheduled | builder A | Supabase → Storage, Cron | the jobs' last runs | V455, §3.3 |
 | The nightly backup is on. (1) The owner opens a storage outside the app (Backblaze B2 or Cloudflare R2), makes one **private** bucket and a key that reaches only it. (2) The owner enters six secrets: `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`, `BACKUP_PASSPHRASE` (20 characters or more; also kept in a password manager, since nobody can open a backup without it) and `SUPABASE_SECRET_KEY`. (3) `nightly-backup.yml` stands on the default branch too, the same file | owner (1, 2), builder (3) | the storage's site; GitHub → Settings → Environments → production | the first run by hand is green and its log ends "this backup has been restored and compared"; the next morning's run too | V560, V561, V565, OA36, OA3 |
+| The first scheduled nightly run belongs to the owner's account: GitHub mails a failed run only to the account it belongs to | builder | GitHub → Actions → nightly backup → the first run marked "Scheduled" | the account named on that run | V565 |
+| Once a month, somebody looks at the last nightly run: GitHub stops the schedules of a public repository after 60 days without activity in it | owner | GitHub → Actions → nightly backup | the last scheduled run is of last night and green; a stopped schedule is switched on again there | V565 |
 | Nothing exists in the cloud that a migration did not create (no hand-made table, function or bucket) | builder A | the schema diff against a database built from zero | an empty diff | OA30 |
 
 ## 3. People and sign-in
@@ -78,9 +80,12 @@ the day, set in Settings → People & access.
 
 ### The day of the reset, in order (V562, V566)
 
-Before the day: the owner has confirmed what stays (`v2/scripts/ops/reset-scope.json`); `go-live-reset.yml` stands on the
-default branch too, so that GitHub shows its button; the secret `RESET_KEEP_EMAILS` holds the sign-in e-mail of
-the Admin account the owner uses (their own person is not an admin, V656, and the reset refuses to run without one).
+What stays is the owner's decision of 24 Dec 2026 (V562): the set-up and the owner's Admin account stay, all other work,
+files and accounts go. `v2/scripts/ops/reset-scope.json` holds it table by table. The day itself and the go are still the
+owner's.
+
+Before the day: `go-live-reset.yml` stands on the default branch too, so that GitHub shows its button; the secret
+`RESET_KEEP_EMAILS` holds the sign-in e-mail of the Admin account the owner uses, and no other (their own person is not an admin, V656, and the reset refuses to run without one).
 
 1. Everybody stops working in the app. Nothing merges into `v2/main` until step 8.
 2. GitHub → Actions → **nightly backup** → Run workflow, on `v2/main`. Green means taken, sealed and restored once. The
@@ -101,6 +106,10 @@ the Admin account the owner uses (their own person is not an admin, V656, and th
    (Partners › Load from a file), then the Finance files. The reset wipes
    the typed Finance exclusions, the KPI targets and each KPI's Responsible: type the exclusions before the first Finance
    file, and the targets and Responsibles before anybody reads KPI pace.
+   After the last file, and before anybody opens Finance › Checks, a builder refreshes the database's statistics (`analyze`
+   in the Supabase SQL editor; it changes no data): until then some reads can take minutes.
+   After an Undo of Finance files, check in Activity that no line of that load still offers Undo; undo any that does,
+   newest first (V830).
 
 To go back: `restore.mjs` puts the backup of step 2 into a new, empty Supabase project, and the app is pointed there. It
 is never restored over the live one (V561).

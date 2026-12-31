@@ -23,3 +23,9 @@ select test.eq(
    where n.nspname = 'finance' and p.proname = 'codes_by_company'
      and 'jit=off' = any(p.proconfig)),
   1, 'finance.codes_by_company runs with JIT off');
+select test.eq(
+  (select pg_catalog.count(*)::int from pg_catalog.pg_proc p
+   join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'finance' and p.proname = 'sales_by_code_list'
+     and 'jit=off' = any(p.proconfig)),
+  1, 'finance.sales_by_code_list runs with JIT off (V820)');

@@ -13,7 +13,7 @@ export const sabotages = [
     edits: [
       {
         file: REPORTS,
-        find: "        { value: 'pace', label: tc('kpiPace.title'), href: `/reports/kpi-pace${at}` },\n",
+        find: "              { value: 'pace' as const, label: tc('kpiPace.title'), href: `/reports/kpi-pace${at}` },\n",
         replace: '',
       },
     ],

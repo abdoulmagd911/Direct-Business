@@ -144,6 +144,14 @@
       "levels": ["none", "full"]
     },
     {
+      "key": "settings.modules",
+      "module": "settings",
+      "route": "/settings/modules",
+      "nav_group": "settings",
+      "nav_order": 74,
+      "levels": ["none", "full"]
+    },
+    {
       "key": "settings.org",
       "module": "org",
       "route": "/settings/org",
@@ -1207,7 +1215,7 @@
           "rows": 5,
           "shown": true
         },
-        { "type": "evidence", "title_en": "Evidence", "title_ar": "الأدلة", "rows": 5, "shown": true },
+        { "type": "evidence", "title_en": "Evidence", "title_ar": "الإثبات", "rows": 5, "shown": true },
         { "type": "column_work", "title_en": "My work", "title_ar": "عملي", "rows": 5, "shown": true },
         { "type": "my_tasks", "title_en": "Tasks", "title_ar": "المهام", "rows": 5, "shown": true },
         {
@@ -1482,7 +1490,8 @@
       "visible": null,
       "level": "perf.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "achievement_category",
@@ -1494,7 +1503,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "achievement_invoice",
@@ -1506,7 +1516,8 @@
       "visible": null,
       "level": "perf.achievement_invoice_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "achievement_participant",
@@ -1518,7 +1529,8 @@
       "visible": null,
       "level": "perf.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "achievement_ref",
@@ -1530,7 +1542,8 @@
       "visible": null,
       "level": "perf.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "action_item",
@@ -1542,7 +1555,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "action_item_helper",
@@ -1554,7 +1568,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "activity_outcome",
@@ -1566,7 +1581,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "activity_type",
@@ -1578,7 +1594,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal",
@@ -1590,7 +1607,8 @@
       "visible": "appraisal.appraisal_visible",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_corporate_actual",
@@ -1602,7 +1620,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_cycle",
@@ -1614,7 +1633,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_cycle_node",
@@ -1626,7 +1646,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_grade_band",
@@ -1638,7 +1659,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_item_param",
@@ -1650,7 +1672,8 @@
       "visible": "appraisal.item_param_visible",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_points_band",
@@ -1662,7 +1685,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_points_table",
@@ -1674,7 +1698,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_score",
@@ -1686,7 +1711,8 @@
       "visible": "appraisal.score_visible",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_template",
@@ -1698,7 +1724,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "appraisal_template_node",
@@ -1710,7 +1737,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "ask_kind",
@@ -1722,7 +1750,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "billing_link",
@@ -1734,7 +1763,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "billing_proposal",
@@ -1746,7 +1776,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "campaign_code",
@@ -1758,7 +1789,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "capability",
@@ -1770,7 +1802,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "channel",
@@ -1782,7 +1815,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "code_attribution",
@@ -1794,7 +1828,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "code_channel",
@@ -1806,7 +1841,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "code_terms",
@@ -1818,7 +1854,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "code_use",
@@ -1830,7 +1867,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "comment",
@@ -1842,7 +1880,8 @@
       "visible": "core.comment_visible",
       "level": "core.comment_level",
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "commission_kind",
@@ -1854,7 +1893,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "commission_word",
@@ -1866,7 +1906,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "contact",
@@ -1878,7 +1919,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "contact_role",
@@ -1890,7 +1932,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "contract",
@@ -1902,7 +1945,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "contract_term",
@@ -1914,7 +1958,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "contract_terms",
@@ -1926,7 +1971,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "credit_limit",
@@ -1938,7 +1984,8 @@
       "visible": null,
       "level": "partner.credit_limit_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "credit_split",
@@ -1950,7 +1997,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "deal",
@@ -1962,7 +2010,8 @@
       "visible": null,
       "level": "pipeline.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "department",
@@ -1974,7 +2023,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "entity",
@@ -1986,7 +2036,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "exclusion_rule",
@@ -1998,7 +2049,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "expense_line",
@@ -2010,7 +2062,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "expense_status_word",
@@ -2022,7 +2075,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "file",
@@ -2034,7 +2088,8 @@
       "visible": "core.file_visible_as",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "file_kind",
@@ -2046,7 +2101,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "file_link",
@@ -2058,7 +2114,8 @@
       "visible": "core.file_link_visible",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "identifier",
@@ -2070,7 +2127,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "identifier_block",
@@ -2082,7 +2140,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "impact_level",
@@ -2094,7 +2153,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "import_batch",
@@ -2106,7 +2166,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "import_difference",
@@ -2118,7 +2179,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "import_line",
@@ -2130,7 +2192,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "import_map",
@@ -2142,7 +2205,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "import_record",
@@ -2154,7 +2218,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "individual_name",
@@ -2166,7 +2231,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "internal_counterpart",
@@ -2178,7 +2244,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "invoice",
@@ -2190,7 +2257,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "invoice_line",
@@ -2202,7 +2270,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "item_class",
@@ -2214,7 +2283,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "item_service",
@@ -2226,7 +2296,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "kpi_reading",
@@ -2238,7 +2309,8 @@
       "visible": null,
       "level": "perf.kpi_reading_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "kpi_responsible",
@@ -2250,7 +2322,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "match_pin",
@@ -2262,7 +2335,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "mention",
@@ -2274,7 +2348,8 @@
       "visible": "core.mention_visible",
       "level": "core.mention_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "merge_rule",
@@ -2286,7 +2361,21 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
+    },
+    {
+      "key": "module_switch",
+      "table": "core.module_switch",
+      "page": "settings.modules",
+      "owners": null,
+      "list": false,
+      "private": false,
+      "visible": null,
+      "level": null,
+      "history": false,
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "month_close",
@@ -2298,7 +2387,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "my_carry",
@@ -2310,7 +2400,8 @@
       "visible": "my.carry_visible",
       "level": null,
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "my_note",
@@ -2322,7 +2413,8 @@
       "visible": "my.note_visible",
       "level": null,
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "my_note_link",
@@ -2334,7 +2426,8 @@
       "visible": "my.note_link_visible",
       "level": null,
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "my_note_mention",
@@ -2346,7 +2439,8 @@
       "visible": "my.note_mention_visible",
       "level": null,
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "note",
@@ -2358,7 +2452,8 @@
       "visible": "core.note_visible",
       "level": "core.note_level",
       "history": true,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "opportunity",
@@ -2370,7 +2465,8 @@
       "visible": null,
       "level": "pipeline.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "overview_block",
@@ -2382,7 +2478,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "page",
@@ -2394,7 +2491,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "partner",
@@ -2406,7 +2504,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "partner_merge",
@@ -2418,7 +2517,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "partner_side",
@@ -2430,7 +2530,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person",
@@ -2442,7 +2543,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_auth",
@@ -2454,7 +2556,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_capability",
@@ -2466,7 +2569,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_department",
@@ -2478,7 +2582,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_email",
@@ -2490,7 +2595,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_level",
@@ -2502,7 +2608,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "person_team",
@@ -2514,7 +2621,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_board",
@@ -2526,7 +2634,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_card_task",
@@ -2538,7 +2647,8 @@
       "visible": null,
       "level": "pipeline.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_field",
@@ -2550,7 +2660,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_lost_reason",
@@ -2562,7 +2673,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_source",
@@ -2574,7 +2686,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_stage",
@@ -2586,7 +2699,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "pipeline_stage_change",
@@ -2598,7 +2712,8 @@
       "visible": null,
       "level": "pipeline.row_level",
       "history": true,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "plan",
@@ -2610,7 +2725,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "priority",
@@ -2622,7 +2738,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "product",
@@ -2634,7 +2751,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "profile",
@@ -2646,7 +2764,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project",
@@ -2658,7 +2777,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project_column",
@@ -2670,7 +2790,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project_health",
@@ -2682,7 +2803,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": true,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project_member",
@@ -2694,7 +2816,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project_section",
@@ -2706,7 +2829,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "project_status",
@@ -2718,7 +2842,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "receipt",
@@ -2730,7 +2855,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "ref_system",
@@ -2742,7 +2868,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "reference",
@@ -2754,7 +2881,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "reminder",
@@ -2766,7 +2894,8 @@
       "visible": "core.reminder_visible",
       "level": null,
       "history": false,
-      "rule_only": true
+      "rule_only": true,
+      "owners_need_page": false
     },
     {
       "key": "report",
@@ -2778,7 +2907,8 @@
       "visible": "report.sees",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_figure",
@@ -2790,7 +2920,8 @@
       "visible": "report.sees_figure",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_indicator",
@@ -2802,7 +2933,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_kind",
@@ -2814,7 +2946,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_line",
@@ -2826,7 +2959,8 @@
       "visible": "report.sees_line",
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_numbering",
@@ -2838,7 +2972,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "report_section",
@@ -2850,7 +2985,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "role",
@@ -2862,7 +2998,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "role_capability",
@@ -2874,7 +3011,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "role_level",
@@ -2886,7 +3024,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "saved_view",
@@ -2898,7 +3037,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "service",
@@ -2910,7 +3050,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "setting",
@@ -2922,7 +3063,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "setting_def",
@@ -2934,7 +3076,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_field",
@@ -2946,7 +3089,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_owner",
@@ -2958,7 +3102,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_status",
@@ -2970,7 +3115,8 @@
       "visible": null,
       "level": "partner.row_level",
       "history": true,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_status_reason",
@@ -2982,7 +3128,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_tier",
@@ -2994,7 +3141,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "side_type",
@@ -3006,7 +3154,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "status_map",
@@ -3018,7 +3167,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "target",
@@ -3030,7 +3180,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task",
@@ -3042,7 +3193,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_comment",
@@ -3054,7 +3206,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_contact",
@@ -3066,7 +3219,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_helper",
@@ -3078,7 +3232,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_occurrence",
@@ -3090,7 +3245,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_ref",
@@ -3102,7 +3258,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_status",
@@ -3114,7 +3271,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_status_change",
@@ -3126,7 +3284,8 @@
       "visible": null,
       "level": "work.row_level",
       "history": true,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_template",
@@ -3138,7 +3297,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "task_type",
@@ -3150,7 +3310,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "tax_invoice",
@@ -3162,7 +3323,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": true
     },
     {
       "key": "team",
@@ -3174,7 +3336,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "team_level",
@@ -3186,7 +3349,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "tender",
@@ -3198,7 +3362,8 @@
       "visible": null,
       "level": "pipeline.row_level",
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "wallet_rule",
@@ -3210,7 +3375,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     },
     {
       "key": "wording",
@@ -3222,7 +3388,8 @@
       "visible": null,
       "level": null,
       "history": false,
-      "rule_only": false
+      "rule_only": false,
+      "owners_need_page": false
     }
   ],
   "role_levels": [
@@ -3243,6 +3410,7 @@
     { "role": "admin", "page": "settings.app", "level": "full" },
     { "role": "admin", "page": "settings.finance", "level": "full" },
     { "role": "admin", "page": "settings.look", "level": "full" },
+    { "role": "admin", "page": "settings.modules", "level": "full" },
     { "role": "admin", "page": "settings.org", "level": "full" },
     { "role": "admin", "page": "settings.partners", "level": "full" },
     { "role": "admin", "page": "settings.performance", "level": "full" },
@@ -3268,6 +3436,7 @@
     { "role": "head", "page": "settings.app", "level": "none" },
     { "role": "head", "page": "settings.finance", "level": "none" },
     { "role": "head", "page": "settings.look", "level": "none" },
+    { "role": "head", "page": "settings.modules", "level": "none" },
     { "role": "head", "page": "settings.org", "level": "none" },
     { "role": "head", "page": "settings.partners", "level": "none" },
     { "role": "head", "page": "settings.performance", "level": "none" },
@@ -3293,6 +3462,7 @@
     { "role": "manager", "page": "settings.app", "level": "none" },
     { "role": "manager", "page": "settings.finance", "level": "none" },
     { "role": "manager", "page": "settings.look", "level": "none" },
+    { "role": "manager", "page": "settings.modules", "level": "none" },
     { "role": "manager", "page": "settings.org", "level": "none" },
     { "role": "manager", "page": "settings.partners", "level": "none" },
     { "role": "manager", "page": "settings.performance", "level": "none" },
@@ -3318,6 +3488,7 @@
     { "role": "member", "page": "settings.app", "level": "none" },
     { "role": "member", "page": "settings.finance", "level": "none" },
     { "role": "member", "page": "settings.look", "level": "none" },
+    { "role": "member", "page": "settings.modules", "level": "none" },
     { "role": "member", "page": "settings.org", "level": "none" },
     { "role": "member", "page": "settings.partners", "level": "none" },
     { "role": "member", "page": "settings.performance", "level": "none" },
@@ -3343,6 +3514,7 @@
     { "role": "viewer", "page": "settings.app", "level": "none" },
     { "role": "viewer", "page": "settings.finance", "level": "none" },
     { "role": "viewer", "page": "settings.look", "level": "none" },
+    { "role": "viewer", "page": "settings.modules", "level": "none" },
     { "role": "viewer", "page": "settings.org", "level": "none" },
     { "role": "viewer", "page": "settings.partners", "level": "none" },
     { "role": "viewer", "page": "settings.performance", "level": "none" },

@@ -77,4 +77,11 @@ export const sabotages = [
     expect: '> leave out the one organisation the database refuses, and name it',
     edits: [{ file: at('parts'), find: 'if (!opts.refusal(e) ||', replace: 'if (opts.refusal(e) ||' }],
   },
+  {
+    // a file filled in with the app's own word for a tender loses the kind of client (V826)
+    name: 'l90-the-apps-own-word-for-a-tender-is-not-known',
+    breaks: [COLUMNS],
+    expect: '> a tender, in the word of today or the one before: منافسة',
+    edits: [{ file: at('rows'), find: 'منافسه|منافسات|', replace: '' }],
+  },
 ];

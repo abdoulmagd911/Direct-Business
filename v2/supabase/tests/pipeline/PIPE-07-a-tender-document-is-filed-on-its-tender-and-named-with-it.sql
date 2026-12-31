@@ -20,7 +20,7 @@ select test.eq((select jsonb_build_object('kind', f ->> 'kind', 'purpose', f ->>
                 from jsonb_array_elements(api.files('tender', current_setting('t.t')::uuid)) f),
   jsonb_build_object('kind', 'tender_document', 'purpose', 'tender',
     'en', format('Tender document · %s · Made-up venue tender · %s.pdf', current_setting('t.n'), core.riyadh_today()),
-    'ar', format('وثيقة مناقصة · %s · Made-up venue tender · %s.pdf', current_setting('t.n'), core.riyadh_today())),
+    'ar', format('وثيقة منافسة · %s · Made-up venue tender · %s.pdf', current_setting('t.n'), core.riyadh_today())),
   'filed on the tender and named with it');
 
 select set_config('t.o', api.opportunity_save(null, jsonb_build_object('title', 'Made-up corporate account',

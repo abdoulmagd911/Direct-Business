@@ -56,7 +56,7 @@ export default defineModule({
       default: [
         { type: 'column_appraisal', title_en: 'Personal', title_ar: 'شخصي', rows: 5, shown: true },
         { type: 'personal_kpis', title_en: 'Personal KPIs', title_ar: 'المؤشرات الشخصية', rows: 5, shown: true },
-        { type: 'evidence', title_en: 'Evidence', title_ar: 'الأدلة', rows: 5, shown: true },
+        { type: 'evidence', title_en: 'Evidence', title_ar: 'الإثبات', rows: 5, shown: true },
         { type: 'column_work', title_en: 'My work', title_ar: 'عملي', rows: 5, shown: true },
         { type: 'my_tasks', title_en: 'Tasks', title_ar: 'المهام', rows: 5, shown: true },
         {

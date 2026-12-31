@@ -28,8 +28,8 @@
 // - Promo rows match an invoice by the 10-digit Invoice Number only. The file has no code
 //   column, so the code id must be given at import time; without it the whole file stops.
 
-import { headerKey, type SignatureKey } from './signatures';
-import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, tenDigitRef } from './money';
+import { headerKey, missingColumns, type SignatureKey } from './signatures';
+import { parseDate, parseIssuedInvoice, parseMoney, parseStamp, readableTime, tenDigitRef } from './money';
 import { fullyPaidVerdict, isApprovedExpense } from './paid';
 import { whyText, type Why } from './reasons';
 
@@ -126,6 +126,8 @@ export type HeldRow = {
   /** An invoice that does not count (cancelled, part paid…): held when it is new, but when it is already stored its
    * newer status is written, so an invoice cancelled after it was paid stops counting (V541). */
   row?: NormalisedRow;
+  /** A billing invoice held because its number is stored elsewhere: the database remembers it for Checks (V810). */
+  billing_number?: string;
 };
 
 export type NormaliseResult = {
@@ -223,6 +225,12 @@ function isWalletLine(product: string, name: string): boolean {
   return product === 'Direct Wallet' || /Wallet Balance|رصيد المحفظة/i.test(name);
 }
 
+/** An amount that is written and is not a number: which row, and what it says (V837). */
+const unreadable = (code: 'item_total' | 'invoice_total' | 'invoice_date', rowNo: number, written: string) => ({
+  rowNo,
+  why: { code, values: { written: written.slice(0, 40) } } satisfies Why,
+});
+
 /** An invoice a file carries twice, whole, brings each of its lines twice: they are its lines once (V547). */
 function onceOnly(items: InvoiceItem[], copies: number): InvoiceItem[] {
   if (copies < 2) return items;
@@ -248,6 +256,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     type: string | null;
     taxNo: string | null;
     created: string | null;
+    /** What to say of the creation date: which column it is from, or that two columns differ (V851). */
+    dateNote: Why | null;
     generated: string | null;
     paid: string | null;
     status: string | null;
@@ -262,6 +272,10 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     receiptFullyApplied: boolean;
     /** How many times the file carries the invoice's own row. */
     copies: number;
+    /** An amount of the invoice that is written and cannot be read: it is never taken as 0 (V837). */
+    unread: { rowNo: number; why: Why } | null;
+    /** An item with no amount at all: the items cannot stand for a missing invoice total. */
+    blankItem: boolean;
   };
   const groups = new Map<string, Group>();
   const order: string[] = [];
@@ -274,6 +288,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         type: null,
         taxNo: null,
         created: null,
+        dateNote: null,
         generated: null,
         paid: null,
         status: null,
@@ -287,6 +302,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
         salesman: null,
         receiptFullyApplied: false,
         copies: 0,
+        unread: null,
+        blankItem: false,
       };
       groups.set(ref, group);
       order.push(ref);
@@ -318,12 +335,27 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       if (group.type === null || (statusAt !== null && (group.statusAt === null || statusAt > group.statusAt))) {
         group.type = type;
         group.taxNo = read.get(row, 'Invoice Number') || null;
-        group.created = parseDate(read.get(row, 'Invoice Create Date'));
+        // newer files call the creation date "Proforma Date"; in a file with both, the older name counts (V851)
+        const createdOn = read.get(row, 'Invoice Create Date');
+        const proforma = read.get(row, 'Proforma Date');
+        const [first, second] = [parseDate(createdOn), parseDate(proforma)];
+        group.created = createdOn ? first : second;
+        group.dateNote =
+          read.index.has(headerKey('Invoice Create Date')) && !createdOn && second
+            ? { code: 'date_from_proforma' }
+            : first && second && first !== second
+              ? { code: 'dates_differ' }
+              : null;
         group.generated = parseDate(read.get(row, 'Invoice Generate Date'));
         group.paid = parseDate(read.get(row, 'Last Payment Date'));
         group.status = read.get(row, 'Invoice Status') || null;
         group.statusAt = statusAt;
-        group.total = parseMoney(read.get(row, 'Invoice Total'));
+        const written = read.get(row, 'Invoice Total');
+        group.total = parseMoney(written);
+        if (group.unread && ['invoice_total', 'invoice_date'].includes(group.unread.why.code)) group.unread = null;
+        if (group.created === null && (createdOn || proforma))
+          group.unread ??= unreadable('invoice_date', rowNo, createdOn || proforma);
+        if (group.total === null && written) group.unread ??= unreadable('invoice_total', rowNo, written);
         group.customer = read.get(row, 'Customer Name') || group.customer;
         group.clientId = client || group.clientId;
         group.branch = read.get(row, 'Sale Branch') || group.branch;
@@ -331,7 +363,13 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       }
     } else if (type === 'item') {
       const group = groupFor(ref, rowNo, client);
-      const total = parseMoney(read.get(row, 'Item Total'));
+      const written = read.get(row, 'Item Total');
+      const total = parseMoney(written);
+      if (total === null && written) group.unread ??= unreadable('item_total', rowNo, written);
+      if (total === null) group.blankItem = true;
+      // a top-up is taken off the revenue: with no amount, how much of the invoice is a sale is not known
+      if (!written && isWalletLine(read.get(row, 'Product'), read.get(row, 'Name')))
+        group.unread ??= { rowNo, why: { code: 'wallet_blank' } };
       group.items.push({
         product: read.get(row, 'Product'),
         name: read.get(row, 'Name'),
@@ -358,7 +396,8 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
       continue;
     }
     const itemTotal = group.items.reduce((sum, item) => sum + item.total, 0);
-    const total = group.total ?? (group.items.length > 0 ? Math.round(itemTotal * 100) / 100 : null);
+    const total =
+      group.total ?? (group.items.length > 0 && !group.blankItem ? Math.round(itemTotal * 100) / 100 : null);
     let wallet = 0;
     let serviceItems = 0;
     for (const item of group.items) {
@@ -385,6 +424,7 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     record.direct_url = directUrl(options.directUrlTemplate, ref);
     if (group.created) {
       record.record_date = group.created;
+      record.date_note = group.dateNote;
     } else if (group.paid) {
       record.record_date = group.paid;
       record.date_note = { code: 'date_from_payment' };
@@ -396,11 +436,18 @@ function normaliseInvoices(header: string[], rows: string[][], options: Normalis
     const verdict = fullyPaidVerdict(statusText, null);
     // An invoice whose status does not count travels with its hold, whatever else the row lacks: if it is already
     // stored, the preview writes the status over it (V541).
-    const holdRow = (why: Why) =>
+    const holdRow = (why: Why, rowNo = group.rowNos[0] ?? 2) =>
       held.push({
-        ...hold(group.rowNos[0] ?? 2, why),
+        ...hold(rowNo, why),
         ...(verdict.outcome === 'ignored' && !waiting ? { row: record } : {}),
       });
+    if (group.unread) {
+      record.amount = null;
+      record.wallet_topup = 0;
+      record.items = [];
+      holdRow(group.unread.why, group.unread.rowNo);
+      continue;
+    }
     if (total === null) {
       holdRow({ code: 'no_amount' });
       continue;
@@ -474,14 +521,14 @@ function normaliseExpenses(header: string[], rows: string[][]): NormaliseResult 
     group.lines += 1;
     group.items.push({
       amount,
-      approved_at: read.get(row, 'Approval/Rejection Date'),
+      approved_at: readableTime(read.get(row, 'Approval/Rejection Date')),
       expense_type: read.get(row, 'Expense Type'),
       supplier: read.get(row, 'Merchant'),
       id_reference: read.get(row, 'ID Reference'),
       submitter: read.get(row, 'Submitter'),
       approver: read.get(row, 'Approver/Rejector'),
-      created_at: read.get(row, 'Created At'),
-      submitted_at: read.get(row, 'Submission Date'),
+      created_at: readableTime(read.get(row, 'Created At')),
+      submitted_at: readableTime(read.get(row, 'Submission Date')),
     });
     if (group.date === null) group.date = parseDate(read.get(row, 'Created At'));
   });
@@ -511,6 +558,13 @@ function normaliseTransactionList(header: string[], rows: string[][], options: N
       held.push(hold(rowNo, { code: 'no_transaction_ref' }));
       return;
     }
+    const written = read.get(row, 'AMOUNT (SAR)');
+    const amount = parseMoney(written);
+    // an empty amount stays empty; one that is written and is not a number is a problem of its row (V842)
+    if (amount === null && written) {
+      held.push(hold(rowNo, { code: 'transaction_amount', values: { written: written.slice(0, 40) } }));
+      return;
+    }
     const issuing = read.get(row, 'INVOICE ISSUING');
     const invoiceRef = parseIssuedInvoice(issuing);
     const gateRaw = read.get(row, 'EXPENSE STATUS');
@@ -521,7 +575,7 @@ function normaliseTransactionList(header: string[], rows: string[][], options: N
     const record = baseRow('transaction', [rowNo]);
     record.transaction_ref = ref;
     record.invoice_ref = invoiceRef;
-    record.amount = parseMoney(read.get(row, 'AMOUNT (SAR)'));
+    record.amount = amount;
     record.record_date = parseDate(read.get(row, 'CREATED AT'));
     record.product = read.get(row, 'PRODUCT') || null;
     record.expense_gate = gate;
@@ -595,6 +649,8 @@ export function normaliseFile(
   rows: string[][],
   options: NormaliseOptions = {},
 ): NormaliseResult {
+  const missing = missingColumns(signatureKey, header);
+  if (missing.length > 0) return stop({ code: 'file_columns', values: { columns: missing.join(', ') } });
   switch (signatureKey) {
     case 'invoice_export':
       return normaliseInvoices(header, rows, options);

@@ -35,6 +35,7 @@ import { cn } from '@/ui/cn';
 import { DataState } from '@/ui/DataState';
 import { entityRoute } from '@/ui/entity-route';
 import { NAV_ENTRIES } from '@/ui/shell/nav';
+import { PageDoors } from '@/ui/shell/PageGroup';
 import {
   appraisalLabel,
   appraisalYearOf,
@@ -147,6 +148,7 @@ export function Overview({
             }))}
           />
         ) : null}
+        <PageDoors of="overview" />
         <Link
           href={`/overview/arrange?view=${asked.view}`}
           className={cn(buttonVariants({ variant: 'secondary' }), 'max-sm:h-11')}

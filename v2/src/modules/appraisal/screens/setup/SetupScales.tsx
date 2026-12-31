@@ -70,7 +70,13 @@ export function SetupBands({ setup }: { setup: Setup }) {
             >
               <Field label={t('grade')} className="max-sm:col-span-3">
                 {(p) => (
-                  <Input {...p} maxLength={40} value={r.label} onChange={(e) => set(i, 'label', e.target.value)} />
+                  <Input
+                    {...p}
+                    dir="auto"
+                    maxLength={40}
+                    value={r.label}
+                    onChange={(e) => set(i, 'label', e.target.value)}
+                  />
                 )}
               </Field>
               <Field label={ts('fromPct')}>
@@ -496,7 +502,7 @@ export function SetupStarting({ setup }: { setup: Setup }) {
                 key={b.label}
                 className="rounded-pill border border-border-strong px-2.5 py-0.5 text-sm text-strong"
               >
-                {b.label}{' '}
+                <bdi>{b.label}</bdi>{' '}
                 <span className="font-data">
                   {num(b.from_pct)}–{num(b.to_pct)}
                 </span>

@@ -1,6 +1,7 @@
 // Landing 47 (A3 + A4): what an expense file comes to, as the DATABASE settles it — before the preview is drawn.
 //
-// One expense is told from another by its transaction number, amount, approval time and expense type. The database
+// One expense is told from another by its transaction number, amount, approval time and expense type, and two that agree on
+// those by their created time, reference or supplier (V834). The database
 // holds that rule (work.expense_settle) and the keys of the expenses already counted, so the preview asks it
 // (api.import_expense_preview) instead of working the cost out here a second way: for each expense row it answers
 // the cost that Confirm will store (what is stored + what is new), how many lines are repeats, or that the row is

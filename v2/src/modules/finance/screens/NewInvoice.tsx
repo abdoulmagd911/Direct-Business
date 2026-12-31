@@ -39,6 +39,7 @@ import {
   lineTotal,
   numberIsUsed,
   problemsOf,
+  totalMayDiffer,
   savedCounts,
   savedInvoiceOf,
   serviceOfProduct,
@@ -200,9 +201,13 @@ function NewInvoiceForm({
     setD((x) => ({ ...x, lines: x.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }));
   const setExpense = (key: string, patch: Partial<ExpenseDraft>) =>
     setD((x) => ({ ...x, expenses: x.expenses.map((e) => (e.key === key ? { ...e, ...patch } : e)) }));
-  const problem = (field: string) => (errors[field] ? t(`finance.new.problem.${errors[field]}`) : undefined);
-
   const sums = draftSums(d, lists);
+  const problem = (field: string) => {
+    const key = errors[field];
+    // the total is right again once the lines add up to it, whichever of the two was put right
+    if (!key || (key === 'notLines' && !sums.totalDiffers)) return undefined;
+    return t(`finance.new.problem.${key}`);
+  };
 
   // every row door call of one save; a refusal takes back what was already written, last first
   const door = (made: string[]) => ({
@@ -263,7 +268,7 @@ function NewInvoiceForm({
   /** A4: the saved invoice is changed — only what differs is sent, each change logged; all of it, or none. */
   const saveEdit = async () => {
     if (busy || !editing || !before) return;
-    const found = problemsOf(d, lists, rules);
+    const found = problemsOf(d, lists, rules, totalMayDiffer(before, d, editing.source));
     if (found.length) {
       setErrors(Object.fromEntries(found.map((p) => [p.field, p.key])));
       requestAnimationFrame(() =>

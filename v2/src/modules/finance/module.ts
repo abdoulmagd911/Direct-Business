@@ -37,8 +37,16 @@ export default defineModule({
     { key: 'finance.credit', page: 'finance', label: 'cap.finance.credit', defaults: { head: true, manager: true } },
   ],
   entities: [
+    // An entry is seen with Finance only, by the person who typed it too (V844: ownersNeedPage).
     // An invoice is its enterer's (Own: your own entries; an imported one is Import's — V44); its parts go with it (V157).
-    { key: 'invoice', table: 'finance.invoice', page: 'finance', label: 'entity.invoice', owners: 'created_by' },
+    {
+      key: 'invoice',
+      table: 'finance.invoice',
+      page: 'finance',
+      label: 'entity.invoice',
+      owners: 'created_by',
+      ownersNeedPage: true,
+    },
     ...(
       [
         ['invoice_line', 'finance.invoice_line'],
@@ -50,7 +58,14 @@ export default defineModule({
         ['credit_split', 'finance.credit_split'],
         ['receipt', 'finance.receipt'],
       ] as const
-    ).map(([key, table]) => ({ key, table, page: 'finance', label: `entity.${key}`, owners: `${table}_owners` })),
+    ).map(([key, table]) => ({
+      key,
+      table,
+      page: 'finance',
+      label: `entity.${key}`,
+      owners: `${table}_owners`,
+      ownersNeedPage: true,
+    })),
     // A closed month and its snapshot (V610): the person who closed it.
     {
       key: 'month_close',
@@ -58,6 +73,7 @@ export default defineModule({
       page: 'finance',
       label: 'entity.month_close',
       owners: 'created_by',
+      ownersNeedPage: true,
     },
     // The exclusion rules (D16): Settings → Finance, admins (V97).
     {

@@ -12,6 +12,7 @@ export default defineModule({
       page: 'finance',
       label: 'entity.import_batch',
       owners: 'created_by',
+      ownersNeedPage: true,
     },
     {
       key: 'import_record',
@@ -19,6 +20,7 @@ export default defineModule({
       page: 'finance',
       label: 'entity.import_record',
       owners: 'created_by',
+      ownersNeedPage: true,
     },
     {
       key: 'import_line',
@@ -26,6 +28,7 @@ export default defineModule({
       page: 'finance',
       label: 'entity.import_line',
       owners: 'created_by',
+      ownersNeedPage: true,
     },
   ],
 });

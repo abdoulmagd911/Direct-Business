@@ -8,6 +8,7 @@ import { command, type CommandWords } from '@/core/commands/command';
 import { rpc } from '@/core/db/rpc';
 import { useSheetWords } from '@/core/export/use-sheet-words';
 import { formatDate, formatMoney, formatNumber } from '@/core/i18n/format';
+import { readNumber } from '@/core/numbers/read';
 import { Button } from '@/ui/Button';
 import { buttonVariants } from '@/ui/button-variants';
 import { StatusChip, type Tone } from '@/ui/Chip';
@@ -22,6 +23,7 @@ import { PageHeader } from '@/ui/PageHeader';
 import { ReasonDialog } from '@/ui/ReasonDialog';
 import { SavedViewsBar } from '@/ui/SavedViewsBar';
 import { Select } from '@/ui/Select';
+import { useGroupCrumb } from '@/ui/shell/PageGroup';
 import { codeLedgerHref, invoiceHrefOf } from '../links';
 import { codesSheet } from '../export';
 import { CODE_SORTS, codesView, filterCodes, searchCodes, sortCodes, type CodeSort } from '../state';
@@ -72,7 +74,7 @@ const nameIn = (o: { partner_name?: string | null; partner_name_ar?: string | nu
  * different ids, so the text is never the key), sorted by total discount first, each naming the organisation
  * it belongs to. The state filter is active / inactive / expired, and the search box narrows the list by the
  * code's text, in the same order (F-B3-04). A code's detail (`?code=<id>`, Landing 31: drawn as its own page, with
- * the way back in its trail) is its totals as the Finance page's cards and its own ledger — recorded uses, each with
+ * the way back in its trail) is its totals as the Finance page's cards and its own ledger — the sales that carry it and its recorded uses (V820), each with
  * the invoice's created date, its counted revenue, cost and profit from the Finance report's own units, and its stored
  * Direct link — where a use that is not counted says so on its row and carries no figure, never in the totals. The
  * per-partner table is promo attribution only, apart from a partner's own totals. Only Full records a use or an
@@ -98,6 +100,7 @@ export function CodesScreen({
   reasons = null,
   people = {},
   financeOpen = false,
+  moneyOpen = true,
   mayChangeTerms = false,
 }: {
   rows: CodeRow[];
@@ -120,10 +123,17 @@ export function CodesScreen({
   people?: Record<string, string>;
   /** The reader has a level on Finance: only then is an invoice's number, or the code itself, a link into it. */
   financeOpen?: boolean;
+  /**
+   * The reader may read what a code collected, its cost and its profit (V843: Finance, View or more). Without it the
+   * database leaves the three out and the page shows no place for them.
+   */
+  moneyOpen?: boolean;
   /** The reader may add and end codes (Full on Partners, with its identifiers): the terms offer Change and End. */
   mayChangeTerms?: boolean;
 }) {
   const t = useTranslations();
+  // V803: this page stands under another one, which leads here
+  const up = useGroupCrumb('codes');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const sar = t('common.sar');
@@ -162,7 +172,10 @@ export function CodesScreen({
     setToggle(next);
   };
 
-  const sorted = sortCodes(rows, sort, (r) => nameIn(r, locale) ?? '');
+  // V843: without the figure there is no order by it; a view saved with it opens in the list's own order
+  const sorts = CODE_SORTS.filter((k) => moneyOpen || k !== 'collected');
+  const order = sorts.includes(sort) ? sort : 'discount';
+  const sorted = sortCodes(rows, order, (r) => nameIn(r, locale) ?? '');
   const visible = searchCodes(filterCodes(sorted, state), query);
   const counts = {
     all: sorted.length,
@@ -194,8 +207,9 @@ export function CodesScreen({
     return null;
   };
 
+  const discountRead = readNumber(discount);
   const addUse = async () => {
-    if (!detail) return;
+    if (!detail || discountRead === null) return;
     setBusy('use');
     await command(
       words(t('pages.codes.addUse.done')),
@@ -203,7 +217,7 @@ export function CodesScreen({
         rpc('code_use_add', {
           p_code: detail.id,
           p_invoice_ref: invoiceRef.trim(),
-          p_discount: Number(discount),
+          p_discount: Number(discountRead),
           p_direct_url: directUrl.trim() || undefined,
           p_reason: useReason.trim() || undefined,
         }) as Promise<{ request_id?: string | null } | null>,
@@ -337,14 +351,19 @@ export function CodesScreen({
             ) : undefined
           }
         />
-        <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-3 @5xl:grid-cols-5" data-code-totals>
-          <KpiTile
-            label={t('pages.codes.columns.totalCollected')}
-            value={figure(detail.totals.total_collected)}
-            unit={sar}
-            tone="success"
-            icon={<Banknote />}
-          />
+        <div
+          className={cn('grid grid-cols-2 gap-3', moneyOpen && '@3xl:grid-cols-3 @5xl:grid-cols-5')}
+          data-code-totals
+        >
+          {moneyOpen ? (
+            <KpiTile
+              label={t('pages.codes.columns.totalCollected')}
+              value={figure(detail.totals.total_collected)}
+              unit={sar}
+              tone="success"
+              icon={<Banknote />}
+            />
+          ) : null}
           <KpiTile
             label={t('pages.codes.columns.totalDiscount')}
             value={figure(detail.totals.total_discount)}
@@ -359,23 +378,27 @@ export function CodesScreen({
               </span>
             }
           />
-          <KpiTile
-            label={t('pages.codes.detail.cost')}
-            value={figure(detail.totals.total_cost)}
-            unit={sar}
-            icon={<Receipt />}
-          />
-          <KpiTile
-            label={t('pages.codes.detail.profit')}
-            value={figure(detail.totals.total_profit)}
-            unit={sar}
-            icon={<TrendingUp />}
-          />
+          {moneyOpen ? (
+            <>
+              <KpiTile
+                label={t('pages.codes.detail.cost')}
+                value={figure(detail.totals.total_cost)}
+                unit={sar}
+                icon={<Receipt />}
+              />
+              <KpiTile
+                label={t('pages.codes.detail.profit')}
+                value={figure(detail.totals.total_profit)}
+                unit={sar}
+                icon={<TrendingUp />}
+              />
+            </>
+          ) : null}
           <KpiTile
             label={t('pages.codes.detail.invoices')}
             value={String(detail.totals.units)}
             icon={<Ticket />}
-            className="max-sm:col-span-2"
+            className={moneyOpen ? 'max-sm:col-span-2' : undefined}
           />
         </div>
 
@@ -408,9 +431,13 @@ export function CodesScreen({
                   <th className={cn(TH, 'text-start')}>{t('pages.codes.detail.date')}</th>
                   <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.state')}</th>
                   <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.discount')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.revenue')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.cost')}</th>
-                  <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                  {moneyOpen ? (
+                    <>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.revenue')}</th>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.cost')}</th>
+                      <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                    </>
+                  ) : null}
                   {canToggle ? (
                     <th className={TH}>
                       <span className="sr-only">{t('pages.codes.detail.countedAction')}</span>
@@ -430,8 +457,10 @@ export function CodesScreen({
                   // a list rule (Settings → Finance) keeps the row out: it says so, and offers no button here
                   const byListRule = !l.counted && Boolean(l.excluded_by) && l.excluded_row_level !== true;
                   const rowToggle = canToggle ? toggleOf(l) : null;
+                  // a sale that only carries the code has no use of its own: the row goes by its invoice
+                  const rowId = l.use_id ?? l.invoice_id;
                   return (
-                    <tr key={l.use_id} className={TR_4} data-code-use={l.use_id} data-counted={l.counted}>
+                    <tr key={rowId} className={TR_4} data-code-use={rowId} data-counted={l.counted}>
                       <td className={TD_4}>
                         {/* Landing 66 (F-12): the invoice's number opens that invoice's day in the Finance Ledger */}
                         {financeOpen ? (
@@ -457,7 +486,7 @@ export function CodesScreen({
                             <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
                           </a>
                         ) : null}
-                        {reasonLine(useReasons.get(l.use_id))}
+                        {l.use_id ? reasonLine(useReasons.get(l.use_id)) : null}
                       </td>
                       <td className={cn(TD_4, 'whitespace-nowrap text-muted')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.date')}</span>
@@ -478,26 +507,26 @@ export function CodesScreen({
                       </td>
                       <td className={cn(TD_4, '@4xl:text-end')}>
                         <span className={LABEL_4}>{t('pages.codes.detail.discount')}</span>
-                        {l.counted ? (
-                          <Money value={formatMoney(l.discount_sar, locale)} currency={sar} />
-                        ) : (
-                          <span className="text-sm text-muted">—</span>
-                        )}
+                        {moneyOrDash(l.counted ? l.discount_sar : null, locale, sar)}
                       </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.revenue')}</span>
-                        {l.counted
-                          ? moneyOrDash(l.revenue, locale, sar, 'text-success')
-                          : moneyOrDash(null, locale, sar)}
-                      </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.cost')}</span>
-                        {moneyOrDash(l.counted ? l.cost : null, locale, sar)}
-                      </td>
-                      <td className={cn(TD_4, '@4xl:text-end')}>
-                        <span className={LABEL_4}>{t('pages.codes.detail.profit')}</span>
-                        {moneyOrDash(l.counted ? l.profit : null, locale, sar)}
-                      </td>
+                      {moneyOpen ? (
+                        <>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.revenue')}</span>
+                            {l.counted
+                              ? moneyOrDash(l.revenue, locale, sar, 'text-success')
+                              : moneyOrDash(null, locale, sar)}
+                          </td>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.cost')}</span>
+                            {moneyOrDash(l.counted ? l.cost : null, locale, sar)}
+                          </td>
+                          <td className={cn(TD_4, '@4xl:text-end')}>
+                            <span className={LABEL_4}>{t('pages.codes.detail.profit')}</span>
+                            {moneyOrDash(l.counted ? l.profit : null, locale, sar)}
+                          </td>
+                        </>
+                      ) : null}
                       {canToggle ? (
                         <td className={cn(TD_4, '@4xl:text-end', !rowToggle && '@max-4xl:hidden')}>
                           {rowToggle ? (
@@ -506,8 +535,8 @@ export function CodesScreen({
                               variant="secondary"
                               onClick={() => askToggle(rowToggle)}
                               {...(rowToggle.kind === 'exclude'
-                                ? { 'data-code-exclude': l.use_id }
-                                : { 'data-code-include': l.use_id })}
+                                ? { 'data-code-exclude': rowId }
+                                : { 'data-code-include': rowId })}
                             >
                               {t(
                                 rowToggle.kind === 'exclude'
@@ -519,10 +548,12 @@ export function CodesScreen({
                         </td>
                       ) : null}
                       {full ? (
-                        <td className={cn(TD_4, '@4xl:text-end')}>
-                          <Button size="sm" variant="ghost" onClick={() => setRemoveUseId(l.use_id)}>
-                            {t('pages.codes.detail.remove')}
-                          </Button>
+                        <td className={cn(TD_4, '@4xl:text-end', !l.use_id && '@max-4xl:hidden')}>
+                          {l.use_id ? (
+                            <Button size="sm" variant="ghost" onClick={() => setRemoveUseId(l.use_id)}>
+                              {t('pages.codes.detail.remove')}
+                            </Button>
+                          ) : null}
                         </td>
                       ) : null}
                     </tr>
@@ -555,7 +586,11 @@ export function CodesScreen({
                   />
                 )}
               </Field>
-              <Field label={t('pages.codes.addUse.discount')} required={t('common.required')}>
+              <Field
+                label={t('pages.codes.addUse.discount')}
+                required={t('common.required')}
+                error={discount.trim() && discountRead === null ? t('pages.achievements.valueNotNumber') : undefined}
+              >
                 {(p) => (
                   <Input {...p} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" />
                 )}
@@ -571,7 +606,7 @@ export function CodesScreen({
                 variant="primary"
                 className="self-start"
                 loading={busy === 'use'}
-                disabled={!invoiceRef.trim() || !discount || !useReason.trim()}
+                disabled={!invoiceRef.trim() || discountRead === null || !useReason.trim()}
               >
                 {t('pages.codes.addUse.save')}
               </Button>
@@ -670,6 +705,7 @@ export function CodesScreen({
   const listView = () => (
     <>
       <PageHeader
+        crumbs={up ? [up, { label: t('nav.codes') }] : undefined}
         title={t('nav.codes')}
         meta={listFailed ? undefined : <span data-codes-count>{t('pages.codes.count', { count: rows.length })}</span>}
       />
@@ -681,7 +717,7 @@ export function CodesScreen({
             label: `${t(`pages.codes.filterPill.${s}`)} ${formatNumber(counts[s], locale)}`,
           }))}
           current={saved ?? state}
-          query={{ state, q: query, sort }}
+          query={{ state, q: query, sort: order }}
           onOpen={openView}
           canShare={full}
           onDefault={openView}
@@ -689,15 +725,15 @@ export function CodesScreen({
           <ExportButton
             name="discount-codes"
             filtered={visible.length < rows.length}
-            read={async (everything) => codesSheet(sheetWords, everything ? sorted : visible)}
+            read={async (everything) => codesSheet(sheetWords, everything ? sorted : visible, moneyOpen)}
           />
         </SavedViewsBar>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">
           <Select
             aria-label={t('pages.codes.sort.label')}
             className="w-full sm:w-60"
-            value={sort}
-            options={CODE_SORTS.map((k) => ({ value: k, label: t(`pages.codes.sort.${k}`) }))}
+            value={order}
+            options={sorts.map((k) => ({ value: k, label: t(`pages.codes.sort.${k}`) }))}
             onValueChange={(v) => change(() => setSort(v as CodeSort))}
           />
           <form
@@ -749,7 +785,7 @@ export function CodesScreen({
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.code')}</th>
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.partner')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalDiscount')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th>
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th> : null}
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.invoices')}</th>
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.state')}</th>
               </tr>
@@ -778,10 +814,12 @@ export function CodesScreen({
                     <span className={LABEL_3}>{t('pages.codes.columns.totalDiscount')}</span>
                     {moneyOrDash(row.total_discount, locale, sar)}
                   </td>
-                  <td className={cn(TD_3, '@max-3xl:order-4 @3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
-                    {moneyOrDash(row.total_collected, locale, sar, 'text-success')}
-                  </td>
+                  {moneyOpen ? (
+                    <td className={cn(TD_3, '@max-3xl:order-4 @3xl:text-end')}>
+                      <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
+                      {moneyOrDash(row.total_collected, locale, sar, 'text-success')}
+                    </td>
+                  ) : null}
                   <td className={cn(TD_3, 'font-data tabular @max-3xl:order-4 @3xl:text-end')}>
                     <span className={cn(LABEL_3, 'font-ui')}>{t('pages.codes.detail.invoices')}</span>
                     {row.units}
@@ -818,8 +856,8 @@ export function CodesScreen({
                 <th className={cn(TH, 'text-start')}>{t('pages.codes.columns.partner')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.partners.codes')}</th>
                 <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalDiscount')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th>
-                <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th>
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.columns.totalCollected')}</th> : null}
+                {moneyOpen ? <th className={cn(TH, 'text-end')}>{t('pages.codes.detail.profit')}</th> : null}
               </tr>
             </thead>
             <tbody className="@max-3xl:block">
@@ -839,14 +877,18 @@ export function CodesScreen({
                     <span className={LABEL_3}>{t('pages.codes.columns.totalDiscount')}</span>
                     {moneyOrDash(c.total_discount, locale, sar)}
                   </td>
-                  <td className={cn(TD_3, '@3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
-                    {moneyOrDash(c.total_collected, locale, sar, 'text-success')}
-                  </td>
-                  <td className={cn(TD_3, '@3xl:text-end')}>
-                    <span className={LABEL_3}>{t('pages.codes.detail.profit')}</span>
-                    {moneyOrDash(c.total_profit, locale, sar)}
-                  </td>
+                  {moneyOpen ? (
+                    <>
+                      <td className={cn(TD_3, '@3xl:text-end')}>
+                        <span className={LABEL_3}>{t('pages.codes.columns.totalCollected')}</span>
+                        {moneyOrDash(c.total_collected, locale, sar, 'text-success')}
+                      </td>
+                      <td className={cn(TD_3, '@3xl:text-end')}>
+                        <span className={LABEL_3}>{t('pages.codes.detail.profit')}</span>
+                        {moneyOrDash(c.total_profit, locale, sar)}
+                      </td>
+                    </>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

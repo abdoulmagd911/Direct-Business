@@ -81,7 +81,7 @@ describe('the sign-in page links to set-password (Landing 52, FIX-19)', () => {
   it('in Arabic the link is in Arabic', () => {
     draw(<SignIn next={null} refusal={null} />, 'ar');
     const link = document.querySelector('[data-door-set-password]');
-    expect(link?.textContent).toBe('لديك كلمة مرور مؤقتة؟ عيّن كلمة مرورك');
+    expect(link?.textContent).toBe('لديك كلمة مرور مؤقتة؟ أنشئ كلمة المرور');
     expect(link?.getAttribute('href')).toBe('/set-password');
   });
 
