@@ -10,6 +10,7 @@
 --            a-leavers-projects-go-to-anyone.sql,
 --            a-leavers-partners-go-to-anyone.sql,
 --            a-leavers-task-partners-go-to-anyone.sql,
+--            a-leavers-template-partners-go-to-anyone.sql,
 --            a-leavers-cards-go-to-anyone.sql,
 --            a-leavers-kpis-go-to-anyone.sql,
 --            a-switched-off-module-keeps-a-leaver.sql,
@@ -23,7 +24,7 @@ from (values ('admin', 'admin', 'commercial'), ('a', 'member', 'commercial'), ('
              ('no_partners', 'member', 'commercial'), ('no_cards', 'member', 'commercial'),
              ('no_kpis', 'member', 'commercial'), ('elsewhere', 'member', 'other'),
              ('item', 'member', 'commercial'), ('tpl', 'member', 'commercial'), ('deal', 'member', 'commercial'),
-             ('about', 'member', 'commercial')) x(k, r, d);
+             ('about', 'member', 'commercial'), ('tplp', 'member', 'commercial')) x(k, r, d);
 insert into core.team (department_id, code, name_en, name_ar)
 values (test.department('commercial'), 'test_desk', 'Test Desk', 'فريق الاختبار');
 update core.person set team_id = (select id from core.team where code = 'test_desk')
@@ -63,6 +64,14 @@ select test.as_person(pg_temp.id('admin'));
 select api.task_template_save(null, jsonb_build_object('title', 'Made-up weekly check', 'work_type', 'internal',
   'owner_id', current_setting('t.tpl'), 'starts_on', core.riyadh_today() + 7,
   'rule', jsonb_build_object('freq', 'weekly', 'lead_days', 0, 'weekdays', jsonb_build_array(1))));
+-- a partner with nobody Responsible: the template's own person gets its tasks
+select set_config('t.p1', pg_temp.partner('Made Up Unowned Co', null), true);
+select test.as_owner();
+delete from partner.side_owner where partner_id = pg_temp.id('p1');
+select test.as_person(pg_temp.id('admin'));
+select api.task_template_save(null, jsonb_build_object('title', 'Made-up check about a partner', 'work_type', 'client',
+  'partner_id', current_setting('t.p1'), 'owner_id', current_setting('t.tplp'), 'starts_on', core.riyadh_today() + 7,
+  'rule', jsonb_build_object('freq', 'weekly', 'lead_days', 0, 'weekdays', jsonb_build_array(1))));
 
 create function pg_temp.refused(p_from text, p_to text, p_code text) returns void language plpgsql as $$
 begin
@@ -86,6 +95,8 @@ select pg_temp.refused('a', 'no_partners', 'person.cannot_take_partners');
 select pg_temp.refused('a', 'no_cards', 'person.cannot_take_cards');
 select pg_temp.refused('a', 'no_kpis', 'person.cannot_take_kpis');
 select pg_temp.refused('tpl', 'no_tasks', 'person.cannot_take_tasks');
+select pg_temp.refused('tplp', 'no_partners', 'person.cannot_take_partners');
+select pg_temp.offered('tplp', 'b');
 select pg_temp.refused('about', 'no_partners', 'person.cannot_take_partners');
 select pg_temp.refused('item', 'no_tasks', 'person.cannot_take_tasks');
 -- each is asked only for what there is to take

@@ -16,10 +16,10 @@ Menus: none added. Buttons: none added.
 - One migration, `20261225223100`: a new function `core.hand_over_gap` that nobody can call from outside, and
   `core.hand_over` and `core.person_open_work` with the same signatures. No new table, setting or grant.
 - `person_open_work` also answers `receivers`. Until the database is updated the window offers everybody, as before.
-- A task's partner is asked for too, as Hand over on a task does.
+- A task's partner is asked for too (and a repeating task's, when nobody is Responsible for that partner), as Hand over on a task does.
 - A leaver who holds something nobody else can open: give that part away first, or give somebody access.
 - A module that is switched off asks nothing. Before, a draft report kept its person from leaving while Reports was off.
 
 ## How it is proven
 
-LEAVE-07 on the database with 11 deliberate breaks, and `tests/unit/org/hand-over-people.test.ts` with 1.
+LEAVE-07 on the database with 12 deliberate breaks, and `tests/unit/org/hand-over-people.test.ts` with 1.
