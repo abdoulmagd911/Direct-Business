@@ -1892,6 +1892,7 @@
       "nameAr": "Name in Arabic",
       "rows": "Rows",
       "rowsRange": "A whole number from 1 to {max}",
+      "period": "Period",
       "leaveTitle": "Leave without saving?",
       "leave": "Leave",
       "stay": "Stay",
@@ -3452,6 +3453,7 @@
       "view": "View",
       "width": "Width",
       "rows": "Rows",
+      "period": "Period",
       "official_name_en": "Official name",
       "official_name_ar": "Official name (Arabic)",
       "website": "Website",
@@ -3613,6 +3615,11 @@
       "view": {
         "team": "Team",
         "me": "Me"
+      },
+      "period": {
+        "mtd": "Month to date",
+        "qtd": "Quarter to date",
+        "ytd": "Year to date"
       },
       "width": {
         "half": "Half",
