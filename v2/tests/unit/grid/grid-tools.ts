@@ -93,6 +93,7 @@ export const LABELS: PastWorkLabels = {
     already_saved: 'Saved before',
     saved_checking: 'Checking whether it was saved before',
   },
+  titleTooLong: (over, max) => `Title too long by ${over} letters (${max} at most)`,
   ownerUnknown: {
     missing: 'Responsible unknown: no name',
     none: 'Responsible unknown: no one has this name',

@@ -5,7 +5,7 @@ import type { PastWorkLabels } from './PastWorkGrid';
 import type { OwnerUnknown, Problem } from './rows';
 import { SOURCE_REPORTS } from './source';
 
-const PROBLEMS: Problem[] = [
+const PROBLEMS: Exclude<Problem, 'title_too_long'>[] = [
   'title_missing',
   'date_missing',
   'date_unreadable',
@@ -60,6 +60,7 @@ export function usePastWorkWords(): PastWorkLabels {
       ready: t('ready'),
       updatesSaved: t('updatesSaved'),
       problems: Object.fromEntries(PROBLEMS.map((p) => [p, t(`problems.${p}`)])) as PastWorkLabels['problems'],
+      titleTooLong: (over, max) => t('titleTooLong', { over, max }),
       ownerUnknown: Object.fromEntries(UNKNOWN.map((u) => [u, t(`ownerUnknown.${u}`)])) as Record<OwnerUnknown, string>,
       summary: (ready, refused) => t('summary', { ready, refused }),
       save: (rows) => t('save', { rows }),
