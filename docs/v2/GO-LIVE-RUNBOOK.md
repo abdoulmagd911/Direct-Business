@@ -102,10 +102,11 @@ Before the day: `go-live-reset.yml` stands on the default branch too, so that Gi
 8. New sign-in details for everyone: Settings → People, add each person with their e-mail, generate a temporary
    password, hand it over in person or by phone. Each one chooses their own at the first sign-in (V431, V441). No old
    password is used again.
-   Then set managers and department heads, which the reset empties: each person's **Reports to** on their own page in
-   Settings → People, and each department's **Head** in Settings → Teams. Without a manager an appraisal can't start and
-   Escalate finds nobody to tell. Look: every team member but the top one reports to somebody, and no department in use
-   says "No head". **Open, the owner's word:** who heads Commercial (it had no head on 15 Dec 2026).
+   Then set managers and department heads, which the reset empties: each person's **Manager** on their own page in
+   Settings → People; each department's **Head** and each team's **Lead** in Settings → Teams. Without a manager an
+   appraisal can't start and Escalate finds nobody to tell; a team's lead is one of those who see its shared notes. Look:
+   every team member but the top one has a manager, and nothing in use says "No head" or "No lead". **Open, the owner's
+   word:** who heads Commercial (it had no head on 15 Dec 2026).
 9. Run the nightly backup once more, then load the real data in the order rehearsed: organisations and contacts
    (Partners › Load from a file), then the Finance files. The reset wipes
    the typed Finance exclusions, the KPI targets and each KPI's Responsible: type the exclusions before the first Finance
