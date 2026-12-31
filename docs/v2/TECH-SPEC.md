@@ -261,7 +261,7 @@ available, solid = applied with "field: value" and ✕; a chip keeps or drops ro
 - **Record pages — one template** (owner, 29 Sep — V95, reshaping V81). **List pages stay lean.** One record page for
   Organisation, KPI, Project, Tender, Task, Person, Report, Achievement and Challenge: a **header** with the record's
   name, up to **five key figures** and the **main actions** (admins pick the figures per type — the setting
-  `record.header_figures.<type>`, a list of measure or field keys; the hover card and the phone card reuse the same
+  `record.header_figures.<type>`, a list of measure or field keys, not built and off the Settings page since V876; the hover card and the phone card reuse the same
   five); **tabs Overview · Activity · Related · one type tab** (the registry declares each type's tab — Organisation:
   Finance when the Client side is on; KPI: Results; Project: Tasks; Tender: Bid; Task: Action items; Person: Appraisal,
   visible under V96; Report: Lines; Achievement: Evidence; Challenge: Resolution); a **details rail** (about 300 px, the
@@ -496,10 +496,10 @@ core.wording      (locale, key) pk; text; set_by; set_at        -- Settings → 
 - Starting scalar settings: `audit.undo_window_hours` 24 (D7) · `work.no_update_days` 7 · `work.week_starts_on` sunday
 · `work.meeting_note_on_time_days` 1 · `partner.match_order` [client_id, vat_cr, discount_code, email, phone, name] ·
 `partner.name_stop_words` (the form words list of §3.5) · `partner.credit_date` revenue_date (which date decides whose
-credit an invoice is — V27) · `finance.revenue_definition` (§3.6) · `finance.collection_due_days` 30 ·
+credit an invoice is — V27) · `finance.revenue_definition` (§3.6) ·
 `finance.unpaid_alert_days` 45 · `partner.contract_reminder_days` 60 · 30 · 7 · `partner.contract_expiring_from_days`
 30 · `partner.contract_notify` (account manager ✓, followers ✓, commercial manager ✗) ·
-`partner.contract_renewal_task` ✓ · `partner.id_format` DK-P-0000 · `partner.logo_fallback` monogram ·
+`partner.contract_renewal_task` ✓ · `partner.id_format` DK-P-0000 ·
 `core.file_keep_original_name` ✓ · `core.file_download_display_name` ✓ · `finance.unbilled_after_days` 30 (a
 transaction with no billing invoice after that is flagged) · `finance.cost_estimate` on (D23) · `perf.pace_bands`
 {on_track 0.90, at_risk 0.70} (a plan setting — V401, V449) · `report.due_day` 5 · `app.arabic_enabled` false ·
@@ -507,11 +507,11 @@ transaction with no billing invoice after that is flagged) · `finance.cost_esti
 `auth.code_door_enabled` false · `auth.password_min_length` 10 (V431) · `auth.view_as_enabled` on, off at go-live
 (V442) · `partner.open_client_ids` {prepaid 1, postpaid 1, tender unlimited} · `finance.not_invoiced_line` on (V434) ·
 `core.doc_link` (the SOP/SLA links — V435) · `work.reminder_days_before_due` 1 · `notify.kinds_enabled` (every kind
-on) · `app.export_formats` [csv, xlsx] · `files.max_mb` 20 · `partner.one_code_per_service` ✓ (V471) ·
+on) · `files.max_mb` 20 · `partner.one_code_per_service` ✓ (V471) ·
 `report.cases_per_quarter` 1 · `appraisal.cycle_label` "2026-27" (the default from the cycle's years) ·
 `work.pipeline_weekly_target` 1 · `perf.kpi_checkin_day` 15 (V93; 1–28 — OLD-PRF-010) · `work.late_days` 14 and
 `app.go_live_on` (V400) · `partner.stale_after_days` 21 · `finance.quiet_client_days` 60 · `work.project_update_days`
-14 · `audit.recently_deleted_days` 30 (V401) · `record.header_figures.<type>` (V95) · `partner.active_client_days` 90
+14 · `audit.recently_deleted_days` 30 (V401) · `partner.active_client_days` 90
 (V477) · `work.handover_follow_days` 30 (V488) · `app.profile_photos_enabled` ✓ (V493).
 
 ### 3.3 Change log, undo and notifications
@@ -827,7 +827,7 @@ is about (Clients → the Client side; Suppliers & partners → that side), and 
 sides' chips.
 - **One status chip per row**: **At risk** or **Lost** when so; else the most urgent computed flag — **Stale** (no
 activity and no open next step for `partner.stale_after_days`, 21 — V401; only Active and Prospect sides go stale —
-OLD-WRK-123), **Contract expiring**, **Collection due** (an unpaid invoice past `finance.collection_due_days`),
+OLD-WRK-123), **Contract expiring**, **Collection due** (an unpaid invoice past `finance.unpaid_alert_days`),
 **Quiet** (no Fully Paid invoice in `finance.quiet_client_days`, 60 — V401, clients only), **Sent to legal**, **Tender
 open**; else the side's status (Prospect, Active).
 - **Log activity** (V401, replacing "Log call"): one click on the record, the row and the hover card — pick the **type**
@@ -905,8 +905,8 @@ model (prepaid / postpaid), the minimum monthly commitment and the cancellation 
   `core.file_display_name(file_id, locale)`. Renaming a partner renames its files everywhere. Downloads use it: the
   signed URL is created with `download: <display name>`, so the browser saves under that name (Content-Disposition).
   Characters a file system refuses are replaced; the original name stays visible in the file's details.
-- **Logos and avatars** (V53): logo files SVG or PNG, at least 256 px; without one, the monogram (or a blank tile —
-  `partner.logo_fallback`). A partner's logo (or its monogram) and a person's avatar (V493: an optional photo,
+- **Logos and avatars** (V53): logo files SVG or PNG, at least 256 px; without one, the monogram
+  (V876). A partner's logo (or its monogram) and a person's avatar (V493: an optional photo,
   initials when none, every photo hidden by `app.profile_photos_enabled`, never in an export), nickname and badge
   appear in rows, chips, headers and **hover cards** (`api.hover_partner(id)`, `api.hover_person(id)`: the few facts
   the canvas's HoverCards artboard shows).
@@ -1168,7 +1168,7 @@ finance.month_close    STD; month date pk (first day); closed_on; closed_by; sna
 | `finance.credit_row` | counted unit × person × share: a credit split if present, else the partner's account manager **on the** ~~**revenue date**~~ **[SUPERSEDED — V610: created date]** (V27), else nobody ("uncredited", shown); an individual's unit (no organisation) is uncredited unless its channel is Commercial (V613) |
 | `finance.late_change` | V610: per closed month, each unit whose counted state differs from the month's snapshot — **late-paid** (counted now, not at close), **dropped** (counted at close, not now: cancelled or voided after payment), **cost changed** — with the riyals; shown on the month and listed in the next report's "Added to earlier periods" (V500) |
 | `finance.tender_use` | V614: per tender, its signed value, consumed so far (counted units carrying the tender's client ID) and what is left; a tender only Applied shows nothing; consumption above the signed value is listed |
-| `finance.receivable` | collections: billing and standalone invoices not void/cancelled/draft, **through the same exclusion rules as `money_row`** (a hidden row never appears; an excluded one is listed apart, never in outstanding — D16, MF5); outstanding = total − allocated receipts (V416); **due** = the invoice's own `due_on` when it has one, else created date + `finance.collection_due_days`, and each row says its `due_basis` (invoice · setting · payments — Payments' own overdue flag preferred once P7 brings it, V415); ageing 0–30, 31–60, 61–90, 90+, no date, dated in the future; **days to pay** = paid date − created date of each paid unit, averaged per client and overall (V401) |
+| `finance.receivable` | collections: billing and standalone invoices not void/cancelled/draft, **through the same exclusion rules as `money_row`** (a hidden row never appears; an excluded one is listed apart, never in outstanding — D16, MF5); outstanding = total − allocated receipts (V416); **due** = the invoice's own `due_on` when it has one, else created date + 30 days (V876), and each row says its `due_basis` (invoice · setting · payments — Payments' own overdue flag preferred once P7 brings it, V415); ageing 0–30, 31–60, 61–90, 90+, no date, dated in the future; **days to pay** = paid date − created date of each paid unit, averaged per client and overall (V401) |
 | `finance.check` | the reconciliation, per billing or standalone invoice: billing total vs sum of its transactions (V616: an excess becomes the "fee on monthly invoice" unit; a shortfall stays a failed check); DPIN total vs (total − approved expenses of its units) within 1 SAR; DPIN = 100 % of total on non-commission → "expenses missing"; expenses entered on a billing invoice (refused at write, listed if imported); transactions with no billing invoice after N days (setting) |
 | `finance.partner_month` | partner × month: revenue, cost, estimate, margin, counted units, outstanding |
 | `finance.partner_credit` | V70: per partner, the credit limit in force (with who approved it) and outstanding against it |

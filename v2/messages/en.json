@@ -2707,7 +2707,6 @@
     "finance": {
       "cost_estimate": "Show the pass-through lines as a cost estimate while no expense is approved",
       "entry_negative_amounts": "Allow an amount below zero on an invoice, a line or an expense typed by hand",
-      "collection_due_days": "Days after issue an invoice with no due date of its own is due",
       "quiet_client_days": "Days without a fully paid invoice before a partner counts as quiet",
       "revenue_definition": "What Commercial revenue counts: its basis, services, partner types and whether commissions count",
       "unpaid_alert_days": "Days after issue an invoice may stay unpaid before its account manager is told",
@@ -2726,7 +2725,6 @@
       "default_theme": "Default theme",
       "default_density": "Default density",
       "default_start_page": "Default start page",
-      "export_formats": "Export formats",
       "go_live_on": "The day the app went live",
       "look": "Modes and accents"
     },
@@ -2754,18 +2752,12 @@
       "contract_expiring_from_days": "A contract shows \"Expires in\" from this many days",
       "contract_notify": "Who is told a contract is expiring",
       "contract_renewal_task": "Make the renewal task at a contract's first reminder",
-      "logo_fallback": "An organisation with no logo shows",
       "stale_after_days": "Days without activity before an organisation is stale",
       "active_client_days": "Days a partner counts as active after a counted invoice"
     },
     "core": {
       "file_download_display_name": "Downloads use the file's display name",
       "file_keep_original_name": "Show a file's original name in its details"
-    },
-    "record": {
-      "header_figures": {
-        "partner": "Figures in an organisation's header"
-      }
     },
     "appraisal": {
       "pass_mark": "Appraisal: pass mark of a new cycle, %",
@@ -3727,17 +3719,7 @@
           "saturday": "Saturday"
         }
       },
-      "partner": {
-        "logo_fallback": {
-          "monogram": "Initials",
-          "blank": "Blank"
-        }
-      },
       "app": {
-        "export_formats": {
-          "csv": "CSV",
-          "xlsx": "Excel"
-        },
         "default_start_page": {
           "my_day": "My day",
           "overview": "Overview",

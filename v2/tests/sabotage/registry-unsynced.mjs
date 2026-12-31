@@ -1,5 +1,5 @@
 // Sabotages for the registry's unit test (V123): a page added to a module without syncing, and a capability with no
-// wording. Run: node scripts/sabotage.mjs --kind unit
+// wording, and a setting no screen reads (V876). Run: node scripts/sabotage.mjs --kind unit
 const target = 'unit:tests/unit/registry/the-registry-agrees-with-its-snapshot-and-its-wording.test.ts';
 
 export const sabotages = [
@@ -26,6 +26,14 @@ export const sabotages = [
         find: "label: 'cap.tasks.assign'",
         replace: "label: 'cap.tasks.assign_to_anyone'",
       },
+    ],
+  },
+  {
+    name: 'a-setting-nobody-reads',
+    breaks: [target],
+    expect: '> every setting on the Settings pages is read by the app',
+    edits: [
+      { file: 'src/modules/settings/module.ts', find: "key: 'app.go_live_on'", replace: "key: 'app.go_live_day'" },
     ],
   },
 ];

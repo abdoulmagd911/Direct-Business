@@ -124,15 +124,6 @@ export default defineModule({
   // A tender's signed value is sales credit only, one way, with no setting (V619 answering Q46).
   settings: [
     {
-      // V415: an invoice with no due date of its own is due this many days after it was issued.
-      key: 'finance.collection_due_days',
-      group: 'settings.finance',
-      label: 'setting.finance.collection_due_days',
-      schema: z.number().int().min(0).max(365),
-      default: 30,
-      effectiveDated: true,
-    },
-    {
       // D23: the pass-through lines of a unit with no approved expense are shown as a flagged estimate, apart.
       key: 'finance.cost_estimate',
       group: 'settings.finance',

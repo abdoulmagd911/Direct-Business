@@ -128,16 +128,6 @@ export default defineModule({
   ],
   settings: [
     {
-      // V95: the record page's header figures (up to five), which the hover card and the phone card reuse.
-      key: 'record.header_figures.partner',
-      group: 'settings.partners',
-      label: 'setting.record.header_figures.partner',
-      schema: z
-        .array(z.enum(['last_activity', 'next_step', 'contracts', 'contacts', 'files', 'notes', 'client_since']))
-        .max(5),
-      default: ['last_activity', 'next_step', 'contracts', 'contacts', 'files'],
-    },
-    {
       key: 'partner.id_format',
       group: 'settings.partners',
       label: 'setting.partner.id_format',
@@ -185,13 +175,6 @@ export default defineModule({
       label: 'setting.partner.contract_renewal_task',
       schema: z.boolean(),
       default: true,
-    },
-    {
-      key: 'partner.logo_fallback',
-      group: 'settings.partners',
-      label: 'setting.partner.logo_fallback',
-      schema: z.enum(['monogram', 'blank']),
-      default: 'monogram',
     },
     {
       // V488: after a hand-over the previous owner follows the organisation this many days (0: not at all).
