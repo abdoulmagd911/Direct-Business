@@ -171,6 +171,11 @@ export function settingValueWords(
     const kinds = value.map((k) => (typeof k === 'string' ? wordAt(t, `profile.notify.${k}`) : null) ?? String(k));
     return kinds.join(', ');
   }
+  // the menu's order (V894): its pages by name, or that it is the starting one
+  if (key === 'app.menu_order' && Array.isArray(value))
+    return value.length
+      ? value.map((k) => wordAt(t, `nav.${String(k)}`) ?? String(k)).join(', ')
+      : (wordAt(t, 'settings.menuOrder.starting') ?? '—');
   // the look (Landing 80): the modes by their words, then the accents that show, by name
   if (key === 'app.look' && value && typeof value === 'object') {
     const v = value as { modes?: string[]; accents?: { name_en: string; shown: boolean }[] };

@@ -51,6 +51,8 @@ export type AppSettings = {
   look?: Look;
   /** The values the screens count with (Landing 84): the time chips, the snooze, the first year and the rest. */
   rules?: Rules;
+  /** The menu's order an admin chose, as page keys (Settings › Modules, V894). Empty: the starting order. */
+  menu_order?: readonly string[];
 };
 
 export const APP_DEFAULTS: AppSettings = {
@@ -66,6 +68,9 @@ export const APP_DEFAULTS: AppSettings = {
   look: START_LOOK,
   rules: START_RULES,
 };
+
+const readMenuOrder = (v: unknown): readonly string[] =>
+  Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [];
 
 const DENSITIES = new Set(['comfortable', 'compact']);
 
@@ -96,6 +101,7 @@ export const getAppSettings = cache(async (): Promise<AppSettings> => {
       sign_in_one_answer: v['auth.sign_in_one_answer'] === true,
       look: lookOf(v['app.look']),
       rules: readRules(v),
+      menu_order: readMenuOrder(v['app.menu_order']),
     };
   } catch {
     return APP_DEFAULTS;

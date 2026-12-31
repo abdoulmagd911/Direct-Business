@@ -32,7 +32,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const prefs = effectivePrefs(me, app);
   const { accent } = effectiveLook(me, app);
   return (
-    <MeProvider me={me}>
+    // the menu's order an admin chose rides with the person: every menu is cut from the two together (V894)
+    <MeProvider me={{ ...me, menu_order: app.menu_order }}>
       {/* whether Arabic is on, for the language choice (the profile menu, Settings → App) — Landing 34 */}
       {/* and the first day of the week, for the calendars and the weekly review's door — Landing 71 */}
       {/* and the weekend, the review day and how long a locked e-mail waits — Landing 83 */}
