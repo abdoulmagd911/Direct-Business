@@ -6,9 +6,9 @@ Every question so far has been answered and now lives in `docs/v2/DECISIONS.md`:
 → V126, the starting theme Direct, confirmed by the owner on 29 Sep; Q33 → V73; Q34, Q35 and Q36 → V99; Q41 → V473;
 Q42 and Q44 → V492 and V493; Q39 → V520, Q40 → V521, Q43 → V522, Q45 → V523, Q37 → V524, Q38 parked → V525).
 
-**Where this page stands (24 Dec 2026).** Still open below: Q49, Q51, Q54, Q56 and Q57; each has the answer the app
-assumes, and none blocks the build. A further round of 15 questions was collected on 22 Dec; it is kept with the owner, not
-here, and each has a recommended answer.
+**Where this page stands (31 Dec 2026).** Still open below: Q49 and Q51, both about money; each has the answer the app
+assumes, and neither blocks the build. Q54, Q56 and Q57 are taken as recommended and stay below, marked, so that the
+owner can change them. A further round of 15 questions was collected on 22 Dec; it is kept with the owner, not here.
 
 ## Open — Finance, from the owner's rules of 5 Oct (asked 7 Oct)
 
@@ -62,19 +62,19 @@ that person in one step with Undo, all logged. For 30 days the receiver's Today 
 notes and ideas are never handed over (V454); they stay with the leaver's account, which is off. *Effect:* a new step
 in Settings → People and one database command.
 
-**Q54 — People data: typed in the app, or loaded from an HR export?** V440 says every person is added in the app and
+**Q54 — People data: typed in the app, or loaded from an HR export?** **[Taken on recommendation, 31 Dec 2026; the owner can change it]** V440 says every person is added in the app and
 never loaded in bulk. Since then an HR review has suggested loading the staff list from an HR export. *Recommended:*
 keep V440 for go-live, because the staff list is short, and revisit after go-live if HR sends a clean export. *Effect:*
 an import screen and its checks if the answer is "export".
 
 **Q55 — answered 14 Oct → V636** (Light by default, Dark and Direct to choose in My profile; Colorful dropped; the ring colour removed).
 
-**Q56 — Later, from the calls: which comes first after go-live?** (a) a credit limit per client; (b) off-system
+**Q56 — Later, from the calls: which comes first after go-live?** **[Taken on recommendation, 31 Dec 2026; the owner can change it]** (a) a credit limit per client; (b) off-system
 bookings shown as operations, not only money (Q51); (c) group and project deals as their own records; (d) the Q4 target
 of 40 corporate clients shown against the pipeline. *Recommended:* (d) first, because it is a view over data the app
 already has. Then (a), (c) and (b) after Reports and Pipeline (V632's pause).
 
-**Q57 — How should leads be handled?** V99 has no Leads module in v1, and V472 leaves the question to the owner after
+**Q57 — How should leads be handled?** **[Taken on recommendation, 31 Dec 2026; the owner can change it]** V99 has no Leads module in v1, and V472 leaves the question to the owner after
 go-live. The stopgap is a daily "New lead tickets" task, with the ticket number and company size on the card and bulk
 assign. *Recommended:* keep the stopgap through the pilot and decide after the first month, from how many lead tickets
 come in. *Effect:* either nothing, or a Leads inbox brief and its step.
