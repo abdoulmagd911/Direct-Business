@@ -346,3 +346,16 @@ export function hrCsv(
 }
 
 export const APPRAISAL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One line of api.appraisal_list: an appraisal the reader may open. The days and the step's name came with V900. */
+export type AppraisalListed = {
+  id: string;
+  person_id: string;
+  cycle: string;
+  starts_on?: string;
+  ends_on?: string;
+  step: Step;
+  step_name?: { title_en: string; title_ar: string } | null;
+  final_pct_locked: number | null;
+  grade_locked: string | null;
+};

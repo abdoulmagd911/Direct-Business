@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { requireMe } from '@/core/auth/require-me';
 import { canSee } from '@/ui/person';
 import { serverRpc } from '@/core/db/server-rpc';
+import { PersonAppraisals } from '@/modules/appraisal/screens/PersonAppraisals';
+import type { AppraisalListed } from '@/modules/appraisal/scoring';
 import type { Device } from '@/modules/org/screens/MyProfile';
 import { readOrFail as maybe } from '@/modules/org/read-or-fail';
 import { PersonRecord, type PersonRecordData } from '@/modules/org/screens/PersonRecord';
@@ -27,8 +29,10 @@ export default async function PersonPage({
   // the people list and another person's sign-ins are read with Org settings at View: not asked of anyone else, so a
   // member opening a colleague's page makes no request the database must refuse (QA-577, the 403s in the console)
   const orgView = canSee(me, 'settings.org');
+  // V96: the Appraisal tab is for the person, their manager and admins, with the Appraisal page at Own or more
+  const appraisalTab = (admin || me.person.id === id || person.manager_id === me.person.id) && canSee(me, 'appraisal');
   const failed: string[] = [];
-  const [people, access, history, devices, ownDevices, signIns] = await Promise.all([
+  const [people, access, history, devices, ownDevices, signIns, appraisals] = await Promise.all([
     orgView ? maybe<PeopleAnswer>('people', failed, () => serverRpc('people', {} as never)) : Promise.resolve(null),
     admin
       ? maybe<PersonAccess>('access', failed, () => serverRpc('access_of_person', { p_person: id } as never))
@@ -44,6 +48,9 @@ export default async function PersonPage({
       : Promise.resolve(null),
     orgView || me.person.id === id
       ? maybe<PersonRecordData['signIns']>('signIns', failed, () => serverRpc('sign_in_log', { p_person: id } as never))
+      : Promise.resolve(null),
+    appraisalTab && tab === 'appraisal'
+      ? maybe<AppraisalListed[]>('appraisals', failed, () => serverRpc('appraisal_list', {} as never))
       : Promise.resolve(null),
   ]);
   // Riyadh's day on the server: a leaving day "has come" by the company's calendar, never the browser's clock
@@ -61,6 +68,9 @@ export default async function PersonPage({
     signIns,
     failed,
     today,
+    appraisal: appraisalTab ? (
+      <PersonAppraisals rows={(appraisals ?? []).filter((a) => a.person_id === id)} />
+    ) : undefined,
     // who cannot take work over (core.person_available): switched off, or their leaving day has come — the hand-over
     // picker leaves them out rather than offer a name the database refuses
     unavailable: (people ?? [])

@@ -90,6 +90,7 @@ select test.eq(api.appraisal_get(current_setting('t.a')::uuid) -> 'can' ->> 'ack
 select test.eq((select count(*)::int from jsonb_array_elements(api.overview_waits() -> 'rows') r where r ->> 'id' = current_setting('t.a')), 0, 'nothing waits on them');
 select test.eq((select c -> 'step_name' ->> 'title_en' from jsonb_array_elements(api.career_view() -> 'cycles') c where c ->> 'id' = current_setting('t.a')), 'Made-up talk', 'their Career view says the step by its new name');
 select test.eq(api.vision_board() -> 'appraisal' -> 'step_name' ->> 'title_ar', 'حديث تجريبي', 'and so does their Vision board');
+select test.eq((select a -> 'step_name' ->> 'title_en' || ' ' || (a ->> 'starts_on') from jsonb_array_elements(api.appraisal_list()) a where a ->> 'id' = current_setting('t.a')), 'Made-up talk 2031-04-01', 'their own page says the step by its new name, and the days');
 select test.raises($$select api.appraisal_acknowledge(current_setting('t.a')::uuid, null, pg_temp.v(current_setting('t.a')))$$, 'P0001', 'a hidden step is not reached', 'appraisal.step_invalid');
 
 -- ---------------------------------------------------------------- the log says the step as the cycle does
