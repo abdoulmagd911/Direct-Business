@@ -62,7 +62,7 @@ export function CareerView({ view }: { view: View }) {
         <div className="flex flex-col items-start gap-2">
           {view.can_edit ? (
             <Link
-              href="/settings/performance"
+              href="/settings/performance#setting-career.view"
               className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'max-sm:h-11')}
               data-career-edit
             >
@@ -390,7 +390,7 @@ function Strengths({ title, rows, of }: { title: string; rows: Strength[]; of: s
                       <span className="font-medium">{s.achievement.number}</span>
                     )}{' '}
                     <bdi>{s.achievement.title}</bdi>{' '}
-                    <span className="text-muted">
+                    <span className="whitespace-nowrap text-muted">
                       {formatDate(`${s.achievement.happened_on}T12:00:00+03:00`, locale)}
                     </span>
                   </span>

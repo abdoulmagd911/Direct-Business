@@ -76,7 +76,7 @@ export function VisionBoard({ board }: { board: Board }) {
       >
         {board.can_edit ? (
           <Link
-            href="/settings/performance"
+            href="/settings/performance#setting-vision.board"
             className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'max-sm:h-11')}
             data-vision-edit
           >

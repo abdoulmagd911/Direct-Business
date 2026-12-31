@@ -120,7 +120,7 @@ describe('the Vision board', () => {
 
   it('gives the way to change it only to a person who may', () => {
     expect(draw(board())).not.toContain('data-vision-edit');
-    expect(draw(board({ can_edit: true }))).toContain('href="/settings/performance"');
+    expect(draw(board({ can_edit: true }))).toContain('href="/settings/performance#setting-vision.board"');
   });
 
   it('says so when nothing is shown', () => {
