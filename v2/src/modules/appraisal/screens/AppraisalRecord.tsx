@@ -400,27 +400,29 @@ export function AppraisalRecord({ a }: { a: Appraisal }) {
             </ul>
           ) : null}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[320px] text-start text-sm" data-appraisal-sections>
+            <table className="w-full text-start text-sm" data-appraisal-sections>
               <thead className="text-muted">
                 <tr>
                   <th className="py-2 pe-3 text-start font-medium">{t('section')}</th>
-                  <th className="px-3 py-2 text-end font-medium">{t('selfColumn')}</th>
+                  <th className="px-3 py-2 text-end max-sm:px-2 font-medium">{t('selfColumn')}</th>
                   <th className="py-2 ps-3 text-end font-medium">{t('managerColumn')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {sections.map(({ node: sn }) => (
                   <tr key={sn.id}>
-                    <td className="py-2 pe-3">
+                    <td className="py-2 pe-3 [overflow-wrap:anywhere] max-sm:pe-2">
                       {title(sn)} <span className="font-data text-muted">· {num(shares.get(sn.id) ?? 0)}%</span>
                     </td>
-                    <td className="px-3 py-2 text-end font-data">{points(sn, sn.id)}</td>
+                    <td className="px-3 py-2 text-end max-sm:px-2 font-data">{points(sn, sn.id)}</td>
                     <td className="py-2 ps-3 text-end font-data">{points(lead.get(sn.id), sn.id)}</td>
                   </tr>
                 ))}
                 <tr className="font-semibold text-strong">
                   <td className="py-2 pe-3">{t('total')}</td>
-                  <td className="px-3 py-2 text-end font-data">{total(a.self.final_pct, a.self.missing)}</td>
+                  <td className="px-3 py-2 text-end max-sm:px-2 font-data">
+                    {total(a.self.final_pct, a.self.missing)}
+                  </td>
                   <td className="py-2 ps-3 text-end font-data">
                     {a.final_pct_locked !== null
                       ? pct(a.final_pct_locked)

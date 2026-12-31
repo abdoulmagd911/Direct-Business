@@ -4,7 +4,7 @@
  * far-past month holding both a provisional row typed in the app and an imported row with no cost, two TEST users,
  * and Arabic switched on for one case at a time. Every value is made up ("Made-up Org …", "Made-up task …").
  */
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import pg from 'pg';
 import { oldMonth } from './finance-month';
 import { personAs, rowNo, seedImported, seedOrg, tag, type Door, type RoleKey } from './landing-32';
@@ -30,6 +30,9 @@ export const DESKTOP = { width: 1440, height: 900 };
 
 /** How far the page is wider than the screen (0 or less: nothing scrolls sideways). */
 export const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/** How many pixels of a table are cut off by the box it stands in: 0 when every column is read without pushing it. */
+export const cutOff = (table: Locator) =>
+  table.evaluate((e) => e.parentElement!.scrollWidth - e.parentElement!.clientWidth);
 
 // ---------------------------------------------------------------------------------------------------- people
 
