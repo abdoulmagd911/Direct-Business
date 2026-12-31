@@ -321,6 +321,9 @@ export function ActivityScreen({
       const name = people[leadChange(r)?.id ?? '']?.displayName;
       return t('activity.labels.person.left', { known: name ? 'yes' : 'no', name: name ?? '' });
     }
+    // a password that was set says so, not the fields of the sign-in it changed (V877)
+    if (r.label_key?.startsWith('person_auth.password_') && t.has(`activity.labels.${r.label_key}`))
+      return t(`activity.labels.${r.label_key}`);
     const c = r.changes[0];
     if (!c || !t.has(`activity.actions.${c.action}`)) return t('activity.actions.request');
     const what = entityLabels[c.entity ?? ''] ?? plainWords(c.entity ?? '');

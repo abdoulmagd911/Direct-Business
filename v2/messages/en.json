@@ -3005,6 +3005,11 @@
       "request": "Change"
     },
     "labels": {
+      "person_auth": {
+        "password_generated": "Temporary password generated",
+        "password_reset": "Password reset",
+        "password_changed": "Password changed"
+      },
       "profile": {
         "updated": "Profile updated"
       },
