@@ -3,21 +3,25 @@
 -- other one of the organisation. An Undo of a Finance entry, the Overview and Checks then passed the 8 seconds the app is
 -- given, until the database counted the table again by itself, about a minute later. No figure, table or right changes.
 
--- Has the table counted again when it holds far more rows than the database knows of. It reads at most twice what is known,
--- and counts at most once each time the table doubles; when somebody else is counting it already, it leaves that to them.
-create function work.import_count_again() returns void
+-- Has the table counted again when it holds far more rows than the database knows of, or when this file brought more than half
+-- of them: a load that was taken back leaves its number of rows behind but not what the database learned of them, so the same
+-- load again looks counted when it is not. It reads at most twice what is known or brought, and a load of many small files
+-- counts at most once each time the table doubles; when somebody else is counting it already, it leaves that to them.
+create function work.import_count_again(p_brought int) returns void
 language plpgsql volatile security definer set search_path = ''
 as $$
 declare
   known bigint := (select greatest(c.reltuples, 0)::bigint * 2 + 200 from pg_catalog.pg_class c
                    where c.oid = 'work.import_record'::regclass);
+  brought bigint := coalesce(p_brought, 0)::bigint * 2;
+  held bigint := (select pg_catalog.count(*) from (select 1 from work.import_record limit greatest(known, brought) + 1) x);
 begin
-  if (select pg_catalog.count(*) from (select 1 from work.import_record limit known + 1) x) > known then
+  if held > known or (p_brought > 200 and held < brought) then
     analyze (skip_locked) work.import_record;
   end if;
 end
 $$;
-revoke all on function work.import_count_again() from public;
+revoke all on function work.import_count_again(int) from public;
 
 -- The check that nothing counts twice, asked twice by every Undo of a Finance entry, no longer depends on that count at all:
 -- like the setting it has since V830, this one leaves the database one way to pair the sales, by their numbers.
@@ -170,7 +174,7 @@ begin
   end if;
   perform audit.end();
   -- so the figures and an Undo asked right after a large file are as fast as a minute later (V887)
-  perform work.import_count_again();
+  perform work.import_count_again(pg_catalog.jsonb_array_length(p_rows));
   return answer || pg_catalog.jsonb_build_object('expense_lines',
     pg_catalog.jsonb_build_object('added', added, 'repeated', repeated));
 end

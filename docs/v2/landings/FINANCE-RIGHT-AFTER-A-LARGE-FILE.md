@@ -24,10 +24,14 @@ Measured on a local copy with 12,000 made-up sales just read:
 | What needs attention                            | stopped after 12 s | 0.2 s |
 | Ledger of the year                              | stopped after 12 s | 1.0 s |
 
-Counting again takes under 0.05 s, and happens at most once each time the number of sales doubles.
+Counting again takes under 0.05 s. It happens when the number of sales has doubled, or when one file of more than 200 brought
+more than half of them. The second is for a load that was taken back and is read again: its number stays behind, so the sales
+look counted when they are not.
 
 ## Good to know
 
+- A sale typed on a monthly invoice is paid with it: when that invoice is paid after the close, the sale shows 0 remaining and
+  "Paid after its month was closed", as Owed and the late changes already said.
 - Two database files, `20261225230000` and `20261225230100`: one new function nobody can call from outside, a setting on two
   functions, and `work.import_apply` and `finance.unified_ledger_core` with the same signatures. No table, right or figure changes.
   Whoever writes `finance.twice_now` or `finance.refuse_twice` again has to give them both settings again.
