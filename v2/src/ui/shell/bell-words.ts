@@ -20,13 +20,14 @@ const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ?
 /**
  * The record's NAME for the line, never its type (26 Oct): what the server named for a reader who may see it (QA-553),
  * else the name the notice itself carries in its label arguments (a task's title, a client's name), else — only when
- * there is no name at all — the kind's word.
+ * there is no name at all — the kind's word. An Undo carries the code of what it took back as `label`: never a name
+ * (V858).
  */
 export function recordName(n: Notification, locale: 'en' | 'ar', kindWord: string): string {
   const own = (locale === 'ar' ? n.title_ar : n.title) ?? n.title;
   if (text(own)) return text(own)!;
   const a = (n.label_args ?? {}) as Record<string, unknown>;
-  const named = text(a.title) ?? text(a.name) ?? text(a.record) ?? text(a.label);
+  const named = text(a.title) ?? text(a.name) ?? text(a.record);
   return named ?? kindWord;
 }
 
