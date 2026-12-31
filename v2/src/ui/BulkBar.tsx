@@ -68,6 +68,7 @@ export function BulkBar({
         className,
       )}
       data-bulk-bar
+      data-foot-bar
     >
       <span className="font-data text-sm" data-bulk-count>
         {t('table.selected', { count: ids.length })}

@@ -37,4 +37,10 @@ export const sabotages = [
       },
     ],
   },
+  {
+    name: 'a-refusal-lies-on-the-save-bar',
+    breaks: [E2E],
+    expect: 'the refusal leaves the save bar free',
+    edits: [{ file: 'src/ui/Toast.tsx', find: " || !!document.querySelector('[data-foot-bar]')", replace: '' }],
+  },
 ];

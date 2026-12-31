@@ -11,7 +11,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
  * 8 px into place in 200 ms and leaves in 160 ms (globals.css).
  * No coloured side stripe; the icon and the word carry the outcome. The toaster's side is physical, so the end
  * side is named per language: bottom-right in English, bottom-left in Arabic. On a phone, a refusal raised while a
- * sheet or a dialog is open comes from the top (`placed` below): a sheet's own buttons sit at the foot of the screen,
+ * sheet, a dialog or a bar at the foot is open comes from the top (`placed` below): a sheet's own buttons sit at the foot of the screen,
  * and a refusal toast there covered the very button the person needed (Quick capture, the More sheet).
  */
 export function Toaster() {
@@ -47,7 +47,8 @@ export function Toaster() {
 /**
  * Where a refusal goes, decided once, when it is raised: on a phone while a dialog or a sheet holds the screen (Radix
  * marks the body `data-scroll-locked` while one is open), from the top — the person is still in the sheet and needs
- * its buttons; otherwise at the toaster's foot. A toast never moves after that, and one already on the screen (an
+ * its buttons — or while a bar with the page's own buttons stands at the foot (`data-foot-bar`: Save on the invoice
+ * forms, the bar under selected rows; V897); otherwise at the toaster's foot. A toast never moves after that, and one already on the screen (an
  * update by its id, "Undoing…" becoming a refusal) keeps its place. Done and working toasts always join the one stack
  * at the foot: the newest is the one in front, and only one Undo is in front at a time. Moving the whole toaster
  * instead, as it first did, rebuilt every toast on the screen each time a dialog opened or closed: each one jumped to
@@ -57,7 +58,7 @@ export function Toaster() {
 function placed<T extends { id?: string | number }>(opts: T): T & { position?: 'top-center' } {
   if (typeof document === 'undefined') return opts;
   if (opts.id !== undefined && sonnerToast.getToasts().some((t) => t.id === opts.id)) return opts;
-  const held = document.body.hasAttribute('data-scroll-locked');
+  const held = document.body.hasAttribute('data-scroll-locked') || !!document.querySelector('[data-foot-bar]');
   return held && window.matchMedia('(max-width: 639px)').matches ? { ...opts, position: 'top-center' } : opts;
 }
 

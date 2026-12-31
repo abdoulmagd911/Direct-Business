@@ -85,6 +85,17 @@ for (const lang of ['en', 'ar'] as const)
         await page.locator('[data-page]').evaluate((p) => p.scrollTo(0, p.scrollHeight));
         await expect(page.locator('[data-new-invoice-actions] [data-save]')).toBeInViewport();
       }
+      // Edit invoice again, and the database refuses (its answer is made up here): the refusal does not lie on the bar
+      await page.route(/\/rpc\/finance_row_edit/, (r) =>
+        r.fulfill({ status: 400, json: { code: 'P0001', message: 'common.invalid', details: 'made up', hint: null } }),
+      );
+      await page.getByLabel(lang === 'en' ? 'Name' : 'الاسم', { exact: true }).fill('Made up');
+      await page.locator('[data-new-invoice-actions] [data-save]').click();
+      const refusal = page.locator('[data-sonner-toast][data-type="error"]');
+      await expect(refusal).toBeVisible();
+      await page.waitForTimeout(400); // it slides into place
+      const [bar, box] = [await page.locator('[data-new-invoice-actions]').boundingBox(), await refusal.boundingBox()];
+      expect(box!.y + box!.height, 'the refusal leaves the save bar free').toBeLessThan(bar!.y);
       await page.goto(`/tasks?view=my_work&q=${tag}`);
       await hydrated(page);
       await page.locator('[data-task-row] [role="checkbox"]').first().click();
