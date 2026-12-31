@@ -42,7 +42,8 @@ begin
                     or authz.level_of(p_to, 'projects') < 'view') then
     return 'person.cannot_take_projects';
   end if;
-  -- the partners they are Responsible for, and the partner of a task, as Hand over on a task asks
+  -- the partners they are Responsible for, and the partner of a task, as Hand over on a task asks; also of a template
+  -- whose tasks come to them because nobody is Responsible for that partner
   if exists (select 1 from (select distinct x.side from partner.side_owner x join partner.partner o on o.id = x.partner_id
                             where x.person_id = p_from and x.deleted_at is null
                               and (x.effective_to is null or x.effective_to > today)
@@ -52,7 +53,12 @@ begin
      or exists (select 1 from (select distinct x.partner_id from work.task x
                                where x.owner_id = p_from and x.partner_id is not null and x.deleted_at is null
                                  and x.closed_at is null) t
-                where partner.level_of(p_to, t.partner_id) < 'view') then
+                where partner.level_of(p_to, t.partner_id) < 'view')
+     or exists (select 1 from work.task_template k
+                where k.owner_id = p_from and k.partner_id is not null and k.deleted_at is null and k.active
+                  and (k.ends_on is null or k.ends_on >= today)
+                  and work.template_owner(k, k.partner_id) = p_from
+                  and partner.level_of(p_to, k.partner_id) < 'view') then
     return 'person.cannot_take_partners';
   end if;
   if not core.page_off('pipeline')
