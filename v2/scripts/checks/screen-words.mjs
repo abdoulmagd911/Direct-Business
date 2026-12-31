@@ -20,7 +20,7 @@ const wordingOf = (/** @type {string} */ line) =>
  * a file's column heading may still say any of them and is still understood.
  */
 const RETIRED_ARABIC =
-  /مساحة (?:ال)?عمل|دفتر الحسابات|مناقص|مستهدف|المرشح|التصفيات|مراقبة|هادئ|مهددة|مواظبة|الأدلة|رسوب|مورّد|معرّف العميل|أحد المسؤولين|المشرف|اً/g;
+  /مساحة (?:ال)?عمل|دفتر الحسابات|مناقص|مستهدف|المرشح|التصفيات|مراقبة|هادئ|مهددة|مواظبة|الأدلة|رسوب|مورّد|معرّف العميل|أحد المسؤولين|المشرف|اً|(?<!الربح )الفعلي|نجاح أو|قائمة التحقق|لوحة فرص/g;
 /** The one owner on screen: the person whose workspace this is, who alone may sign in as a test user (V656). */
 const WORKSPACE_OWNER = /workspace owner's account|حساب مالك منصّة العمل/g;
 

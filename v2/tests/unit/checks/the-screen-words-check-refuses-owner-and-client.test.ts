@@ -44,7 +44,17 @@ describe('the screen-words check refuses Owner and client on screen (V576)', () 
     const root = fixture({
       'messages/en.json': JSON.stringify({ a: 'Tender', b: 'Target' }, null, 1),
       'messages/ar.json': JSON.stringify(
-        { a: 'مناقصة', b: 'المستهدف', c: 'منافسة', d: 'الهدف', e: 'مساحة العمل', f: 'منصّة العمل', g: 'يومًا' },
+        {
+          a: 'مناقصة',
+          b: 'المستهدف',
+          c: 'منافسة',
+          d: 'الهدف',
+          e: 'مساحة العمل',
+          f: 'منصّة العمل',
+          g: 'يومًا',
+          h: 'الفعلي',
+          i: 'الربح الفعلي',
+        },
         null,
         1,
       ),
@@ -55,6 +65,7 @@ describe('the screen-words check refuses Owner and client on screen (V576)', () 
       'messages/ar.json:2',
       'messages/ar.json:3',
       'messages/ar.json:6',
+      'messages/ar.json:9',
     ]);
     expect(got[0]?.message).toContain('V826');
   });
