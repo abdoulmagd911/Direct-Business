@@ -337,8 +337,8 @@ export const sabotages = [
     edits: [
       {
         file: ROWS,
-        find: 'const key = JSON.stringify([\n      o.mode,',
-        replace: 'const key = JSON.stringify([\n      o.mode,\n      o.source?.period,',
+        find: 'const whole = JSON.stringify([\n      o.mode,',
+        replace: 'const whole = JSON.stringify([\n      o.mode,\n      o.source?.period,',
       },
     ],
   },
